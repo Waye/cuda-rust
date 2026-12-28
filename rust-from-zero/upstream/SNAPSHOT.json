@@ -1,0 +1,21 @@
+{
+  "commit": "92b68869333f8dc16146657942d95db292932b78",
+  "source": "https://github.com/NVIDIA/cuda-rust",
+  "blobs": {
+    "LICENSE": "f3fe76ecadf88e6fa1f23005a590a7f0f3500cfe",
+    "CONTRIBUTING.md": "414e0b11398a632f106a08b095a3e5f27e6e8e27",
+    "cuda-core/src/dtype.rs": "07cf16a5dfaf622efade3ef2dd1173ad918b7835",
+    "cuda-async/src/reactor.rs": "30c9501b9c61f451c65efa1fc87d59930dada74d",
+    "cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs": "75e740b7cc9ea0001c5bba194a5e395ecb0b639e",
+    "cutile-rs/cutile-examples/examples/hello_world.rs": "0f7862ec9073b168b651d247b4607e4b558d0efb",
+    "cuda-oxide/crates/cargo-oxide/Cargo.toml": "4c067b0f25b3ff7a34d40cd2d5407cec232c8e29",
+    "cutile-rs/cutile-examples/examples/saxpy.rs": "4dc39249c96917d123f3025b89c817047f1dac4d",
+    "cuda-repr/src/lib.rs": "7a7863dc2281465a4a3ed42db83ad4bdfdf17581",
+    "cuda-repr/Cargo.toml": "22b601237d466e14f1a80234851af255edc8eca4",
+    "cuda-oxide/rust-toolchain.toml": "c827fac49c850709486fcd66db33f8405c28f76c",
+    "cutile-rs/rust-toolchain.toml": "45d77336c10f76f3b5539fd10d089ac6729e4088",
+    "cutile-rs/cutile-kernels/cutile/pointwise.rs": "e753d75d938a8a03f1d7afe4418bb6981d5c3843",
+    "cutile-rs/cutile/tests/gpu/warmup_bench.rs": "d85a3fba7622956a83ef3175448bf135c7972f5d",
+    "cutile-rs/scripts/run_cpu_tests.sh": "e25c5a72cb34a973854a4b4eed2f6600c622281d"
+  }
+}

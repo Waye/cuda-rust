@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Offline CUDA Rust workbook. Never pushes changes or installs dependencies."""
+
+import datetime
+import difflib
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+os.chdir(ROOT)
+if os.name == "nt":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    os.environ["PYTHONUTF8"] = "1"
+os.environ["PATH"] = (
+    str(Path.home() / ".cargo" / "bin") + os.pathsep + os.environ.get("PATH", "")
+)
+os.environ["RUSTUP_TOOLCHAIN"] = "stable"
+os.environ["CARGO_NET_OFFLINE"] = "true"
+LESSONS = [
+    "函数与第一次测试",
+    "数组与向量加法",
+    "借用和原地改写",
+    "用类型报告错误",
+    "一个字节装两个值",
+    "线程、块与边界",
+    "Tile 与切片",
+    "等待与回收",
+    "读上游源码和补测试",
+    "第一个 Rust 模块",
+]
+
+
+def day_num(s):
+    if not s.isdigit() or not 1 <= int(s) <= 10:
+        raise SystemExit("请输入 01 到 10，例如 ./learn 01 demo")
+    return f"{int(s):02}"
+
+
+def day_path(day):
+    return ROOT / "days" / day
+
+
+def cmd(xs):
+    try:
+        return subprocess.run([str(i) for i in xs]).returncode
+    except FileNotFoundError:
+        print(f"找不到 {xs[0]}。请查看 README.md 的环境准备。")
+        return 127
+
+
+def stamp(day):
+    return hashlib.sha256(
+        b"\x00".join(
+            (day_path(day) / n).read_text(encoding="utf-8").encode("utf-8")
+            for n in ("starter.rs", "tests.rs")
+        )
+    ).hexdigest()
+
+
+def passed(day):
+    f = ROOT / ".progress" / day
+    return f.exists() and f.read_text(encoding="utf-8").split()[:1] == [stamp(day)]
+
+
+def status():
+    for i, title in enumerate(LESSONS, 1):
+        day = f"{i:02}"
+        print(f"{'✓' if passed(day) else '·'} {day}  {title}")
+    print("✓ 只表示当前练习通过本地 CPU 测试。参考答案不计入进度。")
+
+
+def show(day):
+    print((day_path(day) / "README.md").read_text(encoding="utf-8"))
+
+
+def execute(day, action):
+    if action == "read":
+        show(day)
+        return 0
+    folder = day_path(day)
+    src = folder / ("solution.rs" if action == "answer" else "starter.rs")
+    if action == "diff":
+        before = src.read_text(encoding="utf-8").splitlines(True)
+        after = (folder / "solution.rs").read_text(encoding="utf-8").splitlines(True)
+        print(
+            "".join(difflib.unified_diff(before, after, "我的程序", "参考答案"))
+            or "与参考答案相同。"
+        )
+        return 0
+    if action == "edit":
+        if sys.platform == "darwin":
+            return cmd(["open", "-t", src])
+        if os.name == "nt":
+            subprocess.Popen(["notepad.exe", str(src)])
+            return 0
+        print(src)
+        return 0
+    if action not in ("demo", "check", "answer"):
+        raise SystemExit("可选 read / edit / demo / check / answer / diff")
+    print(
+        f"第 {day} 天 · {LESSONS[int(day) - 1]} · {src.relative_to(ROOT)}", flush=True
+    )
+    with tempfile.TemporaryDirectory(prefix="rust-day-") as td:
+        for is_test in [False, True] if action == "answer" else [action == "check"]:
+            out = Path(td) / (
+                "lab" + str(is_test) + (".exe" if os.name == "nt" else "")
+            )
+            args = [
+                "rustc",
+                "--edition=2021",
+                "--color=auto",
+                src.relative_to(ROOT),
+                "-o",
+                out,
+            ]
+            if is_test:
+                args.append("--test")
+            code = cmd(args)
+            if code:
+                print("先看第一条 error 和下面的行号，再改 starter.rs。")
+                return code
+            code = cmd([out] + (["--test-threads=1"] if is_test else []))
+            if code:
+                if action == "check":
+                    print(
+                        "第一次失败是预期的。用测试里的 left（实际）和 right（期望）找差异。"
+                    )
+                    print(f"保存 days/{day}/starter.rs 后再选 4 测试")
+                return code
+    if action == "check":
+        p = ROOT / ".progress"
+        p.mkdir(exist_ok=True)
+        (p / day).write_text(
+            stamp(day) + " " + datetime.date.today().isoformat() + "\n"
+        )
+        print("本关通过。请先说清楚为什么，再进入下一关。")
+    return 0
+
+
+def archive_answers(path):
+    with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as z:
+        for n in range(1, 11):
+            day = f"{n:02}"
+            z.write(day_path(day) / "starter.rs", f"days/{day}/starter.rs")
+            f = ROOT / ".progress" / day
+            if f.exists():
+                z.write(f, f".progress/{day}")
+    print("已保存", path)
+
+
+def transfer(action):
+    path = ROOT / "my-answers.zip"
+    try:
+        if action == "export":
+            if path.exists():
+                print("已有 my-answers.zip，请先移走或重命名，避免覆盖。")
+                return 1
+            archive_answers(path)
+            return 0
+        if not path.exists():
+            print("请把自己导出的 my-answers.zip 放在 learn 旁边。")
+            return 1
+        if path.stat().st_size > 2_000_000:
+            raise ValueError("压缩包过大")
+        answers = {}
+        with zipfile.ZipFile(path) as z:
+            names = z.namelist()
+            if len(names) != len(set(names)) or len(names) > 20:
+                raise ValueError("重复或额外的文件")
+            for n in range(1, 11):
+                d = f"{n:02}"
+                for name in (f"days/{d}/starter.rs", f".progress/{d}"):
+                    if name.startswith(".") and name not in names:
+                        continue
+                    if z.getinfo(name).file_size > 100_000:
+                        raise ValueError("单个文件过大")
+                    data = z.read(name).decode("utf-8")
+                    if name.startswith(".") and not re.fullmatch(
+                        r"[0-9a-f]{64} \d{4}-\d\d-\d\d\s*", data
+                    ):
+                        raise ValueError("进度格式有误")
+                    answers[name] = data
+            if set(names) != set(answers):
+                raise ValueError("存在额外文件")
+        print("将恢复十天练习和进度，当前内容会先备份。只导入自己写的源码。")
+        if input("输入 yes 确认 > ").strip() != "yes":
+            print("已取消。")
+            return 1
+        folder = ROOT / ".progress"
+        folder.mkdir(exist_ok=True)
+        archive_answers(
+            folder / datetime.datetime.now().strftime("backup-%Y%m%d-%H%M%S-%f.zip")
+        )
+        for n in range(1, 11):
+            (folder / f"{n:02}").unlink(missing_ok=True)
+        for name, data in answers.items():
+            (ROOT / name).write_bytes(data.replace("\r\n", "\n").encode("utf-8"))
+        status()
+        return 0
+    except (OSError, ValueError, RuntimeError, KeyError, zipfile.BadZipFile) as err:
+        print("请检查学习包和备份文件。", err)
+        return 1
+
+
+def menu():
+    status()
+    while True:
+        try:
+            day = input("\n输入第几天，回车选下一关，e 导出，i 导入，q 退出 > ").strip()
+        except EOFError:
+            return 0
+        if day.lower() == "q":
+            return 0
+        if day.lower() in ("e", "i"):
+            transfer("export" if day.lower() == "e" else "import")
+            continue
+        if not day:
+            day = next((f"{n:02}" for n in range(1, 11) if not passed(f"{n:02}")), "10")
+        if not day.isdigit() or not 1 <= int(day) <= 10:
+            continue
+        day = day_num(day)
+        print(f"第 {day} 天 · {LESSONS[int(day) - 1]}")
+        options = {
+            "1": "read",
+            "2": "demo",
+            "3": "edit",
+            "4": "check",
+            "5": "diff",
+            "6": "answer",
+        }
+        while True:
+            try:
+                act = input(
+                    "1 读讲义  2 运行  3 编辑  4 测试  5 对比  6 答案  0 换天  q 退出 > "
+                ).strip()
+            except EOFError:
+                return 0
+            if act == "q":
+                return 0
+            if act == "0":
+                break
+            if act in options:
+                execute(day, options[act])
+
+
+def main(args):
+    if not args:
+        return menu()
+    if args[0] in ("export", "import"):
+        return transfer(args[0])
+    if args[0] == "status":
+        status()
+        return 0
+    if args[0] == "verify":
+        for i in range(1, 11):
+            rc = execute(f"{i:02}", "answer")
+            if rc:
+                return rc
+        return 0
+    if args[0] == "upstream":
+        return cmd([sys.executable, "tools/probe.py"])
+    if args[0] == "module":
+        with tempfile.TemporaryDirectory(prefix="pair-cargo-") as d:
+            os.environ["CARGO_TARGET_DIR"] = d
+            for sub in ["test", "run"]:
+                rc = cmd(
+                    [
+                        "cargo",
+                        sub,
+                        "--offline",
+                        "--locked",
+                        "--manifest-path",
+                        "module/Cargo.toml",
+                    ]
+                )
+                if rc:
+                    return rc
+        return 0
+    if args[0] == "doctor":
+        rc = cmd(["rustc", "--version"]) or cmd(["cargo", "--version"])
+        print("课程使用 Python 3 和 Rust stable。全程离线，不读取 NVIDIA 显卡。")
+        return rc
+    return execute(day_num(args[0]), args[1] if len(args) > 1 else "demo")
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        print("\n已退出，练习文件保留。")
+        sys.exit(130)
