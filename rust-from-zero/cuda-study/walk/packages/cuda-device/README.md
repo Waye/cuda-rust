@@ -1,0 +1,23 @@
+# cuda-device · 线程能用的语言和主机看见的契约
+
+[逐段目录](../../README.md) · [`cuda-oxide/crates/cuda-device/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs) · 103 行 · 8 段 · 0 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+## 按源码顺序
+
+**[L1–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L1-L12)**　`no_std` 配合原生 f16 特性。`extern crate self as cuda_device` 让宏在包内和用户包都能按同一绝对名展开。少一套路径分支，也少一类只在本包测试时通过的错误。
+
+**[L13–20](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L13-L20)**　重导 DeviceRepr 与内核、设备函数、收敛性、内存副作用、发射约束、Tile 导出等宏。把注解写在设备代码上，读取注解的却可能是编译器或主机生成器。
+
+**[L21–33](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L21-L33)**　access、异步搬运、原子、屏障、集群、协作组、常量和转换是不同原语。举例，指定传输如何发起和指定消费者何时可以读数据分属不同操作。
+
+**[L34–61](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L34-L61)**　SIMD、分离写区域、数值、fence、网格、跟踪、fragment、共享存储、TMEM、TMA、线程与 warp 等并列。这里是功能目录，不能从模块可导入推断当前 GPU 能执行其中每条指令。
+
+**[L62–81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L62-L81)**　普通 barrier、token 和托管 barrier 放一起，分别导出用途与状态标记。Uninit、Ready、Invalidated 表示生命周期，MMA、TMA 表示协议种类。读调用点要分别辨认两个维度。
+
+**[L82–88](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L82-L88)**　ConstantMemory、向量、DisjointSlice、fence、静态与动态共享数组对用户开放。隐藏的 DisjointSlice 发射契约类型供生成代码跨包命名，隐藏文档仍需保持符号一致。
+
+**[L89–97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L89-L97)**　TMEM 也导出未初始化、就绪、已释放等状态和守卫，另有线程函数、TMA 描述符和 Uniform 的隐藏契约。类型可以限制允许的操作次序，不能替代运行时的跨线程同步。
+
+**[L98–103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L98-L103)**　将行列、矩阵、静态及动态切片、线程步进、范围内索引等视图提升到根。选视图时先明确谁拥有写权限、形状何时已知、索引在哪个坐标系中成立。

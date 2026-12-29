@@ -1,0 +1,25 @@
+# mir-importer · 为什么先制造内存操作再消除
+
+[逐段目录](../../README.md) · [`cuda-oxide/crates/mir-importer/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs) · 118 行 · 8 段 · 0 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+思考一个 if 的两个分支分别给 x 赋值的例子。直接构造 SSA 需要在汇合点为 x 找到来自每条前驱边的值。先用同一个局部槽记 store，汇合以后读一次 load，可以把这项算法交给现成的 mem2reg。
+
+## 按源码顺序
+
+**[L1–17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L1-L17)**　为携带翻译上下文的长参数和复杂类型放宽两项 lint。输入 Rust MIR，输出保留 Rust 语义的 dialect-mir，再交共享后端。
+
+**[L18–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L18-L36)**　图里的重要分界是 translator 的产物仍是 alloca 形式。mem2reg、带提示的展开和到 LLVM 的转换画在 codegen 一侧。编译器部件的命名并不能直接当作实际分工。
+
+**[L37–67](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L37-L67)**　函数收集在 rustc 插件的 collector，pipeline 接收已收集的实例、外部声明、输出设置和 KnownDefs。忽略示例里的省略变量，关注这个分界能传过哪些信息。
+
+**[L68–80](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L68-L80)**　`run_pipeline` 统一登记方言并把多个函数体放进一个模块。每个非零大小 MIR 局部先在入口创建一个槽，跨块用 load/store 联系。可提升的槽恢复成 SSA，取地址等特殊用途需要额外条件。
+
+**[L81–90](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L81-L90)**　列出 rustc_driver、interface、middle、public、bridge、span、target。使用 rustc_public 仍有工具链耦合，把这个包和后续普通 IR 变换区别对待。
+
+**[L91–96](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L91-L96)**　`DEVICE_RUNTIME_CHECKS_VALUE = false` 由收集和生成共用。若收集认为 switch 走 A，翻译实际生成 B，就可能引用一个压根没收集的函数。
+
+**[L97–104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L97-L104)**　translator 仅 crate 内可用。这样可以让 dead_code 真正检查内部实现，并把外部调用收敛到 pipeline，对特殊判定另行挑选导出。
+
+**[L105–118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L105-L118)**　重导出后端配置、错误、函数实例、调试全局、外部函数声明、发射边界、提示诊断与 run_pipeline。少数额外入口包括 CuTe hook 识别、KnownDefs、空析构和 panic 识别，方便收集与翻译共享判断。

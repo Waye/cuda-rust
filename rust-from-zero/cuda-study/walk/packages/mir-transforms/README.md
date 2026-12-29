@@ -1,0 +1,13 @@
+# mir-transforms · 何时展开循环
+
+[逐段目录](../../README.md) · [`cuda-oxide/crates/mir-transforms/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/lib.rs) · 24 行 · 3 段 · 0 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+## 按源码顺序
+
+**[L1–9](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/lib.rs#L1-L9)**　注释把主要位置放在 mem2reg 之后、LLVM 降低之前。此时许多内存槽已变为 SSA 值，循环条件和索引之间的关系更容易追踪。
+
+**[L10–17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/lib.rs#L10-L17)**　显式 unroll 产生 mir.unroll_hint，auto_unroll 为特定小数组循环放入同种提示。提示来源和执行展开分开，避免两套复制控制流实现。nounroll 另在降低前标记回边，防止后段擅自展开。
+
+**[L18–24](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/lib.rs#L18-L24)**　analyses、auto_unroll、结果包转发、禁止展开、借用聚合读取标量化和 unroll 是不同模块。canonicalize 留在内部。这里的排列是 Rust 模块表，不能当成实际执行顺序。

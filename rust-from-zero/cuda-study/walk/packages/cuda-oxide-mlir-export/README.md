@@ -1,0 +1,17 @@
+# 导出 MLIR · 注册规则之后还有哪些检查
+
+[逐段目录](../../README.md) · [`cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs) · 58 行 · 5 段 · 0 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+## 按源码顺序
+
+**[L1–11](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L1-L11)**　当前包把操作翻译给固定的 CUTLASS 消费端，通用 interop 库打印目标图。打印器只看目标图，无需理解整个 Rust 前端。
+
+**[L12–28](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L12-L28)**　文档示例先以目标架构建 profile，再 translate_module，最后 render_module。具体 profile 还验证源操作、包装 gpu.module。只注册映射规则不能替代这些检查。输出文本也无需实际 GPU。
+
+**[L29–39](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L29-L39)**　内部按诊断、CuTe、grid constant、互操作、MIR、NVVM、映射包、原语与消费者拆分。诊断 profile 有自己的导出入口。不能拿诊断文本当成 Native SIMT 的生产编译路径。
+
+**[L40–48](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L40-L48)**　互操作版本与渲染公开，CuTe 逐元素包可单独注册。注意力、GEMM、SM100 等组合入口限 crate 内可见，减少外部直接拼出不完整 profile 的机会。
+
+**[L49–58](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L49-L58)**　公开若干 NVVM 类别、内置包、primitives 源检查与完整 CuTe 配置。判断算子被哪个 profile 接受要读该配置实际选择的包，不能只看这里有同名导出。
