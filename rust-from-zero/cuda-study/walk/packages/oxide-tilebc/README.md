@@ -53,4 +53,10 @@
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/oxide-tilebc/README.md](1513-README.md.md)<br>oxide-tilebc · 为什么同一函数要描述两次 | 56 | 6 | 0 |
+| [cuda-oxide/crates/oxide-tilebc/src/describe.rs](1514-describe.rs.md)<br>oxide-tilebc · 从同一份 JSON 建两张表 | 350 | 15 | 15 |
+| [cuda-oxide/crates/oxide-tilebc/src/encoding.rs](1515-encoding.rs.md)<br>oxide-tilebc · 变长数、定宽表和两套对齐坐标 | 201 | 9 | 17 |
+| [cuda-oxide/crates/oxide-tilebc/src/model.rs](1517-model.rs.md)<br>oxide-tilebc · 在同一个对象模型里表示固定与符号形状 | 842 | 25 | 57 |
+| [cuda-oxide/crates/oxide-tilebc/src/text.rs](1518-text.rs.md)<br>oxide-tilebc · 把声明与实现打印给人看 | 172 | 8 | 12 |
+| [cuda-oxide/crates/oxide-tilebc/src/verify.rs](1519-verify.rs.md)<br>oxide-tilebc · 验证了哪些性质，漏掉哪些性质 | 615 | 21 | 18 |
+| [cuda-oxide/crates/oxide-tilebc/src/writer.rs](1520-writer.rs.md)<br>oxide-tilebc · 两份没有函数体的文件如何带走完整调用关系 | 555 | 24 | 22 |
 | [cuda-oxide/crates/oxide-tilebc/tests/disasm.rs](1521-disasm.rs.md)<br>oxide-tilebc · 用另一份实现读取生产者输出 | 166 | 5 | 7 |

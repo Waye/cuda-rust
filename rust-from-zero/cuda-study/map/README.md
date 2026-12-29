@@ -1,6 +1,6 @@
 # CUDA Rust · 系统设计思维导图
 
-从一个具体问题走到机制、取舍和源码。八个方向下有 24 个问题、120 个设计决策和 76 条写明理由的横向联系。正文直接引用快照 [`b6464743a`](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd) 中 201 个文件里的 552 个不同定义。
+从一个具体问题走到机制、取舍和源码。八个方向下有 24 个问题、120 个设计决策和 76 条写明理由的横向联系。正文直接引用快照 [`b6464743a`](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd) 中 202 个文件里的 558 个不同定义。
 
 **[下载完整离线包](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust-offline.zip)**　·　[单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html)　·　[下载 XMind](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind)　·　[下载 FreeMind](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.mm)　·　[看全展开矢量图](full.svg)　·　[全部研读笔记](../README.md)
 
@@ -15,11 +15,12 @@
 - **从字段反推设计**　[类型关系图](types.md)分成 8 组，沿 117 个类型与 183 条附有行号的关系，查明谁持有资源，谁在使用、转换和验证。试试在交互版底部选择“类型关系”，在 A 组点 Accesses 查看 32 种访问登记的实测。在 B 组点 SlotTable，可以切换负载，比较 CPU 注册吞吐的五轮中位数和最大值。
 - **用反例检查直觉**　C 组点 BlockRequirement 切换 5 种块形状。D 组点导入器的 CollectedFunction 追踪参数在 LLVM 与 PTX 里的位置。E 组先点 TensorView 看地址偏移，再点 Validator 看 36 组输入为何共用同一缓存键，却有 15 组在提交前被拒绝。F 组点 CooperativeCopyPlan，把存储从 4×4 行主序切到线性，在 144 组实测中观察哪个字节最先不符合要求。
 - **从链接结果反查原因**　在 G22 分别选择直链、普通归档和全取，G23 改变同名文件组合，G25 切换是否保留内核，G24 调整乘加开关。另从 G 组的 NvvmCompiler 看验证与编译为何可能给不同答案。[五组实验](../walk/link-lab.md)给出了主机产物、设备入口和实际回读结果。
+- **定位一个输出**　打开[四元素窗口图](window.svg)，手算第 37 项来自哪条 lane，再对照[8,192 组布局与实机回读](../walk/window-lab.md)。交互版在“跨层路线”下可以切换 256 个位置。
 - **跟踪一条跨库调用**　[互调图](tilelib.svg)对照 Rust 设备实现、静态打包、按需实例化和 cuTile Rust 内核。点 G3 进入交互版，逐轮重放 warp 求和与[同名库替换](swap.svg)，[核对 Windows 实测与代码](../walk/tilelib-lab.md)。
 - **从 GPU 哈希表回读算法**　H13 可以重放同一键在 v2、v3 的槽位。将同起点的在先元素从 31 改成 32，试着解释一次删除后旧值为何还在。C34 在相同重复率下切换键的排列，C15 切换查询分工。[逐步回读与基准](../walk/hashmap-lab.md)包括全部复现程序。
 - **检查调度实验本身**　打开 H14 或 H 组的 InjectionDecision。切换 32 个种子，在同一行与分行两种写法间来回，比较改写文本、SASS 写回数及实机读到的值。[对照实验和复现代码](../walk/schedule-lab.md)也记录了 11 份项目样例的范围检查。
 - **比较设计**　[架构全景与阶段说明](system.md) 并排看 SIMT、CuTe 预览和 cuTile JIT。上半部沿一条路径向下，下半部列出按需使用的公共能力。点交互版底部的“架构全景”可以直接定位每层。
-- **边读边改**　XMind 文件共 16 张画布，含问题总览、架构全景、八张分图、阅读路线、主要包、类型关系、工作区与包依赖、声明以外的协作和 Oxide 与 cuTile 互调。展开主题的备注可以查看分析与出处。FreeMind 文件将这些内容合成一棵树。
+- **边读边改**　XMind 文件共 17 张画布，含问题总览、架构全景、八张分图、阅读路线、主要包、类型关系、工作区与包依赖、声明以外的协作、Oxide 与 cuTile 互调和四元素窗口。展开主题的备注可以查看分析与出处。FreeMind 文件将这些内容合成一棵树。
 - **直接在 GitHub 读**　下面每个问题都能跳到对应正文，不用运行程序。第一次建议从 C3 进入，再读 A3 和 B2，区分网格是否覆盖、谁还能写、资源何时能释放。
 
 ## 选一个问题

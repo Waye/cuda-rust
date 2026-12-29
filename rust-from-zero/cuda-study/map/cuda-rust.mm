@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000738">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000774">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -2971,10 +2971,18 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L82-L84</p>
                 <p>caller_source · main.rs L335</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L335-L416</p>
+                <p>scalar_elem · tile_export.rs L238</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L238-L261</p>
+                <p>TileElem::from_rust_name · lib.rs L128</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L128-L130</p>
+                <p>build · describe.rs L99</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L99-L173</p>
                 <p>跨编程模型调用</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/atlas/interop.md</p>
                 <p>Rust 设备函数与 Tile 库实测</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
+                <p>线程窗口、步幅与 BF16 回读</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md</p>
                 <p>对读 按具体实例稳定排序。身份唯一和有序输出在泛型实例与跨模型导出中都重要。</p>
                 <p>对读 宏从一份模块分出两路。宏同时保存可调用代码与另一端能读懂的描述。</p>
               </body>
@@ -3014,8 +3022,16 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L185-L216</p>
                 <p>check_export · main.rs L576</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L576-L646</p>
+                <p>Layout::warp_footprints · model.rs L528</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/model.rs#L528-L538</p>
+                <p>write_implementation · writer.rs L399</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L399-L455</p>
+                <p>write_type · writer.rs L293</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L293-L360</p>
                 <p>Rust 设备函数与 Tile 库实测</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
+                <p>线程窗口、步幅与 BF16 回读</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md</p>
                 <p>对读 每片传地址和元素数。ABI 适配必须在两端分别清点槽位和方向。</p>
               </body>
             </html>
@@ -10900,6 +10916,170 @@
             </html>
           </richcontent>
         </node>
+      </node>
+    </node>
+    <node TEXT="第 37 项从哪条 lane 取数？" ID="ID_cr000000000000000000000772" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>位置 37 在第 0 组的 lane 9，窗口内槽号为 1。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="先把窗口分完" ID="ID_cr000000000000000000000742" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w0" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>N 是一块 Tile 里的元素数，F 是每位参与者负责的连续元素数。一次逻辑调用有 P 位参与者，普通模式 P=1，warp 模式 P=32。N=256、F=4 时，分别需要 64 次和 2 次逻辑调用。</p>
+              <p>Rust 签名有信息传给了宏，也有信息留到布局阶段。N=66、F=4、无同步的导出能展开，却不能无余数地分配。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="N ÷ (P × F)" ID="ID_cr000000000000000000000738" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w0">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>N 是一块 Tile 里的元素数，F 是每位参与者负责的连续元素数。一次逻辑调用有 P 位参与者，普通模式 P=1，warp 模式 P=32。N=256、F=4 时，分别需要 64 次和 2 次逻辑调用。</p>
+                <p>Rust 签名有信息传给了宏，也有信息留到布局阶段。N=66、F=4、无同步的导出能展开，却不能无余数地分配。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="expand_tile_export · tile_export.rs L406" ID="ID_cr000000000000000000000739" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L406-L688" />
+        <node TEXT="TileExportDesc::validate · lib.rs L488" ID="ID_cr000000000000000000000740" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L488-L606" />
+        <node TEXT="fragmap · describe.rs L185" ID="ID_cr000000000000000000000741" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L185-L216" />
+      </node>
+      <node TEXT="拆开位置 37" ID="ID_cr000000000000000000000747" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>在 256 项里划出两组，每组 32 条 lane，每条 4 项。把目标 i 依次按 128 和 4 拆开就得到三个坐标。换回下标时，三个坐标分别乘以 128、4、1 再相加。</p>
+              <p>逻辑组与实际占用的物理 warp 数是不同问题。这里按核函数承诺的参与关系解释结果，无法仅凭映射推断调度时刻。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="组 0 · lane 9 · 槽 1" ID="ID_cr000000000000000000000743" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在 256 项里划出两组，每组 32 条 lane，每条 4 项。把目标 i 依次按 128 和 4 拆开就得到三个坐标。换回下标时，三个坐标分别乘以 128、4、1 再相加。</p>
+                <p>逻辑组与实际占用的物理 warp 数是不同问题。这里按核函数承诺的参与关系解释结果，无法仅凭映射推断调度时刻。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Layout::warp_footprints · model.rs L528" ID="ID_cr000000000000000000000744" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/model.rs#L528-L538" />
+        <node TEXT="build · describe.rs L99" ID="ID_cr000000000000000000000745" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L99-L173" />
+        <node TEXT="verify_fragment · verify.rs L311" ID="ID_cr000000000000000000000746" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/verify.rs#L311-L396" />
+      </node>
+      <node TEXT="找到输入来自哪条 lane" ID="ID_cr000000000000000000000752" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>固定输出的槽号 k。peer4 为四个槽各选不同的异或距离 1、2、4、16。槽 1 用 2，所以 lane 9 从 9 XOR 2 = 11 取回同一槽的输入，即第 45 项。若先将每个窗口反转，槽 1 取自原槽 2，来源变成第 46 项。</p>
+              <p>第一轮令输入等于下标，第二个加数为 0，所以输出就是来源下标。第二轮更换数据并加偏置，验证结果并非以编号代替了实际值。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="37 ← 45 或 46" ID="ID_cr000000000000000000000748" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>固定输出的槽号 k。peer4 为四个槽各选不同的异或距离 1、2、4、16。槽 1 用 2，所以 lane 9 从 9 XOR 2 = 11 取回同一槽的输入，即第 45 项。若先将每个窗口反转，槽 1 取自原槽 2，来源变成第 46 项。</p>
+                <p>第一轮令输入等于下标，第二个加数为 0，所以输出就是来源下标。第二轮更换数据并加偏置，验证结果并非以编号代替了实际值。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="shuffle_xor_f32_sync · warp.rs L395" ID="ID_cr000000000000000000000749" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/warp.rs#L395-L398" />
+        <node TEXT="Layout::warp_footprints · model.rs L528" ID="ID_cr000000000000000000000750" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/model.rs#L528-L538" />
+        <node TEXT="TileExportDesc::abi_params · lib.rs L626" ID="ID_cr000000000000000000000751" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L626-L641" />
+      </node>
+      <node TEXT="检查实际地址" ID="ID_cr000000000000000000000757" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>将 lane 步幅改为 0，第二轴仍有 32 个坐标。每条 lane 都映到同样的四个格子。两个组共枚举 256 次，却只触达 8 个位置。</p>
+              <p>当前 verify_fragment 验证形状乘积和参与者数量。此处在 CPU 上人为更改布局，未向 GPU 提交错误映射，不能据此推断汇编器会接受它。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="数量相同，地址未必不同" ID="ID_cr000000000000000000000753" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将 lane 步幅改为 0，第二轴仍有 32 个坐标。每条 lane 都映到同样的四个格子。两个组共枚举 256 次，却只触达 8 个位置。</p>
+                <p>当前 verify_fragment 验证形状乘积和参与者数量。此处在 CPU 上人为更改布局，未向 GPU 提交错误映射，不能据此推断汇编器会接受它。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Library::verify · verify.rs L51" ID="ID_cr000000000000000000000754" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/verify.rs#L51-L89" />
+        <node TEXT="verify_parameters · verify.rs L230" ID="ID_cr000000000000000000000755" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/verify.rs#L230-L305" />
+        <node TEXT="verify_fragment · verify.rs L311" ID="ID_cr000000000000000000000756" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/verify.rs#L311-L396" />
+      </node>
+      <node TEXT="从文件找到布局" ID="ID_cr000000000000000000000765" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w4" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>跟踪一份实际的 569 字节实现描述。函数表把 peer4_impl 指向类型 6，它有两个类型 5 的片段，结果数为 0。展开类型 5 才能看到每次参与处理四项以及跨线程排列。</p>
+              <p>访问方式另存在参数字典，两项可以共用类型却分别为 inout、in。声明表中的一个逻辑结果在实现里由第一个指针带回。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="字段 → 类型 → 步幅" ID="ID_cr000000000000000000000758" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w4">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>跟踪一份实际的 569 字节实现描述。函数表把 peer4_impl 指向类型 6，它有两个类型 5 的片段，结果数为 0。展开类型 5 才能看到每次参与处理四项以及跨线程排列。</p>
+                <p>访问方式另存在参数字典，两项可以共用类型却分别为 inout、in。声明表中的一个逻辑结果在实现里由第一个指针带回。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Writer::varint · encoding.rs L60" ID="ID_cr000000000000000000000759" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L60-L72" />
+        <node TEXT="write_type · writer.rs L293" ID="ID_cr000000000000000000000760" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L293-L360" />
+        <node TEXT="declaration_signature · writer.rs L362" ID="ID_cr000000000000000000000761" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L362-L370" />
+        <node TEXT="implementation_signature · writer.rs L372" ID="ID_cr000000000000000000000762" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L372-L380" />
+        <node TEXT="write_implementation · writer.rs L399" ID="ID_cr000000000000000000000763" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L399-L455" />
+        <node TEXT="write_module · writer.rs L506" ID="ID_cr000000000000000000000764" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L506-L530" />
+      </node>
+      <node TEXT="类型名与实际位型" ID="ID_cr000000000000000000000771" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w5" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>宏的提示列出 11 个元素名，底层查询表有 12 个。本机把 cuda_device 的 Bf16 命名为小写 bf16。设备端按 i16 接收，Tile 库声明仍是 bf16。让所有可能的 16 位输入经过一次恒等函数，GPU 读回无差异。</p>
+              <p>有些输入代表 NaN、负零或非正规值，用浮点等号无法检查所有位。这里比较原始位。没有做浮点运算，也不能据此假定任意同名别名都能安全传递。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="65,536 / 65,536" ID="ID_cr000000000000000000000766" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/window-lab.md#w5">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>宏的提示列出 11 个元素名，底层查询表有 12 个。本机把 cuda_device 的 Bf16 命名为小写 bf16。设备端按 i16 接收，Tile 库声明仍是 bf16。让所有可能的 16 位输入经过一次恒等函数，GPU 读回无差异。</p>
+                <p>有些输入代表 NaN、负零或非正规值，用浮点等号无法检查所有位。这里比较原始位。没有做浮点运算，也不能据此假定任意同名别名都能安全传递。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="scalar_elem · tile_export.rs L238" ID="ID_cr000000000000000000000767" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L238-L261" />
+        <node TEXT="TileElem::from_rust_name · lib.rs L128" ID="ID_cr000000000000000000000768" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L128-L130" />
+        <node TEXT="build · describe.rs L99" ID="ID_cr000000000000000000000769" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L99-L173" />
+        <node TEXT="scalar_type · describe.rs L220" ID="ID_cr000000000000000000000770" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L220-L231" />
       </node>
     </node>
   </node>

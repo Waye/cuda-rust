@@ -10,9 +10,9 @@
 | 51 个主要包的入口，含单独的三个 `main.rs` | 51 / 51 | 24,799 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 215 / 2,412 | 89,898 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 233 / 2,412 | 93,907 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **303 份文件、93,378 行、3,258 个连续区间**。这些文件含 3,472 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **329 份文件、97,427 行、3,426 个连续区间**。这些文件含 3,676 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -54,6 +54,10 @@
 ## 用一条设备调用连接两套 Rust 编译链
 
 先看 [warp_sum](others/2493-main.rs.md) 为什么只收一个数，再看 [Tile 导出 ABI](packages/oxide-tile-export/README.md) 与 [打包命令](packages/cargo-oxide/190-tilelib.rs.md) 实际检查了什么。对照 [cuTile 自带的 C++ 夹具](packages/cutile/5419-static_tilelib.rs.md) 和 [Rust 调用 Rust 的实机记录](tilelib-lab.md)。如果刻意保留同样的修改时间和长度，[文件快照](packages/cutile-compiler/5202-tile_library.rs.md) 和 [启动点](packages/cutile/5347-tile_kernel.rs.md) 在哪一层能发现库已经换了内容？
+
+## 把一次调用拆到每条 lane
+
+从[宏](packages/cuda-macros/505-tile_export.rs.md)的签名分类，到[声明和片段的转换](packages/oxide-tilebc/1514-describe.rs.md)、[验证器](packages/oxide-tilebc/1519-verify.rs.md)与[字节码](packages/oxide-tilebc/1520-writer.rs.md)。用[四元素窗口](window-lab.md)反算为什么同一位置能依次读到 38、45、46，再看错误步幅为什么有可能通过形状验证。
 
 
 ## 工作区

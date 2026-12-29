@@ -16,7 +16,7 @@
 
 **[L48–63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L48-L63)**　crate 自身禁止 unsafe。CURRENT_VERSION 与 DESCRIPTIONS_SUFFIX 固定数据格式和伴随文件的名字。词表、规则与落盘职责因此可以分开测试。
 
-**[L64–103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L64-L103)**　`TileElem` 保留 12 个带 Rust 含义的元素类型。BF16 在描述词表里存在，注释也明确当前宏不直接接收 bf16。不要从一个枚举变体反推每个前端都接受它。
+**[L64–103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L64-L103)**　`TileElem` 保留 12 个带 Rust 含义的元素类型。BF16 在描述词表里存在，注释称宏不接受 bf16。实查 [宏分类器](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L233-L261) 也用下方的完整表。将 Bf16 起小写别名 bf16 时，本机展开得到 BF16 元数据。此处没有证明任意别名的底层 ABI 都相同。
 
 **[L104–149](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L104-L149)**　`ALL` 定义可枚举域，`from_rust_name` 线性查精确小写名称，`rust_name` 保留有符号与无符号差别。usize 和 bool 没有对应项。
 

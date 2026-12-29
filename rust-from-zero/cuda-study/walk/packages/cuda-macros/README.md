@@ -94,3 +94,23 @@
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs](485-contract.rs.md)<br>cuda-macros · 把启动契约编译为可拒绝的主机检查 | 915 | 22 | 21 |
 | [cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs](488-model.rs.md)<br>cuda-macros · 一份参数列表如何支持两种主机借用方式 | 467 | 18 | 13 |
+| [cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs](504-tile_export.rs.md)<br>cuda-macros · 如何测试一次展开产生的两份输出 | 390 | 15 | 19 |
+| [cuda-oxide/crates/cuda-macros/src/tile_export.rs](505-tile_export.rs.md)<br>cuda-macros · 从一个签名同时推出 C 包装与 Tile 描述 | 688 | 27 | 16 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_generic.rs](664-tile_export_generic.rs.md)<br>tile_export 负例 · 类型泛型不能唯一确定实现 | 11 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_generic.stderr](665-tile_export_generic.stderr.md)<br>tile_export 诊断 · 下划线指向泛型列表 | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_mixed_footprints.rs](666-tile_export_mixed_footprints.rs.md)<br>tile_export 负例 · 两个指针需要不同调用次数 | 13 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_mixed_footprints.stderr](667-tile_export_mixed_footprints.stderr.md)<br>tile_export 诊断 · 第一处不同的 footprint | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_no_outputs.rs](668-tile_export_no_outputs.rs.md)<br>tile_export 负例 · 两个输入，没有可写值 | 11 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_no_outputs.stderr](669-tile_export_no_outputs.stderr.md)<br>tile_export 诊断 · 整个函数都无法给出结果 | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_outputs_split.rs](670-tile_export_outputs_split.rs.md)<br>tile_export 负例 · 原地修改与返回槽被隔开 | 13 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_outputs_split.stderr](671-tile_export_outputs_split.stderr.md)<br>tile_export 诊断 · 合法的 Rust 函数有不连续的结果 | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_unknown_argument.rs](672-tile_export_unknown_argument.rs.md)<br>tile_export 负例 · 已有正确属性还带一个拼错的键 | 11 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_unknown_argument.stderr](673-tile_export_unknown_argument.stderr.md)<br>tile_export 诊断 · 报具体键并给可选项 | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_unsupported_param.rs](674-tile_export_unsupported_param.rs.md)<br>tile_export 负例 · 动态切片缺少固定窗口 | 11 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_unsupported_param.stderr](675-tile_export_unsupported_param.stderr.md)<br>tile_export 诊断 · 给出五种合法入参 | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_warp_footprint.rs](676-tile_export_warp_footprint.rs.md)<br>tile_export 负例 · 64 个元素只填半个 warp | 13 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_warp_footprint.stderr](677-tile_export_warp_footprint.stderr.md)<br>tile_export 诊断 · 报实际整组大小 | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_warp_shape.rs](678-tile_export_warp_shape.rs.md)<br>tile_export 负例 · 单元素也需要整组参与者 | 11 | 1 | 2 |
+| [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_warp_shape.stderr](679-tile_export_warp_shape.stderr.md)<br>tile_export 诊断 · 宏前置检查的整除规则 | 5 | 1 | 0 |
+| [cuda-oxide/crates/cuda-macros/tests/pass/tile_export_forms.rs](714-tile_export_forms.rs.md)<br>cuda-macros · 让真实的 device 属性检查所有常见包装 | 82 | 6 | 11 |
+| [cuda-oxide/crates/cuda-macros/tests/tile_export_guard.rs](721-tile_export_guard.rs.md)<br>cuda-macros · 把宏的报错位置纳入回归 | 20 | 2 | 1 |
