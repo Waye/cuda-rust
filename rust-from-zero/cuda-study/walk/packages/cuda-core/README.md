@@ -29,6 +29,7 @@
 | [cuda-core/src/completion.rs](80-completion.rs.md)<br>cuda-core · 让事件决定何时析构 | 107 | 9 | 4 |
 | [cuda-core/src/context.rs](81-context.rs.md)<br>cuda-core · 查询硬件能力与调整上下文状态 | 548 | 19 | 28 |
 | [cuda-core/src/device_buffer.rs](83-device_buffer.rs.md)<br>cuda-core · 从 DeviceBuffer 的字段追到拷贝与释放 | 1276 | 39 | 55 |
+| [cuda-core/src/launch.rs](88-launch.rs.md)<br>cuda-core · 怎样把几何和资源验证摊到多次启动 | 1895 | 51 | 70 |
 | [cuda-core/src/runtime.rs](95-runtime.rs.md)<br>cuda-core · 句柄的关系如何决定回收次序 | 1296 | 37 | 80 |
 | [cuda-core/src/stream.rs](96-stream.rs.md)<br>cuda-core · 读懂 fork 和 join 的方向 | 70 | 5 | 5 |
 | [cuda-core/tests/derive_device_copy/fail_enum.rs](101-fail_enum.rs.md)<br>枚举判别值的最小反例 | 19 | 2 | 1 |

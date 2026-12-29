@@ -200,7 +200,7 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **相关记录**　[本轮实测与限制](../walk/checks.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
 
-**类型关系**　[`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118) · [`Accesses`](types.md#t116) · [`DeviceAllocation`](types.md#t114) · [`Access`](types.md#t115) · [`ReplayResource`](types.md#t26)
+**类型关系**　[`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118) · [`Accesses`](types.md#t116) · [`DeviceAllocation`](types.md#t114) · [`Access`](types.md#t115) · [`ReplayResource`](types.md#t26) · [`DisjointSlice`](types.md#t365)
 
 对读 [B32 保留描述并合并权限](B.md#b32)。按分配合并访问让图重放也能复用跨流保护。
 

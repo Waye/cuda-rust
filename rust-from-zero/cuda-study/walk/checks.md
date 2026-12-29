@@ -553,3 +553,161 @@ if ($LASTEXITCODE) { throw 'benchmark failed' }
 ```
 
 </details>
+
+## 相同的 256 个线程，哪些块能发出去
+
+对照 [BlockRequirement 与 PreparedLaunch](packages/cuda-core/88-launch.rs.md)、[内核属性入口](packages/cuda-macros/README.md) 和 [NVIDIA PTX ISA 第 11.4.2、11.4.3 节](https://docs.nvidia.com/cuda/archive/13.0.0/parallel-thread-execution/index.html#performance-tuning-directives-maxntid)。`.maxntid` 限制维度乘积。`.reqntid` 要求每个指定维度分别相等。上限、固定形状、整个问题是否都有人做，三件事各有证据。
+
+**隔离驱动行为。** 在 Windows 的 RTX 5070 Laptop GPU 上用驱动 JIT 两份只含 `ret` 的 PTX 8.7 空内核。每次只提交一块，只改形状或指令，没有内存读写。每种指令最后再发一遍合法块。整组**在两个进程各运行一次**，12 个返回码和名称逐一相同。0 是 CUDA_SUCCESS，1 是 CUDA_ERROR_INVALID_VALUE。每次调用后的上下文同步都成功。
+
+| 实际块 | 线程数 | .maxntid 256,1,1 | .reqntid 256,1,1 |
+| --- | ---: | --- | --- |
+| 256 × 1 × 1 | 256 | 0，通过 | 0，通过 |
+| 16 × 16 × 1 | 256 | 0，通过 | 1，拒绝 |
+| 8 × 8 × 4 | 256 | 0，通过 | 1，拒绝 |
+| 128 × 1 × 1 | 128 | 0，通过 | 1，拒绝 |
+| 17 × 16 × 1 | 272 | 1，拒绝 | 1，拒绝 |
+| 256 × 1 × 1 再试 | 256 | 0，通过 | 0，通过 |
+
+只看线程总数无法推断每个 X 坐标被多少线程使用。一块 16 × 16 里只看 X 会出现 16 个候选者指向同一个编号。该空内核刻意不访问内存，避免把一个反例变成真的写冲突。实际一维安全索引还会利用契约或者检查维度。
+
+<details>
+<summary>复现空内核的驱动返回值</summary>
+
+在有 Windows NVIDIA 驱动并支持目标的机器上用 64 位 Python 独立执行。这里只使用 ctypes 和标准库。返回码取自这台机器，每次都检查模块与上下文操作的状态。
+
+```python
+import ctypes as c, json
+cuda=c.WinDLL('nvcuda.dll')
+P=c.c_void_p
+U=c.c_uint
+def checked(label, *args):
+    rc=getattr(cuda,label)(*args)
+    if rc: raise RuntimeError(label, rc)
+def errname(rc):
+    p=c.c_char_p()
+    checked('cuGetErrorName',rc,c.byref(p))
+    return p.value.decode()
+checked('cuInit',0)
+device=c.c_int()
+checked('cuDeviceGet',c.byref(device),0)
+ctx=P()
+checked('cuDevicePrimaryCtxRetain',c.byref(ctx),device)
+try:
+    checked('cuCtxSetCurrent',ctx)
+    rows=[]
+    for directive in ['.maxntid 256, 1, 1','.reqntid 256, 1, 1']:
+        # probe contains no memory operations or arguments
+        ptx=('.version 8.7\n.target sm_120\n.address_size 64\n'
+             '.visible .entry probe()\n'+directive+'\n{\n  ret;\n}\n')
+        mod=P()
+        checked('cuModuleLoadData',c.byref(mod),c.c_char_p(ptx.encode('ascii')))
+        try:
+            f=P()
+            checked('cuModuleGetFunction',c.byref(f),mod,c.c_char_p(b'probe'))
+            for x,y,z in [(256,1,1),(16,16,1),(8,8,4),(128,1,1),(17,16,1),(256,1,1)]:
+                rc=cuda.cuLaunchKernel(f,1,1,1,x,y,z,0,P(),P(),P())
+                checked('cuCtxSynchronize')
+                rows.append((directive,(x,y,z),x*y*z,rc,errname(rc)))
+        finally:
+            checked('cuModuleUnload',mod)
+    print(json.dumps(rows))
+finally:
+    checked('cuCtxSetCurrent',P())
+    checked('cuDevicePrimaryCtxRelease_v2',device)
+```
+
+</details>
+
+## 为什么计算通过，PTX 检查却失败
+
+[完整程序的逐段笔记](others/1754-main.rs.md) · [示例自述](others/1753-README.md.md) · [符号命名](packages/mir-lower/1326-context.rs.md) · [共享池转换](packages/mir-lower/1413-extern_shared.rs.md)
+
+在 `cuda-oxide` 中运行以下命令。默认生成的 PTX 头为 `.version 8.7`、`.target sm_120a`。第一条实际计算，第二条只读生成的 PTX。两条均使用原文件。
+
+```powershell
+.\target\debug\cargo-oxide.exe run cuda_module_contract
+$ex = 'crates/rustc-codegen-cuda/examples/cuda_module_contract'
+& "$ex/target/release/cuda_module_contract.exe" --verify-ptx
+Select-String -Path "$ex/cuda_module_contract.ptx" -Pattern '^\.extern \.shared|^\.(reqntid|maxntid)'
+```
+
+| 检查点 | 在本机观察到的结果 |
+| --- | --- |
+| 原例正常运行 | 混合 ABI、泛型实例、两个描述符的地址关系及分步采样结果通过。输入只有 64 项而要求 512 项，得到大小关系错误。`usize::MAX × 2` 得到独立的溢出错误。之后合法启动仍能执行。 |
+| 原版 `--verify-ptx` | **失败**。在第一条 128 字节对齐检查提前返回，未到其余检查。 |
+| 看 .ll、优化后 .ll 与 .ptx | 三者的 128 对齐都保留。动态共享内存名字中有 16 个十六进制数字的模块标识。PTX 还包含 256、64、32 三份对齐声明与 11 个 reqntid。 |
+| 仓库外单独编译原检查函数 | 对同一 PTX 的原样副本返回 1，仍报第一项错误。 |
+| 仅在副本期望的全名里加上实测模块标识 | 其余条件与输入 PTX 保持不变，检查通过。 |
+| 把另一份测试输入的目标声明从 align 128 改成 align 16 | 带标识的副本检查器仍拒绝错误对齐。这份变体只作离线文本测试，从未交给 GPU。 |
+
+本机原例期望与实际的区别可以从下面两行直接读出。构建标识可能随代码来源等条件变化，不能把这串数字当作稳定命名规范。
+
+```ptx
+.extern .shared .align 128 .b8 __dynamic_smem_aligned_dynamic_shared[];
+.extern .shared .align 128 .b8 __dynamic_smem_f4b794464a63bb50_aligned_dynamic_shared[];
+```
+
+为什么保留中间的标识？同一份依赖中的函数可能进入多个编译单元。把不同的 PTX 拼在一起时，重名的共享池声明可能按先后顺序保留错误的对齐。[降低阶段](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/context.rs#L52-L75)支持有标识和无标识两种形式，[对应测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/tests/shared.rs#L747-L795)也分别固定了格式。长期的检查可以解析声明、校验类别与对齐，再按约定识别模块和所属函数。单纯删除整个名字判断，会放过其他函数的同对齐声明。
+
+下表是从本机 PTX 的入口头逐个读取的槽位。零大小值在这一份产物中不占槽。`.align 64 .b8 [128]` 表示按值传入一份按 64 字节对齐、长 128 字节的描述符。
+
+| 入口 | Rust 形参 | PTX 槽 | 拆分方式 |
+| --- | ---: | ---: | --- |
+| mixed_abi | 6 | 8 | 三个 f32、一个输入切片的两槽、一个裸地址、一个受限输出的两槽 |
+| mixed_grid_constants | 8 | 10 | 两个单元类型省去，输入占 0–1，两个常量占 2–3，三个输出依次占 4–9 |
+| strided_scale | 4 | 6 | n、stride、输入的地址和长度、输出的地址和长度 |
+
+<details>
+<summary>复现名字与对齐的两次单变量对照</summary>
+
+先成功运行原例。再在与 `cuda-rust` 平级的一个空实验目录中使用 PowerShell。脚本将源文件末尾已有的检查函数单独编译，解析器沿用原示例编出的库，仅在实验目录下写入 `verify-cuda-abi`。错误输出按上述结果预期出现。最后还原测试副本为原始 PTX。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path '../cuda-rust/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract').Path
+$dir = Join-Path $PWD 'verify-cuda-abi'
+New-Item -ItemType Directory -Path $dir -Force | Out-Null
+$deps = Join-Path $root 'target/release/deps'
+$parser = (Get-ChildItem -LiteralPath $deps -Filter 'libptx_parse*.rlib' | Sort-Object -Property LastWriteTime -Descending | Select-Object -First 1).FullName
+$raw = Get-Content -Encoding utf8 -Raw -LiteralPath "$root/src/main.rs"
+$start = $raw.IndexOf('fn verify_launch_contract_ptx()')
+if ($start -lt 0) { throw 'missing verifier' }
+$unit = "fn main() -> Result<(), Box<dyn std::error::Error>> { verify_launch_contract_ptx() }`n" + $raw.Substring($start)
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+$ptx = Get-Content -Raw -Encoding utf8 -LiteralPath "$root/cuda_module_contract.ptx"
+$decl = [regex]'(?m)^\.extern \.shared \.align 128 \.b8 __dynamic_smem_([0-9a-f]{16}_)aligned_dynamic_shared\[\];'
+$m = $decl.Matches($ptx)
+if ($m.Count -ne 1) { throw 'unexpected name or alignment' }
+$id = $m[0].Groups[1].Value
+$expected = '__dynamic_smem_aligned_dynamic_shared[];'
+if (-not $unit.Contains($expected)) { throw 'source change' }
+$old = $env:CARGO_MANIFEST_DIR
+try {
+    $env:CARGO_MANIFEST_DIR = $dir
+    Copy-Item -LiteralPath "$root/cuda_module_contract.ptx" -Destination "$dir/cuda_module_contract.ptx"
+    foreach ($cond in 'verbatim','withid') {
+        $code = $unit
+        if ($cond -eq 'withid') {
+            $code = $code.Replace($expected,"__dynamic_smem_$($id)aligned_dynamic_shared[];")
+        }
+        [System.IO.File]::WriteAllText("$dir/verify.rs", $code, $utf8)
+        rustc +1.99.1 --edition 2024 -O "$dir/verify.rs" --extern "ptx_parse=$parser" -L "dependency=$deps" -o "$dir/verifier.exe"
+        if ($LASTEXITCODE) { throw 'rustc failed' }
+        & "$dir/verifier.exe"
+        $status = $LASTEXITCODE
+        Write-Output "$cond -> $status"
+        if (($cond -eq 'withid') -ne ($status -eq 0)) { throw 'unexpected result' }
+    }
+    $bad = $ptx.Replace($m[0].Value,$m[0].Value.Replace('.align 128 ','.align 16 '))
+    [System.IO.File]::WriteAllText("$dir/cuda_module_contract.ptx",$bad,$utf8)
+    & "$dir/verifier.exe"
+    if ($LASTEXITCODE -eq 0) { throw 'negative control accepted' }
+    Write-Output 'altered 16-byte alignment -> rejected as expected'
+} finally {
+    $env:CARGO_MANIFEST_DIR = $old
+    Copy-Item -LiteralPath "$root/cuda_module_contract.ptx" -Destination "$dir/cuda_module_contract.ptx"
+}
+```
+
+</details>

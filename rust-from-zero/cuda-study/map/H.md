@@ -26,6 +26,10 @@ Lean 报告以参数或静态对象列出实际证明的义务。入口属性、
 
 **查源码**　[`proved_obligation_descriptions` codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [`parse_kernel_verification_spec` spec.rs L613](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/spec.rs#L613-L814) · [`parse_contract_requires` spec.rs L534](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/spec.rs#L534-L554) · [`DisjointSlice<'a, T, IndexSpace>::get_mut` disjoint.rs L487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500) · [`generate_requires_checks` contract.rs L714](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792)
 
+**相关记录**　[disjoint.rs 逐段笔记](../walk/packages/cuda-device/223-disjoint.rs.md) · [contract.rs 逐段笔记](../walk/packages/cuda-macros/485-contract.rs.md)
+
+**类型关系**　[`PreparedLaunch`](types.md#t164)
+
 对读 [C13 把独占引用推迟到取值时](C.md#c13)。拿到一次合法写入资格，仍未证明所有输出都有人写。
 
 对读 [C33 每次再验证输入关系](C.md#c33)。主机的大小关系是设备证明可以使用的一部分前提。
@@ -184,7 +188,7 @@ sum_pairs 预填 −1，1025 项只发 1024 个线程时最后一项未变。发
 
 **查源码**　[`LaunchConfig::for_num_elems` launch.rs L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L44-L52) · [`generate_requires_checks` contract.rs L714](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792)
 
-**相关记录**　[5070 实机结果](../lab/evidence.md) · [复现实验代码](../lab/experiment.md)
+**相关记录**　[5070 实机结果](../lab/evidence.md) · [复现实验代码](../lab/experiment.md) · [launch.rs 逐段笔记](../walk/packages/cuda-core/88-launch.rs.md) · [contract.rs 逐段笔记](../walk/packages/cuda-macros/485-contract.rs.md)
 
 对读 [C35 用哨兵检查没有发生的写](C.md#c35)。同一实验从算法覆盖和设备观测两个角度阅读。
 

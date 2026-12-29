@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000385">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000401">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -1209,6 +1209,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L283-L291</p>
                 <p>push_kernel_device_slice · launch.rs L301</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308</p>
+                <p>kernels::mixed_grid_constants · main.rs L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L145-L168</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 对照声明和写回参数。ABI 适配必须在两端分别清点槽位和方向。</p>
               </body>
             </html>
@@ -1227,6 +1231,8 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L387-L407</p>
                 <p>translate_type · types.rs L460</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466</p>
+                <p>DisjointSlice&lt;'a, T, Runtime2DIndex&gt;::get_mut · disjoint.rs L553</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L553-L583</p>
                 <p>对读 分清胖指针与地址空间。动态行宽从宏生成的槽进入实例化后的视图布局。</p>
               </body>
             </html>
@@ -1323,6 +1329,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L899-L1043</p>
                 <p>generate_cuda_module_prepared_launch_method · launchers.rs L630</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715</p>
+                <p>generate_cuda_module_launch_contract_impl · launchers.rs L189</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L189-L286</p>
+                <p>verify_entry_geometry · main.rs L696</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L696-L729</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 装载成功仍要校验实参。复用准备结果以后，本次实参仍要重新校验。</p>
               </body>
             </html>
@@ -1339,6 +1351,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792</p>
                 <p>generate_cuda_module_prepared_launch_method · launchers.rs L630</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715</p>
+                <p>kernels::strided_scale · main.rs L183</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L183-L191</p>
+                <p>verify_launch_contract_ptx · main.rs L534</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L534-L671</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>复现实验代码</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/experiment.md</p>
                 <p>对读 区分索引、互斥和覆盖。主机的大小关系是设备证明可以使用的一部分前提。</p>
@@ -1712,6 +1730,18 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/shared_memory_helper/helper-lib/src/lib.rs#L55-L57</p>
                 <p>kernels::bin_pool_addr · main.rs L87</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs#L87-L92</p>
+                <p>convert_extern_shared_dc · extern_shared.rs L52</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/extern_shared.rs#L52-L123</p>
+                <p>get_or_create_extern_shared_global · extern_shared.rs L135</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/extern_shared.rs#L135-L213</p>
+                <p>compute_max_dynamic_smem_alignment · lowering.rs L1282</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1282-L1334</p>
+                <p>module_namespaced_symbol · context.rs L70</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/context.rs#L70-L75</p>
+                <p>verify_launch_contract_ptx · main.rs L534</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L534-L671</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 在变换前后复核需求。转换可能引入指令或消掉表面调用，导出前后都要留意。</p>
                 <p>对读 把观测语义落实到指令。语义化事件在导出前转化为可发出的指令与元数据。</p>
               </body>
@@ -4700,7 +4730,7 @@
         </node>
       </node>
     </node>
-    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000383" POSITION="right">
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000399" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
@@ -5271,6 +5301,344 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L109-L123</p>
                 <p>ExecutionContext  →  构造描述  →  BufferAccess。retain_buffer 先申请，再按录图标记决定是否还需保存描述。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L163-L176</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="C  从内核签名到一次安全写入" ID="ID_cr000000000000000000000398" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#c" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>谁证明线程足够，谁证明它可以写？</p>
+              <p>上面三行读宏与主机，下面两行读设备。跨过边界的是同一份契约表达的事实，作用域不会占用参数槽。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="CudaModuleParam  ·  一个实参的多种表示" ID="ID_cr000000000000000000000383" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t938">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CudaModuleParam  ·  cuda-macros</p>
+                <p>保存设备原类型、同步借用、异步借用与打包分类。每个参数既要能生成主机接口，也得能在后续检查中找到原始名字与元素类型。</p>
+                <p>过程宏凭语法会遇到别名。需要把真实类型再放到封闭 trait 的约束里，才能让 rustc 抓到藏起来的行宽。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L44-L66</p>
+                <p>CudaModuleKernel  →  按序保存  →  CudaModuleParam。params 逐项对应签名，生成实参表和检查表达式都从这里取名字及类型。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L16-L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L122-L174</p>
+                <p>CudaModuleParam  →  核对布局  →  DisjointSlice。宏利用拼写选择是否有宽度槽，封闭 trait 再核对声明的实际设备类型与启动域。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L349-L407</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L273-L306</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CudaModuleKernel  ·  一份内核的展开模型" ID="ID_cr000000000000000000000384" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t937">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CudaModuleKernel  ·  cuda-macros</p>
+                <p>收拢参数、作用域、特化、可见性和启动方式。内核自己的 cfg 留给同级方法，祖先的 cfg 也要带进根模块中生成的产物引用。</p>
+                <p>设备函数可安全调用，无法单独推出生成的主机接口也安全。按值传入的描述符还可能指向别处。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L16-L42</p>
+                <p>CudaModuleKernel  →  按序保存  →  CudaModuleParam。params 逐项对应签名，生成实参表和检查表达式都从这里取名字及类型。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L16-L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L122-L174</p>
+                <p>CudaModuleKernel  →  可选契约  →  CudaModuleLaunchContract。无契约时生成旧的原始启动方法，存在声明才有准备路径。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L31-L42</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L314-L333</p>
+                <p>CudaModuleKernel  →  生成方法  →  PreparedLaunch。受检同步方法的参数是特定标记的 PreparedLaunch。先检查流与关系，再按原始顺序打包。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L691</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CudaModuleLaunchContract  ·  合并几处属性声明" ID="ID_cr000000000000000000000385" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t931">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CudaModuleLaunchContract  ·  cuda-macros</p>
+                <p>把固定形状与最大线程数、动态内存区间、对齐、维数、窄坐标和大小关系放在一起。某些信息要等泛型特化才能求值。</p>
+                <p>只看 launch_contract 会漏掉 launch_bounds 的上限。只看线程上限又不能推出块的每一轴。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L30-L42</p>
+                <p>CudaModuleKernel  →  可选契约  →  CudaModuleLaunchContract。无契约时生成旧的原始启动方法，存在声明才有准备路径。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L31-L42</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L314-L333</p>
+                <p>CudaModuleLaunchContract  →  生成实现  →  KernelLaunchContract。domain 决定关联类型，固定块、架构和坐标等条件被写入实现的 SPEC。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L189-L220</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L259-L286</p>
+                <p>CudaModuleLaunchContract  →  同源生成  →  LaunchContext。模块宏汇总主机侧契约。内核宏独立读取相同属性或展开后的标记，选出设备侧作用域类型，二者没有运行时传参。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L30-L42</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L462-L490</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LaunchConfig  ·  待核对的三轴数值" ID="ID_cr000000000000000000000386" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t149">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LaunchConfig  ·  cuda-core</p>
+                <p>grid 按块计，block 按线程计，shared_mem_bytes 按每块字节计。for_num_elems 将一维元素数向上取整为若干个 256 线程块。</p>
+                <p>即使只有一个输出，也会生成一整块。这个助手不知道算法是每线程、每 warp 还是每 tile 写一个值。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L26-L33</p>
+                <p>PreparedLaunch  →  保留副本  →  LaunchConfig。内部存的是校验后的三维数值。__raw_config 取出副本，无法借此变更已准备的对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L864-L882</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1038-L1057</p>
+                <p>BlockRequirement  →  检查实值  →  LaunchConfig。验证器把声明中的条件作用于配置的 block_dim，原始配置本身没有指定内核。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1090-L1111</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1532-L1564</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="PreparedLaunch  ·  保存已验证的函数与配置" ID="ID_cr000000000000000000000387" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t164">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>PreparedLaunch  ·  cuda-core</p>
+                <p>持有编译后的 Function、校验过的原始配置和内核标记。将设备与函数上限、共享内存和驻留查询放进准备阶段以便复用。</p>
+                <p>调用时先复核流上下文，再检查当次长度。即使准备对象完全没变，也可以让三次调用分别成功、关系失败、算术溢出。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L869-L873</p>
+                <p>CudaModuleKernel  →  生成方法  →  PreparedLaunch。受检同步方法的参数是特定标记的 PreparedLaunch。先检查流与关系，再按原始顺序打包。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L691</p>
+                <p>PreparedLaunch  →  保留副本  →  LaunchConfig。内部存的是校验后的三维数值。__raw_config 取出副本，无法借此变更已准备的对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L864-L882</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1038-L1057</p>
+                <p>PreparedLaunch  →  受约束  →  KernelLaunchContract。C 指定哪份契约有效。准备入口只接受 C::Config，转换后与 C::SPEC 配对检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L864-L873</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L885-L905</p>
+                <p>PreparedLaunch  →  按表校验  →  LaunchContractSpec。先确认声明与形状，再核对设备和函数。准备对象通过类型关联访问 SPEC，无需拷贝一份完整契约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L899-L930</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1075-L1098</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="KernelLaunchContract  ·  内核身份对应一种配置" ID="ID_cr000000000000000000000388" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t159">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>KernelLaunchContract  ·  cuda-core</p>
+                <p>通过 Config 把 1D、2D 或 3D 配置绑到具体内核标记，通过 SPEC 提供这一实例的限制。类型相同才能交给对应的受检方法。</p>
+                <p>这个 trait 有公开接口，真实函数和描述的对应仍由宏与隐藏的 unsafe 准备入口负责。不能靠拼出一个相同名字获得保证。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L335-L341</p>
+                <p>CudaModuleLaunchContract  →  生成实现  →  KernelLaunchContract。domain 决定关联类型，固定块、架构和坐标等条件被写入实现的 SPEC。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L189-L220</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L259-L286</p>
+                <p>PreparedLaunch  →  受约束  →  KernelLaunchContract。C 指定哪份契约有效。准备入口只接受 C::Config，转换后与 C::SPEC 配对检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L864-L873</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L885-L905</p>
+                <p>KernelLaunchContract  →  生成条件  →  CoordinateRequirement。生成的实现选择是否调用 with_u32_coordinates，给对应的主机检查附加逐轴范围条件。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L266-L285</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L286-L295</p>
+                <p>KernelLaunchContract  →  关联常量  →  LaunchContractSpec。SPEC 的类型是 LaunchContractSpec。它没有以一个实例字段的形式塞进所有准备对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L333-L341</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L270-L286</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="BlockRequirement  ·  固定形状或总数上限" ID="ID_cr000000000000000000000389" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t155">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>BlockRequirement  ·  cuda-core</p>
+                <p>Exact 比较三元组，MaxThreads 比较乘积。相同的 256 个线程可以排成一行、十六行或者八乘八的四层。</p>
+                <p>只用 X 轴编号会忽略 Y 和 Z。相同线程总数的程序可以具备完全不同的写入冲突性质。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L171-L186</p>
+                <p>LaunchContractSpec  →  块要求  →  BlockRequirement。block 是枚举值。固定形状逐轴相等和限制乘积走两个不同分支。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L236-L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1090-L1111</p>
+                <p>BlockRequirement  →  检查实值  →  LaunchConfig。验证器把声明中的条件作用于配置的 block_dim，原始配置本身没有指定内核。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1090-L1111</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1532-L1564</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LaunchContractSpec  ·  可重用的启动前提" ID="ID_cr000000000000000000000390" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t158">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LaunchContractSpec  ·  cuda-core</p>
+                <p>主机按内核名、块、动态共享要求、簇、协作、架构与坐标范围核对一次。共享区间按承诺上界核对容量，具体占用用实际请求求值。</p>
+                <p>静态检查通过，设备仍可能放不下这个函数。缓冲区长度也不会保存在这份常量里，实际参数只能在每次调用时检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L236-L244</p>
+                <p>PreparedLaunch  →  按表校验  →  LaunchContractSpec。先确认声明与形状，再核对设备和函数。准备对象通过类型关联访问 SPEC，无需拷贝一份完整契约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L899-L930</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1075-L1098</p>
+                <p>LaunchContractSpec  →  块要求  →  BlockRequirement。block 是枚举值。固定形状逐轴相等和限制乘积走两个不同分支。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L236-L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1090-L1111</p>
+                <p>LaunchContractSpec  →  坐标要求  →  CoordinateRequirement。coordinates 决定是否额外执行 validate_u32_coordinates。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L236-L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1086-L1088</p>
+                <p>KernelLaunchContract  →  关联常量  →  LaunchContractSpec。SPEC 的类型是 LaunchContractSpec。它没有以一个实例字段的形式塞进所有准备对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L333-L341</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L270-L286</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CoordinateRequirement  ·  允许 32 位坐标运算" ID="ID_cr000000000000000000000391" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t157">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CoordinateRequirement  ·  cuda-core</p>
+                <p>U32 模式要求针对每一轴，网格数乘块宽不大于 2³²。位置从零起算，最后一项最多是 u32 的最大值。</p>
+                <p>两个坐标分别可表示，不保证它们的展平地址、还要乘元素字节数的偏移也适合 u32。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L222-L228</p>
+                <p>KernelLaunchContract  →  生成条件  →  CoordinateRequirement。生成的实现选择是否调用 with_u32_coordinates，给对应的主机检查附加逐轴范围条件。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L266-L285</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L286-L295</p>
+                <p>LaunchContractSpec  →  坐标要求  →  CoordinateRequirement。coordinates 决定是否额外执行 validate_u32_coordinates。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L236-L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1086-L1088</p>
+                <p>CoordinateRequirement  →  提供前提  →  ThreadIndex32。主机完成逐轴核对，设备另一条展开路径要求窄坐标作用域。两边共享条件，没有传递这个枚举对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1168-L1188</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L771-L784</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="IndexFormula  ·  按作用域生成索引" ID="ID_cr000000000000000000000392" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t404">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>IndexFormula  ·  cuda-device</p>
+                <p>只有固定一维和常量行宽二维实现了这条一步访问路径。from_scope 先生成本线程的候选索引，在没有位置时返回 None。</p>
+                <p>运行期行宽存在切片里，单凭作用域没有这份值。warp 槽虽是线性下标，也不能仅凭是否线性就推断实现了本 trait。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L112-L119</p>
+                <p>IndexFormula  →  借用  →  LaunchContext。两个 from_scope 实现接收相同形态的作用域引用，按索引空间进入相应的内部函数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L103-L144</p>
+                <p>IndexFormula  →  可选返回  →  ThreadIndex。一步访问先调用 from_scope 取得本线程位置，在有效时返回引用和同一份索引。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L112-L144</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L636-L655</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LaunchContext  ·  内核局部的启动事实" ID="ID_cr000000000000000000000393" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t406">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LaunchContext  ·  cuda-device</p>
+                <p>宏按启动属性生成 Domain 和 Coordinates，生命期绑定到函数内局部值。设备 helper 的新作用域会回到未知维数和普通坐标。</p>
+                <p>给没有主机准备边界的函数凭空构造窄坐标，会绕过保证乘加可表示的前提。可由调用者传入已经检查的索引。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L175-L184</p>
+                <p>IndexFormula  →  借用  →  LaunchContext。两个 from_scope 实现接收相同形态的作用域引用，按索引空间进入相应的内部函数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L103-L144</p>
+                <p>ThreadIndex32  →  要求一维  →  LaunchContext。ThreadIndex32 的私有构造函数只接受携带特定域与位宽的局部上下文引用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L428-L439</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L847-L869</p>
+                <p>ThreadIndex  →  借用期限  →  LaunchContext。new 的签名令凭据无法活过局部作用域。结构中存的是标记，并没有保存指向作用域的运行期地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L294-L321</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L394-L429</p>
+                <p>CudaModuleLaunchContract  →  同源生成  →  LaunchContext。模块宏汇总主机侧契约。内核宏独立读取相同属性或展开后的标记，选出设备侧作用域类型，二者没有运行时传参。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L30-L42</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L462-L490</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ThreadIndex32  ·  把乘加留在 32 位" ID="ID_cr000000000000000000000394" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t409">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ThreadIndex32  ·  cuda-device</p>
+                <p>一维窄坐标 API 要求 Domain1 和 U32Coordinates。最坏情况已经由主机检查，设备可用 32 位乘加计算完整的数学结果。</p>
+                <p>索引不溢出与它小于某个数组长度仍是两件事。申请元素时还要看目标。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L422-L426</p>
+                <p>CoordinateRequirement  →  提供前提  →  ThreadIndex32。主机完成逐轴核对，设备另一条展开路径要求窄坐标作用域。两边共享条件，没有传递这个枚举对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L1168-L1188</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L771-L784</p>
+                <p>ThreadIndex32  →  要求一维  →  LaunchContext。ThreadIndex32 的私有构造函数只接受携带特定域与位宽的局部上下文引用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L428-L439</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L847-L869</p>
+                <p>DisjointSlice  →  申请元素  →  ThreadIndex32。一维视图另有 element_thread32，核对目标范围之后返回和父借用绑定的 InBoundsMut32。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/view.rs#L1131-L1149</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Runtime2DIndex  ·  保存行列，延后展平" ID="ID_cr000000000000000000000395" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t405">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Runtime2DIndex  ·  cuda-device</p>
+                <p>行列各占 32 位。生成时先检查来源切片的行宽，实际取值时再按目标切片的行宽计算。这个空间没有暴露普通扁平 get。</p>
+                <p>生成时若直接展平，行宽 5 的第 1 行第 0 列和行宽 100 的第 0 行第 5 列都会得到 5。两份凭据交给同一目标就会相撞。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L165</p>
+                <p>ThreadIndex  →  特化解包  →  Runtime2DIndex。当 IndexSpace 是 Runtime2DIndex 时，提供 row 和 col 来解释压在同一字里的坐标。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L371-L402</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L737-L769</p>
+                <p>DisjointSlice  →  按目标宽  →  Runtime2DIndex。只有列在行内时才按目标自己的宽度计算偏移，最后还要查元素总数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L517-L571</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L709-L724</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ThreadIndex  ·  带来源的线程位置" ID="ID_cr000000000000000000000396" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t408">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ThreadIndex  ·  cuda-device</p>
+                <p>只有 raw 携带运行值。另用索引空间、作用域和线程限制约束它的使用。普通路径用 usize 最大值标记无效。一部分空间存坐标，一部分空间存线性下标。</p>
+                <p>get 可以拿到裸整数，包含无效哨兵。对另一个输入做下标访问时仍需证明长度。warp 只允许每组 lane 0 取得写位置。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L294-L299</p>
+                <p>ThreadIndex  →  借用期限  →  LaunchContext。new 的签名令凭据无法活过局部作用域。结构中存的是标记，并没有保存指向作用域的运行期地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L294-L321</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L394-L429</p>
+                <p>ThreadIndex  →  特化解包  →  Runtime2DIndex。当 IndexSpace 是 Runtime2DIndex 时，提供 row 和 col 来解释压在同一字里的坐标。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L371-L402</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L737-L769</p>
+                <p>DisjointSlice  →  消费索引  →  ThreadIndex。必须先有与空间匹配的凭据，再由当前视图检查，成功才得到临时独占引用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L553-L583</p>
+                <p>IndexFormula  →  可选返回  →  ThreadIndex。一步访问先调用 from_scope 取得本线程位置，在有效时返回引用和同一份索引。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L112-L144</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L636-L655</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DisjointSlice  ·  真正构造独占引用的地方" ID="ID_cr000000000000000000000397" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t365">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DisjointSlice  ·  cuda-device</p>
+                <p>保留底层指针、元素数、可选布局信息与可变借用。只有元素非零大小、凭据有效且位置落在范围内才形成引用。动态二维还要先检查列界。</p>
+                <p>索引唯一只保障这一份视图内的分工。重叠视图、释放过早和跨流写冲突还需分别由构造端和运行时处理。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L179-L188</p>
+                <p>DisjointSlice  →  消费索引  →  ThreadIndex。必须先有与空间匹配的凭据，再由当前视图检查，成功才得到临时独占引用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L553-L583</p>
+                <p>DisjointSlice  →  申请元素  →  ThreadIndex32。一维视图另有 element_thread32，核对目标范围之后返回和父借用绑定的 InBoundsMut32。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/view.rs#L1131-L1149</p>
+                <p>CudaModuleParam  →  核对布局  →  DisjointSlice。宏利用拼写选择是否有宽度槽，封闭 trait 再核对声明的实际设备类型与启动域。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L349-L407</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L273-L306</p>
+                <p>DisjointSlice  →  按目标宽  →  Runtime2DIndex。只有列在行内时才按目标自己的宽度计算偏移，最后还要查元素总数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L517-L571</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L709-L724</p>
               </body>
             </html>
           </richcontent>

@@ -26,6 +26,10 @@
 
 **查源码**　[`index_1d` thread.rs L841](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L841-L845) · [`inject_thread_index_scope` scope.rs L444](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L444-L448) · [`inject_device_thread_index_scope` scope.rs L450](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L450-L460)
 
+**相关记录**　[thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md)
+
+**类型关系**　[`IndexFormula`](types.md#t404) · [`LaunchContext`](types.md#t406) · [`ThreadIndex`](types.md#t408)
+
 对读 [G13 沿定义识别 thread_idx_x](G.md#g13)。高层线程编号最终依赖对硬件寄存器的读取。
 
 <a id="c12"></a>
@@ -37,6 +41,10 @@ blockIdx.x × blockDim.x + threadIdx.x 计算前检查能否表示。未知形�
 **要留意的边界**　多个 Y 行可能有相同的 X。算术回绕也会把两个线程映到一个位置，两者都会破坏独占写入。
 
 **查源码**　[`__internal::checked_axis` thread.rs L601](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L601-L610) · [`__internal::one_dimensional_launch` thread.rs L613](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L613-L627) · [`__internal::index_1d` thread.rs L648](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L648-L658) · [`ThreadIndex<'kernel, IndexSpace>::new` thread.rs L303](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L303-L321)
+
+**相关记录**　[thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md)
+
+**类型关系**　[`BlockRequirement`](types.md#t155) · [`CoordinateRequirement`](types.md#t157) · [`LaunchContext`](types.md#t406) · [`ThreadIndex32`](types.md#t409) · [`ThreadIndex`](types.md#t408)
 
 对读 [G13 沿定义识别 thread_idx_x](G.md#g13)。块内寄存器还需要块号与块宽才能推出全局位置。
 
@@ -50,6 +58,10 @@ get_mut 同时看元素大小、索引有效性和切片长度，满足条件才
 
 **查源码**　[`DisjointSlice<'a, T, IndexSpace>::get_mut` disjoint.rs L487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500) · [`kernels::vecadd` main.rs L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47)
 
+**相关记录**　[disjoint.rs 逐段笔记](../walk/packages/cuda-device/223-disjoint.rs.md)
+
+**类型关系**　[`IndexFormula`](types.md#t404) · [`ThreadIndex32`](types.md#t409) · [`ThreadIndex`](types.md#t408) · [`DisjointSlice`](types.md#t365)
+
 对读 [H11 区分索引、互斥和覆盖](H.md#h11)。拿到一次合法写入资格，仍未证明所有输出都有人写。
 
 <a id="c14"></a>
@@ -62,6 +74,10 @@ get_mut 同时看元素大小、索引有效性和切片长度，满足条件才
 
 **查源码**　[`__internal::index_2d_runtime` thread.rs L737](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L737-L769) · [`DisjointSlice<'a, T, Runtime2DIndex>::get_mut` disjoint.rs L553](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L553-L583) · [`tests::witnesses_from_two_row_widths_cannot_alias_one_element` disjoint.rs L710](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L710-L724)
 
+**相关记录**　[thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md) · [disjoint.rs 逐段笔记](../walk/packages/cuda-device/223-disjoint.rs.md)
+
+**类型关系**　[`CoordinateRequirement`](types.md#t157) · [`IndexFormula`](types.md#t404) · [`Runtime2DIndex`](types.md#t405) · [`ThreadIndex`](types.md#t408) · [`DisjointSlice`](types.md#t365)
+
 对读 [E21 从步长算可达跨度](E.md#e21)。最终线性偏移合法，无法替代对原始各维坐标的检查。
 
 <a id="c15"></a>
@@ -73,6 +89,10 @@ warp_index 只给每个 warp 的首个 lane 写入资格。编号还要容纳每
 **要留意的边界**　每块 48 线程时，首线程 32 和下一块的 48 若都按全局编号除以 32，会同时得到 1。
 
 **查源码**　[`__internal::warp_index` thread.rs L671](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L671-L689)
+
+**相关记录**　[thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md)
+
+**类型关系**　[`ThreadIndex`](types.md#t408)
 
 对读 [F22 逐单元核验完整覆盖](F.md#f22)。线程分组既可能重叠也可能漏项，需要按单元验证。
 
@@ -94,7 +114,9 @@ cuda_module 看到整个内联模块。解析器生成包含设备类型、主�
 
 **查源码**　[`cuda_module` lib.rs L296](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L296-L298) · [`expand_cuda_module_inner` mod.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/mod.rs#L81-L459) · [`cuda_module_kernel` mod.rs L631](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/mod.rs#L631-L715) · [`cuda_module_param_from_typed` model.rs L137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L137-L174) · [`cuda_module_host_type` model.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L176-L254) · [`scale_bare` lib.rs L21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/device-only/src/lib.rs#L21-L27) · [`kernels::scale_in_module` lib.rs L36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/device-only/src/lib.rs#L36-L42)
 
-**相关记录**　[本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/others/device-only-kernels-686.md)
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/packages/cuda-macros/README.md) · [model.rs 逐段笔记](../walk/packages/cuda-macros/488-model.rs.md) · [lib.rs 逐段笔记](../walk/others/device-only-kernels-686.md)
+
+**类型关系**　[`CudaModuleParam`](types.md#t938) · [`CudaModuleKernel`](types.md#t937) · [`CudaModuleLaunchContract`](types.md#t931) · [`KernelLaunchContract`](types.md#t159)
 
 对读 [D12 从符号建立可达根](D.md#d12)。过程宏生成的入口身份供后端收集器识别。
 
@@ -106,7 +128,11 @@ cuda_module 看到整个内联模块。解析器生成包含设备类型、主�
 
 **要留意的边界**　1024 个 f32 占 4096 字节。把 4096 放进长度槽会让设备端边界检查错误地放行。
 
-**查源码**　[`kernel_slice_device_ptr` launch.rs L230](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L230-L246) · [`read_only_device_buffer_arg` launch.rs L259](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L259-L267) · [`writable_device_buffer_arg` launch.rs L283](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L283-L291) · [`push_kernel_device_slice` launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308)
+**查源码**　[`kernel_slice_device_ptr` launch.rs L230](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L230-L246) · [`read_only_device_buffer_arg` launch.rs L259](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L259-L267) · [`writable_device_buffer_arg` launch.rs L283](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L283-L291) · [`push_kernel_device_slice` launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308) · [`kernels::mixed_grid_constants` main.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L145-L168)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [main.rs 逐段笔记](../walk/others/1754-main.rs.md)
+
+**类型关系**　[`CudaModuleParam`](types.md#t938)
 
 对读 [G32 对照声明和写回参数](G.md#g32)。ABI 适配必须在两端分别清点槽位和方向。
 
@@ -118,7 +144,11 @@ cuda_module 看到整个内联模块。解析器生成包含设备类型、主�
 
 **要留意的边界**　类型别名可能藏住第三槽。错一次会使后面所有参数错位，甚至读到参数表之外。
 
-**查源码**　[`push_kernel_row_width_device_slice` launch.rs L434](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L434-L443) · [`add_cuda_module_disjoint_abi_bounds` model.rs L387](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L387-L407) · [`translate_type` types.rs L460](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466)
+**查源码**　[`push_kernel_row_width_device_slice` launch.rs L434](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L434-L443) · [`add_cuda_module_disjoint_abi_bounds` model.rs L387](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L387-L407) · [`translate_type` types.rs L460](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466) · [`DisjointSlice<'a, T, Runtime2DIndex>::get_mut` disjoint.rs L553](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L553-L583)
+
+**相关记录**　[model.rs 逐段笔记](../walk/packages/cuda-macros/488-model.rs.md) · [disjoint.rs 逐段笔记](../walk/packages/cuda-device/223-disjoint.rs.md)
+
+**类型关系**　[`CudaModuleParam`](types.md#t938) · [`Runtime2DIndex`](types.md#t405) · [`DisjointSlice`](types.md#t365)
 
 对读 [D31 分清胖指针与地址空间](D.md#d31)。动态行宽从宏生成的槽进入实例化后的视图布局。
 
@@ -131,6 +161,8 @@ cuda_module 看到整个内联模块。解析器生成包含设备类型、主�
 **要留意的边界**　收集途中若扩容或移动，提前记录的指针就会悬空。参数表只需撑到驱动读取，设备分配要撑到计算完成。
 
 **查源码**　[`cuda_module_arg_marshalling` launchers.rs L1303](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356) · [`push_kernel_device_slice` launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308) · [`KernelArgStorage::push` launch.rs L203](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L203-L259) · [`KernelArgStorage::with_param_ptrs` launch.rs L265](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L265-L320) · [`AsyncKernelLaunchBuilder<'a>::retain_buffer` launch.rs L430](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L430-L432)
+
+**类型关系**　[`CudaModuleParam`](types.md#t938)
 
 对读 [B13 首轮只消费一次操作](B.md#b13)。入队过程中先稳定主机参数，再把设备资源留到真正完成。
 
@@ -168,7 +200,9 @@ for_num_elems 取每块 256 线程，块数向上取整。1025 项需要 5 块�
 
 **查源码**　[`LaunchConfig::for_num_elems` launch.rs L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L44-L52) · [`main` main.rs L54](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L54-L116) · [`kernels::recurse_sum` main.rs L21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/src/main.rs#L21-L27) · [`main` main.rs L30](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/src/main.rs#L30-L51)
 
-**相关记录**　[本轮实测与限制](../walk/checks.md) · [main.rs 逐段笔记](../walk/others/1747-main.rs.md)
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [launch.rs 逐段笔记](../walk/packages/cuda-core/88-launch.rs.md) · [main.rs 逐段笔记](../walk/others/1747-main.rs.md)
+
+**类型关系**　[`LaunchConfig`](types.md#t149)
 
 对读 [E23 给分区规定覆盖权限](E.md#e23)。存在尾块时，覆盖要求决定网格应向上取整还是只处理前缀。
 
@@ -182,7 +216,11 @@ for_num_elems 取每块 256 线程，块数向上取整。1025 项需要 5 块�
 
 **要留意的边界**　准备阶段能复用几何检查，无法预先知道下一次调用用的是哪条流、哪组切片。
 
-**查源码**　[`generate_cuda_module_launch_method` launchers.rs L573](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L573-L579) · [`PreparedLaunch<C>::__prepare` launch.rs L899](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L899-L1043) · [`generate_cuda_module_prepared_launch_method` launchers.rs L630](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715)
+**查源码**　[`generate_cuda_module_launch_method` launchers.rs L573](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L573-L579) · [`PreparedLaunch<C>::__prepare` launch.rs L899](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L899-L1043) · [`generate_cuda_module_prepared_launch_method` launchers.rs L630](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715) · [`generate_cuda_module_launch_contract_impl` launchers.rs L189](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L189-L286) · [`verify_entry_geometry` main.rs L696](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L696-L729)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [launch.rs 逐段笔记](../walk/packages/cuda-core/88-launch.rs.md) · [main.rs 逐段笔记](../walk/others/1754-main.rs.md)
+
+**类型关系**　[`CudaModuleKernel`](types.md#t937) · [`CudaModuleLaunchContract`](types.md#t931) · [`LaunchConfig`](types.md#t149) · [`PreparedLaunch`](types.md#t164) · [`KernelLaunchContract`](types.md#t159) · [`BlockRequirement`](types.md#t155) · [`LaunchContractSpec`](types.md#t158) · [`CoordinateRequirement`](types.md#t157) · [`LaunchContext`](types.md#t406) · [`ThreadIndex32`](types.md#t409)
 
 对读 [E35 装载成功仍要校验实参](E.md#e35)。复用准备结果以后，本次实参仍要重新校验。
 
@@ -194,9 +232,11 @@ for_num_elems 取每块 256 线程，块数向上取整。1025 项需要 5 块�
 
 **要留意的边界**　长度足够不推出线程数足够。写全覆盖有专门检查，普通长度条件不会隐式生成它。
 
-**查源码**　[`generate_requires_checks` contract.rs L714](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792) · [`generate_cuda_module_prepared_launch_method` launchers.rs L630](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715)
+**查源码**　[`generate_requires_checks` contract.rs L714](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792) · [`generate_cuda_module_prepared_launch_method` launchers.rs L630](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715) · [`kernels::strided_scale` main.rs L183](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L183-L191) · [`verify_launch_contract_ptx` main.rs L534](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L534-L671)
 
-**相关记录**　[复现实验代码](../lab/experiment.md)
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [复现实验代码](../lab/experiment.md) · [contract.rs 逐段笔记](../walk/packages/cuda-macros/485-contract.rs.md) · [main.rs 逐段笔记](../walk/others/1754-main.rs.md)
+
+**类型关系**　[`CudaModuleKernel`](types.md#t937) · [`CudaModuleLaunchContract`](types.md#t931) · [`PreparedLaunch`](types.md#t164) · [`LaunchContractSpec`](types.md#t158)
 
 对读 [H11 区分索引、互斥和覆盖](H.md#h11)。主机的大小关系是设备证明可以使用的一部分前提。
 
@@ -209,6 +249,10 @@ vecadd 在 get_mut 成功后才读 a[i] 和 b[i]。按一维一线程一项计�
 **要留意的边界**　若把输入读取提到判断前面，输出写保护仍在，多发的线程却可能越界读输入。带块屏障的算法还需另查控制流。
 
 **查源码**　[`kernels::vecadd` main.rs L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47) · [`DisjointSlice<'a, T, IndexSpace>::get_mut` disjoint.rs L487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500) · [`sync_threads` thread.rs L1146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L1146-L1149)
+
+**相关记录**　[disjoint.rs 逐段笔记](../walk/packages/cuda-device/223-disjoint.rs.md) · [thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md)
+
+**类型关系**　[`DisjointSlice`](types.md#t365)
 
 对读 [F14 分块只改变坐标层次](F.md#f14)。完整块和短尾分别处理是跨模型的共同问题。
 
@@ -224,6 +268,8 @@ vecadd 在 get_mut 成功后才读 a[i] 和 b[i]。按一维一线程一项计�
 
 **相关记录**　[5070 实机结果](../lab/evidence.md) · [复现实验代码](../lab/experiment.md)
 
+**类型关系**　[`LaunchConfig`](types.md#t149)
+
 对读 [H31 漏一个位置也能零报错](H.md#h31)。同一实验从算法覆盖和设备观测两个角度阅读。
 
 ## 这一支的主要包
@@ -234,6 +280,6 @@ vecadd 在 get_mut 成功后才读 a[i] 和 b[i]。按一维一线程一项计�
 
 **`cuda-host`**　将宏推导的参数类型映射到驱动需要的指针、长度和标量，查找二进制内嵌的设备程序。负责衔接两侧表示，不判断算子数学结果。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs) · [清单研读](../walk/packages/cuda-host/Cargo.md) · [入口研读](../walk/packages/cuda-host/README.md)
 
-**`cuda-macros`**　从一次 kernel 声明同时生成设备标记和主机接口，避免手工维护两份签名。宏只看到语法，还要靠编译期 trait 与运行时检查核实真实类型和值。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs) · [清单研读](../walk/packages/cuda-macros/Cargo.md)
+**`cuda-macros`**　从一次 kernel 声明同时生成设备标记和主机接口，避免手工维护两份签名。宏只看到语法，还要靠编译期 trait 与运行时检查核实真实类型和值。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs) · [清单研读](../walk/packages/cuda-macros/Cargo.md) · [入口研读](../walk/packages/cuda-macros/README.md)
 
 **`reserved-oxide-symbols`**　集中维护编译器、宏与构建工具约定的保留符号。重命名一端会使入口发现或产物关联失败，因此把这项协议与实际编译逻辑分开。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs) · [清单研读](../walk/packages/reserved-oxide-symbols/Cargo.md)

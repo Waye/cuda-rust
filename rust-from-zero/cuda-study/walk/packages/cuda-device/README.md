@@ -21,3 +21,10 @@
 **[L89–97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L89-L97)**　TMEM 也导出未初始化、就绪、已释放等状态和守卫，另有线程函数、TMA 描述符和 Uniform 的隐藏契约。类型可以限制允许的操作次序，不能替代运行时的跨线程同步。
 
 **[L98–103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L98-L103)**　将行列、矩阵、静态及动态切片、线程步进、范围内索引等视图提升到根。选视图时先明确谁拥有写权限、形状何时已知、索引在哪个坐标系中成立。
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/cuda-device/src/disjoint.rs](223-disjoint.rs.md)<br>cuda-device · 每次创建独占引用前需要哪些事实 | 760 | 23 | 17 |
+| [cuda-oxide/crates/cuda-device/src/thread.rs](278-thread.rs.md)<br>cuda-device · 从硬件坐标生成有作用域的写入凭据 | 1641 | 44 | 65 |

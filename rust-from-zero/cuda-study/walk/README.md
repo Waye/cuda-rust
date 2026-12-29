@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 56 / 69 | 7,632 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 39 / 51 | 6,433 / 24,799 |
+| 仓库中全部 `lib.rs` | 57 / 69 | 9,018 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 40 / 51 | 7,819 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 111 / 2,412 | 21,584 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 121 / 2,412 | 29,871 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **179 份文件、23,616 行、1,253 个连续区间**。这些文件含 916 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **191 份文件、32,010 行、1,505 个连续区间**。这些文件含 1,146 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -183,6 +183,9 @@
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_kernel/src/main.rs](others/1736-main.rs.md)<br>泛型跨库的应用 · 把查名、查 PTX 与实机验算分开 | 306 | 13 | 3 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs](others/1741-main.rs.md)<br>合并 PTX 的应用侧 · 双向合并、六个内核、两种证据 | 282 | 15 | 7 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/src/main.rs](others/1747-main.rs.md)<br>跨包递归的应用 · 一个输出不等于一个线程 | 51 | 5 | 2 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/Cargo.toml](others/1752-Cargo.toml.md)<br>cuda_module_contract · 为什么是独立工作区 | 14 | 2 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/README.md](others/1753-README.md.md)<br>cuda_module_contract · 将说明中的承诺与产物对照 | 93 | 6 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs](others/1754-main.rs.md)<br>cuda_module_contract · 同一个模块，数值通过却未通过产物测试 | 729 | 24 | 19 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_in_lib/src/main.rs](others/1760-main.rs.md)<br>具体内核库的应用 · 链接保留、按名加载、计算结果分别验 | 190 | 8 | 2 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_abi/src/main.rs](others/1897-main.rs.md)<br>负例调用者 · v2 不能被当作 v1 | 23 | 3 | 2 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_callable/src/main.rs](others/1900-main.rs.md)<br>指令负例 · 普通 Fn 组合器改变了调用形式 | 28 | 3 | 3 |
@@ -207,6 +210,7 @@
 | [cuda-oxide/crates/cuda-intrinsics/Cargo.toml](packages/cuda-intrinsics/Cargo.md)<br>cuda-intrinsics · 只发布生成声明 | 12 | 2 | 0 |
 | [cuda-oxide/crates/cuda-intrinsics/src/lib.rs](packages/cuda-intrinsics/README.md)<br>cuda-intrinsics · 函数体为何不负责运算 | 15 | 2 | 0 |
 | [cuda-oxide/crates/cuda-macros/Cargo.toml](packages/cuda-macros/Cargo.md)<br>cuda-macros · 特性合并为什么会影响另一个包 | 57 | 5 | 0 |
+| [cuda-oxide/crates/cuda-macros/src/lib.rs](packages/cuda-macros/README.md)<br>cuda-macros · 内核、模块与三类检查的入口 | 1386 | 38 | 18 |
 | [cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml](packages/reserved-oxide-symbols/Cargo.md)<br>reserved-oxide-symbols · 把跨阶段的隐含名字写成规则 | 13 | 2 | 0 |
 
 ## 跨模型互操作

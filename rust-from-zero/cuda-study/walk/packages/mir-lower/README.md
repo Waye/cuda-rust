@@ -67,3 +67,11 @@
 ## 直接查定义
 
 [`Default for LoweringOptions::default` L209](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L209-L215) · [`is_mir_or_nvvm_op` L243](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L243-L247) · [`is_signed_builtin_constant` L258](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L258-L267) · [`DialectConversion for MirToLlvmConversionDriver::can_convert_op` L270](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L270-L279) · [`DialectConversion for MirToLlvmConversionDriver::can_convert_type` L281](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L281-L290) · [`DialectConversion for MirToLlvmConversionDriver::convert_type` L292](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L292-L294) · [`DialectConversion for MirToLlvmConversionDriver::rewrite` L296](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L296-L357) · [`lower_mir_to_llvm` L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L375-L380) · [`lower_mir_to_llvm_with_options` L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [`register` L463](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L463-L465)
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/mir-lower/src/context.rs](1326-context.rs.md)<br>mir-lower · 同一声明和同一名字各由谁保证 | 207 | 11 | 5 |
+| [cuda-oxide/crates/mir-lower/src/convert/ops/memory/extern_shared.rs](1413-extern_shared.rs.md)<br>mir-lower · 为什么动态共享内存是零长外部数组 | 213 | 9 | 2 |
+| [cuda-oxide/crates/mir-lower/src/convert/ops/memory/mod.rs](1414-mod.rs.md)<br>mir-lower · 哪些访存改写需要跨函数信息 | 74 | 4 | 0 |
