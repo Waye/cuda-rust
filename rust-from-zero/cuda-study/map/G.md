@@ -28,6 +28,8 @@
 
 **相关记录**　[底层指令与 ABI 身份](../atlas/intrinsics.md) · [generate.rs 逐段笔记](../walk/packages/cuda-intrinsics-gen/371-generate.rs.md)
 
+**类型关系**　[`CudaOngoingCodegen`](types.md#t3133)
+
 对读 [H31 漏一个位置也能零报错](H.md#h31)。覆盖目录和在硬件上验证输出是两种证据。
 
 <a id="g12"></a>
@@ -104,6 +106,8 @@ PTX、cubin、NVVM IR 和 LTOIR 处于不同阶段。把它们当成同一种可
 
 **查源码**　[`materialize_artifact_for_embedding` lib.rs L1213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264) · [`validate_collection` materialize.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191) · [`merge_ptx_bundles` embedded.rs L160](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L160-L255)
 
+**相关记录**　[lib.rs 逐段笔记](../walk/packages/rustc_codegen_cuda/README.md)
+
 对读 [E34 持久化按实际输入复用](E.md#e34)。外部符号未解析完之前就持久化，需要清楚缓存了哪个阶段。
 
 <a id="g22"></a>
@@ -116,7 +120,7 @@ PTX、cubin、NVVM IR 和 LTOIR 处于不同阶段。把它们当成同一种可
 
 **查源码**　[`build_artifact_blob` lib.rs L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531) · [`build_host_object_with_section` lib.rs L816](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L816-L880) · [`write_device_artifact_object` lib.rs L1032](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1032-L1149) · [`CodegenBackend for CudaCodegenBackend::join_codegen` lib.rs L965](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L965-L997) · [`artifact_anchor_symbol_v2` lib.rs L373](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L373-L394) · [`main` main.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_in_lib/src/main.rs#L79-L190)
 
-**相关记录**　[本轮实测与限制](../walk/checks.md) · [main.rs 逐段笔记](../walk/others/1760-main.rs.md)
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/packages/rustc_codegen_cuda/README.md) · [main.rs 逐段笔记](../walk/others/1760-main.rs.md)
 
 对读 [D11 让宿主与设备共用前端](D.md#d11)。两套代码生成结果最终通过宿主链接器汇合。
 
@@ -180,7 +184,7 @@ tile_export 从签名生成包装和描述，把标量返回改为末尾输出�
 
 **查源码**　[`classify_param_type` tile_export.rs L263](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L263-L320) · [`expand_tile_export` tile_export.rs L406](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L406-L688) · [`collect_tile_exports` collector.rs L1080](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1080-L1169) · [`write_tile_export_descriptions` lib.rs L1016](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1016-L1029) · [`check_implementation_symbols` tilelib.rs L684](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L684-L753)
 
-**相关记录**　[跨编程模型调用](../atlas/interop.md)
+**相关记录**　[跨编程模型调用](../atlas/interop.md) · [lib.rs 逐段笔记](../walk/packages/rustc_codegen_cuda/README.md)
 
 对读 [D13 按具体实例稳定排序](D.md#d13)。身份唯一和有序输出在泛型实例与跨模型导出中都重要。
 

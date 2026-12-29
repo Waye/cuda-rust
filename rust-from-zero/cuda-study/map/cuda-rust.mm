@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000401">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000417">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -1432,6 +1432,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1474-L1487</p>
                 <p>CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963</p>
+                <p>CodegenBackend for CudaCodegenBackend::join_codegen · lib.rs L965</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L965-L997</p>
+                <p>CodegenBackend for CudaCodegenBackend::link · lib.rs L999</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L999-L1009</p>
                 <p>host_target_supported · lib.rs L1497</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1497-L1515</p>
                 <p>对读 用普通对象携带设备包。两套代码生成结果最终通过宿主链接器汇合。</p>
@@ -1526,6 +1530,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750</p>
                 <p>compile_translated_module · pipeline.rs L249</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816</p>
+                <p>device_mono_reachability · collector.rs L201</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L201-L219</p>
+                <p>lock_pipeline_output · pipeline.rs L855</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L855-L926</p>
+                <p>tests::lock_pipeline_output_is_reentrant_and_serializes_threads · pipeline.rs L1915</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L1915-L1972</p>
+                <p>tests::lock_pipeline_output_serializes_child_process · pipeline.rs L1975</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L1975-L2032</p>
                 <p>对读 独立编译出 IR 与启动规则。把可独立测试的中间表示与特定的前端上下文分开。</p>
               </body>
             </html>
@@ -1644,6 +1656,32 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L327-L405</p>
                 <p>translate_type · types.rs L460</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466</p>
+                <p>convert_func · lowering.rs L214</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L214-L364</p>
+                <p>kernel_reference_param_validities · lowering.rs L419</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L419-L453</p>
+                <p>kernel_parameter_layout · lowering.rs L482</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L482-L534</p>
+                <p>kernel_grid_constant_params · lowering.rs L647</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L647-L741</p>
+                <p>build_entry_prologue · lowering.rs L922</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L922-L1015</p>
+                <p>classify_argument_type · lowering.rs L1043</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1043-L1109</p>
+                <p>reconstruct_slice · lowering.rs L1122</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1122-L1159</p>
+                <p>kernels::mixed_abi · main.rs L69</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L69-L83</p>
+                <p>kernels::grid_constant_read · main.rs L91</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L91-L100</p>
+                <p>kernels::generic_grid_constant · main.rs L110</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L110-L119</p>
+                <p>kernels::ordinary_calls_generic · main.rs L131</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L131-L133</p>
+                <p>kernels::mixed_grid_constants · main.rs L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L145-L168</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 动态行宽多占一槽。动态行宽从宏生成的槽进入实例化后的视图布局。</p>
                 <p>对读 把计划写进类型。高层布局角色在部分编译阶段可以有更紧凑的运行时表示。</p>
               </body>
@@ -4730,7 +4768,7 @@
         </node>
       </node>
     </node>
-    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000399" POSITION="right">
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000415" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
@@ -5639,6 +5677,342 @@
                 <p>DisjointSlice  →  按目标宽  →  Runtime2DIndex。只有列在行内时才按目标自己的宽度计算偏移，最后还要查元素总数。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L517-L571</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L709-L724</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="D  编译器怎样交接一份内核" ID="ID_cr000000000000000000000414" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#d" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>两个 CollectedFunction 同名，跨过接口时多带了什么？</p>
+              <p>从最上排分出主机与设备。中间两项同名，分别属于 rustc 后端和导入器。最后一排把磁盘上的产物变成待嵌入的字节。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="CudaCodegenConfig  ·  整次编译的入口设置" ID="ID_cr000000000000000000000399" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3134">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CudaCodegenConfig  ·  rustc_codegen_cuda</p>
+                <p>从环境读取后端选择、输出目录、调试开关和负责产出设备包的 crate 名单。把选择器错误也保留，等到 rustc 能报告诊断时再取出。</p>
+                <p>作用域缓存协议和目标的指针宽度检查要在过滤前完成。否则一个暂时跳过的 crate 可能在下次构建中被错误复用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L383-L403</p>
+                <p>CudaCodegenBackend  →  读取配置  →  CudaCodegenConfig。插件初始化时一同保存编译设置与宿主 LLVM 后端。后续按当前 crate 选择是否出设备包。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L365-L369</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1473-L1487</p>
+                <p>CudaCodegenConfig  →  具体化  →  DeviceCodegenConfig。重用开关和后端选择，加入本 crate 的输出名字和具体目录。owner 筛选已经完成。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L776-L790</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L349-L368</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CudaCodegenBackend  ·  拦截后再交回宿主" ID="ID_cr000000000000000000000400" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3132">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CudaCodegenBackend  ·  rustc_codegen_cuda</p>
+                <p>编译器插件持有原生 LLVM 后端。共用宿主的类型检查和优化 MIR，先处理设备路径，再委托宿主。最终由 join_codegen 追加用于嵌入的对象。</p>
+                <p>宿主目标的布局和部分 MIR 优化已生效。设备编译失败必须传给 rustc，否则宿主链接可能成功而设备代码已过期。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L365-L369</p>
+                <p>CudaCodegenBackend  →  读取配置  →  CudaCodegenConfig。插件初始化时一同保存编译设置与宿主 LLVM 后端。后续按当前 crate 选择是否出设备包。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L365-L369</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1473-L1487</p>
+                <p>CudaCodegenBackend  →  装箱返回  →  CudaOngoingCodegen。codegen_crate 保存 LLVM 的进行中任务与对象列表。join_codegen 取回原类型，先等 LLVM，后追加普通对象模块。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L953-L996</p>
+                <p>CudaCodegenBackend  →  发现根  →  DeviceCollector。先统计 CGU 中的设备符号，再通过 collect_device_functions 新建工作队列。后端本身不长期持有收集器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L639-L659</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L744-L749</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1252</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CudaOngoingCodegen  ·  两条路径在链接前汇合" ID="ID_cr000000000000000000000401" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3133">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CudaOngoingCodegen  ·  rustc_codegen_cuda</p>
+                <p>一个类型擦除的宿主任务，外加一组需要链接的对象路径。等标准后端生成完原有模块，再把额外对象作为普通模块追加进去。</p>
+                <p>拿到对象路径还要解决库归档成员会不会被抽取的问题。锚点要在写对象时就和生成的加载入口配对。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L371-L374</p>
+                <p>CudaCodegenBackend  →  装箱返回  →  CudaOngoingCodegen。codegen_crate 保存 LLVM 的进行中任务与对象列表。join_codegen 取回原类型，先等 LLVM，后追加普通对象模块。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L953-L996</p>
+                <p>DeviceCodegenResult  →  嵌入对象  →  CudaOngoingCodegen。载荷经设备包序列化后写成宿主可链接对象。跨到 join 阶段的是对象文件路径，设备模块尚未在运行时加载。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L883-L903</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L953-L961</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1108-L1124</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceCodegenConfig  ·  本 crate 的设备输出" ID="ID_cr000000000000000000000402" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3127">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceCodegenConfig  ·  rustc_codegen_cuda</p>
+                <p>输出名、目录和几个观察点都已具体化。桥接代码再从 rustc 会话补上调试策略，读取浮点和目标选项，交给导入器。</p>
+                <p>两个 rustc 进程可能共用一个输出名。输出锁要跨过写出到读回的整个区间，单独保护一次 write 无法防止中途覆盖。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L349-L368</p>
+                <p>CudaCodegenConfig  →  具体化  →  DeviceCodegenConfig。重用开关和后端选择，加入本 crate 的输出名字和具体目录。owner 筛选已经完成。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L776-L790</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L349-L368</p>
+                <p>DeviceCodegenConfig  →  补充策略  →  PipelineConfig。从当前编译会话和环境补上设备架构、调试和数值语义。加入本次 crate 的全局命名区分值。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1032-L1046</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1246-L1285</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceCollector  ·  追踪被设备调用的实例" ID="ID_cr000000000000000000000403" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3121">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceCollector  ·  rustc_codegen_cuda</p>
+                <p>用待办队列和已见符号处理重复及递归。另存已用导出名和首次发现位置，让重复实例判断、外部命名和错误归属各有依据。</p>
+                <p>泛型函数的同一个 DefId 能有多个具体实例。用 DefId 去重会漏掉实际需要的代码。没有调用边的显式导出还要另外加根。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1629-L1657</p>
+                <p>CudaCodegenBackend  →  发现根  →  DeviceCollector。先统计 CGU 中的设备符号，再通过 collect_device_functions 新建工作队列。后端本身不长期持有收集器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L639-L659</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L744-L749</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1252</p>
+                <p>DeviceCollector  →  完成收集  →  CollectionResult。collect 消费收集器并移出结果。外围再补跨包合并标志与 Tile 描述。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1730-L1746</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1816-L1838</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1443-L1447</p>
+                <p>DeviceCollector  →  排队处理  →  CollectedFunction。worklist 和 result 都存收集器版本的函数。诊断来源使用与去重相同的符号身份。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1629-L1645</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1730-L1745</p>
+                <p>DeviceCollector  →  另行去重  →  DeviceExternDecl。收集的 extern 以 DefId 去重，再用定义查不可展开栈的 C 调用约定、参数和返回类型。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1644-L1649</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L970-L1007</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CollectionResult  ·  要生成哪些定义与声明" ID="ID_cr000000000000000000000404" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3116">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CollectionResult  ·  rustc_codegen_cuda</p>
+                <p>除了可达函数与外部声明，还保存延迟合并需求和 Tile 导出描述。它们决定能否提前变成最终二进制，哪些数据另写给 tilelib。</p>
+                <p>局部实例已经齐备，仍可能依赖其他包。太早把它们各自封成最终 cubin，就失去了后续合并和解析符号的机会。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L528-L548</p>
+                <p>DeviceCollector  →  完成收集  →  CollectionResult。collect 消费收集器并移出结果。外围再补跨包合并标志与 Tile 描述。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1730-L1746</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1816-L1838</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1443-L1447</p>
+                <p>CollectionResult  →  外部声明  →  DeviceExternDecl。设备外部定义可能还在别处。只要这组声明非空就要传给提前编译的条件检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L486-L495</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L528-L548</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L751-L760</p>
+                <p>CollectionResult  →  可达定义  →  CollectedFunction。functions 持有全部已收集实例。标记为 kernel 的那部分还将成为预期可加载的入口。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L528-L548</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L773-L778</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="PipelineConfig  ·  导入器接收的完整策略" ID="ID_cr000000000000000000000405" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2446">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>PipelineConfig  ·  mir-importer</p>
+                <p>以本次生成的设置为基础，加入架构及来源、FMA 策略、调试静态量和模块区分值。决定应该输出哪种产物，也决定哪些信息还能留给下一步。</p>
+                <p>只靠函数名给全局量命名不够。共享依赖在不同 crate 中各生成一份时，加载器可能要把两份 PTX 拼在一起。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L190-L271</p>
+                <p>DeviceCodegenConfig  →  补充策略  →  PipelineConfig。从当前编译会话和环境补上设备架构、调试和数值语义。加入本次 crate 的全局命名区分值。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1032-L1046</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1246-L1285</p>
+                <p>PipelineConfig  →  决定输出  →  CompilationResult。同一组输出候选路径会随编译策略选中不同产物。返回时路径与类别成对出现。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L677-L719</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L729-L749</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CollectedFunction  ·  收集器中的具体函数" ID="ID_cr000000000000000000000406" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3113">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CollectedFunction  ·  rustc_codegen_cuda</p>
+                <p>第一份同名类型仍握着带编译上下文生命期的 rustc_middle 实例、是否是 kernel 和导出名。后两项分别控制入口类别和外部身份。</p>
+                <p>宿主为了让收集器看见泛型实例而设置的禁止内联，若原样带到设备端，会限制设备优化。桥接层要分辨属性的意图。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L461-L479</p>
+                <p>DeviceCollector  →  排队处理  →  CollectedFunction。worklist 和 result 都存收集器版本的函数。诊断来源使用与去重相同的符号身份。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1629-L1645</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1730-L1745</p>
+                <p>CollectedFunction  →  换实例  →  CollectedFunction。rustc_internal::stable 转换实例。连同导出名和 kernel 标记加入作用域、语句、后继和内联意图。无实际作用的析构 shim 在这里还有一道过滤。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1178-L1231</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L73-L105</p>
+                <p>CollectionResult  →  可达定义  →  CollectedFunction。functions 持有全部已收集实例。标记为 kernel 的那部分还将成为预期可加载的入口。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L528-L548</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L773-L778</p>
+                <p>CollectedFunction  →  按实例算  →  DeviceMonoReachability。转换之前仍能取得每个实例的 rustc MIR，据此计算分支。不同泛型特化的后继可以不同。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L201-L219</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1124-L1127</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceExternDecl  ·  外部设备函数的承诺" ID="ID_cr000000000000000000000407" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3114">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceExternDecl  ·  rustc_codegen_cuda</p>
+                <p>声明只记录 DefId、导出名和效果。桥接时仍有 TyCtxt，可以检查调用约定、递归剥离透明类型，并按参数、返回和所指内存区分表示。</p>
+                <p>同为布尔值，按值时在此路径用带零扩展的 i1，作为内存里的值则用 i8。这里讨论的是外部设备调用，启动入口另有打包规则。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L486-L495</p>
+                <p>CollectionResult  →  外部声明  →  DeviceExternDecl。设备外部定义可能还在别处。只要这组声明非空就要传给提前编译的条件检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L486-L495</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L528-L548</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L751-L760</p>
+                <p>DeviceCollector  →  另行去重  →  DeviceExternDecl。收集的 extern 以 DefId 去重，再用定义查不可展开栈的 C 调用约定、参数和返回类型。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1644-L1649</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L970-L1007</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CompilationResult  ·  明确写出要消费的文件" ID="ID_cr000000000000000000000408" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2445">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CompilationResult  ·  mir-importer</p>
+                <p>导入器交还的关键是一对产物类别和确切路径。另有目标、启动上限、警告及浮点策略。展开下方的混合参数例子，可以对照两种实际入口。</p>
+                <p>.ptx 路径字段可能仍有值而文件并不存在。按候选文件名猜测会误拿旧 PTX。IR 模式先发选项与预期内核，最后发布目标记录。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L168-L187</p>
+                <p>PipelineConfig  →  决定输出  →  CompilationResult。同一组输出候选路径会随编译策略选中不同产物。返回时路径与类别成对出现。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L677-L719</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L729-L749</p>
+                <p>CollectedFunction  →  逐一翻译  →  CompilationResult。输入函数依次被翻译、验证、收拢到模块。输出按入口名保留源 launch bounds，用于稍后的资源报告。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L594-L635</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L653-L666</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L706-L727</p>
+                <p>CompilationResult  →  返回结果  →  DeviceCodegenResult。内层成功后从确切路径读取字节，保留策略和警告，只有 PTX 另行尝试 UTF-8 解码。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1311-L1326</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1343-L1353</p>
+                <p>CompilationResult  →  按路径读  →  DeviceCodegenArtifact。先映射格式再读 artifact_path。回归测试在同一目录保留旧 PTX，确认实际选中声明的 NVVM IR。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1402-L1425</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1479-L1505</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CollectedFunction  ·  导入器中的具体函数" ID="ID_cr000000000000000000000409" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2439">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CollectedFunction  ·  mir-importer</p>
+                <p>第二份同名类型拥有 rustc_public 实例。另有块数、实际后继边、内联意图、作用域和语句调试记录。这样导入器无需重新执行 rustc 的全部判断。</p>
+                <p>桥接两边的块和语句编号必须对应。参数进入 LLVM 前又要换一次编号。下面选一个 Rust 参数，追踪它占据的物理位置。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L73-L105</p>
+                <p>CollectedFunction  →  换实例  →  CollectedFunction。rustc_internal::stable 转换实例。连同导出名和 kernel 标记加入作用域、语句、后继和内联意图。无实际作用的析构 shim 在这里还有一道过滤。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1178-L1231</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L73-L105</p>
+                <p>DeviceMonoReachability  →  复制后继  →  CollectedFunction。导入器取得块数和各块后继列表的副本。原始结构本身没有作为字段嵌进去。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L181-L219</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1124-L1127</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1219-L1228</p>
+                <p>CollectedFunction  →  逐一翻译  →  CompilationResult。输入函数依次被翻译、验证、收拢到模块。输出按入口名保留源 launch bounds，用于稍后的资源报告。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L594-L635</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L653-L666</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L706-L727</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceMonoReachability  ·  带上允许通过的边" ID="ID_cr000000000000000000000410" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3110">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceMonoReachability  ·  rustc_codegen_cuda</p>
+                <p>记录原始块数和每个块在本次特化下的后继。对运行期检查按设备策略另选目标。导入器可以交叉核对，再按具体设备能力收窄。</p>
+                <p>只看通用函数体的所有分支，会把明知不可达的调用当成设备依赖。只带可达块集合又会丢掉哪个前驱能走到哪个后继。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L176-L179</p>
+                <p>DeviceMonoReachability  →  复制后继  →  CollectedFunction。导入器取得块数和各块后继列表的副本。原始结构本身没有作为字段嵌进去。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L181-L219</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1124-L1127</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1219-L1228</p>
+                <p>CollectedFunction  →  按实例算  →  DeviceMonoReachability。转换之前仍能取得每个实例的 rustc MIR，据此计算分支。不同泛型特化的后继可以不同。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L201-L219</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1124-L1127</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceCodegenResult  ·  将代码与诊断交还插件" ID="ID_cr000000000000000000000411" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3124">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceCodegenResult  ·  rustc_codegen_cuda</p>
+                <p>除了可选载荷，还要保存导出的调试级别、FMA 策略、上限和循环注解警告。提前编译时资源用量能够重新关联到源码里的内核。</p>
+                <p>路径只是记录。若文件不存在，读回阶段可以返回空载荷，但必须出包的外层会在宿主编译前拒绝它。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L289-L330</p>
+                <p>CompilationResult  →  返回结果  →  DeviceCodegenResult。内层成功后从确切路径读取字节，保留策略和警告，只有 PTX 另行尝试 UTF-8 解码。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1311-L1326</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1343-L1353</p>
+                <p>DeviceCodegenResult  →  可选载荷  →  DeviceCodegenArtifact。文件不存在时内部结果可以没有 artifact。这个可选性到要求设备包的外层就结束了。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L309-L329</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L883-L914</p>
+                <p>DeviceCodegenResult  →  嵌入对象  →  CudaOngoingCodegen。载荷经设备包序列化后写成宿主可链接对象。跨到 join 阶段的是对象文件路径，设备模块尚未在运行时加载。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L883-L903</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L953-L961</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1108-L1124</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceCodegenArtifact  ·  携带实际待嵌入字节" ID="ID_cr000000000000000000000412" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3126">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceCodegenArtifact  ·  rustc_codegen_cuda</p>
+                <p>选中一个产物之后把它读入内存，保留文件名和格式。外层决定原样封装或经严格检查再替换为提前编译的 cubin。</p>
+                <p>若磁盘上有同名的旧 PTX，读回逻辑只看流水线声明的路径。这个约束有放置旧文件的专门回归测试。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L340-L344</p>
+                <p>DeviceCodegenResult  →  可选载荷  →  DeviceCodegenArtifact。文件不存在时内部结果可以没有 artifact。这个可选性到要求设备包的外层就结束了。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L309-L329</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L883-L914</p>
+                <p>DeviceCodegenArtifact  →  格式标签  →  DeviceCodegenArtifactKind。kind 与字节同在。由它选择包内的 payload 类型，不用识别扩展名。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L332-L344</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1063-L1074</p>
+                <p>CompilationResult  →  按路径读  →  DeviceCodegenArtifact。先映射格式再读 artifact_path。回归测试在同一目录保留旧 PTX，确认实际选中声明的 NVVM IR。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1402-L1425</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1479-L1505</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceCodegenArtifactKind  ·  区分文本、中间码与成品" ID="ID_cr000000000000000000000413" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3125">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceCodegenArtifactKind  ·  rustc_codegen_cuda</p>
+                <p>四个格式标签是下游共用的词汇。这里把导入器的类别映射成插件自己的类别，再交给打包和加载协议。</p>
+                <p>枚举含四项并不表示每条编译路径都能直接生成四种文件。当前 run_pipeline 返回分支列出 PTX、NVVM IR 和 cubin。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L333-L338</p>
+                <p>DeviceCodegenArtifact  →  格式标签  →  DeviceCodegenArtifactKind。kind 与字节同在。由它选择包内的 payload 类型，不用识别扩展名。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L332-L344</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1063-L1074</p>
               </body>
             </html>
           </richcontent>

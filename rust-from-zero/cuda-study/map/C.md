@@ -178,6 +178,8 @@ cuda_module 看到整个内联模块。解析器生成包含设备类型、主�
 
 **查源码**　[`classify_argument_type` lowering.rs L1043](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1043-L1109) · [`build_entry_prologue` lowering.rs L922](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L922-L1015) · [`reconstruct_slice` lowering.rs L1122](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1122-L1159) · [`kernel_reference_param_validities` lowering.rs L419](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L419-L453)
 
+**相关记录**　[lowering.rs 逐段笔记](../walk/packages/mir-lower/1442-lowering.rs.md)
+
 对读 [D32 在类型还在时查读写](D.md#d32)。恢复逻辑结构后仍要保证元素与指针含义一致。
 
 对读 [D25 合流后再拆聚合参数](D.md#d25)。ABI 入口重建与控制流合流拆分处在不同阶段，聚合值在两处承担的角色也不同。

@@ -2,6 +2,8 @@
 
 [逐段目录](../../README.md) · [`cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml) · 63 行 · 6 段 · 0 个 Rust 函数或声明
 
+同包　[lib.rs](README.md)
+
 ## 按源码顺序
 
 **[L1–17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L1-L17)**　这个包的角色是供 rustc 加载的统一主机和设备后端。清单用 `dylib`，并放了一个空的 `[workspace]` 把依赖解析和构建隔离出来。查编译错误时要先辨认正在使用哪份锁文件。

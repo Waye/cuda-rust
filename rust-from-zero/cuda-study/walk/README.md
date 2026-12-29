@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 57 / 69 | 9,018 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 40 / 51 | 7,819 / 24,799 |
+| 仓库中全部 `lib.rs` | 58 / 69 | 10,765 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 41 / 51 | 9,566 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 121 / 2,412 | 29,871 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 124 / 2,412 | 35,210 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **191 份文件、32,010 行、1,505 个连续区间**。这些文件含 1,146 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **194 份文件、37,349 行、1,630 个连续区间**。这些文件含 1,269 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -168,6 +168,7 @@
 | [cuda-oxide/crates/nvvm-transforms/Cargo.toml](packages/nvvm-transforms/Cargo.md)<br>nvvm-transforms · 兼容工作落在哪个表示层 | 13 | 2 | 0 |
 | [cuda-oxide/crates/nvvm-transforms/src/lib.rs](packages/nvvm-transforms/README.md)<br>nvvm-transforms · 同一输入为何有两套合法化规则 | 49 | 4 | 1 |
 | [cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml](packages/rustc_codegen_cuda/Cargo.md)<br>rustc_codegen_cuda · 为什么单独编一个 dylib | 63 | 6 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs](packages/rustc_codegen_cuda/README.md)<br>rustc-codegen-cuda · 一次类型检查，两条生成路径，最后一次链接 | 1747 | 48 | 46 |
 
 ## 补充文件
 

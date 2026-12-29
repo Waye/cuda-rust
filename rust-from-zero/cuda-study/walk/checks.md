@@ -711,3 +711,46 @@ try {
 ```
 
 </details>
+
+## 从五份 Rust 签名追到 PTX 参数
+
+打开[交互导图](../map/README.md)，在 D 的类型关系图点中下方的 `CollectedFunction`，或选择 D31。切换五个入口，再点形参，观察下方物理参数序号。数据来自前文那次 `cuda_module_contract` 构建的 `.ll`、`.opt.ll` 与 `.ptx` 三个文件。PTX 声明 `.version 8.7`、`.target sm_120a` 和 64 位地址。
+
+[设备端声明](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L66-L168)里的两种现象往往会混在一起。一个参数可以占多个位置，一个位置也可以容纳整份结构体。数字从零开始，表中的 `∅` 表示没有物理参数。优化前后统计只在对应函数定义的正文里数赋值指令。
+
+| 入口 | 按声明顺序逐个列出物理位置 | insertvalue | extractvalue | phi |
+| --- | --- | ---: | ---: | ---: |
+| mixed_grid_constants | ∅ · 0,1 · 2 · ∅ · 3 · 4,5 · 6,7 · 8,9 | 17 → 0 | 20 → 0 | 11 → 0 |
+| mixed_abi | 0 · 1 · 2 · 3,4 · 5 · 6,7 | 7 → 0 | 8 → 0 | 7 → 0 |
+| grid_constant_read | 0,1 · 2 | 5 → 0 | 6 → 0 | 3 → 0 |
+| generic_grid_constant（u8） | 0 · 1 · 2 | 0 → 0 | 0 → 0 | 3 → 0 |
+| ordinary_calls_generic | 0 · 1 | 0 → 0 | 0 → 0 | 2 → 0 |
+
+**以 second 为例**　它是第五个 Rust 参数，零基序号为 4。先略过一个空元组，给 input 的地址和长度留两个位置，再放入 first，另一个空元组同样略过。于是 second 对应 3，后面的输出从 4 开始。若只看指针形状，会把需要传入的值大小误判成地址宽度。
+
+| 阶段 | 本机文本定位 | 如何解释 |
+| --- | --- | --- |
+| 源码 | main.rs 第 150 行 | `#[grid_constant] second: &GridConstants` 的设备语法是只读引用 |
+| 刚导出的 LLVM | .ll 第 377 行 | `%v3` 带 `byval({ [32 x i32] }) align 64` 和 `dereferenceable(128)` |
+| 优化后 | .opt.ll 第 191 行 | 同一物理形参还可直接看到 `"nvvm.grid_constant"`，入参个数保持不变 |
+| PTX | .ptx 第 300 行 | `.param .align 64 .b8 mixed_grid_constants_param_3[128]`，整个值 128 字节，对齐 64 |
+| 对照入口 | .ptx 第 405–407 行 | `ordinary_calls_generic` 的 constants 传设备指针。它在内部调用了同一泛型函数，外层没有采用描述符入口 ABI |
+
+[下标表](packages/mir-lower/1442-lowering.rs.md)同时用于引用属性、对齐和描述符。[桥接代码](packages/rustc_codegen_cuda/2577-device_codegen.rs.md)保存使用哪一版函数、哪些控制流边和哪些内联意图。签名拆开以后，入口能重建便于表达语义的聚合值，而优化器有机会再次消除这些临时构造。表里三列只描述本次五个函数的 LLVM 文本。没有测量每条指令耗时，也不能据此断定只由某一个优化 pass 消除。
+
+在 `cuda-oxide` 目录运行 `cargo test --locked --offline -p mir-lower --lib lowering:: -- --test-threads=1`，本机 15 项通过、351 项被过滤。测试覆盖 ZST、普通与透明结构、packed 对齐、传递对齐、引用属性与 grid constant。回看上面产物可运行以下 PowerShell。
+
+```powershell
+$dir = 'crates/rustc-codegen-cuda/examples/cuda_module_contract'
+Select-String -Path "$dir/*.ll" -Pattern '^define ptx_kernel .*@(mixed_|grid_constant|generic_grid_constant|ordinary_calls_generic)'
+Select-String -Path "$dir/*.ptx" -Pattern '^\.visible \.entry (mixed_|grid_constant|generic_grid_constant|ordinary_calls_generic)' -Context 0,11
+foreach ($file in Get-ChildItem "$dir/*.ll") {
+    $body = [IO.File]::ReadAllText($file.FullName)
+    foreach ($func in [regex]::Matches($body, '(?ms)^define ptx_kernel void @((?:mixed_|grid_constant|generic_grid_constant|ordinary_calls_generic)\w*)\(.*?^\}')) {
+        $counts = foreach ($op in 'insertvalue','extractvalue','phi') {
+            [regex]::Matches($func.Value,"= $op\b").Count
+        }
+        "$($file.Name) $($func.Groups[1].Value) $($counts -join ', ')"
+    }
+}
+```

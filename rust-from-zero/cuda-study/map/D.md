@@ -24,7 +24,11 @@ rustc 后端沿设备入口收集实例化后真正可达的函数。主机部�
 
 **要留意的边界**　前端已按宿主决定指针宽度和字节序。此路径拒绝 32 位和大端宿主，以免同一字段被两套布局解释。
 
-**查源码**　[`__rustc_codegen_backend` lib.rs L1474](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1474-L1487) · [`CodegenBackend for CudaCodegenBackend::codegen_crate` lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [`host_target_supported` lib.rs L1497](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1497-L1515)
+**查源码**　[`__rustc_codegen_backend` lib.rs L1474](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1474-L1487) · [`CodegenBackend for CudaCodegenBackend::codegen_crate` lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [`CodegenBackend for CudaCodegenBackend::join_codegen` lib.rs L965](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L965-L997) · [`CodegenBackend for CudaCodegenBackend::link` lib.rs L999](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L999-L1009) · [`host_target_supported` lib.rs L1497](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1497-L1515)
+
+**相关记录**　[lib.rs 逐段笔记](../walk/packages/rustc_codegen_cuda/README.md)
+
+**类型关系**　[`CudaCodegenConfig`](types.md#t3134) · [`CudaCodegenBackend`](types.md#t3132) · [`CudaOngoingCodegen`](types.md#t3133) · [`DeviceCodegenConfig`](types.md#t3127) · [`DeviceCodegenResult`](types.md#t3124)
 
 对读 [G22 用普通对象携带设备包](G.md#g22)。两套代码生成结果最终通过宿主链接器汇合。
 
@@ -37,6 +41,8 @@ rustc 后端沿设备入口收集实例化后真正可达的函数。主机部�
 **要留意的边界**　仅循本 crate 的调用边遍历，可能把供外部调用的实现当死代码丢掉。
 
 **查源码**　[`generate_simple_kernel` codegen.rs L323](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs#L323-L363) · [`kernel_symbol` lib.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L249-L251) · [`device_symbol` lib.rs L262](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L262-L264) · [`device_export_symbol` lib.rs L275](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L275-L277) · [`collect_device_functions` collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448)
+
+**类型关系**　[`CudaCodegenConfig`](types.md#t3134) · [`CudaCodegenBackend`](types.md#t3132) · [`DeviceCollector`](types.md#t3121) · [`CollectionResult`](types.md#t3116) · [`CollectedFunction`](types.md#t3113)
 
 对读 [C21 从同一签名生成两端](C.md#c21)。过程宏生成的入口身份供后端收集器识别。
 
@@ -52,6 +58,8 @@ rustc 后端沿设备入口收集实例化后真正可达的函数。主机部�
 
 **相关记录**　[本轮实测与限制](../walk/checks.md) · [main.rs 逐段笔记](../walk/others/1736-main.rs.md)
 
+**类型关系**　[`DeviceCollector`](types.md#t3121) · [`CollectedFunction`](types.md#t3113)
+
 对读 [G31 让导出声明与实现同源](G.md#g31)。身份唯一和有序输出在泛型实例与跨模型导出中都重要。
 
 <a id="d14"></a>
@@ -66,6 +74,8 @@ rustc 后端沿设备入口收集实例化后真正可达的函数。主机部�
 
 **相关记录**　[本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/others/helper-lib-1961.md) · [main.rs 逐段笔记](../walk/others/1962-main.rs.md) · [lib.rs 逐段笔记](../walk/others/reprolib-1746.md)
 
+**类型关系**　[`DeviceCollector`](types.md#t3121) · [`CollectionResult`](types.md#t3116) · [`DeviceMonoReachability`](types.md#t3110)
+
 对读 [E12 注册后沿依赖恢复程序](E.md#e12)。两种前端都要找对依赖集合，依赖单位各有不同。
 
 <a id="d15"></a>
@@ -76,7 +86,11 @@ generate_device_code 把具体实例、可达边和可选调试信息转到 rust
 
 **要留意的边界**　每次转换都要传递足够信息。缺失可达边或特殊类型信息，后端就得猜测前端已经知道的事实。
 
-**查源码**　[`generate_device_code` device_codegen.rs L923](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L923-L1365) · [`run_pipeline` pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750) · [`compile_translated_module` pipeline.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816)
+**查源码**　[`generate_device_code` device_codegen.rs L923](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L923-L1365) · [`run_pipeline` pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750) · [`compile_translated_module` pipeline.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816) · [`device_mono_reachability` collector.rs L201](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L201-L219) · [`lock_pipeline_output` pipeline.rs L855](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L855-L926) · [`tests::lock_pipeline_output_is_reentrant_and_serializes_threads` pipeline.rs L1915](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L1915-L1972) · [`tests::lock_pipeline_output_serializes_child_process` pipeline.rs L1975](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L1975-L2032)
+
+**相关记录**　[device_codegen.rs 逐段笔记](../walk/packages/rustc_codegen_cuda/2577-device_codegen.rs.md)
+
+**类型关系**　[`CudaCodegenBackend`](types.md#t3132) · [`DeviceCodegenConfig`](types.md#t3127) · [`CollectionResult`](types.md#t3116) · [`PipelineConfig`](types.md#t2446) · [`CollectedFunction`](types.md#t3113) · [`DeviceExternDecl`](types.md#t3114) · [`CompilationResult`](types.md#t2445) · [`CollectedFunction`](types.md#t2439) · [`DeviceMonoReachability`](types.md#t3110) · [`DeviceCodegenResult`](types.md#t3124) · [`DeviceCodegenArtifact`](types.md#t3126) · [`DeviceCodegenArtifactKind`](types.md#t3125)
 
 对读 [E15 独立编译出 IR 与启动规则](E.md#e15)。把可独立测试的中间表示与特定的前端上下文分开。
 
@@ -98,6 +112,8 @@ translate_body 先检查块和可达边，再扫描配置和类型。translate_b
 
 **查源码**　[`translate_body` body.rs L2201](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/body.rs#L2201-L2872) · [`translate_block` block.rs L57](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/block.rs#L57-L131)
 
+**类型关系**　[`PipelineConfig`](types.md#t2446) · [`CollectedFunction`](types.md#t2439) · [`DeviceMonoReachability`](types.md#t3110)
+
 <a id="d22"></a>
 
 ### D22　证明只读再提取字段
@@ -107,6 +123,8 @@ translate_body 先检查块和可达边，再扫描配置和类型。translate_b
 **要留意的边界**　多一次写就可能让初值过期。对应负例要求整个候选槽退出这项优化。
 
 **查源码**　[`prepare_mir_module` prep.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298) · [`canonicalize_read_only_aggregate_arguments` scalarize_borrowed_aggregate_reads.rs L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L129-L158) · [`tests::additional_store_rejects_the_entire_slot` scalarize_borrowed_aggregate_reads.rs L1281](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L1281-L1289)
+
+**类型关系**　[`CollectedFunction`](types.md#t2439)
 
 对读 [H13 用差分检查优化前后](H.md#h13)。同一项优化既要检查可成功情形，又要检查必须放弃的反例。
 
@@ -162,7 +180,11 @@ MIR 仍区分指针来源、元素类型、可变性和地址空间。降低时�
 
 **要留意的边界**　把字符串只当地址会丢长度。共享内存地址如果被误作普通指针，后续转换也无法凭空恢复。
 
-**查源码**　[`translate_pointer_like` types.rs L327](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L327-L405) · [`translate_type` types.rs L460](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466)
+**查源码**　[`translate_pointer_like` types.rs L327](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L327-L405) · [`translate_type` types.rs L460](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466) · [`convert_func` lowering.rs L214](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L214-L364) · [`kernel_reference_param_validities` lowering.rs L419](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L419-L453) · [`kernel_parameter_layout` lowering.rs L482](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L482-L534) · [`kernel_grid_constant_params` lowering.rs L647](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L647-L741) · [`build_entry_prologue` lowering.rs L922](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L922-L1015) · [`classify_argument_type` lowering.rs L1043](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1043-L1109) · [`reconstruct_slice` lowering.rs L1122](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1122-L1159) · [`kernels::mixed_abi` main.rs L69](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L69-L83) · [`kernels::grid_constant_read` main.rs L91](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L91-L100) · [`kernels::generic_grid_constant` main.rs L110](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L110-L119) · [`kernels::ordinary_calls_generic` main.rs L131](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L131-L133) · [`kernels::mixed_grid_constants` main.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L145-L168)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [lowering.rs 逐段笔记](../walk/packages/mir-lower/1442-lowering.rs.md) · [main.rs 逐段笔记](../walk/others/1754-main.rs.md)
+
+**类型关系**　[`DeviceExternDecl`](types.md#t3114) · [`CompilationResult`](types.md#t2445) · [`CollectedFunction`](types.md#t2439)
 
 对读 [C23 动态行宽多占一槽](C.md#c23)。动态行宽从宏生成的槽进入实例化后的视图布局。
 
@@ -177,6 +199,8 @@ MIR 的 load 核对结果与被指向元素类型，store 核对写入值类型�
 **要留意的边界**　到只剩地址空间的阶段才查，就需要额外保存一份元素类型来源。
 
 **查源码**　[`Verify for MirStoreOp::verify` memory.rs L285](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L285-L306) · [`Verify for MirLoadOp::verify` memory.rs L643](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L643-L664) · [`Verify for MirPtrOffsetOp::verify` memory.rs L954](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L954-L1018)
+
+**类型关系**　[`DeviceExternDecl`](types.md#t3114)
 
 对读 [A23 重解释要检查位模式](A.md#a23)。字节层的有效值与 MIR 中的元素类型都是指针无法单独说明的条件。
 
@@ -216,7 +240,9 @@ lowering 从 MIR 结果类型确定元素步长。允许回绕的偏移要显式
 
 **查源码**　[`lower_mir_to_llvm_with_options` lib.rs L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [`propagate_kernel_dynamic_shared_alignments` lowering.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L81-L119) · [`propagate_alignments_through_call_graph` lowering.rs L147](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L147-L176) · [`verify_operation` verify.rs L23](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/verify.rs#L23-L54) · [`export_module_with_externs_impl` module.rs L570](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752) · [`export_llvm_ir` export.rs L270](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/export.rs#L270-L283) · [`cross_crate_probe` lib.rs L55](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/shared_memory_helper/helper-lib/src/lib.rs#L55-L57) · [`kernels::bin_pool_addr` main.rs L87](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs#L87-L92) · [`convert_extern_shared_dc` extern_shared.rs L52](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/extern_shared.rs#L52-L123) · [`get_or_create_extern_shared_global` extern_shared.rs L135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/extern_shared.rs#L135-L213) · [`compute_max_dynamic_smem_alignment` lowering.rs L1282](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1282-L1334) · [`module_namespaced_symbol` context.rs L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/context.rs#L70-L75) · [`verify_launch_contract_ptx` main.rs L534](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_contract/src/main.rs#L534-L671)
 
-**相关记录**　[本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/packages/mir-lower/README.md) · [lib.rs 逐段笔记](../walk/others/shared-memory-helper-lib-2371.md) · [main.rs 逐段笔记](../walk/others/1741-main.rs.md) · [extern_shared.rs 逐段笔记](../walk/packages/mir-lower/1413-extern_shared.rs.md) · [context.rs 逐段笔记](../walk/packages/mir-lower/1326-context.rs.md) · [main.rs 逐段笔记](../walk/others/1754-main.rs.md)
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/packages/mir-lower/README.md) · [lowering.rs 逐段笔记](../walk/packages/mir-lower/1442-lowering.rs.md) · [lib.rs 逐段笔记](../walk/others/shared-memory-helper-lib-2371.md) · [main.rs 逐段笔记](../walk/others/1741-main.rs.md) · [extern_shared.rs 逐段笔记](../walk/packages/mir-lower/1413-extern_shared.rs.md) · [context.rs 逐段笔记](../walk/packages/mir-lower/1326-context.rs.md) · [main.rs 逐段笔记](../walk/others/1754-main.rs.md)
+
+**类型关系**　[`CudaOngoingCodegen`](types.md#t3133) · [`PipelineConfig`](types.md#t2446) · [`CompilationResult`](types.md#t2445) · [`DeviceCodegenResult`](types.md#t3124) · [`DeviceCodegenArtifact`](types.md#t3126) · [`DeviceCodegenArtifactKind`](types.md#t3125)
 
 对读 [G15 在变换前后复核需求](G.md#g15)。转换可能引入指令或消掉表面调用，导出前后都要留意。
 
@@ -228,7 +254,7 @@ lowering 从 MIR 结果类型确定元素步长。允许回绕的偏移要显式
 
 **`cargo-oxide`**　在 Cargo 外层协调工具链、后端、目标架构与构建指纹。将影响产物的选项传给编译器，避免构建缓存复用错误版本。它是编排入口，不执行用户算法。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml) · [main.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/main.rs) · [清单研读](../walk/packages/cargo-oxide/Cargo.md)
 
-**`rustc_codegen_cuda`**　接触 rustc 内部接口，收集单态化后的设备可达实例，再让宿主 LLVM 后端继续编译 CPU 代码并链接设备产物。独立工作区隔离固定 rustc-dev 版本带来的构建约束。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs) · [清单研读](../walk/packages/rustc_codegen_cuda/Cargo.md)
+**`rustc_codegen_cuda`**　接触 rustc 内部接口，收集单态化后的设备可达实例，再让宿主 LLVM 后端继续编译 CPU 代码并链接设备产物。独立工作区隔离固定 rustc-dev 版本带来的构建约束。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs) · [清单研读](../walk/packages/rustc_codegen_cuda/Cargo.md) · [入口研读](../walk/packages/rustc_codegen_cuda/README.md)
 
 **`mir-importer`**　把 Rust 编译器提供的具体函数和类型翻译成项目可操作的 IR。翻译阶段需要保留布局、类型与设备固有函数语义，过早丢失会使后续验证无据可依。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs) · [清单研读](../walk/packages/mir-importer/Cargo.md) · [入口研读](../walk/packages/mir-importer/README.md)
 

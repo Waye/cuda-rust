@@ -75,3 +75,4 @@
 | [cuda-oxide/crates/mir-lower/src/context.rs](1326-context.rs.md)<br>mir-lower · 同一声明和同一名字各由谁保证 | 207 | 11 | 5 |
 | [cuda-oxide/crates/mir-lower/src/convert/ops/memory/extern_shared.rs](1413-extern_shared.rs.md)<br>mir-lower · 为什么动态共享内存是零长外部数组 | 213 | 9 | 2 |
 | [cuda-oxide/crates/mir-lower/src/convert/ops/memory/mod.rs](1414-mod.rs.md)<br>mir-lower · 哪些访存改写需要跨函数信息 | 74 | 4 | 0 |
+| [cuda-oxide/crates/mir-lower/src/lowering.rs](1442-lowering.rs.md)<br>mir-lower · 边界拆开参数，函数内部重建值 | 2050 | 41 | 48 |
