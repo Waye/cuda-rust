@@ -26,6 +26,6 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
-| [cuda-oxide/crates/oxide-tile-provider-sys/README.md](1498-README.md.md)<br>provider-sys 文档 · 读 README 后还要核对哪条路径 | 45 | 4 | 0 |
-| [cuda-oxide/crates/oxide-tile-provider-sys/build.rs](1499-build.rs.md)<br>provider-sys 构建 · 只读 README 会多装什么 | 171 | 9 | 4 |
-| [cuda-oxide/crates/oxide-tile-provider-sys/upstream.lock](1502-upstream.lock.md)<br>upstream.lock · 版本、内容和验证环境是三种证据 | 15 | 2 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/README.md](1498-README.md.md)<br>oxide-tile-provider-sys · 谁拥有回调接口 | 45 | 5 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/build.rs](1499-build.rs.md)<br>oxide-tile-provider-sys · 何时重跑 bindgen | 171 | 9 | 4 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/upstream.lock](1502-upstream.lock.md)<br>oxide-tile-provider-sys · 绑定版本与实际工具版本分开记 | 15 | 2 | 0 |

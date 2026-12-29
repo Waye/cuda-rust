@@ -24,4 +24,4 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
-| [cuda-oxide/crates/oxide-tile-provider/README.md](1504-README.md.md)<br>provider 说明 · 谁负责选择，谁负责释放 | 59 | 5 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider/README.md](1504-README.md.md)<br>oxide-tile-provider · 汇编器怎样按需索取实现 | 59 | 7 | 0 |

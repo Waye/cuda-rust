@@ -10,9 +10,9 @@
 | 51 个主要包的入口，含单独的三个 `main.rs` | 51 / 51 | 24,799 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 210 / 2,412 | 86,789 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 215 / 2,412 | 89,898 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **288 份文件、89,315 行、3,099 个连续区间**。这些文件含 3,346 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **303 份文件、93,378 行、3,258 个连续区间**。这些文件含 3,472 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -51,6 +51,9 @@
 ## 从 GPU 哈希表反推并发协议
 
 先读 [v2 的两遍扫描](others/hashmap_v2-2058.md)，再读 [v3 的墓碑回收与分组](others/hashmap_v3-2065.md)。按[逐步回读](hashmap-lab.md)试着回答三个问题。两个成功的原子操作能否都插入了同一个键？对一个表依次执行两次删除，为什么都能成功？重复率相同，为什么换个排列就会改变 match_any 的效果？
+## 用一条设备调用连接两套 Rust 编译链
+
+先看 [warp_sum](others/2493-main.rs.md) 为什么只收一个数，再看 [Tile 导出 ABI](packages/oxide-tile-export/README.md) 与 [打包命令](packages/cargo-oxide/190-tilelib.rs.md) 实际检查了什么。对照 [cuTile 自带的 C++ 夹具](packages/cutile/5419-static_tilelib.rs.md) 和 [Rust 调用 Rust 的实机记录](tilelib-lab.md)。如果刻意保留同样的修改时间和长度，[文件快照](packages/cutile-compiler/5202-tile_library.rs.md) 和 [启动点](packages/cutile/5347-tile_kernel.rs.md) 在哪一层能发现库已经换了内容？
 
 
 ## 工作区
@@ -225,6 +228,12 @@
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/run-bench.sh](others/2063-run-bench.sh.md)<br>hashmap_v3 · 单独跑对比 | 13 | 1 | 0 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/bin/bench.rs](others/2064-bench.rs.md)<br>hashmap_v3 · 重复率相同，局部排列为什么会改写结论 | 672 | 13 | 13 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/main.rs](others/2066-main.rs.md)<br>hashmap_v3 · 15 个场景里还缺哪一种删除 | 613 | 9 | 1 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/Cargo.toml](others/2488-Cargo.toml.md)<br>tilelib_relu · 一个工程如何同时生产和验证设备函数 | 33 | 3 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/README.md](others/2489-README.md.md)<br>tilelib_relu · 如何读一份与实现进展不同步的说明 | 210 | 10 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/cpp/tile_caller.cu](others/2490-tile_caller.cu.md)<br>Tile C++ · 同一 CTA 分别验证三个固定导出 | 123 | 7 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/cpp/tile_caller_parametric.cu](others/2491-tile_caller_parametric.cu.md)<br>Tile C++ · 同一个名字为什么得到两个符号 | 141 | 6 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py](others/2492-call_from_cutile.py.md)<br>cuTile Python · 怎样避免只搜字符串产生的假阳性 | 242 | 11 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs](others/2493-main.rs.md)<br>tilelib_relu · 从五个小函数逆推一套跨语言 ABI | 646 | 24 | 20 |
 | [cuda-oxide/scripts/check-device-only-build.sh](others/4925-check-device-only-build.sh.md)<br>设备独立构建守卫 · 为什么清单和实际依赖图都要查 | 136 | 8 | 0 |
 | [rust-from-zero/module/Cargo.toml](others/5594-Cargo.toml.md)<br>pair-layout 的清单 · 隔离教学包 | 9 | 2 | 0 |
 | [rust-from-zero/module/src/main.rs](others/5597-main.rs.md)<br>四位布局示范 · 固定数据，改变每行宽度 | 12 | 2 | 1 |

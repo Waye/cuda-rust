@@ -16,7 +16,7 @@
 
 **[L115–131](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L115-L131)**　`TileLibrary` 中的路径用于链接，摘要用于身份，stamps 用于之后验证读到和链到的是否仍一致。三者解决不同时间点的问题。
 
-**[L132–171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L132-L171)**　`FileStamp::of` 收集长度和修改时间。Unix 额外读取设备、inode 和状态变化时间。本机 Windows 的非 Unix 分支把后两项设为 None，不能套用 Unix 的全部保证。
+**[L132–171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L132-L171)**　`FileStamp::of` 收集长度和修改时间。Unix 额外读取设备、inode 和状态变化时间。本机 Windows 的非 Unix 分支把后两项设为 None。保留时间和长度替换同一路径时，[实测有 127/128 项仍来自旧版本](../../tilelib-lab.md#replace)。
 
 **[L172–190](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L172-L190)**　`settled` 检查距变更是否至少两秒。时间未知或在未来不算稳定。file_stamp 只取元数据。两秒门槛限制摘要缓存，启动点另有直接按文件戳比较的路径。
 

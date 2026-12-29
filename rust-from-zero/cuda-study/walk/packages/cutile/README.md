@@ -45,6 +45,11 @@
 | [cutile-rs/cutile/src/tile_kernel/compilation_flights.rs](5348-compilation_flights.rs.md)<br>cutile · 多个 CPU 线程怎样共享一次编译 | 405 | 13 | 17 |
 | [cutile-rs/cutile/src/tile_kernel/preparation.rs](5349-preparation.rs.md)<br>cutile · 编译完成到加载成功之间还有什么 | 223 | 9 | 10 |
 | [cutile-rs/cutile/tests/gpu/launch_site.rs](5412-launch_site.rs.md)<br>cuTile · 用两种变化逼启动点换掉旧结果 | 91 | 3 | 4 |
+| [cutile-rs/cutile/tests/gpu/static_tilelib.rs](5419-static_tilelib.rs.md)<br>cuTile GPU 集成测试 · 外部调用的正确性跨越了哪些状态 | 1182 | 34 | 73 |
+| [cutile-rs/cutile/tests/gpu/tilelib/.gitignore](5428-.gitignore.md)<br>静态测试库 · 为什么要把两份 MLIR 加回版本控制 | 2 | 1 | 0 |
+| [cutile-rs/cutile/tests/gpu/tilelib/implementation.mlir](5429-implementation.mlir.md)<br>静态测试库 · 实现目录给每条线程分配哪一片 | 64 | 5 | 0 |
+| [cutile-rs/cutile/tests/gpu/tilelib/interface.mlir](5430-interface.mlir.md)<br>静态测试库 · 调用方看到的八个 Tile 声明 | 38 | 4 | 0 |
+| [cutile-rs/cutile/tests/gpu/tilelib/test_lib.cu](5431-test_lib.cu.md)<br>静态测试库 · 具体线程如何读写片段 | 45 | 4 | 0 |
 | [cutile-rs/cutile/tests/launch_site_suite.rs](5440-launch_site_suite.rs.md)<br>cuTile · 为何两个测试需要独立的进程 | 19 | 2 | 0 |
 | [cutile-rs/cutile/tests/pipeline_preparation.rs](5450-pipeline_preparation.rs.md)<br>cuTile · 一份已编译内核能否直接信任下一组输入 | 253 | 7 | 13 |
 | [cutile-rs/cutile/tests/tensor_views.rs](5467-tensor_views.rs.md)<br>cuTile · 用真数据区分视图、共享和复制 | 407 | 11 | 23 |

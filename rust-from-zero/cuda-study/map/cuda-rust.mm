@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000694">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000738">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -2089,6 +2089,16 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L107-L132</p>
                 <p>tests::base_ptr_div_is_in_bytes · specialization_tests.rs L135</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L135-L168</p>
+                <p>FileStamp::of · tile_library.rs L153</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L153-L170</p>
+                <p>FileStamp::settled · tile_library.rs L174</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L174-L184</p>
+                <p>hash_file · tile_library.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L198-L235</p>
+                <p>a_rebuilt_library_recompiles_through_a_hot_launch_site · static_tilelib.rs L784</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/static_tilelib.rs#L784-L833</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
                 <p>对读 分开冷启动和热缓存。特化键决定预热对之后的哪个请求有效。</p>
                 <p>对读 在固定实现和按需生成间选。按请求生成实现时，缓存需要看见影响特化的依赖。</p>
               </body>
@@ -2120,8 +2130,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L132-L228</p>
                 <p>concurrent_preparations_and_normal_launch_share_one_backend_compile::Drop for DisableStore::drop · pipeline_preparation.rs L78</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L78-L80</p>
+                <p>set_default_tile_libraries · tile_library.rs L87</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L87-L91</p>
+                <p>TileLibraryStamps::unchanged · tile_library.rs L376</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L376-L380</p>
                 <p>本轮实测与限制</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
                 <p>对读 分离提交与等待开销。启动点评估和查缓存也会占用主机提交时间。</p>
                 <p>对读 缓存驱动加载结果。两种缓存的失败处理恰好不同，观察重试时先问缓存里存的是结果还是成功值。</p>
               </body>
@@ -2175,8 +2191,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L550-L562</p>
                 <p>Specialization&lt;F&gt;::l2_cache_key · tile_kernel.rs L336</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L336-L371</p>
+                <p>encode_entry · jit_cache.rs L824</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L824-L850</p>
+                <p>l2_cache_key_matches_the_runtime_key_with_a_tile_library · static_tilelib.rs L712</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/static_tilelib.rs#L712-L740</p>
                 <p>本轮实测与限制</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
                 <p>对读 明确交给哪一套工具。磁盘产物的身份必须包含外部编译和链接输入。</p>
                 <p>对读 留下尚待解析的引用。外部符号未解析完之前就持久化，需要清楚缓存了哪个阶段。</p>
               </body>
@@ -2937,8 +2959,22 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1016-L1029</p>
                 <p>check_implementation_symbols · tilelib.rs L684</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L684-L753</p>
+                <p>relu · main.rs L46</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L46-L48</p>
+                <p>scale · main.rs L56</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L56-L58</p>
+                <p>warp_sum · main.rs L62</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L62-L70</p>
+                <p>relu_any · main.rs L76</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L76-L78</p>
+                <p>warp_sum_any · main.rs L82</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L82-L84</p>
+                <p>caller_source · main.rs L335</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L335-L416</p>
                 <p>跨编程模型调用</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/atlas/interop.md</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
                 <p>对读 按具体实例稳定排序。身份唯一和有序输出在泛型实例与跨模型导出中都重要。</p>
                 <p>对读 宏从一份模块分出两路。宏同时保存可调用代码与另一端能读懂的描述。</p>
               </body>
@@ -2974,6 +3010,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L390-L426</p>
                 <p>tests::parametric_implementation_entry · lib.rs L431</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L431-L470</p>
+                <p>fragmap · describe.rs L185</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L185-L216</p>
+                <p>check_export · main.rs L576</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L576-L646</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
                 <p>对读 每片传地址和元素数。ABI 适配必须在两端分别清点槽位和方向。</p>
               </body>
             </html>
@@ -2994,6 +3036,16 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L558-L579</p>
                 <p>CUDATileFunctionCompiler&lt;'m&gt;::seed_ffi_token · compile_foreign.rs L584</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L584-L604</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::join_ffi_token_into_views · compile_foreign.rs L670</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L670-L695</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::publish_ffi_token · compile_foreign.rs L700</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L700-L711</p>
+                <p>zero_tile · compile_foreign.rs L778</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L778-L798</p>
+                <p>inout_calls_leave_the_callers_tile_unchanged · static_tilelib.rs L1113</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/static_tilelib.rs#L1113-L1146</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
                 <p>对读 让推断和改写认同一处调用。调用分派和参数方向需要把调用点与声明对应起来。</p>
               </body>
             </html>
@@ -3018,6 +3070,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L202-L306</p>
                 <p>filter_and_rank · ffi.rs L308</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L308-L368</p>
+                <p>build_provider · tilelib_provider.rs L101</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L101-L219</p>
+                <p>with_wrappers · codegen.rs L44</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L44-L76</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
                 <p>对读 用实际条件确定特化。按请求生成实现时，缓存需要看见影响特化的依赖。</p>
               </body>
             </html>
@@ -3044,6 +3102,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L247-L308</p>
                 <p>link · tile_library.rs L324</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347</p>
+                <p>instantiate · ffi.rs L370</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L370-L432</p>
+                <p>Rust 设备函数与 Tile 库实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
               </body>
             </html>
           </richcontent>
@@ -10225,6 +10287,619 @@
             </body>
           </html>
         </richcontent>
+      </node>
+    </node>
+    <node TEXT="一份 Rust 设备代码，两种调用时机" ID="ID_cr000000000000000000000736" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>同一张显卡上的静态库、动态提供者与缓存替换实测。</p>
+            <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="生产两种表示" ID="ID_cr000000000000000000000698" FOLDED="true">
+        <node TEXT="导出 Rust 函数" ID="ID_cr000000000000000000000694" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i0">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>#[tile_export] · 5 项</p>
+                <p>Rust 函数写的是单次调用处理的值。ReLU 接收一个 f32，返回一个 f32。warp_sum 还要求完整 warp 同时参与。负责处理一个 tile 的 128 个元素，是上层把这份工作分给了多次调用。</p>
+                <p>不要混淆 Rust 的 scale、Tile 公开名 scale_in_place 和链接符号 scale_in_place_impl。三者可用不同名字。</p>
+                <p>relu · main.rs L46</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L46-L48</p>
+                <p>scale · main.rs L56</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L56-L58</p>
+                <p>warp_sum · main.rs L62</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L62-L70</p>
+                <p>relu_any · main.rs L76</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L76-L78</p>
+                <p>warp_sum_any · main.rs L82</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L82-L84</p>
+                <p>expand_tile_export · tile_export.rs L406</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L406-L688</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留设备实现" ID="ID_cr000000000000000000000695" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>NVVM IR → LTOIR</p>
+                <p>后端生成 2,973 字节的文本 IR，把五个设备入口的地址保存在 llvm.used。本机在生成阶段用 libNVVM 得到 3,240 字节 LTOIR。可链接的实现必须在外部调用者出现前活下来。</p>
+                <p>静态版也用这整份载荷。设备代码里找到某个符号，仍不能证明 Tile 的接口已公开它。</p>
+                <p>collect_tile_exports · collector.rs L1080</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1080-L1169</p>
+                <p>write_tile_export_descriptions · lib.rs L1016</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1016-L1029</p>
+                <p>rust_ltoir · main.rs L286</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L286-L307</p>
+                <p>check_implementation_symbols · tilelib.rs L684</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L684-L753</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="写出导出描述" ID="ID_cr000000000000000000000696" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>.tileexports.json</p>
+                <p>五个条目把声明名、符号、形状、访问方向、片段大小和同步政策留给后续工具。relu 的 x 按值传入，函数返回降成最后一个输出指针。inout 已是可写片段，scale 无需再添一个输出指针。</p>
+                <p>CLI 对照 .ll 的定义，检查链接可见性、void 返回和参数种类。此检查无法单独验证每个线程实际写的地址。</p>
+                <p>TileExportDesc::validate · lib.rs L488</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L488-L606</p>
+                <p>TileExportDesc::abi_params · lib.rs L626</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L626-L641</p>
+                <p>ll_defines · tilelib.rs L549</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L549-L591</p>
+                <p>check_implementation_symbols · tilelib.rs L684</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L684-L753</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="独立验证原生 ABI" ID="ID_cr000000000000000000000697" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>C++ mock · 5 / 5</p>
+                <p>按同一份描述生成普通 CUDA 调用者。nvcc 生成 4,708 字节的调用端 LTOIR，再与 Rust 载荷由 nvJitLink 合成 16,570 字节的 cubin。五项各检查 128 个值。</p>
+                <p>这条旁路没有运行 Tile 内核。它可以帮助区分错误来自设备 ABI，还是来自库目录和 Tile 调用者。</p>
+                <p>run · main.rs L138</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L138-L199</p>
+                <p>caller_source · main.rs L335</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L335-L416</p>
+                <p>compile_caller · main.rs L461</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L461-L507</p>
+                <p>check_export · main.rs L576</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L576-L646</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="选择打包时间" ID="ID_cr000000000000000000000702" FOLDED="true">
+        <node TEXT="静态打包" ID="ID_cr000000000000000000000699" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i4">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>3 项 · 4,199 B</p>
+                <p>已知 N=128 的 relu、scale_in_place 和 warp_sum 进入 259 字节接口与 556 字节目录。实现片段映射和 3,240 字节的设备代码都能提前准备。</p>
+                <p>relu_any 和 warp_sum_any 要等调用处给出 N。静态方式略去它们，只有参数化项的库还会显式报错。</p>
+                <p>TileLibrary::from_descriptions · tilelib.rs L420</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L420-L454</p>
+                <p>export · describe.rs L64</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L64-L73</p>
+                <p>fragmap · describe.rs L185</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L185-L216</p>
+                <p>create_tile_lib_command · tilelib.rs L794</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L794-L807</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="构建提供者" ID="ID_cr000000000000000000000700" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i5">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>5 项 · 666,112 B</p>
+                <p>用 408 字节的接口和含 IR 与描述的 665,600 字节宿主 DLL 打包。调用处给出 N 后，回调向汇编器提交目录，再按被选择的符号批量编译。DLL 在编译器进程里运行。</p>
+                <p>本机 Cargo 成功产出 DLL，但 CLI 硬编码了 .so。本次显式交给汇编器实际的 DLL，未改上游。967 字节总目录也被写出，却没有作为该包的输入。</p>
+                <p>build_provider · tilelib_provider.rs L101</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L101-L219</p>
+                <p>provider_tile_lib_command · tilelib.rs L812</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L812-L825</p>
+                <p>entry · ffi.rs L67</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152</p>
+                <p>provide_impls · ffi.rs L202</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L202-L306</p>
+                <p>instantiate_calls · ffi.rs L451</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L451-L624</p>
+                <p>with_wrappers · codegen.rs L44</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L44-L76</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="选一个可链接的库" ID="ID_cr000000000000000000000701" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i6">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TileLibrarySpec</p>
+                <p>一份配置可包含路径、依赖文件、影响生成代码的设置。本机使用独立目录保存静态版和提供者版。对固定调用可以任取一版，对参数化调用需要后者。</p>
+                <p>设置参与 JIT 身份，不能指望 setting() 自动改变提供者进程的环境。开发中替换文件要让缓存观察到变化。</p>
+                <p>TileLibrarySpec::new · tile_library.rs L52</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L52-L58</p>
+                <p>TileLibrarySpec::dependency · tile_library.rs L63</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L63-L66</p>
+                <p>TileLibrarySpec::setting · tile_library.rs L71</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L71-L74</p>
+                <p>resolve_tile_libraries · tile_library.rs L247</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L247-L308</p>
+                <p>link · tile_library.rs L324</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="生成外部调用" ID="ID_cr000000000000000000000706" FOLDED="true">
+        <node TEXT="声明外部调用" ID="ID_cr000000000000000000000703" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i7">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>#[cutile::foreign]</p>
+                <p>cuTile Rust 内核通过 unsafe 声明约定名称、类型、形状和方向。relu 的纯输出用返回类型表达。scale_in_place 的第一个值标 inout，新结果与调用者保留的旧值可以同时使用。</p>
+                <p>同名并非兼容。把 128 项的 relu 声明成 64 项，rustc 可接受，两端合到一起时汇编器拒绝第 0 个操作数。</p>
+                <p>ForeignFnDecl::from_item_fn · foreign_decl.rs L139</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/foreign_decl.rs#L139-L198</p>
+                <p>ForeignFnDecl::implicit_out_results · foreign_decl.rs L208</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/foreign_decl.rs#L208-L210</p>
+                <p>ForeignFnDecl::check_written_results · foreign_decl.rs L225</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/foreign_decl.rs#L225-L254</p>
+                <p>rustc_stub · foreign_decl.rs L260</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/foreign_decl.rs#L260-L278</p>
+                <p>inout_calls_leave_the_callers_tile_unchanged · static_tilelib.rs L1113</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/static_tilelib.rs#L1113-L1146</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="还原结果和顺序" ID="ID_cr000000000000000000000704" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i8">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>preview$call · token</p>
+                <p>调用者补足缺省的纯输出槽，为实际操作数选择类型和常量。令牌承接先前的读写依赖，并把未知外部副作用传到后续操作。Rust 侧拿到新值后，可同时保存初值、ReLU 和缩放结果。</p>
+                <p>令牌约束执行顺序。外部设备代码能否履行访问和同步约定，还需要结合声明、实现和实测来判断。</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::compile_foreign_call · compile_foreign.rs L384</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L384-L551</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::foreign_call_token · compile_foreign.rs L558</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L558-L579</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::join_ffi_token_into_views · compile_foreign.rs L670</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L670-L695</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::publish_ffi_token · compile_foreign.rs L700</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L700-L711</p>
+                <p>zero_tile · compile_foreign.rs L778</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L778-L798</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="选择调用实例" ID="ID_cr000000000000000000000705" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i9">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>128 · 256 · 64</p>
+                <p>额外的 Rust 消费端在同一内核里调用两种 relu_any 和一种 warp_sum_any。每个张量的总长度不同，分区后都是 9 块。实际调用时同时选择形状和外部常量。</p>
+                <p>固定实验串联三步。参数化实验则为三种尺寸准备独立输入输出。两种实验不能仅凭回读元素数比较性能。</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::foreign_call_generic_vars · compile_foreign.rs L49</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L49-L87</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::foreign_tile_type · compile_foreign.rs L135</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L135-L179</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::foreign_const_arg · compile_foreign.rs L341</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L341-L380</p>
+                <p>relu_any · main.rs L76</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L76-L78</p>
+                <p>warp_sum_any · main.rs L82</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L82-L84</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="验证实际设备代码" ID="ID_cr000000000000000000000709" FOLDED="true">
+        <node TEXT="按需链接" ID="ID_cr000000000000000000000707" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i10">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>tileiras · 13.5</p>
+                <p>有外部调用才把配置的库交给汇编器。提供者版根据调用点生成候选目录，随后实例化所选符号。相同的固定内核，两个库各有自己的持久化缓存键，最终得到的两份设备二进制逐字节相同。</p>
+                <p>这次相同只说明这两个实现对这份输入产生同一结果。编译前仍须按不同输入建键，不能预先假设提供者的行为永远不变。</p>
+                <p>link · tile_library.rs L324</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347</p>
+                <p>filter_and_rank · ffi.rs L308</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L308-L368</p>
+                <p>instantiate · ffi.rs L370</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L370-L432</p>
+                <p>instantiate_calls · ffi.rs L451</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L451-L624</p>
+                <p>encode_entry · jit_cache.rs L824</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L824-L850</p>
+                <p>decode_entry · jit_cache.rs L856</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L856-L894</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="读回每个位置" ID="ID_cr000000000000000000000708" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#i11">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>RTX 5070 Laptop · sm_120</p>
+                <p>两种固定路径各比较 9,216 项，参数化路径比较 8,064 项。一组共 26,496 个 f32 按位核对。两个入口的 SASS 各有五条 SHFL.BFLY，匹配五轮异或交换。</p>
+                <p>完整 cubin 里各有 15 条这类指令，其他设备函数也保留了副本。要先按函数边界定位，不能把全文计数直接当作一次求和的执行次数。</p>
+                <p>warp_sum · main.rs L62</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L62-L70</p>
+                <p>host_model · main.rs L527</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L527-L572</p>
+                <p>check_export · main.rs L576</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L576-L646</p>
+                <p>compile_for_launch_site · tile_kernel.rs L1132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="重放 10 次换库" ID="ID_cr000000000000000000000720" FOLDED="true">
+        <node TEXT="1  初次安装正半轴" ID="ID_cr000000000000000000000710" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap0">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>首次放入 A 时刻的旧文件。GPU 保留正数，独立求得的完整键记为 P。后续实验的进程内缓存不会主动清空。</p>
+                <p>本机差异 0 / 128</p>
+                <p>FileStamp::of · tile_library.rs L153</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L153-L170</p>
+                <p>FileStamp::settled · tile_library.rs L174</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L174-L184</p>
+                <p>_specialization_from_context · tile_kernel.rs L383</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  正常切换负半轴" ID="ID_cr000000000000000000000711" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>文件仍为 4,199 字节。修改时间变为 B，启动点察觉变化，进程内首次得到键 N 并安装负半轴实现。</p>
+                <p>本机差异 0 / 128</p>
+                <p>TileLibrarySnapshot::unchanged · tile_library.rs L440</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L440-L442</p>
+                <p>LaunchSite::get · tile_kernel.rs L521</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546</p>
+                <p>compile_for_launch_site · tile_kernel.rs L1132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  切回已安装实现" ID="ID_cr000000000000000000000712" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>时刻变为 C，内容切回正半轴。重新取键后可从进程缓存拿回 P。这次不需要再运行 tileiras。</p>
+                <p>本机差异 0 / 128</p>
+                <p>_specialization_from_context · tile_kernel.rs L383</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433</p>
+                <p>LaunchSite::get · tile_kernel.rs L521</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546</p>
+                <p>compile_for_launch_site · tile_kernel.rs L1132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  等长替换且保留旧时间" ID="ID_cr000000000000000000000713" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>磁盘已经是负半轴版本，长度和修改时间仍与上一行相同。启动点直接沿用正半轴实现。显式再求键也得到 P。</p>
+                <p>本机差异 127 / 128</p>
+                <p>FileStamp::of · tile_library.rs L153</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L153-L170</p>
+                <p>hash_file · tile_library.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L198-L235</p>
+                <p>LaunchSite::get · tile_kernel.rs L521</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  仅推进默认库世代" ID="ID_cr000000000000000000000714" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap4">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把默认列表从空重新设置为空，世代改变，启动点必须重查。旧文件符合至少两秒的稳定条件，路径与戳命中摘要表，依然得到 P。</p>
+                <p>本机差异 127 / 128</p>
+                <p>set_default_tile_libraries · tile_library.rs L87</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L87-L91</p>
+                <p>default_tile_libraries_generation · tile_library.rs L111</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L111-L113</p>
+                <p>FileStamp::settled · tile_library.rs L174</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L174-L184</p>
+                <p>hash_file · tile_library.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L198-L235</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  只更改旧时间" ID="ID_cr000000000000000000000715" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap5">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>内容仍为负半轴。写入时间 D 后，两个快照都观察到变化。取回已装入的 N，不需要重编就能恢复正确输出。</p>
+                <p>本机差异 0 / 128</p>
+                <p>hash_file · tile_library.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L198-L235</p>
+                <p>TileLibrarySnapshot::unchanged · tile_library.rs L440</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L440-L442</p>
+                <p>compile_for_launch_site · tile_kernel.rs L1132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  另起一组新时间" ID="ID_cr000000000000000000000716" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap6">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>写入正半轴版本，使用此刻的时间 E。文件尚未稳定，不把新摘要追加进复用表。对照组读取的是已有的正半轴内核。</p>
+                <p>本机差异 0 / 128</p>
+                <p>FileStamp::settled · tile_library.rs L174</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L174-L184</p>
+                <p>hash_file · tile_library.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L198-L235</p>
+                <p>LaunchSite::get · tile_kernel.rs L521</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  等长替换且保留新时间" ID="ID_cr000000000000000000000717" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap7">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>磁盘已经是负半轴版本，保留时间 E。热启动点执行了 P，单独查询 L1 键却是 N。说明最近一次启动的快速判断比重新取完整键更早。</p>
+                <p>本机差异 127 / 128</p>
+                <p>FileStamp::of · tile_library.rs L153</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L153-L170</p>
+                <p>TileLibraryStamps::unchanged · tile_library.rs L376</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L376-L380</p>
+                <p>TileLibrarySnapshot::unchanged · tile_library.rs L440</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L440-L442</p>
+                <p>LaunchSite::get · tile_kernel.rs L521</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="9  再推进一次世代" ID="ID_cr000000000000000000000718" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap8">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>保留新时间并迫使启动点重新解析。此组在两秒内完成，重新读文件后得到 N，GPU 也恢复执行负半轴实现。</p>
+                <p>本机差异 0 / 128</p>
+                <p>set_default_tile_libraries · tile_library.rs L87</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L87-L91</p>
+                <p>FileStamp::settled · tile_library.rs L174</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L174-L184</p>
+                <p>hash_file · tile_library.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L198-L235</p>
+                <p>_specialization_from_context · tile_kernel.rs L383</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="10  正常收尾" ID="ID_cr000000000000000000000719" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#swap9">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>改用时间 F，负半轴数据不变，再次得到 N。正式部署可以把两个构建放在不同且不再修改的路径，避免让同一路径承担两种身份。</p>
+                <p>本机差异 0 / 128</p>
+                <p>resolve_tile_libraries · tile_library.rs L247</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L247-L308</p>
+                <p>tile_libraries_digest · tile_library.rs L351</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L351-L366</p>
+                <p>LaunchSite::get · tile_kernel.rs L521</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="对照 14 组合约" ID="ID_cr000000000000000000000735" FOLDED="true">
+        <node TEXT="不提供库" ID="ID_cr000000000000000000000721" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>link 列出 relu</p>
+                <p>累计安装 0 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="给出不存在的库" ID="ID_cr000000000000000000000722" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>解析必要的文件时失败</p>
+                <p>累计安装 0 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="添加库后重设整份选项" ID="ID_cr000000000000000000000723" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>原库被移除</p>
+                <p>累计安装 0 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="两份配置同键异值" ID="ID_cr000000000000000000000724" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>归并时报冲突</p>
+                <p>累计安装 0 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="缺声明的依赖文件" ID="ID_cr000000000000000000000725" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>错误指向依赖项</p>
+                <p>累计安装 0 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="64 项调用 128 项声明" ID="ID_cr000000000000000000000726" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>汇编器检查操作数 0</p>
+                <p>累计安装 0 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="向静态库请求 relu_any" ID="ID_cr000000000000000000000727" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>汇编阶段失败，工具只报通用错误</p>
+                <p>累计安装 0 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="无外部调用但给出缺失库" ID="ID_cr000000000000000000000728" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>无需链接</p>
+                <p>累计安装 1 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="正常固定调用" ID="ID_cr000000000000000000000729" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>首次安装 fixed</p>
+                <p>累计安装 2 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="同库配置两次" ID="ID_cr000000000000000000000730" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>去重复用</p>
+                <p>累计安装 2 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="路径夹带点目录" ID="ID_cr000000000000000000000731" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>归一后复用</p>
+                <p>累计安装 2 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="附加 mode=1" ID="ID_cr000000000000000000000732" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>新键，不把设置传给汇编器</p>
+                <p>累计安装 3 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="改成 mode=2" ID="ID_cr000000000000000000000733" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>再次得到新键</p>
+                <p>累计安装 4 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="向 provider 请求 relu_any" ID="ID_cr000000000000000000000734" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md#probes">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>参数化成功</p>
+                <p>累计安装 5 项。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
       </node>
     </node>
   </node>

@@ -102,3 +102,5 @@
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/cargo-oxide/src/commands/mod.rs](183-mod.rs.md)<br>cargo-oxide · 一个命令入口背后有哪些职责 | 58 | 4 | 0 |
 | [cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs](184-passthrough.rs.md)<br>cargo-oxide · 让参数透传也能保留正确的缓存范围 | 391 | 14 | 15 |
+| [cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs](190-tilelib.rs.md)<br>cargo-oxide · 两组身份，三种产物与真正的打包边界 | 896 | 23 | 21 |
+| [cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs](191-tilelib_provider.rs.md)<br>cargo-oxide · 为何 provider 不在 CLI 的直接依赖里 | 219 | 13 | 5 |
