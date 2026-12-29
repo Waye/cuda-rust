@@ -28,6 +28,8 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **相关记录**　[lib.rs 逐段笔记](../walk/packages/cutile-macro/README.md)
 
+**类型关系**　[`Specialization`](types.md#t4513)
+
 对读 [G31 让导出声明与实现同源](G.md#g31)。宏同时保存可调用代码与另一端能读懂的描述。
 
 <a id="e12"></a>
@@ -39,6 +41,8 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 **要留意的边界**　同一实现可能经过多个名字重导出。依赖公开名字做唯一标识会重复收集，或使路径变化影响解析。
 
 **查源码**　[`emit_ast_self_and_registry` _module.rs L1227](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L1227-L1279) · [`CUDATileModules::from_kernel` _module.rs L356](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_module.rs#L356-L456)
+
+**类型关系**　[`Specialization`](types.md#t4513)
 
 对读 [D14 只遍历可达的设备分支](D.md#d14)。两种前端都要找对依赖集合，依赖单位各有不同。
 
@@ -53,6 +57,8 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 **查源码**　[`function` _module.rs L661](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L661-L734) · [`validate_entry_point_parameters` validate_dsl_syntax.rs L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/validate_dsl_syntax.rs#L106-L155) · [`kernel_launcher` _module.rs L863](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L863-L1111) · [`generate_kernel_launcher` kernel_launcher_generator.rs L502](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344) · [`get_tensor_code` kernel_launcher_generator.rs L1745](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L1745-L1936)
 
 **相关记录**　[validate_dsl_syntax.rs 逐段笔记](../walk/packages/cutile-macro/5332-validate_dsl_syntax.rs.md)
+
+**类型关系**　[`Partition`](types.md#t4485)
 
 对读 [B14 组合器在同流串接](B.md#b14)。上游传给下游的是张量或缓冲句柄，数值可能还没有写好。
 
@@ -80,6 +86,10 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **查源码**　[`KernelCompiler<F>::compile` compile_api.rs L263](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L263-L265) · [`KernelCompiler<F>::compile_resolved` compile_api.rs L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L277-L332) · [`CUDATileFunctionCompiler<'m>::compile` _function.rs L1009](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_function.rs#L1009-L1041) · [`CUDATileFunctionCompiler<'m>::compile_entry_function` _function.rs L1168](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_function.rs#L1168-L1318)
 
+**相关记录**　[compile_api.rs 逐段笔记](../walk/packages/cutile-compiler/5153-compile_api.rs.md)
+
+**类型关系**　[`Validator`](types.md#t12) · [`KernelCompileJob`](types.md#t4533)
+
 对读 [D15 跨过 rustc 依赖边界](D.md#d15)。把可独立测试的中间表示与特定的前端上下文分开。
 
 <a id="e2"></a>
@@ -100,6 +110,10 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **查源码**　[`addressable_bytes` tensor.rs L989](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L989-L1016) · [`validate_view_shape_for` tensor.rs L963](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L963-L981)
 
+**相关记录**　[tensor.rs 逐段笔记](../walk/packages/cutile/5346-tensor.rs.md)
+
+**类型关系**　[`StorageHandle`](types.md#t4490) · [`Tensor`](types.md#t4495) · [`TensorView`](types.md#t4498)
+
 对读 [C14 二维坐标到目标再展平](C.md#c14)。最终线性偏移合法，无法替代对原始各维坐标的检查。
 
 对读 [F12 区分 size 与 cosize](F.md#f12)。逻辑计数与物理跨度的区别同时出现在 Tensor 与 Layout。
@@ -116,7 +130,11 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **要留意的边界**　基址 16 字节对齐，偏移 4 字节后就不能沿用原承诺。仓库同时查提示值和真实宽块复制。
 
-**查源码**　[`TensorView<'a, T>::view` tensor.rs L1656](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1656-L1673) · [`TensorView<'a, T>::slice` tensor.rs L1679](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1679-L1708) · [`compute_spec` specialization.rs L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187) · [`view_of_offset_slice_keeps_measured_alignment` tensor_views.rs L280](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L280-L296) · [`view_of_offset_slice_launches_with_wide_tiles` tensor_views.rs L299](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L299-L318)
+**查源码**　[`TensorView<'a, T>::view` tensor.rs L1656](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1656-L1673) · [`TensorView<'a, T>::slice` tensor.rs L1679](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1679-L1708) · [`compute_spec` specialization.rs L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187) · [`view_of_offset_slice_keeps_measured_alignment` tensor_views.rs L280](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L280-L296) · [`view_of_offset_slice_launches_with_wide_tiles` tensor_views.rs L299](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L299-L318) · [`DivHint::from_ptr` specialization.rs L62](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L62-L67) · [`tests::sliced_meta_spec_matches_real_across_offsets` specialization_tests.rs L275](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L275-L288)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [tensor.rs 逐段笔记](../walk/packages/cutile/5346-tensor.rs.md) · [specialization.rs 逐段笔记](../walk/packages/cutile-compiler/5199-specialization.rs.md) · [tensor_views.rs 逐段笔记](../walk/packages/cutile/5467-tensor_views.rs.md) · [specialization_tests.rs 逐段笔记](../walk/packages/cutile-compiler/5200-specialization_tests.rs.md)
+
+**类型关系**　[`Tensor`](types.md#t4495) · [`TensorView`](types.md#t4498) · [`SpecializationBits`](types.md#t4159)
 
 对读 [A22 切片共享分配身份](A.md#a22)。两种切片都移动可见起点，一侧关心访问身份，另一侧还要重新评估对齐。
 
@@ -134,6 +152,10 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **查源码**　[`Tensor<T>::assert_unique_storage` tensor.rs L1360](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1360-L1365) · [`IntoPartition for Tensor<T>::partition` tensor.rs L1789](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1789-L1799) · [`TryPartition<T> for Arc<Tensor<T>>::try_partition` tensor.rs L1878](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1878-L1893) · [`partition_launch_grid` tensor.rs L916](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L916-L954) · [`KernelOutputStored<T> for Partition<Tensor<T>>::grid_bound` tensor.rs L2111](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2111-L2118) · [`infer_launch_grid` tile_kernel.rs L1430](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1430-L1459)
 
+**相关记录**　[tensor.rs 逐段笔记](../walk/packages/cutile/5346-tensor.rs.md) · [tile_kernel.rs 逐段笔记](../walk/packages/cutile/5347-tile_kernel.rs.md)
+
+**类型关系**　[`StorageHandle`](types.md#t4490) · [`Tensor`](types.md#t4495) · [`Partition`](types.md#t4485)
+
 对读 [B35 回放时重新获取访问](B.md#b35)。可写分区仍需在回放时重新申请当前流上的访问。
 
 对读 [C31 先算足够的线程块](C.md#c31)。存在尾块时，覆盖要求决定网格应向上取整还是只处理前缀。
@@ -148,6 +170,10 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **查源码**　[`CUDATileFunctionCompiler<'m>::form_axis_goals` goals.rs L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L129-L150) · [`fold_static` goals.rs L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L102-L115) · [`CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom` goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282) · [`validate_grid_bounds` tile_kernel.rs L1278](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1278-L1304) · [`validate_launch_checks` tile_kernel.rs L1346](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356) · [`launch_checks_are_enforced_at_launch` differential_placement.rs L690](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L690-L701)
 
+**相关记录**　[tile_kernel.rs 逐段笔记](../walk/packages/cutile/5347-tile_kernel.rs.md)
+
+**类型关系**　[`Partition`](types.md#t4485) · [`SpecializationBits`](types.md#t4159) · [`Validator`](types.md#t12)
+
 对读 [H13 用差分检查优化前后](H.md#h13)。编译器生成的条件要用运行时拒绝测试闭环验证。
 
 <a id="e25"></a>
@@ -159,6 +185,8 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 **要留意的边界**　含 continue 的循环可能根本不访问某个极端坐标。把检查无条件外提，就会改变哪些程序能正常结束。
 
 **查源码**　[`CUDATileFunctionCompiler<'m>::compile_check_partition_access` mod.rs L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250) · [`CUDATileFunctionCompiler<'m>::compile_check_bounded_partition_access` mod.rs L258](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L258-L401) · [`CUDATileFunctionCompiler<'m>::classify_hoist` placement.rs L97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L97-L254) · [`CUDATileFunctionCompiler<'m>::place_residual_check` placement.rs L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654) · [`CUDATileFunctionCompiler<'m>::deny_residual_check` _function.rs L480](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_function.rs#L480-L497) · [`placement_is_outcome_refining` differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665)
+
+**类型关系**　[`Validator`](types.md#t12)
 
 对读 [H13 用差分检查优化前后](H.md#h13)。外提检查的效果应通过逐次检查版本对照。
 
@@ -178,7 +206,11 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **要留意的边界**　每个地址都生一份代码会抑制复用。反过来若忽略对齐或外部库变化，旧代码可能带着失效前提运行。
 
-**查源码**　[`_specialization_from_context` tile_kernel.rs L383](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433) · [`compute_spec` specialization.rs L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187) · [`TileKernel::jit_compile` tile_kernel.rs L1547](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1547-L1576)
+**查源码**　[`_specialization_from_context` tile_kernel.rs L383](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433) · [`compute_spec` specialization.rs L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187) · [`TileKernel::jit_compile` tile_kernel.rs L1547](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1547-L1576) · [`resolve_tile_libraries` tile_library.rs L247](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L247-L308) · [`TileLibrarySnapshot::unchanged` tile_library.rs L440](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L440-L442) · [`tests::stride_div_is_in_elements_not_bytes` specialization_tests.rs L107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L107-L132) · [`tests::base_ptr_div_is_in_bytes` specialization_tests.rs L135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L135-L168)
+
+**相关记录**　[tile_kernel.rs 逐段笔记](../walk/packages/cutile/5347-tile_kernel.rs.md) · [specialization.rs 逐段笔记](../walk/packages/cutile-compiler/5199-specialization.rs.md) · [tile_library.rs 逐段笔记](../walk/packages/cutile-compiler/5202-tile_library.rs.md) · [specialization_tests.rs 逐段笔记](../walk/packages/cutile-compiler/5200-specialization_tests.rs.md)
+
+**类型关系**　[`LaunchSite`](types.md#t4514) · [`TensorView`](types.md#t4498) · [`SpecializationBits`](types.md#t4159) · [`TileLibrarySnapshot`](types.md#t4173) · [`TileFunctionKey`](types.md#t4511) · [`Specialization`](types.md#t4513)
 
 对读 [H21 分开冷启动和热缓存](H.md#h21)。特化键决定预热对之后的哪个请求有效。
 
@@ -192,7 +224,11 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **要留意的边界**　两个特化来回切换会让最近一次缓存频繁失效。清理之前还要由调用者确认相关流空闲。
 
-**查源码**　[`LaunchSite::get` tile_kernel.rs L521](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546) · [`LaunchSite::store` tile_kernel.rs L549](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L549-L553) · [`compile_for_launch_site` tile_kernel.rs L1132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252) · [`bump_kernel_cache_epoch` tile_kernel.rs L618](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L618-L620) · [`clear_kernel_cache` tile_kernel.rs L647](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L647-L649)
+**查源码**　[`LaunchSite::get` tile_kernel.rs L521](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546) · [`LaunchSite::store` tile_kernel.rs L549](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L549-L553) · [`compile_for_launch_site` tile_kernel.rs L1132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252) · [`bump_kernel_cache_epoch` tile_kernel.rs L618](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L618-L620) · [`clear_kernel_cache` tile_kernel.rs L647](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L647-L649) · [`alternating_specializations_through_one_site_stay_correct` launch_site.rs L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/launch_site.rs#L43-L57) · [`cache_eviction_invalidates_hot_launch_sites` launch_site.rs L60](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/launch_site.rs#L60-L91) · [`Registry<K, V>::compile` compilation_flights.rs L132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L132-L228) · [`concurrent_preparations_and_normal_launch_share_one_backend_compile::Drop for DisableStore::drop` pipeline_preparation.rs L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L78-L80)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [tile_kernel.rs 逐段笔记](../walk/packages/cutile/5347-tile_kernel.rs.md) · [launch_site.rs 逐段笔记](../walk/packages/cutile/5412-launch_site.rs.md) · [compilation_flights.rs 逐段笔记](../walk/packages/cutile/5348-compilation_flights.rs.md) · [pipeline_preparation.rs 逐段笔记](../walk/packages/cutile/5450-pipeline_preparation.rs.md)
+
+**类型关系**　[`LaunchSite`](types.md#t4514) · [`SiteResolution`](types.md#t4515) · [`TileFunctionKey`](types.md#t4511) · [`CompiledKernel`](types.md#t13) · [`PreparedKernel`](types.md#t4534) · [`KernelCompileJob`](types.md#t4533)
 
 对读 [H22 分离提交与等待开销](H.md#h22)。启动点评估和查缓存也会占用主机提交时间。
 
@@ -208,6 +244,8 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **查源码**　[`negotiate_bytecode_version` toolchain.rs L48](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/toolchain.rs#L48-L108) · [`TargetCapabilities::validate_module` capabilities.rs L143](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/capabilities.rs#L143-L187) · [`serialize_tile_ir_bytecode_for_version` cuda_tile_runtime_utils.rs L595](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633) · [`Module::verify_dominance` module.rs L226](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/ir/module.rs#L226-L248) · [`Module::verify_bytecode_indices` module.rs L341](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/ir/module.rs#L341-L384) · [`write_bytecode_version` writer.rs L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/writer.rs#L44-L136)
 
+**类型关系**　[`KernelBinary`](types.md#t4516)
+
 对读 [G14 联合检查架构和 PTX](G.md#g14)。字节码格式版本和目标硬件能力需要分别检查。
 
 <a id="e34"></a>
@@ -218,7 +256,11 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **要留意的边界**　算键本身可能先要生成字节码。库若在链接期间变化，跳过写缓存可避免用旧条件发布新结果。
 
-**查源码**　[`KernelCompiler<F>::l2_cache_key` compile_api.rs L234](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L234-L258) · [`l2_key` jit_cache.rs L738](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L738-L765) · [`decode_entry` jit_cache.rs L856](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L856-L894) · [`compile_bytecode_cached_at_controlled` cuda_tile_runtime_utils.rs L1013](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112) · [`main` jit_disk_cache.rs L34](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/jit_disk_cache.rs#L34-L74)
+**查源码**　[`KernelCompiler<F>::l2_cache_key` compile_api.rs L234](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L234-L258) · [`l2_key` jit_cache.rs L738](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L738-L765) · [`decode_entry` jit_cache.rs L856](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L856-L894) · [`compile_bytecode_cached_at_controlled` cuda_tile_runtime_utils.rs L1013](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112) · [`main` jit_disk_cache.rs L34](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/jit_disk_cache.rs#L34-L74) · [`tests::dependencies_and_settings_are_key_material` tile_library.rs L491](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L491-L510) · [`tests::stamps_notice_a_rebuilt_library` tile_library.rs L550](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L550-L562) · [`Specialization<F>::l2_cache_key` tile_kernel.rs L336](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L336-L371)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [compile_api.rs 逐段笔记](../walk/packages/cutile-compiler/5153-compile_api.rs.md) · [tile_library.rs 逐段笔记](../walk/packages/cutile-compiler/5202-tile_library.rs.md) · [tile_kernel.rs 逐段笔记](../walk/packages/cutile/5347-tile_kernel.rs.md)
+
+**类型关系**　[`TileLibrarySnapshot`](types.md#t4173) · [`TileFunctionKey`](types.md#t4511) · [`KernelBinary`](types.md#t4516) · [`Specialization`](types.md#t4513) · [`PreparedKernel`](types.md#t4534) · [`KernelCompileJob`](types.md#t4533)
 
 对读 [G24 明确交给哪一套工具](G.md#g24)。磁盘产物的身份必须包含外部编译和链接输入。
 
@@ -232,7 +274,11 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 **要留意的边界**　文件校验、驱动加载和跨张量形状检查各自能独立失败。可复用的是校验器，每次的判断结果要重算。
 
-**查源码**　[`compile_kernel_binary` tile_kernel.rs L803](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L803-L925) · [`load_kernel_binary` tile_kernel.rs L928](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L1034) · [`generate_kernel_launcher` kernel_launcher_generator.rs L502](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344) · [`validate_grid_bounds` tile_kernel.rs L1278](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1278-L1304) · [`validate_launch_checks` tile_kernel.rs L1346](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356) · [`evaluate_launch_check` tile_kernel.rs L1363](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1363-L1418)
+**查源码**　[`compile_kernel_binary` tile_kernel.rs L803](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L803-L925) · [`load_kernel_binary` tile_kernel.rs L928](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L1034) · [`generate_kernel_launcher` kernel_launcher_generator.rs L502](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344) · [`validate_grid_bounds` tile_kernel.rs L1278](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1278-L1304) · [`validate_launch_checks` tile_kernel.rs L1346](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356) · [`evaluate_launch_check` tile_kernel.rs L1363](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1363-L1418) · [`PreparedKernel::install` preparation.rs L167](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L167-L204) · [`prepared_binary_preserves_hoisted_launch_checks_on_cache_hits` pipeline_preparation.rs L216](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L216-L253)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [tile_kernel.rs 逐段笔记](../walk/packages/cutile/5347-tile_kernel.rs.md) · [preparation.rs 逐段笔记](../walk/packages/cutile/5349-preparation.rs.md) · [pipeline_preparation.rs 逐段笔记](../walk/packages/cutile/5450-pipeline_preparation.rs.md)
+
+**类型关系**　[`SiteResolution`](types.md#t4515) · [`Validator`](types.md#t12) · [`KernelBinary`](types.md#t4516) · [`CompiledKernel`](types.md#t13) · [`PreparedKernel`](types.md#t4534)
 
 对读 [C32 把不变条件放进准备阶段](C.md#c32)。复用准备结果以后，本次实参仍要重新校验。
 

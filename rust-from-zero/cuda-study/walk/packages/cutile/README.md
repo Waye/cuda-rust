@@ -35,3 +35,16 @@
 **[L187–196](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L187-L196)**　API、计时、内置内核、常用导入、张量、发射基础设施并列，只有 tune 受特性控制。
 
 **[L197–207](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L197-L207)**　重导出 cuda_async、cuda_core、类型 ID、编译器、编译 API、宏和数值工具。`jit_cache` 的磁盘持久化要显式 enable，进程内已特化一次并不意味着重启后能直接取到磁盘产物。
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cutile-rs/cutile/src/tensor.rs](5346-tensor.rs.md)<br>cutile · 一个张量同时受哪些约束 | 3028 | 67 | 246 |
+| [cutile-rs/cutile/src/tile_kernel.rs](5347-tile_kernel.rs.md)<br>cutile · 同一个启动点为什么要有三次查找 | 2396 | 56 | 93 |
+| [cutile-rs/cutile/src/tile_kernel/compilation_flights.rs](5348-compilation_flights.rs.md)<br>cutile · 多个 CPU 线程怎样共享一次编译 | 405 | 13 | 17 |
+| [cutile-rs/cutile/src/tile_kernel/preparation.rs](5349-preparation.rs.md)<br>cutile · 编译完成到加载成功之间还有什么 | 223 | 9 | 10 |
+| [cutile-rs/cutile/tests/gpu/launch_site.rs](5412-launch_site.rs.md)<br>cuTile · 用两种变化逼启动点换掉旧结果 | 91 | 3 | 4 |
+| [cutile-rs/cutile/tests/launch_site_suite.rs](5440-launch_site_suite.rs.md)<br>cuTile · 为何两个测试需要独立的进程 | 19 | 2 | 0 |
+| [cutile-rs/cutile/tests/pipeline_preparation.rs](5450-pipeline_preparation.rs.md)<br>cuTile · 一份已编译内核能否直接信任下一组输入 | 253 | 7 | 13 |
+| [cutile-rs/cutile/tests/tensor_views.rs](5467-tensor_views.rs.md)<br>cuTile · 用真数据区分视图、共享和复制 | 407 | 11 | 23 |

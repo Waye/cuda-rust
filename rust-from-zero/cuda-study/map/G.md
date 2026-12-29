@@ -238,6 +238,8 @@ provider 校验 ABI 与输出地址，按请求汇合实现，拒绝混合架构
 
 **查源码**　[`entry` ffi.rs L67](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152) · [`instantiate_calls` ffi.rs L451](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L451-L624) · [`finish` ffi.rs L639](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L639-L665) · [`free_impls` ffi.rs L667](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L667-L678) · [`Payload::export_for_requested` payload.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L145-L154) · [`resolve_tile_libraries` tile_library.rs L247](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L247-L308) · [`link` tile_library.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347)
 
+**相关记录**　[tile_library.rs 逐段笔记](../walk/packages/cutile-compiler/5202-tile_library.rs.md)
+
 ## 这一支的主要包
 
 按学习主题归类，具体的本地路径依赖以各自的 Cargo.toml 为准。

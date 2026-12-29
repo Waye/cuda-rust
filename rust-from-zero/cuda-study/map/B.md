@@ -28,7 +28,7 @@ schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。�
 
 **相关记录**　[device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md)
 
-**类型关系**　[`DeviceFuture`](types.md#t20) · [`DeviceOp`](types.md#t29) · [`ExecutionContext`](types.md#t28)
+**类型关系**　[`DeviceFuture`](types.md#t20) · [`DeviceOp`](types.md#t29) · [`ExecutionContext`](types.md#t28) · [`CompiledKernel`](types.md#t13)
 
 <a id="b12"></a>
 

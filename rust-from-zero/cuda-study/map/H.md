@@ -106,6 +106,8 @@ IKET 先按模块去重事件名、选择记录方法，再插入架构相关物
 
 **查源码**　[`main` jit_disk_cache.rs L34](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/jit_disk_cache.rs#L34-L74) · [`TileKernel::jit_compile` tile_kernel.rs L1547](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1547-L1576) · [`compile_bytecode_cached_at_controlled` cuda_tile_runtime_utils.rs L1013](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112)
 
+**相关记录**　[tile_kernel.rs 逐段笔记](../walk/packages/cutile/5347-tile_kernel.rs.md)
+
 对读 [E31 用实际条件确定特化](E.md#e31)。特化键决定预热对之后的哪个请求有效。
 
 <a id="h22"></a>

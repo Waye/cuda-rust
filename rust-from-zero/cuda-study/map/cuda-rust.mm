@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000417">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000433">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -1955,6 +1955,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L280-L296</p>
                 <p>view_of_offset_slice_launches_with_wide_tiles · tensor_views.rs L299</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L299-L318</p>
+                <p>DivHint::from_ptr · specialization.rs L62</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L62-L67</p>
+                <p>tests::sliced_meta_spec_matches_real_across_offsets · specialization_tests.rs L275</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L275-L288</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 切片共享分配身份。两种切片都移动可见起点，一侧关心访问身份，另一侧还要重新评估对齐。</p>
                 <p>对读 按实际字节验证复制单元。真实起点对齐会影响是否可以做宽复制。</p>
                 <p>对读 重排使用相对偏移。偏移的单位和基准点一起决定后续对齐判断。</p>
@@ -2059,6 +2065,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187</p>
                 <p>TileKernel::jit_compile · tile_kernel.rs L1547</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1547-L1576</p>
+                <p>resolve_tile_libraries · tile_library.rs L247</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L247-L308</p>
+                <p>TileLibrarySnapshot::unchanged · tile_library.rs L440</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L440-L442</p>
+                <p>tests::stride_div_is_in_elements_not_bytes · specialization_tests.rs L107</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L107-L132</p>
+                <p>tests::base_ptr_div_is_in_bytes · specialization_tests.rs L135</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L135-L168</p>
                 <p>对读 分开冷启动和热缓存。特化键决定预热对之后的哪个请求有效。</p>
                 <p>对读 在固定实现和按需生成间选。按请求生成实现时，缓存需要看见影响特化的依赖。</p>
               </body>
@@ -2082,6 +2096,16 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L618-L620</p>
                 <p>clear_kernel_cache · tile_kernel.rs L647</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L647-L649</p>
+                <p>alternating_specializations_through_one_site_stay_correct · launch_site.rs L43</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/launch_site.rs#L43-L57</p>
+                <p>cache_eviction_invalidates_hot_launch_sites · launch_site.rs L60</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/launch_site.rs#L60-L91</p>
+                <p>Registry&lt;K, V&gt;::compile · compilation_flights.rs L132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L132-L228</p>
+                <p>concurrent_preparations_and_normal_launch_share_one_backend_compile::Drop for DisableStore::drop · pipeline_preparation.rs L78</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L78-L80</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 分离提交与等待开销。启动点评估和查缓存也会占用主机提交时间。</p>
                 <p>对读 缓存驱动加载结果。两种缓存的失败处理恰好不同，观察重试时先问缓存里存的是结果还是成功值。</p>
               </body>
@@ -2129,6 +2153,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112</p>
                 <p>main · jit_disk_cache.rs L34</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/jit_disk_cache.rs#L34-L74</p>
+                <p>tests::dependencies_and_settings_are_key_material · tile_library.rs L491</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L491-L510</p>
+                <p>tests::stamps_notice_a_rebuilt_library · tile_library.rs L550</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L550-L562</p>
+                <p>Specialization&lt;F&gt;::l2_cache_key · tile_kernel.rs L336</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L336-L371</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 明确交给哪一套工具。磁盘产物的身份必须包含外部编译和链接输入。</p>
                 <p>对读 留下尚待解析的引用。外部符号未解析完之前就持久化，需要清楚缓存了哪个阶段。</p>
               </body>
@@ -2154,6 +2186,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356</p>
                 <p>evaluate_launch_check · tile_kernel.rs L1363</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1363-L1418</p>
+                <p>PreparedKernel::install · preparation.rs L167</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L167-L204</p>
+                <p>prepared_binary_preserves_hoisted_launch_checks_on_cache_hits · pipeline_preparation.rs L216</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L216-L253</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 把不变条件放进准备阶段。复用准备结果以后，本次实参仍要重新校验。</p>
                 <p>对读 先定位包再分派格式。缓存取回的是候选产物，实际装载仍可能失败。</p>
               </body>
@@ -4768,7 +4806,7 @@
         </node>
       </node>
     </node>
-    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000415" POSITION="right">
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000431" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
@@ -6013,6 +6051,386 @@
                 <p>DeviceCodegenArtifact  →  格式标签  →  DeviceCodegenArtifactKind。kind 与字节同在。由它选择包内的 payload 类型，不用识别扩展名。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L332-L344</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1063-L1074</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="E  张量、特化与启动检查" ID="ID_cr000000000000000000000430" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#e" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>同样大小的输入会编译三次，大小不同的输入却能共用一个键？</p>
+              <p>先从视图找真实地址，向右看特化条件。下方的缓存同时交回代码和条件。最底一排含可选的 CPU 准备流程。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="StorageHandle  ·  能写之前先查底层别名" ID="ID_cr000000000000000000000415" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4490">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>StorageHandle  ·  cutile</p>
+                <p>同一个存储句柄内部有实际存储和独立的用户所有者计数。即便另一个视图有自己的形状，存储仍可能共享。</p>
+                <p>异步保活的内部引用也会增加一些计数。仅凭外层 Arc 剩一个持有人，无法证明当前可以独占底层分配。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L546-L549</p>
+                <p>Tensor  →  持有  →  StorageHandle。张量把 StorageHandle 放在自己里面，内部可共享分配。再查存储是否唯一，才能交出可写分区。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L536-L585</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L859-L865</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Tensor  ·  把数据位置和解释绑在一起" ID="ID_cr000000000000000000000416" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4495">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Tensor  ·  cutile</p>
+                <p>存储、形状、步长和特化信息同时移动。把元素个数和布局分开，使连续变形与带洞切片能有不同的准入条件。</p>
+                <p>长度四、步长十的 f32 在逻辑上只有 16 字节，最后一个元素的末尾却在第 124 字节。外部所有者要提供后一个范围。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L859-L865</p>
+                <p>Tensor  →  持有  →  StorageHandle。张量把 StorageHandle 放在自己里面，内部可共享分配。再查存储是否唯一，才能交出可写分区。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L536-L585</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L859-L865</p>
+                <p>Partition  →  包住输出  →  Tensor。Partition 的 object 是泛型字段。这里选取自有 Tensor 或可变借用 Tensor 的实例，不要求所有分区都拥有整张表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L259-L269</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1770-L1800</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1829-L1843</p>
+                <p>TensorView  →  借用基底  →  Tensor。视图借用 base。提交时保活基存储，实际地址却是基指针加本视图的累计偏移。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1615-L1621</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2510-L2536</p>
+                <p>Tensor  →  自带提示  →  SpecializationBits。自有张量也带一份 spec。带偏移的视图不能直接照搬这份记录。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L859-L865</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1028-L1060</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Partition  ·  输出覆盖了哪些块" ID="ID_cr000000000000000000000417" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4485">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Partition  ·  cutile</p>
+                <p>在原对象外面保留分区形状、分区步长和覆盖约束。普通分区提供确切网格，前缀分区只提供每轴上界。</p>
+                <p>部分覆盖允许保留未写区域。若把上界自动当网格，就替调用者扩大了写入范围。只有前缀约束时推断会拒绝。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L259-L269</p>
+                <p>Partition  →  包住输出  →  Tensor。Partition 的 object 是泛型字段。这里选取自有 Tensor 或可变借用 Tensor 的实例，不要求所有分区都拥有整张表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L259-L269</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1770-L1800</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1829-L1843</p>
+                <p>Partition  →  借取提示  →  SpecializationBits。分区从内层输出借到 spec，按是否单位步长产生 1 或 −1 提示。分区向量还另有用途。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2149-L2159</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2209-L2224</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LaunchSite  ·  记住最近的一次解析" ID="ID_cr000000000000000000000418" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4514">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LaunchSite  ·  cutile</p>
+                <p>每个生成的启动位置只存最近一项，读锁下比较变化的条件。相同就取函数和校验器，省去构造完整键、查询工具链和编译的成本。</p>
+                <p>来回切换两种特化会不断更换这一项，进程内共享缓存仍可命中。已热的启动点也不会逐次重读工具链环境。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L459-L461</p>
+                <p>LaunchSite  →  只存一项  →  SiteResolution。一个读写锁包住 Option 和 Arc。读取查世代与实际条件。替换只改本站点，其他线程仍可从全局找到各自特化。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L459-L482</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L520-L553</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/launch_site.rs#L42-L91</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="TensorView  ·  从起点算对齐" ID="ID_cr000000000000000000000419" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4498">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TensorView  ·  cutile</p>
+                <p>视图借用基张量，拥有自己的形状、步长、累计字节偏移与特化信息。继续切片或变形后，实际传给设备的指针与产生对齐提示的指针必须相同。</p>
+                <p>固定 128×128 输出，输入只移一个 f32，原先 16 字节的对齐就只剩 4 字节。换到第 3 个偏移，又会与第 1 个共用一类。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1615-L1621</p>
+                <p>TensorView  →  借用基底  →  Tensor。视图借用 base。提交时保活基存储，实际地址却是基指针加本视图的累计偏移。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1615-L1621</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2510-L2536</p>
+                <p>TensorView  →  保存提示  →  SpecializationBits。1、3、5 个 f32 的偏移都让地址只剩 4 字节对齐，视图按实际偏移重算这份记录。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1615-L1621</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1655-L1709</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L151-L171</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="SpecializationBits  ·  只留下代码用得到的差异" ID="ID_cr000000000000000000000420" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4159">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SpecializationBits  ·  cutile-compiler</p>
+                <p>长度、步长的整除性按元素算，地址整除性按字节算。还记录哪些轴的步长为一以及元素间是否有不重叠保证。</p>
+                <p>对齐提示封顶为 16，能合并一批地址，却不能据此保证跨张量访问合法。视图的实际长度和入口检查仍要保留。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L92-L105</p>
+                <p>TensorView  →  保存提示  →  SpecializationBits。1、3、5 个 f32 的偏移都让地址只剩 4 字节对齐，视图按实际偏移重算这份记录。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1615-L1621</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1655-L1709</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L151-L171</p>
+                <p>Partition  →  借取提示  →  SpecializationBits。分区从内层输出借到 spec，按是否单位步长产生 1 或 −1 提示。分区向量还另有用途。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2149-L2159</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2209-L2224</p>
+                <p>TileFunctionKey  →  按名保存  →  SpecializationBits。完整键含命名的 spec_args。另有 scalar_hints 和 stride_args。原始张量地址不作为逐次变化的身份。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L123-L131</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L412-L421</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L91-L105</p>
+                <p>Tensor  →  自带提示  →  SpecializationBits。自有张量也带一份 spec。带偏移的视图不能直接照搬这份记录。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L859-L865</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1028-L1060</p>
+                <p>SiteResolution  →  比较提示  →  SpecializationBits。按向量长度和每一项相等进行检查，步长是否为一也包含在内。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L465-L481</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L532-L540</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="SiteResolution  ·  缓存命中要取回什么" ID="ID_cr000000000000000000000421" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4515">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SiteResolution  ·  cutile</p>
+                <p>把同次解析所得函数和校验器放进同一份记录。另存设备、世代、特化条件、选项和库快照。一个命中就能拿到配对的两份结果。</p>
+                <p>缓存清理须在执行静止后进行，世代变化只会使下次查询失效。它不会阻塞正在运行的 GPU 工作。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L465-L482</p>
+                <p>LaunchSite  →  只存一项  →  SiteResolution。一个读写锁包住 Option 和 Arc。读取查世代与实际条件。替换只改本站点，其他线程仍可从全局找到各自特化。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L459-L482</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L520-L553</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/launch_site.rs#L42-L91</p>
+                <p>SiteResolution  →  检查变化  →  TileLibrarySnapshot。有链接时核对各文件与库世代，没有链接时可丢弃文件列表，只查世代。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L477-L481</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L530-L543</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L428-L452</p>
+                <p>SiteResolution  →  复用条件  →  Validator。启动点交回校验器。保留的是检查规则，实际判断使用此次形状和网格。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L479-L482</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L534-L543</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1332-L1356</p>
+                <p>SiteResolution  →  比较提示  →  SpecializationBits。按向量长度和每一项相等进行检查，步长是否为一也包含在内。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L465-L481</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L532-L540</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="TileLibrarySnapshot  ·  让查键与链接使用同一批库" ID="ID_cr000000000000000000000422" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4173">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TileLibrarySnapshot  ·  cutile-compiler</p>
+                <p>保存默认库世代和按路径解析过的依赖。内存键用摘要，真正调用外部函数时再取链接列表。编译结束还要检查文件是否发生变化。</p>
+                <p>检查依赖文件戳。Windows 分支拿不到 Unix 的设备号、inode 和变化时间。只对比文件戳不能证明任意两份内容相同。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L388-L396</p>
+                <p>SiteResolution  →  检查变化  →  TileLibrarySnapshot。有链接时核对各文件与库世代，没有链接时可丢弃文件列表，只查世代。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L477-L481</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L530-L543</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L428-L452</p>
+                <p>TileLibrarySnapshot  →  提供摘要  →  TileFunctionKey。构键时从选项里移除原始库列表，另收归并后的摘要。相同内容的同一规范路径不会因不同写法制造两次安装。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L396-L427</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L403-L418</p>
+                <p>TileLibrarySnapshot  →  按需链接  →  KernelBinary。模块真正有外部调用才需要链接列表。所选列表进入 TileirasOptions，二进制另存是否实际链接。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L901-L924</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L346</p>
+                <p>Specialization  →  保存快照  →  TileLibrarySnapshot。完整键用摘要，特化对象本身保留解析后的快照，避免编译阶段又去解析出不同结果。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L310-L319</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L402-L432</p>
+                <p>PreparedKernel  →  再次核对  →  TileLibrarySnapshot。在耗时的准备到前台安装之间，重新构建过的库可能使结果失效。安装后还有一次校验。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L134-L155</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L185-L193</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="TileFunctionKey  ·  进程内判等的完整依据" ID="ID_cr000000000000000000000423" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4511">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TileFunctionKey  ·  cutile</p>
+                <p>完整键含模块与入口、泛型、张量与标量提示、常量网格、选项、设备和工具身份。用整个结构判等。相同提示下原始尺寸能变化。</p>
+                <p>模块源摘要不包含任意依赖模块的内容。跨进程保存结果时还要对照实际序列化字节码、目标和链接输入。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L123-L151</p>
+                <p>TileLibrarySnapshot  →  提供摘要  →  TileFunctionKey。构键时从选项里移除原始库列表，另收归并后的摘要。相同内容的同一规范路径不会因不同写法制造两次安装。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L396-L427</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L403-L418</p>
+                <p>TileFunctionKey  →  按名保存  →  SpecializationBits。完整键含命名的 spec_args。另有 scalar_hints 和 stride_args。原始张量地址不作为逐次变化的身份。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L123-L131</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L412-L421</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L91-L105</p>
+                <p>Specialization  →  保存键  →  TileFunctionKey。读取已有的 L1 结构时完全不调用 AST 提供者。该性质有一个遇调用就 panic 的反例测试。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L310-L330</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L2380-L2395</p>
+                <p>TileFunctionKey  →  索引全局表  →  CompiledKernel。表按整个键定位共享槽，槽完成后才能取已安装内核。显示用短摘要不充当表的真实键。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L562-L594</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L708-L727</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1162-L1166</p>
+                <p>PreparedKernel  →  安装身份  →  TileFunctionKey。准备与安装都按同一键。不能拿一个已准备的 cubin 去填另一种特化的槽。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L134-L144</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L167-L175</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Validator  ·  把证明留到实参到齐" ID="ID_cr000000000000000000000424" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t12">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Validator  ·  cuda-async</p>
+                <p>参数约束和主机启动谓词一起交回。重复用同一段代码时，把本次根形状、内核可见视图和真实网格代入。</p>
+                <p>下方 36 对形状都使用同一个缓存键。其中 15 对没有足够的行块。上一组通过检查，不能让下一组免检。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L83-L90</p>
+                <p>SiteResolution  →  复用条件  →  Validator。启动点交回校验器。保留的是检查规则，实际判断使用此次形状和网格。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L479-L482</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L534-L543</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1332-L1356</p>
+                <p>KernelBinary  →  携带条件  →  Validator。完成前端编译后才取校验器。部分需要主机在启动时执行的检查，直到编译具体访问时才能发现。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L789-L800</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L852-L869</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L913-L924</p>
+                <p>CompiledKernel  →  同次加载  →  Validator。模块与函数随校验器一起缓存。把这份对象的定义与索引位置分开，避免下层依赖上游编译器类型。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L120-L130</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1026-L1033</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="KernelBinary  ·  主机上已经有可加载字节" ID="ID_cr000000000000000000000425" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4516">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>KernelBinary  ·  cutile</p>
+                <p>先保存 cubin、字节码、有效参数、目标能力、第二阶段来源和校验器。普通启动与实验性准备任务都能使用这份结构。</p>
+                <p>从磁盘读出的 cubin 仍可能被驱动拒绝。保留原字节码才有机会删除准确的条目并绕过读缓存再编译一次。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L789-L800</p>
+                <p>KernelBinary  →  携带条件  →  Validator。完成前端编译后才取校验器。部分需要主机在启动时执行的检查，直到编译具体访问时才能发现。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L789-L800</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L852-L869</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L913-L924</p>
+                <p>TileLibrarySnapshot  →  按需链接  →  KernelBinary。模块真正有外部调用才需要链接列表。所选列表进入 TileirasOptions，二进制另存是否实际链接。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L901-L924</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L346</p>
+                <p>Specialization  →  未命中编译  →  KernelBinary。普通流程在 OnceCell 的初始化闭包内才恢复模块并求二进制。启用实验特性后可以加入相同键的 CPU 任务。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1146-L1195</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L913-L924</p>
+                <p>PreparedKernel  →  共享产物  →  KernelBinary。SharedBinary 是携带租约的 Artifact。主机产物在准备结果被持有时仍可由普通启动使用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L11-L23</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L127-L139</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L85-L96</p>
+                <p>KernelBinary  →  加载模块  →  CompiledKernel。根据来源选择是否重试，在正确的设备加载并查入口，交还模块、函数和原校验器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L951</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L961-L1007</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1026-L1033</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Specialization  ·  先解决身份，按需恢复源码" ID="ID_cr000000000000000000000426" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4513">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Specialization  ·  cutile</p>
+                <p>保存 L1 键、可延后调用的模块 AST 构造函数、设置和库快照。只看已有特化的 L1 键，不需要跑前端。</p>
+                <p>对启动器求键仍可能执行输入操作。对已有特化求 L2 键还要跑前端生成字节码。三个入口的成本要分开估算。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L310-L319</p>
+                <p>Specialization  →  保存键  →  TileFunctionKey。读取已有的 L1 结构时完全不调用 AST 提供者。该性质有一个遇调用就 panic 的反例测试。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L310-L330</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L2380-L2395</p>
+                <p>Specialization  →  未命中编译  →  KernelBinary。普通流程在 OnceCell 的初始化闭包内才恢复模块并求二进制。启用实验特性后可以加入相同键的 CPU 任务。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1146-L1195</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L913-L924</p>
+                <p>KernelCompileJob  →  捕获输入  →  Specialization。前台核对架构和汇编器身份，捕获有效选项。真正 AST 的创建留给赢得编译权的那一个线程。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L25-L58</p>
+                <p>Specialization  →  保存快照  →  TileLibrarySnapshot。完整键用摘要，特化对象本身保留解析后的快照，避免编译阶段又去解析出不同结果。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L310-L319</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L402-L432</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CompiledKernel  ·  把已加载模块和检查放在一起" ID="ID_cr000000000000000000000427" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t13">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CompiledKernel  ·  cuda-async</p>
+                <p>cuda-async 定义已加载模块、函数和校验器的组合，cuTile 持有按键索引它的表。这样共享运行时无需依赖上层编译器自己的键类型。</p>
+                <p>装载成功只证明取得了可查询的模块和入口。每次提交前的网格、实参、保活和跨流访问仍要重新处理。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L126-L130</p>
+                <p>CompiledKernel  →  同次加载  →  Validator。模块与函数随校验器一起缓存。把这份对象的定义与索引位置分开，避免下层依赖上游编译器类型。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L120-L130</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1026-L1033</p>
+                <p>PreparedKernel  →  按键安装  →  CompiledKernel。安装前再核实环境，进入同一个全局槽。已有结果时会复用，真正安装才增加计数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L167-L204</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L185-L213</p>
+                <p>TileFunctionKey  →  索引全局表  →  CompiledKernel。表按整个键定位共享槽，槽完成后才能取已安装内核。显示用短摘要不充当表的真实键。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L562-L594</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L708-L727</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1162-L1166</p>
+                <p>KernelBinary  →  加载模块  →  CompiledKernel。根据来源选择是否重试，在正确的设备加载并查入口，交还模块、函数和原校验器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L951</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L961-L1007</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1026-L1033</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="PreparedKernel  ·  准备好，尚可选择何时安装" ID="ID_cr000000000000000000000428" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4534">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>PreparedKernel  ·  cutile</p>
+                <p>实验特性下，准备者保留共享二进制、原键、有效选项和库快照。可以显式安装，也可以保留它直到一次普通启动接手。</p>
+                <p>install 返回 true 表示已有安装可复用。为 false 时恰好是本次完成安装。CPU 结果被丢弃也不代表已加载的设备模块同时卸载。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L134-L139</p>
+                <p>PreparedKernel  →  共享产物  →  KernelBinary。SharedBinary 是携带租约的 Artifact。主机产物在准备结果被持有时仍可由普通启动使用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L11-L23</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L127-L139</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L85-L96</p>
+                <p>KernelCompileJob  →  准备完成  →  PreparedKernel。成功后得到一个未必已装入 GPU 的结果。测试在独立工作线程的两次上下文查询都得到空。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L79-L118</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L161-L183</p>
+                <p>PreparedKernel  →  按键安装  →  CompiledKernel。安装前再核实环境，进入同一个全局槽。已有结果时会复用，真正安装才增加计数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L167-L204</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L185-L213</p>
+                <p>PreparedKernel  →  安装身份  →  TileFunctionKey。准备与安装都按同一键。不能拿一个已准备的 cubin 去填另一种特化的槽。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L134-L144</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L167-L175</p>
+                <p>PreparedKernel  →  再次核对  →  TileLibrarySnapshot。在耗时的准备到前台安装之间，重新构建过的库可能使结果失效。安装后还有一次校验。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L134-L155</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L185-L193</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="KernelCompileJob  ·  将 CPU 编译交给工作线程" ID="ID_cr000000000000000000000429" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t4533">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>KernelCompileJob  ·  cutile</p>
+                <p>前台先从实际设备取得目标信息与特化。工作线程可按完整键与普通启动共享同一次 CPU 编译，不必接管 CUDA 上下文。</p>
+                <p>实验特性才有这条路。等待者取消不应终止负责人的工作。负责人中断时仍在等待的线程可以用自己的闭包接手。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L32-L36</p>
+                <p>KernelCompileJob  →  捕获输入  →  Specialization。前台核对架构和汇编器身份，捕获有效选项。真正 AST 的创建留给赢得编译权的那一个线程。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L25-L58</p>
+                <p>KernelCompileJob  →  准备完成  →  PreparedKernel。成功后得到一个未必已装入 GPU 的结果。测试在独立工作线程的两次上下文查询都得到空。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L79-L118</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L161-L183</p>
               </body>
             </html>
           </richcontent>

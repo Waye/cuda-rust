@@ -754,3 +754,294 @@ foreach ($file in Get-ChildItem "$dir/*.ll") {
     }
 }
 ```
+
+## 固定输入形状，移动地址。固定缓存键，改变形状
+
+[类型关系图 E](../map/types.md#e) 里的两个实验采用相反的控制方法。第一个把张量保持为 128×128，只移动起始地址。第二个让不同大小的张量拥有相同的特化条件。实验使用 Windows、RTX 5070 Laptop GPU、Rust 1.98.0，版本与环境见下文。示例中的 L1、L2 都是 cuTile 的软件缓存名称。
+
+### 同形状，三个键
+
+一份连续的 f32 输入先做一维切片，再改成 128×128 的视图。基址至少 16 字节对齐，输出始终是同一份 128×128 分配。输出每块 32×32，网格 4×4。取完键后用相同对象和分区方式发起复制。键按完整结构的相等关系分组，A、B、C 表示遇到的先后。
+
+| 按顺序每次移动到的下标 | 离基址的字节数 | 对齐提示，字节 | 键 | 首进程的动作 | 保留磁盘缓存，另起进程做相同步骤 |
+| ---: | ---: | ---: | --- | --- | --- |
+| 0 | 0 | 16 | A | 编译、安装 | 磁盘命中、安装 |
+| 1 | 4 | 4 | B | 编译、安装 | 磁盘命中、安装 |
+| 2 | 8 | 8 | C | 编译、安装 | 磁盘命中、安装 |
+| 3 | 12 | 4 | B | 进程内复用 | 进程内复用 |
+| 4 | 16 | 16 | A | 进程内复用 | 进程内复用 |
+| 5 | 20 | 4 | B | 进程内复用 | 进程内复用 |
+| 6 | 24 | 8 | C | 进程内复用 | 进程内复用 |
+| 7 | 28 | 4 | B | 进程内复用 | 进程内复用 |
+| 8 | 32 | 16 | A | 进程内复用 | 进程内复用 |
+| 8 | 32 | 16 | A | 进程内复用 | 进程内复用 |
+
+每个进程逐次检查全部 16,384 个值是否等于 `偏移 + 输出下标`。用两个独立的新目录各做一次首进程与重启，四个进程共核对 655,360 个输出值。每对的统计完全相同。
+
+| 每 10 次 copy32 | L1 成功安装 | 后端实际编译 | 磁盘命中 |
+| --- | ---: | ---: | ---: |
+| 新目录，首进程 | 3 | 3 | 0 |
+| 同目录，新进程 | 3 | 0 | 3 |
+
+[视图的偏移与封送](packages/cutile/5346-tensor.rs.md)必须与[对齐提示的计算](packages/cutile-compiler/5199-specialization.rs.md)一致。这里 `base_ptr_div = 1 << min(4, trailing_zeros(实际地址))`，步长和形状用元素计。封顶把更强的对齐条件合并，能减少变体，也放弃了根据更大对齐继续细分的机会。
+
+统计只取每次 copy32 前后的差，排除 arange、zeros、取键和回读。重启后的 L1 安装仍为 3，第二阶段日志由 tileiras 变成 disk，前端仍运行。单看三项差值都为零，无法区分是刚好命中了上次的 LaunchSite，还是要到进程共享表里寻找。同一处先后改用 B=4、8，或显式清缓存后重跑的证据在[仓库测试](packages/cutile/5412-launch_site.rs.md)。
+
+### 同一个键，36 种形状
+
+取 x 的形状为 [16,C]，y 的形状为 [R,16]，按 16×16 分块。循环用 x 的列块数作上限，每次从 y 读一块相加。输入均为 1，输出只有一个块。只测 16 的正整数倍，C 与 R 都在 16 到 96 之间。所有组合同一进程内用一个完整 L1 键，一次加载。每个格子的数字是实际检查通过的 256 个输出元素各自的值。× 表示启动被主机拒绝。
+
+| C ＼ R | 16 | 32 | 48 | 64 | 80 | 96 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 32 | × | 2 | 2 | 2 | 2 | 2 |
+| 48 | × | × | 3 | 3 | 3 | 3 |
+| 64 | × | × | × | 4 | 4 | 4 |
+| 80 | × | × | × | × | 5 | 5 |
+| 96 | × | × | × | × | × | 6 |
+
+两次独立运行，逐格结果相同。每次 21 组通过、15 组拒绝。以 C=64、R=48 为例，循环会要求行块 0 至 3，y 只够 0 至 2。对每个预计会被拒绝的组合，先单独执行主机谓词并确认失败，再确认正常入口返回 `launch check failed`。这些组合不会把越界访问发到 GPU。
+
+本机该内核的 `validator.launch_checks.len()` 为 2，计时行的 `checks_hoisted` 却为 0。后者统计[设备循环前置检查等放置决策](packages/cutile-compiler/5153-compile_api.rs.md)，主机启动谓词另存。把它们混为一谈会错判安全条件。这里的 R ≥ C 由本实验的整块条件推得，其他形状还要看充填、分块数和实际的编译条件。
+
+### 环境与仓库测试
+
+本机系统 CUDA Toolkit 13.0 仍用于构建宿主代码。为运行 cuTile，按 [NVIDIA 的 13.5.1 发行清单](https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.5.1.json)从 NVIDIA 取 Windows x86-64 的 cuda_tileiras、libnvvm、cuda_nvcc 三个 13.5.79 组件，逐个核对大小与 SHA-256，在仓库外合并其 bin、nvvm 等子目录，仅给测试进程指定路径。未升级全局工具链，未提交这些二进制。首次单独指定汇编器的 2 项测试均失败，独立调用 tileiras 返回 5。把 CUDA_PATH 一起指向这套组件后，相同字节码的独立调用返回 0，以下测试才通过。这个对照仅说明本机的配置差异。
+
+| cutile-rs 内的测试 | 通过 | 验证对象 |
+| --- | ---: | --- |
+| cutile 库内 tensor::、tile_kernel:: | 32、10 | 分配保活、别名、覆盖、启动条件及惰性取键 |
+| cutile-compiler 库内 specialization::、tile_library::、launch_checks:: | 20、5、2 | 特化单位与地址边界、链接库身份、来源合并 |
+| cutile 库内 tile_kernel::compilation_flights | 7 | 开启 experimental-tune，使用 CPU 测试闭包检查等待、取消、重试、递归和清理 |
+| [tensor_views](packages/cutile/5467-tensor_views.rs.md)、[launch_site_suite](packages/cutile/5440-launch_site_suite.rs.md) | 17、2 | 真数据复制、视图、交替使用特化、同步后清缓存 |
+| [pipeline_preparation](packages/cutile/5450-pipeline_preparation.rs.md) | 4 | 两个 CPU 任务和普通启动共享一次编译，前台加载，保留主机检查 |
+
+最后一行的 [CPU 注册表](packages/cutile/5348-compilation_flights.rs.md) 只在仍有持有人时留存共享结果。[准备和安装](packages/cutile/5349-preparation.rs.md) 模式下先从前台取得目标信息，另一线程编译时前后的当前上下文都为空。普通启动可以直接复用尚未显式安装的准备结果。上述 36 组实验额外走默认特性路径。
+
+以下在新 PowerShell 进程内执行，沿用前文的编译环境，当前位置为 `cutile-rs`。构建机已缓存 Cargo 依赖。若使用分离的组件目录，先把其根路径放到当前进程的 `TILE_TOOLS`。测试二进制取本次构建产物。
+
+```powershell
+foreach ($filter in 'tensor::','tile_kernel::') {
+    cargo +1.98.0 test --locked --offline -p cutile --lib $filter -- --test-threads=1
+}
+foreach ($filter in 'specialization::','tile_library::','launch_checks::') {
+    cargo +1.98.0 test --locked --offline -p cutile-compiler --lib $filter -- --test-threads=1
+}
+cargo +1.98.0 test --locked --offline -p cutile --features experimental-tune --lib tile_kernel::compilation_flights -- --test-threads=1
+cargo +1.98.0 test --locked --offline -p cutile --test launch_site_suite --test tensor_views --no-run
+cargo +1.98.0 test --locked --offline -p cutile --features experimental-tune --test pipeline_preparation --no-run
+
+# 宿主构建继续用原先的 CUDA_TOOLKIT_PATH
+$root = $env:TILE_TOOLS
+$env:CUDA_PATH = $root
+$env:CUTILE_TILEIRAS_PATH = Join-Path $root 'bin\tileiras.exe'
+$env:PATH = "$root\nvvm\bin\x64;$root\bin;$root\bin\x64;" + $env:PATH
+$env:CUTILE_JIT_TIMING = '1'
+$env:CUTILE_JIT_CACHE = $null
+foreach ($test in 'launch_site_suite','tensor_views','pipeline_preparation') {
+    $exe = Get-ChildItem "target/debug/deps/$test-*.exe" |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    & $exe.FullName --test-threads=1 --nocapture
+    if ($LASTEXITCODE) { throw $test }
+}
+```
+
+### 复现两个附加实验
+
+在与本仓库 `cuda-rust` 同级的目录内新建 `cuda-rust-review/tile-lab`，下列相对路径从 tile-lab 开始。在设置运行时路径前构建，然后沿用上面的子进程环境运行。两个短程序独立于源码工作区，默认特性。它们断言的是本次版本的预期行为。
+
+**Cargo.toml**
+
+```toml
+[workspace]
+[package]
+name = "tile_view_probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+cutile = { path = "../../cuda-rust/cutile-rs/cutile" }
+```
+
+<details>
+<summary>src/main.rs　滑动 128×128 窗口，测量三项增量</summary>
+
+```rust
+use cutile::{jit_cache as cache, prelude::*, tile_kernel::jit_compile_count};
+
+#[cutile::module]
+mod view_probe {
+    use cutile::core::*;
+
+    #[cutile::entry()]
+    fn copy32(output: &mut Tensor<f32, { [32, 32] }>, input: &Tensor<f32, { [-1, -1] }>) {
+        let x: Tile<f32, { [32, 32] }> = load_tile_like(input, output);
+        output.store(x);
+    }
+}
+
+fn counts() -> [u64; 3] {
+    [
+        jit_compile_count(),
+        cache::jit_backend_compile_count(),
+        cache::jit_disk_hit_count(),
+    ]
+}
+
+fn run() {
+    let dir = std::env::args_os().nth(1).expect("isolated cache path");
+    cache::enable(Arc::new(cache::FileSystemJitStore::new(dir).unwrap()));
+    let count = 128 * 128;
+    let base = api::arange::<f32>(count + 16).sync().unwrap();
+    let mut output = api::zeros::<f32>(&[128, 128]).sync().unwrap();
+    let mut keys = Vec::new();
+    let mut total = [0u64; 3];
+    for off in [0, 1, 2, 3, 4, 5, 6, 7, 8, 8] {
+        let span = base.slice(&[off..off + count]).unwrap();
+        let v = span.view(&[128, 128]).unwrap();
+        let key = view_probe::copy32((&mut output).partition([32, 32]), &v)
+            .l1_cache_key()
+            .unwrap();
+        let group = keys.iter().position(|k| k == &key).unwrap_or(keys.len());
+        if group == keys.len() {
+            keys.push(key);
+        }
+        assert_eq!(group, [0, 1, 2, 1][off % 4]);
+        assert_eq!(v.spec().base_ptr_div.divisor, [16, 4, 8, 4][off % 4]);
+        let before = counts();
+        view_probe::copy32((&mut output).partition([32, 32]), &v)
+            .sync()
+            .unwrap();
+        let after = counts();
+        let handle = Arc::new(output);
+        let got: Vec<f32> = (&handle).to_host_vec().sync().unwrap();
+        output = Arc::try_unwrap(handle).ok().unwrap();
+        assert_eq!(got.len(), count);
+        for (i, x) in got.iter().enumerate() {
+            assert_eq!(*x, (off + i) as f32);
+        }
+        let delta: [u64; 3] = std::array::from_fn(|i| after[i] - before[i]);
+        for i in 0..3 {
+            total[i] += delta[i];
+        }
+        println!(
+            "PROBE {off} {} {group} {} {} {} {}",
+            v.spec().base_ptr_div.divisor,
+            delta[0],
+            delta[1],
+            delta[2],
+            got[0]
+        );
+    }
+    println!("TOTAL {} {total:?}", keys.len());
+    assert_eq!(keys.len(), 3);
+    assert_eq!(total[0], 3);
+    assert_eq!(total[1] + total[2], 3);
+}
+fn main() {
+    std::thread::Builder::new()
+        .stack_size(32 << 20)
+        .spawn(run)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+```
+
+</details>
+
+<details>
+<summary>src/bin/checks.rs　用一把键核对 36 对形状</summary>
+
+```rust
+use cutile::{
+    prelude::*,
+    tile_kernel::{jit_compile_count, kernel_cache_slot, validate_launch_checks},
+};
+
+#[cutile::module]
+mod limits {
+    use cutile::core::*;
+    #[cutile::entry()]
+    fn sum(
+        z: &mut Tensor<f32, { [16, 16] }>,
+        x: &Tensor<f32, { [-1, -1] }>,
+        y: &Tensor<f32, { [-1, -1] }>,
+    ) {
+        let a = x.partition(shape![16, 16]);
+        let b = y.partition(shape![16, 16]);
+        let mut total: Tile<f32, { [16, 16] }> = constant(0.0, shape![16, 16]);
+        for k in 0i32..num_tiles(&a, 1) {
+            total = total + b.load([k, 0i32]);
+        }
+        z.store(total);
+    }
+}
+
+fn run() {
+    let mut unique = None;
+    let mut changes = 0;
+    for c in (16..=96).step_by(16) {
+        let x = api::ones::<f32>(&[16, c]).sync().unwrap();
+        for r in (16..=96).step_by(16) {
+            let y = api::ones::<f32>(&[r, 16]).sync().unwrap();
+            let mut z = api::zeros::<f32>(&[16, 16]).sync().unwrap();
+            let key = limits::sum((&mut z).partition([16, 16]), &x, &y)
+                .l1_cache_key()
+                .unwrap();
+            assert_eq!(unique.get_or_insert_with(|| key.clone()), &key);
+            let before = jit_compile_count();
+            if r < c {
+                let slot = kernel_cache_slot(&key);
+                let checks = &slot.get().unwrap().0.validator.launch_checks;
+                let shapes = [vec![16, 16], vec![16, c as i32], vec![r as i32, 16]];
+                assert!(validate_launch_checks(checks, &shapes, &shapes, (1, 1, 1)).is_err());
+            }
+            let result = limits::sum((&mut z).partition([16, 16]), &x, &y).sync();
+            let delta = jit_compile_count() - before;
+            changes += delta;
+            let checks = kernel_cache_slot(&key)
+                .get()
+                .unwrap()
+                .0
+                .validator
+                .launch_checks
+                .len();
+            assert!(checks > 0);
+            if r >= c {
+                result.unwrap();
+                let values: Vec<f32> = z.to_host_vec().sync().unwrap();
+                assert_eq!(values, vec![(c / 16) as f32; 256]);
+            } else {
+                let e = result.err().unwrap().to_string();
+                assert!(e.contains("launch check failed"), "{e}");
+            }
+            println!("WALK {c} {r} {checks} {delta} {}", u8::from(r >= c));
+        }
+    }
+    assert_eq!(changes, 1);
+}
+fn main() {
+    std::thread::Builder::new()
+        .stack_size(32 << 20)
+        .spawn(run)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+```
+
+</details>
+
+```powershell
+cargo +1.98.0 build --offline
+# 先为本进程设置上面的 CUDA_PATH、CUTILE_TILEIRAS_PATH、PATH 和计时开关
+foreach ($round in 1,2) {
+    $cache = Join-Path $PWD ([guid]::NewGuid().ToString())
+    foreach ($pass in 1,2) {
+        & .\target\debug\tile_view_probe.exe $cache
+        if ($LASTEXITCODE) { throw 'copy32' }
+    }
+    & .\target\debug\checks.exe
+    if ($LASTEXITCODE) { throw 'sum' }
+}
+```

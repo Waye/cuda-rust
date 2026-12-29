@@ -20,4 +20,9 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
+| [cutile-rs/cutile-compiler/src/compile_api.rs](5153-compile_api.rs.md)<br>cutile-compiler · 没有 GPU 时能证明到哪一步 | 333 | 10 | 19 |
+| [cutile-rs/cutile-compiler/src/compiler/launch_checks.rs](5173-launch_checks.rs.md)<br>cutile-compiler · 合并检查，保留出错位置 | 186 | 7 | 8 |
 | [cutile-rs/cutile-compiler/src/registry.rs](5198-registry.rs.md)<br>运行时怎样找到别的 crate 中的内核模块 | 54 | 5 | 0 |
+| [cutile-rs/cutile-compiler/src/specialization.rs](5199-specialization.rs.md)<br>cutile-compiler · 把可能的张量归入有限的特化类别 | 191 | 9 | 9 |
+| [cutile-rs/cutile-compiler/src/specialization_tests.rs](5200-specialization_tests.rs.md)<br>cutile-compiler · 怎样验证元数据能代替真实地址 | 322 | 8 | 21 |
+| [cutile-rs/cutile-compiler/src/tile_library.rs](5202-tile_library.rs.md)<br>cutile-compiler · 外部库什么时候使旧代码失效 | 563 | 15 | 29 |
