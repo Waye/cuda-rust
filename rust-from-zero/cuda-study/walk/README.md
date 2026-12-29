@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 34 / 69 | 3,657 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 36 / 51 | 4,066 / 24,799 |
+| 仓库中全部 `lib.rs` | 36 / 69 | 5,537 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 38 / 51 | 5,946 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 59 / 2,412 | 7,163 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 61 / 2,412 | 9,043 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **120 份文件、8,905 行、632 个连续区间**。这些文件含 221 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **122 份文件、10,785 行、705 个连续区间**。这些文件含 315 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -102,7 +102,9 @@
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml](packages/cuda-artifact-finalizer/Cargo.md)<br>cuda-artifact-finalizer · 让离线和线上使用相同的最终编译策略 | 20 | 3 | 0 |
 | [cuda-oxide/crates/cuda-target-spec/Cargo.toml](packages/cuda-target-spec/Cargo.md)<br>cuda-target-spec · 目标策略不依赖当前机器 | 14 | 2 | 0 |
+| [cuda-oxide/crates/cuda-target-spec/src/lib.rs](packages/cuda-target-spec/README.md)<br>cuda-target-spec · 同一张 5070 为什么会对应不同的目标判断 | 1020 | 40 | 52 |
 | [cuda-oxide/crates/cuda-toolkit-discovery/Cargo.toml](packages/cuda-toolkit-discovery/Cargo.md)<br>cuda-toolkit-discovery · 先发现路径，再加载工具 | 12 | 2 | 0 |
+| [cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs](packages/cuda-toolkit-discovery/README.md)<br>cuda-toolkit-discovery · 指定 CUDA 12.8，为什么还可能选到 13.0 的 ptxas | 860 | 33 | 42 |
 | [cuda-oxide/crates/dialect-ptx/Cargo.toml](packages/dialect-ptx/Cargo.md)<br>dialect-ptx · 结构化操作从哪里来 | 17 | 2 | 0 |
 | [cuda-oxide/crates/dialect-ptx/src/lib.rs](packages/dialect-ptx/README.md)<br>dialect-ptx · 重新打印和原文保真有什么分别 | 43 | 4 | 1 |
 | [cuda-oxide/crates/fuzzer/Cargo.toml](packages/fuzzer/Cargo.md)<br>fuzzer · 差分测试的程序生成器在哪里 | 16 | 2 | 0 |

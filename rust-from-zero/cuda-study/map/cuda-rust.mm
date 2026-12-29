@@ -1,0 +1,4596 @@
+<map version="1.0.1">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000354">
+    <richcontent TYPE="NOTE">
+      <html>
+        <head />
+        <body>
+          <p>快照 b6464743ab49bf4fc058e22fd180bc52c0556fcd</p>
+          <p>从一个问题进入对应分图。主题笔记记录机制、代价、交叉关系和源码行号。</p>
+          <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/README.md</p>
+        </body>
+      </html>
+    </richcontent>
+    <node TEXT="从三种表达走到设备" ID="ID_cr000000000000000000000058" POSITION="left">
+      <node TEXT="SIMT 线程" ID="ID_cr000000000000000000000040" FOLDED="true">
+        <node TEXT="1  线程与受限写入" ID="ID_cr000000000000000000000035" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#s1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-device · cuda-macros</p>
+                <p>一维 vecadd 把逻辑项交给单个线程。作用域化的 ThreadIndex 限制取得可写引用的方式，主机仍须满足网格覆盖和长度条件。</p>
+                <p>kernels::vecadd · main.rs L41</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47</p>
+                <p>__internal::index_1d · thread.rs L648</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L648-L658</p>
+                <p>DisjointSlice&lt;'a, T, IndexSpace&gt;::get_mut · disjoint.rs L487</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  收集并翻译 Rust MIR" ID="ID_cr000000000000000000000036" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#s2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>rustc_codegen_cuda · mir-importer</p>
+                <p>过程宏标识入口，rustc 后端收集实例化后可达的设备函数。宏产生的主机接口与设备实现共用签名，代码生成在此分流。</p>
+                <p>CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963</p>
+                <p>collect_device_functions · collector.rs L1224</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448</p>
+                <p>run_pipeline · pipeline.rs L552</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  有类型的 MIR 降到 LLVM" ID="ID_cr000000000000000000000037" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#s3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>mir-transforms · mir-lower</p>
+                <p>在元素类型、指针来源和地址空间仍可见时先检查语义。提升符合条件的槽，降低成 LLVM 等操作，特殊硬件指令另由专门的方言描述。</p>
+                <p>prepare_mir_module · prep.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298</p>
+                <p>lower_mir_to_llvm_with_options · lib.rs L386</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457</p>
+                <p>export_module_with_externs_impl · module.rs L570</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  按目标产生设备载荷" ID="ID_cr000000000000000000000038" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#s4">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>PTX / cubin / NVVM IR / LTOIR</p>
+                <p>设备产物可以停在多个阶段。是否仍有外部引用、工具支持哪种 IR、希望把工作留到什么时候，都会影响下一步的选择。</p>
+                <p>compile_translated_module · pipeline.rs L249</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816</p>
+                <p>materialize_artifact_for_embedding · lib.rs L1213</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264</p>
+                <p>validate_collection · materialize.rs L176</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191</p>
+                <p>build_artifact_blob · lib.rs L445</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  装载模块并封送参数" ID="ID_cr000000000000000000000039" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#s5">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-host · 指针与长度</p>
+                <p>从映像取得嵌入包，按格式决定直接交给驱动还是继续处理。启动方法再按具体签名组装参数。模块定位正确仍须单独保证参数布局正确。</p>
+                <p>load_bundle · embedded.rs L600</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666</p>
+                <p>push_kernel_device_slice · launch.rs L301</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308</p>
+                <p>cuda_module_launch_call · launchers.rs L1464</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1464-L1639</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="CuTe 预览" ID="ID_cr000000000000000000000046" FOLDED="true">
+        <node TEXT="1  布局、线程和值" ID="ID_cr000000000000000000000041" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#u1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cute-layout · cute-rs</p>
+                <p>把坐标到地址、线程到元素、操作数到硬件角色分别编码。布局组合本身不搬运数据，访问的宽度、同步和实际参与是下一步要查的条件。</p>
+                <p>crd2idx · layout.rs L47</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77</p>
+                <p>make_layout_tv · thread_value.rs L70</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79</p>
+                <p>TiledCopy&lt;Atom, ThreadLayout, ValueLayout, TileLayout&gt;::new · tiled.rs L171</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  识别 CuTe 调用身份" ID="ID_cr000000000000000000000042" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#u2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Oxide · mir-importer</p>
+                <p>共享 Oxide 的 Rust 入口与收集框架。导入器查看真实定义路径，区分注册操作、允许展开的源码抽象与不能识别的定义。</p>
+                <p>canonical_def_path · identity.rs L136</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L136-L144</p>
+                <p>classify_cute_call · identity.rs L150</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L150-L161</p>
+                <p>try_translate_cute_call · dispatch.rs L81</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L81-L851</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  验证布局和协作顺序" ID="ID_cr000000000000000000000043" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#u3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>dialect-cute · MLIR 导出</p>
+                <p>除了逐条验类型，还把管线、TMA、MMA 的角色和来源连起来检查。导出时选择支持的目标配置，将操作翻译到 CUTLASS 接受的表示。</p>
+                <p>verify_cute_semantics · mod.rs L324</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344</p>
+                <p>verify_pipeline_story · pipeline.rs L315</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623</p>
+                <p>MlirConsumerProfile for CutlassFullCuteMlir22::translate_module · profile.rs L193</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L193-L204</p>
+                <p>emit_mxf4_mma · sm120.rs L1098</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs#L1098-L1206</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  CUTLASS 编译与提取" ID="ID_cr000000000000000000000044" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#u4">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>目标 MLIR → 对象 → cubin</p>
+                <p>这个预览后端先检查请求选项能否兑现，用固定版本编译器生成主机目标文件，从中提取 CUDA 镜像并核实预期入口。Windows 机器上的静态研读没有替代这一步的端到端执行。</p>
+                <p>validate_cutlass_compile_policy · pipeline.rs L845</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L845-L873</p>
+                <p>render_live_cutlass_mlir · pipeline.rs L1038</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1038-L1086</p>
+                <p>compile_to_cubin · cutlass_backend.rs L163</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L163-L232</p>
+                <p>official_spec_for · cutlass_toolchain.rs L89</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L98</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  核对镜像的参数 ABI" ID="ID_cr000000000000000000000045" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#u5">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cubin · 偏移、位宽、地址空间</p>
+                <p>后端比较 CUDA 镜像与约定的槽位。发布的 cubin 再沿宿主的设备产物路径装载。运行时还要验证实际参与者、共享内存和对齐。</p>
+                <p>validate_kernel_parameter_abi · cutlass_backend.rs L779</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L779-L927</p>
+                <p>load_bundle · embedded.rs L600</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666</p>
+                <p>kernels::blockscale_gemm · main.rs L186</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/blockscale_gemm_cute/src/main.rs#L186-L386</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="cuTile JIT" ID="ID_cr000000000000000000000052" FOLDED="true">
+        <node TEXT="1  张量分区与块程序" ID="ID_cr000000000000000000000047" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#t1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cutile · cutile-macro</p>
+                <p>把每块计算交给张量分区表达。宏既生成 Rust 可调用的启动器，也保存模块构造方式，使得到具体参数之后还可以重新解释 DSL。</p>
+                <p>module_inner · _module.rs L353</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L353-L444</p>
+                <p>generate_kernel_launcher · kernel_launcher_generator.rs L502</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344</p>
+                <p>IntoPartition for Tensor&lt;T&gt;::partition · tensor.rs L1789</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1789-L1799</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  调用时选择特化" ID="ID_cr000000000000000000000048" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#t2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TensorView · LaunchSite</p>
+                <p>实际形状、步长、对齐提示、目标和依赖决定特化键。启动点和进程级缓存都可能命中，以下两步重点展示需要生成新代码的路径。</p>
+                <p>compute_spec · specialization.rs L152</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187</p>
+                <p>_specialization_from_context · tile_kernel.rs L383</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433</p>
+                <p>compile_for_launch_site · tile_kernel.rs L1132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  生成 Tile IR 和检查条件" ID="ID_cr000000000000000000000049" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#t3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cutile-compiler · cutile-ir</p>
+                <p>编译器按轴推导访问目标。静态可证的条件当场消解，能交给启动器的条件保留下来，其余按策略放置设备检查或拒绝。</p>
+                <p>KernelCompiler&lt;F&gt;::compile_resolved · compile_api.rs L277</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L277-L332</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::compile_check_partition_access · mod.rs L78</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::place_residual_check · placement.rs L331</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  序列化、汇编或命中缓存" ID="ID_cr000000000000000000000050" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#t4">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Tile IR 字节码 → tileiras → cubin</p>
+                <p>协商目标与格式并验证编号。按实际字节码和链接输入查可选的持久缓存，需要时调用 tileiras。外部 Tile 库只在确有外部调用时介入。</p>
+                <p>serialize_tile_ir_bytecode_for_version · cuda_tile_runtime_utils.rs L595</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633</p>
+                <p>compile_bytecode_cached_at_controlled · cuda_tile_runtime_utils.rs L1013</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112</p>
+                <p>link · tile_library.rs L324</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  加载函数，复核本次网格" ID="ID_cr000000000000000000000051" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#t5">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cutile · 校验器与实参</p>
+                <p>选中已编译函数后仍要检查当前输入。Exact 和 AtMost 对覆盖范围有不同含义。校验器能随编译结果复用，判断结论必须针对本次启动重算。</p>
+                <p>load_kernel_binary · tile_kernel.rs L928</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L1034</p>
+                <p>infer_launch_grid · tile_kernel.rs L1430</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1430-L1459</p>
+                <p>validate_launch_checks · tile_kernel.rs L1346</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="公共能力与验证" ID="ID_cr000000000000000000000057" FOLDED="true">
+        <node TEXT="1  驱动与绑定" ID="ID_cr000000000000000000000053" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#r1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-bindings</p>
+                <p>构建阶段生成布局和动态入口，进程里加载驱动表。当前上下文、设备能力和函数入口仍有各自的失败点。</p>
+                <p>run · build.rs L92</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133</p>
+                <p>load_and_verify_cuda_driver · dyn_load.rs L134</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L134-L155</p>
+                <p>is_cuda_driver_available · dyn_load.rs L167</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  表示、显存与流" ID="ID_cr000000000000000000000054" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#r2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-repr · cuda-core</p>
+                <p>元素的表示约束与持有分配的对象分离。流与事件表达时间顺序，显存视图沿共享分配身份登记访问。</p>
+                <p>DeviceBuffer&lt;T&gt;::slice · device_buffer.rs L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263</p>
+                <p>DeviceBuffer&lt;T&gt;::cast_elem · device_buffer.rs L371</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380</p>
+                <p>Accesses::register · allocation.rs L43</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  异步提交与图重放" ID="ID_cr000000000000000000000055" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#r3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-async · 按需使用</p>
+                <p>同步原生路径可直接使用流。异步路径再分开操作描述、在途提交、等待者和结果。图重放时重新登记捕获资源的访问。</p>
+                <p>DeviceOp::schedule · device_operation.rs L367</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376</p>
+                <p>Drop for Submission::drop · submission.rs L146</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178</p>
+                <p>DeviceOp for GraphLaunch::execute · cuda_graph.rs L403</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  验证与观测" ID="ID_cr000000000000000000000056" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#r4">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>契约 · 负例 · 实机结果</p>
+                <p>验证横跨各层。检查参数条件、编译器语义、集体参与、输出覆盖和数值误差各用不同的证据。抽样结果不能当作全面证明。</p>
+                <p>proved_obligation_descriptions · codegen.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133</p>
+                <p>placement_is_outcome_refining · differential_placement.rs L604</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665</p>
+                <p>5070 实机结果</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="主机与资源" ID="ID_cr000000000000000000000078" POSITION="left" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>从驱动入口走到显存租约。先问谁拥有资源，再问此时谁还在访问。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="有驱动就能运行吗？" ID="ID_cr000000000000000000000065" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>构建时拿到声明，进程里拿到动态函数表，执行线程再绑定有效上下文。这三道检查各自回答一个问题。</p>
+              <p>把一次动态加载成功当作设备就绪，会把后续设备序号、上下文或入口不兼容的报错归错层。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="构建时选择头文件" ID="ID_cr000000000000000000000060" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>build.rs 先选 cuda.h，再探测布局与函数，生成类型和动态入口表。工具链改变时才有机会重新判断结构体的表示。</p>
+                <p>二进制记录的是构建环境的声明。换驱动运行时仍要处理新入口缺失与版本差异。</p>
+                <p>run · build.rs L92</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133</p>
+                <p>resolve_cuda_toolkit · build.rs L144</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L144-L158</p>
+                <p>generate_type_bindings · build.rs L320</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L320-L356</p>
+                <p>emit_layout_cfgs · build.rs L360</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L360-L365</p>
+                <p>generate_dynamic_api · build.rs L385</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L385-L402</p>
+                <p>对读 分别确认库与可执行文件。构建时选的声明与运行时找到的库可能来自不同安装。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="缓存驱动加载结果" ID="ID_cr000000000000000000000061" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L109-L122">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按平台依次尝试动态库。驱动表和校验结果放进进程级 OnceLock，多个调用共享一次初始化。</p>
+                <p>Result 中的失败也会留下来。现场修好搜索路径后，同一进程未必会重试。</p>
+                <p>load_api · dyn_load.rs L109</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L109-L122</p>
+                <p>cached_api · dyn_load.rs L124</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L124-L129</p>
+                <p>load_and_verify_cuda_driver · dyn_load.rs L134</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L134-L155</p>
+                <p>cuda_driver · dyn_load.rs L157</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L157-L161</p>
+                <p>对读 启动点和进程分层查找。两种缓存的失败处理恰好不同，观察重试时先问缓存里存的是结果还是成功值。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把可用性分层检查" ID="ID_cr000000000000000000000062" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>is_cuda_driver_available 只报告动态表能否取得。Context::new 才校验序号、初始化驱动、持有主上下文并绑定线程。</p>
+                <p>能拿到函数表时仍可能没有目标 GPU。排障时应当单独记录失败发生在哪一步。</p>
+                <p>is_cuda_driver_available · dyn_load.rs L167</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169</p>
+                <p>Context::new · runtime.rs L176</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L176-L191</p>
+                <p>对读 先定位包再分派格式。有了上下文才能讨论向该设备装载哪些镜像。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="在线程上重新绑定" ID="ID_cr000000000000000000000063" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L176-L191">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>流与模块可用 Arc 延长上下文寿命。bind_to_thread 检查当前线程，缺失或不一致时才切换。</p>
+                <p>执行器可以把任务换到另一线程。共享同一 Arc 不会自动更改 CUDA 的线程局部状态。</p>
+                <p>Context::new · runtime.rs L176</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L176-L191</p>
+                <p>Context::bind_to_thread · runtime.rs L290</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L290-L299</p>
+                <p>Drop for Context::drop · runtime.rs L133</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L133-L151</p>
+                <p>对读 按负载特性选策略。主机执行线程与设备流是两个维度，切换执行线程仍要处理上下文。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="有条件地回退入口" ID="ID_cr000000000000000000000064" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L79-L99">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>构建时知道 v2 的路径会先试新函数。仅在入口缺失、等待模式又允许时使用旧入口，其他驱动错误原样返回。</p>
+                <p>任意错误都重试可能掩盖真实故障。没有 v2 声明的构建直接走旧路径，等待模式语义也要分别看。</p>
+                <p>cu_launch_host_func · lib.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L79-L99</p>
+                <p>host_func_v2_outcome · lib.rs L120</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L120-L128</p>
+                <p>对读 短查询后再注册通知。回调入口与等待策略共同决定通知路径。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="谁让显存一直有效？" ID="ID_cr000000000000000000000071" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>把显存的分配、带类型的视图、一次在途访问分开建模。三者经常在不同时间结束。</p>
+              <p>如果裸地址就代表所有权，一刀切出的两个视图会像两份分配，外部导入和延迟释放都会失去依据。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="所有权落在分配对象" ID="ID_cr000000000000000000000066" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L95-L126">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Allocation 按来源决定如何释放。引入外部内存时保留外部 owner，借入的地址不会按自有分配释放。</p>
+                <p>运行时只能约束登记过的访问。其他库仍可通过裸指针直接读写，互斥须双方配合。</p>
+                <p>Drop for Allocation::drop · allocation.rs L95</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L95-L126</p>
+                <p>RawDeviceBuffer::foreign · allocation.rs L214</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L214-L225</p>
+                <p>RawDeviceBuffer::allocation_id · allocation.rs L249</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L249-L251</p>
+                <p>对读 先把资源交给提交对象。分配所有权要通过提交对象跨过异步边界。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="切片共享分配身份" ID="ID_cr000000000000000000000067" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceBuffer 先查元素区间，再转到字节偏移。RawDeviceBuffer 累计父偏移并共享分配和别名标记。</p>
+                <p>首地址可以变，底层身份仍相同。把地址当作冲突表的键，会漏掉父视图与子视图的重叠写。</p>
+                <p>DeviceBuffer&lt;T&gt;::slice · device_buffer.rs L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263</p>
+                <p>RawDeviceBuffer::slice_bytes · allocation.rs L254</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L254-L266</p>
+                <p>RawDeviceBuffer::allocation_id · allocation.rs L249</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L249-L251</p>
+                <p>allocation_size · device_buffer.rs L1078</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1078-L1082</p>
+                <p>对读 偏移后重新计算对齐。两种切片都移动可见起点，一侧关心访问身份，另一侧还要重新评估对齐。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="重解释要检查位模式" ID="ID_cr000000000000000000000068" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L219-L240">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有未初始化字节、目标能接受所有位模式。</p>
+                <p>长度相同只能说明装得下。bool 可作为 u8 观察，任意 u8 却可能无法构成合法 bool。</p>
+                <p>DeviceBuffer&lt;T&gt;::from_storage · device_buffer.rs L219</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L219-L240</p>
+                <p>DeviceBuffer&lt;T&gt;::cast_elem · device_buffer.rs L371</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380</p>
+                <p>DeviceBuffer&lt;T&gt;::from_storage_copy · device_buffer.rs L550</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L550-L557</p>
+                <p>impl_device_copy · device_copy.rs L15</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/device_copy.rs#L15-L69</p>
+                <p>check_fields · device_copy.rs L107</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/device_copy.rs#L107-L115</p>
+                <p>对读 在类型还在时查读写。字节层的有效值与 MIR 中的元素类型都是指针无法单独说明的条件。</p>
+                <p>对读 反查随机数的端点。类型合法的 f32 仍可能违反更强的数值区间说明。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="让主机借用覆盖复制" ID="ID_cr000000000000000000000069" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L577-L602">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同步 from_host 先让缓冲接管分配，再等待非空传输完成。异步 unchecked 路径把源切片保活责任交给调用者。</p>
+                <p>函数返回后 DMA 仍可能读主机地址。页锁定解决传输条件，源内存的寿命和防改写仍要另行保证。</p>
+                <p>DeviceBuffer&lt;T&gt;::from_host · device_buffer.rs L577</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L577-L602</p>
+                <p>DeviceBuffer&lt;T&gt;::from_host_async_unchecked · device_buffer.rs L614</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L614-L639</p>
+                <p>memcpy_htod_async · memory.rs L111</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L111-L118</p>
+                <p>PinnedHostBuffer&lt;T&gt;::allocate · pinned_host_buffer.rs L129</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L129-L157</p>
+                <p>Drop for PinnedHostBuffer&lt;T&gt;::drop · pinned_host_buffer.rs L161</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L161-L167</p>
+                <p>对读 分离提交与等待开销。复制是否同步直接改变端到端计时。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="释放沿用原来的流" ID="ID_cr000000000000000000000070" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L922-L939">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>异步分配把流也留下。指定其他流执行 drop_async 时先建立所需顺序，再把存储托付给完成事件。</p>
+                <p>第三条流若私下取得地址，释放方就看不见那次访问。调用方需要补足依赖。</p>
+                <p>DeviceBuffer&lt;T&gt;::uninitialized_async · device_buffer.rs L922</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L922-L939</p>
+                <p>DeviceBuffer&lt;T&gt;::drop_async · device_buffer.rs L1054</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1054-L1065</p>
+                <p>malloc_async · memory.rs L33</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L33-L42</p>
+                <p>free_async · memory.rs L61</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L61-L66</p>
+                <p>对读 忙时转交完成事件。析构和设备完成分离后，释放需要独立的完成证据。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="跨流读写怎样防冲突？" ID="ID_cr000000000000000000000077" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>用分配身份汇集别名，登记读写意图，完成后才撤销租约。这里的排斥策略独立于 Rust 借用的词法范围。</p>
+              <p>即使主机上的最后一个可见视图独占，先前提交的 GPU 工作也可能尚未结束。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="登记整块分配的读写" ID="ID_cr000000000000000000000072" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>访问表先移除已确认完成的项。在普通执行中，检查不同流之间涉及写入的冲突，允许满足条件的读读共享。</p>
+                <p>整块分配只维护一套冲突状态，两个不重叠的小切片也可能被拒绝。</p>
+                <p>Accesses::register · allocation.rs L43</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76</p>
+                <p>RawDeviceBuffer::is_unique · allocation.rs L270</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L270-L272</p>
+                <p>RawDeviceBuffer::acquire · allocation.rs L276</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288</p>
+                <p>对读 保留描述并合并权限。按分配合并访问让图重放也能复用跨流保护。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把访问变成一份租约" ID="ID_cr000000000000000000000073" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>检查上下文后，在分配内部加锁登记一次访问。租约持有 owner 和编号，析构时精确移除对应记录。</p>
+                <p>只有流句柄的底层入口不做完整上下文检查。编号也不能替外部系统建立同步。</p>
+                <p>RawDeviceBuffer::acquire · allocation.rs L276</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288</p>
+                <p>RawDeviceBuffer::acquire_on_stream · allocation.rs L294</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L294-L310</p>
+                <p>Drop for AllocationLease::drop · allocation.rs L340</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L340-L349</p>
+                <p>Drop for AccessLease::drop · submission.rs L40</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L40-L42</p>
+                <p>对读 忙时转交完成事件。访问记录的寿命跟随提交与完成。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="先取得租约再提交" ID="ID_cr000000000000000000000074" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L182-L193">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>enqueue_access 在真正入队前登记。即便调用返回错误，也会尝试把租约留到完成点。</p>
+                <p>多步骤提交可能只成功了一半。遇错立即释放会让已经入队的前半段访问失效存储。</p>
+                <p>DeviceBuffer&lt;T&gt;::enqueue_access · device_buffer.rs L182</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L182-L193</p>
+                <p>AllocationLease::retain_until_complete · allocation.rs L354</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L354-L374</p>
+                <p>AsyncKernelLaunch&lt;'a&gt;::launch · launch.rs L571</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L571-L658</p>
+                <p>对读 先把资源交给提交对象。部分提交已经产生影响，启动前就要备好资源。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="用事件决定回收时间" ID="ID_cr000000000000000000000075" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L354-L374">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把流尾事件交给访问表和回收线程。新访问可先发现旧事件完成，无需等待后台线程扫到该项。</p>
+                <p>事件记录、查询或移交失败时，代码倾向保留资源。它用可能的泄漏换取不提前释放。</p>
+                <p>AllocationLease::retain_until_complete · allocation.rs L354</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L354-L374</p>
+                <p>enqueue · completion.rs L18</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L18-L70</p>
+                <p>retain_until_complete · completion.rs L84</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L84-L100</p>
+                <p>对读 取消时只丢弃结果。取消等待留下的资源仍有回收路径。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="跨流依赖显式定向" ID="ID_cr000000000000000000000076" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L35-L39">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>consumer.join(producer) 在生产流记录事件，让消费流等待这一点。fork 为新流建立与父流既有工作的依赖。</p>
+                <p>这只约束记录点之前的工作。随后提交到生产流的新写入还需要新的顺序证明。</p>
+                <p>Stream::fork · stream.rs L35</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L35-L39</p>
+                <p>Stream::join · stream.rs L46</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L46-L48</p>
+                <p>Event::record · runtime.rs L638</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L638-L647</p>
+                <p>Stream::wait_event · runtime.rs L864</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L864-L879</p>
+                <p>对读 更新输入也要排队。图的更新流与执行流不同，必须明确谁在等谁。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="异步与调度" ID="ID_cr000000000000000000000098" POSITION="left" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>区分操作描述、入队、设备完成和结果交付。沿着资源所有者而非 await 的语法找边界。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="计算从哪一刻开始？" ID="ID_cr000000000000000000000085" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>DeviceOp 描述将要提交的操作。选流、提交和完成各有自己的时点，同步与异步路径复用提交协议。</p>
+              <p>若把构造 Future 当成执行，既会误判计时起点，也解释不了组合器为什么能在没有 CPU 等待的情况下连续提交。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="选流与提交分开" ID="ID_cr000000000000000000000080" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。直接调用 sync 则进入阻塞路径。</p>
+                <p>调度成功只说明选到了流。没有驱动 Future 的后续轮询，异步路径可能一直没有提交。</p>
+                <p>DeviceOp::schedule · device_operation.rs L367</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376</p>
+                <p>DeviceOp::sync · device_operation.rs L551</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554</p>
+                <p>IntoFuture for AsyncKernelLaunch&lt;'a&gt;::into_future · launch.rs L777</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L777-L782</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="按负载特性选策略" ID="ID_cr000000000000000000000081" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L61-L67">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>轮询策略靠原子序号分流，单流策略一直克隆同一条流。前者给独立任务更多并发机会，后者方便依赖推理。</p>
+                <p>Relaxed 计数器只负责分配序号，无法让一条 GPU 流自动看见另一条流的结果。</p>
+                <p>SchedulingPolicy for StreamPoolRoundRobin::next_stream · scheduling_policies.rs L61</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L61-L67</p>
+                <p>SchedulingPolicy for SingleStream::next_stream · scheduling_policies.rs L95</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L95-L97</p>
+                <p>Stream::join · stream.rs L46</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L46-L48</p>
+                <p>对读 在线程上重新绑定。主机执行线程与设备流是两个维度，切换执行线程仍要处理上下文。</p>
+                <p>对读 先跑基线再扰动时序。一次时序扰动与一次轮询选流都不构成跨流顺序证明。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="首轮只消费一次操作" ID="ID_cr000000000000000000000082" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>第一次 poll 用 Option::take 取走操作，把 execute 的结果暂存起来。后续唤醒只推进完成检查。</p>
+                <p>此时可能已经有可传递的输出句柄，句柄指向的数据却还在生成中。</p>
+                <p>DeviceFuture&lt;T, DO&gt;::execute · device_future.rs L239</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252</p>
+                <p>Future for DeviceFuture&lt;T, DO&gt;::poll · device_future.rs L294</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454</p>
+                <p>DeviceOp::execute · device_operation.rs L362</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L362-L365</p>
+                <p>对读 稳定实参后再取地址。入队过程中先稳定主机参数，再把设备资源留到真正完成。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="组合器在同流串接" ID="ID_cr000000000000000000000083" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L387-L396">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>AndThen 的两次 execute 共享 ExecutionContext。闭包直接接到上游的句柄并构造下游操作，GPU 按队列顺序消费。</p>
+                <p>闭包在主机提交阶段就运行。此时读取尚未完成的主机结果，或在闭包内偷偷另起流，都可能打破依赖。</p>
+                <p>DeviceOp::then · device_operation.rs L387</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L387-L396</p>
+                <p>DeviceOp for AndThen&lt;I, DI, O, DO, F&gt;::execute · device_operation.rs L1047</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L1047-L1054</p>
+                <p>IntoFuture for AndThen&lt;I, DI, O, DO, F&gt;::into_future · device_operation.rs L1065</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L1065-L1074</p>
+                <p>acquire_execution_lock · device_operation.rs L49</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L49-L64</p>
+                <p>DeviceOp for AndThenUnchecked&lt;I, DI, O, DO, F&gt;::execute · device_operation.rs L1102</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L1102-L1115</p>
+                <p>对读 从入口签名生成启动器。上游传给下游的是张量或缓冲句柄，数值可能还没有写好。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="同步接口也要收尾" ID="ID_cr000000000000000000000084" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>sync_on 保存提交结果后尝试同步，再按完成状态释放登记。async_on 在返回前就解除运行时登记。</p>
+                <p>换用 unchecked 或调用方承担约束的接口时，外部代码要自行保留资源，尤其要处理部分入队后的报错。</p>
+                <p>DeviceOp::sync · device_operation.rs L551</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554</p>
+                <p>DeviceOp::async_on · device_operation.rs L569</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L569-L580</p>
+                <p>DeviceOp::sync_on · device_operation.rs L586</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L586-L595</p>
+                <p>对读 分离提交与等待开销。同步返回点和批量等待的位置会改变测量边界。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="丢掉 Future 会怎样？" ID="ID_cr000000000000000000000091" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>Future 管等待和结果，Submission 管已提交工作的在途资源。取消等待后，GPU 仍然可能继续执行。</p>
+              <p>若把全部资源只放在 Future 的结果里，调用者一旦丢弃结果，设备正在使用的分配也可能随之失效。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="先把资源交给提交对象" ID="ID_cr000000000000000000000086" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L571-L658">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>启动前保留函数和每块登记存储，并在实际流上取得租约。结果句柄仍可独立交给后续操作。</p>
+                <p>只留下设备地址就没有分配所有者，也丢了读写意图。访问表无法保护没有登记的对象。</p>
+                <p>AsyncKernelLaunch&lt;'a&gt;::launch · launch.rs L571</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L571-L658</p>
+                <p>AsyncKernelLaunchBuilder&lt;'a&gt;::retain_buffer · launch.rs L430</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L430-L432</p>
+                <p>ExecutionContext::retain_buffer · device_operation.rs L165</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L165-L176</p>
+                <p>ReplayResource for BufferAccess::retain_for_launch · device_operation.rs L114</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L114-L119</p>
+                <p>DeviceOp for OwnedAsyncKernelLaunch&lt;R&gt;::execute · launch.rs L788</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L788-L792</p>
+                <p>对读 所有权落在分配对象。分配所有权要通过提交对象跨过异步边界。</p>
+                <p>对读 先取得租约再提交。部分提交已经产生影响，启动前就要备好资源。</p>
+                <p>对读 稳定实参后再取地址。驱动读取主机参数和设备使用显存有两个不同的结束点。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="短查询后再注册通知" ID="ID_cr000000000000000000000087" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>poll 先限时探测，再尝试设备写完成位或主机回调。槽位不足时还可回退，登记唤醒器后会复查。</p>
+                <p>短任务省掉通知开销，长任务避免一直占着 CPU。复查必不可少，否则可能错过恰好发生的完成。</p>
+                <p>Future for DeviceFuture&lt;T, DO&gt;::poll · device_future.rs L294</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454</p>
+                <p>DeviceFuture&lt;T, DO&gt;::register_callback · device_future.rs L191</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L191-L237</p>
+                <p>probe_stream · device_future.rs L106</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L106-L126</p>
+                <p>register · reactor.rs L232</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L232-L260</p>
+                <p>对读 有条件地回退入口。回调入口与等待策略共同决定通知路径。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="唤醒与完成分开发布" ID="ID_cr000000000000000000000088" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L104-L106">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>复用槽先清零，设备写入完成标志，通知信息准备好后发布活跃位。扫描器区分完成和故障，任务收到唤醒会重新判断。</p>
+                <p>驱动故障也能唤醒。若把每次 wake 当成成功，就可能交付尚未完成的结果。</p>
+                <p>SlotTable&lt;P, F&gt;::reset_flag · slot_table.rs L104</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L104-L106</p>
+                <p>SlotTable&lt;P, F&gt;::publish · slot_table.rs L118</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L118-L125</p>
+                <p>SlotTable&lt;P, F&gt;::scan_inner · slot_table.rs L153</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L153-L205</p>
+                <p>StreamCallbackState::signal · device_future.rs L72</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L72-L75</p>
+                <p>StreamCallbackState::wake · device_future.rs L82</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L82-L84</p>
+                <p>probe_stale_slots · reactor.rs L196</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L196-L211</p>
+                <p>对读 槽号之外再跟踪相位。复用通知槽都要区分新旧任务，主机标志与设备屏障各有协议。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="取消时只丢弃结果" ID="ID_cr000000000000000000000089" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L272-L274">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceFuture 的 Drop 主动销毁尚未交付的结果。最后一份 Submission 析构时，才按流状态决定资源去向。</p>
+                <p>取消发生在首次轮询前和真正提交后，后果不同。已经入队的工作无法通过销毁等待者撤回。</p>
+                <p>Drop for DeviceFuture&lt;T, DO&gt;::drop · device_future.rs L272</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L272-L274</p>
+                <p>DeviceFuture&lt;T, DO&gt;::execute · device_future.rs L239</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252</p>
+                <p>Drop for Submission::drop · submission.rs L146</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178</p>
+                <p>对读 用事件决定回收时间。取消等待留下的资源仍有回收路径。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="忙时转交完成事件" ID="ID_cr000000000000000000000090" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L254-L262">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>正常完成时先解除提交保活，再交付结果。若最后的提交引用提前消失，忙流交给事件跟踪，无法确认完成则保留资源。</p>
+                <p>有些错误路径会延长资源寿命。只按 Rust 对象的析构时间估算显存峰值就会偏低。</p>
+                <p>DeviceFuture&lt;T, DO&gt;::take_completed_result · device_future.rs L254</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L254-L262</p>
+                <p>Drop for Submission::drop · submission.rs L146</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178</p>
+                <p>retain_until_complete · completion.rs L84</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L84-L100</p>
+                <p>enqueue · completion.rs L18</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L18-L70</p>
+                <p>对读 释放沿用原来的流。析构和设备完成分离后，释放需要独立的完成证据。</p>
+                <p>对读 把访问变成一份租约。访问记录的寿命跟随提交与完成。</p>
+                <p>对读 最后一次读完才能释放。消费未结束之前禁止复用存储，这一原则跨越两种时间尺度。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="图重放要留下什么？" ID="ID_cr000000000000000000000097" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>捕获记录可重用的工作与资源描述。回放面对的是新的流上状态，必须重新申请访问并保活图。</p>
+              <p>把一次捕获视为永久读写授权，会让回放绕开捕获之后才出现的写入冲突。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="结束捕获也处理失败" ID="ID_cr000000000000000000000092" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L189-L235">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>capture_on 在记录失败或可展开的 panic 后仍尝试结束捕获并清理句柄。末尾同步等待图上传。</p>
+                <p>上传完成只说明可执行图已准备好。图中记录的计算还需要实际回放。</p>
+                <p>capture_on · cuda_graph.rs L189</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L189-L235</p>
+                <p>CudaGraph&lt;T&gt;::capture · cuda_graph.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L261-L274</p>
+                <p>对读 用同流事件包围图重放。捕获开销和重放开销属于不同时间区间。</p>
+                <p>对读 按产品请求界定范围。测量请求时先决定是否把捕获、初始化等一次性准备算进去。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留描述并合并权限" ID="ID_cr000000000000000000000093" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>捕获时保存缓存访问描述。按分配身份去重，同一块存储有一次写就保留写意图。</p>
+                <p>去重若只取第一处读访问，会漏报后面的写。合并为写又会让部分共享机会消失。</p>
+                <p>GraphExecHandle::adopt_capture · cuda_graph.rs L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165</p>
+                <p>ExecutionContext::retain_buffer · device_operation.rs L165</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L165-L176</p>
+                <p>RawDeviceBuffer::allocation_id · allocation.rs L249</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L249-L251</p>
+                <p>对读 登记整块分配的读写。按分配合并访问让图重放也能复用跨流保护。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="句柄与计算结果分开" ID="ID_cr000000000000000000000094" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L285-L287">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>take_output 用 Option::take 交出一次捕获期产生的句柄。地址和形状能先进入主机逻辑。</p>
+                <p>捕获期并未算出数值。读取设备结果仍要在一次有效回放完成以后。</p>
+                <p>CudaGraph&lt;T&gt;::take_output · cuda_graph.rs L285</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L285-L287</p>
+                <p>CudaGraph&lt;T&gt;::capture · cuda_graph.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L261-L274</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="更新输入也要排队" ID="ID_cr000000000000000000000095" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L338-L354">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>update 在图的流上排入输入更新，并把执行上下文纳入待处理集合。</p>
+                <p>若改在另一条流回放，需要核对更新与读取的顺序，避免图读到上一轮的数据。</p>
+                <p>CudaGraph&lt;T&gt;::update · cuda_graph.rs L338</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L338-L354</p>
+                <p>Stream::join · stream.rs L46</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L46-L48</p>
+                <p>对读 跨流依赖显式定向。图的更新流与执行流不同，必须明确谁在等谁。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="回放时重新获取访问" ID="ID_cr000000000000000000000096" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>GraphLaunch::execute 核验上下文，保留图句柄，逐个申请捕获资源的访问，然后才发出 cuGraphLaunch。</p>
+                <p>复用图减少重复描述的工作，资源检查仍要逐次执行。否则捕获结束后产生的新冲突会消失在检查之外。</p>
+                <p>DeviceOp for GraphLaunch::execute · cuda_graph.rs L403</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433</p>
+                <p>ReplayResource for BufferAccess::retain_for_launch · device_operation.rs L114</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L114-L119</p>
+                <p>GraphExecHandle::adopt_capture · cuda_graph.rs L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165</p>
+                <p>对读 给分区规定覆盖权限。可写分区仍需在回放时重新申请当前流上的访问。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="SIMT 线程" ID="ID_cr000000000000000000000118" POSITION="left" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>从一行 c[i] = a[i] + b[i] 展开。调用约定传递事实，线程索引限制写入，启动配置决定是否覆盖全部输出。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="哪个线程能写第 i 项？" ID="ID_cr000000000000000000000105" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>设备端先构造带作用域和索引空间的 ThreadIndex，再由被访问的切片决定能否构造这一项的独占引用。</p>
+              <p>把任意 usize 都当成写许可，两个线程就可以选择同一个下标。仅检查下标小于长度挡不住这样的别名。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="让宏注入线程作用域" ID="ID_cr000000000000000000000100" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L841-L845">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>公开 index_1d 给名称解析一个入口。宏识别并改写相应调用，设备端内部实现拿到当前作用域允许的几何信息。</p>
+                <p>普通设备辅助函数未必知道外部启动契约。未知维度要保守处理，快速索引可由上游传入。</p>
+                <p>index_1d · thread.rs L841</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L841-L845</p>
+                <p>inject_thread_index_scope · scope.rs L444</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L444-L448</p>
+                <p>inject_device_thread_index_scope · scope.rs L450</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L450-L460</p>
+                <p>对读 沿定义识别 thread_idx_x。高层线程编号最终依赖对硬件寄存器的读取。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="先证明一维编号唯一" ID="ID_cr000000000000000000000101" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L601-L610">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>blockIdx.x × blockDim.x + threadIdx.x 计算前检查能否表示。未知形状时还要检查 Y、Z 轴是否都退化为一维。</p>
+                <p>多个 Y 行可能有相同的 X。算术回绕也会把两个线程映到一个位置，两者都会破坏独占写入。</p>
+                <p>__internal::checked_axis · thread.rs L601</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L601-L610</p>
+                <p>__internal::one_dimensional_launch · thread.rs L613</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L613-L627</p>
+                <p>__internal::index_1d · thread.rs L648</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L648-L658</p>
+                <p>ThreadIndex&lt;'kernel, IndexSpace&gt;::new · thread.rs L303</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L303-L321</p>
+                <p>对读 沿定义识别 thread_idx_x。块内寄存器还需要块号与块宽才能推出全局位置。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把独占引用推迟到取值时" ID="ID_cr000000000000000000000102" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>get_mut 同时看元素大小、索引有效性和切片长度，满足条件才从裸指针形成独占引用。vecadd 也在成功分支里读取输入。</p>
+                <p>线程身份只能解决位置冲突，无法证明另一块输入同样长。仍要用长度关系约束输入。</p>
+                <p>DisjointSlice&lt;'a, T, IndexSpace&gt;::get_mut · disjoint.rs L487</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500</p>
+                <p>kernels::vecadd · main.rs L41</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47</p>
+                <p>对读 区分索引、互斥和覆盖。拿到一次合法写入资格，仍未证明所有输出都有人写。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="二维坐标到目标再展平" ID="ID_cr000000000000000000000103" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L737-L769">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>动态二维索引携带行和列，访问时用目标自己的行宽先检查列，再折成线性地址。</p>
+                <p>若只检查最终偏移，宽 5 的第 0 行第 5 列会撞到第 1 行第 0 列。仓库用两种行宽回归这个场景。</p>
+                <p>__internal::index_2d_runtime · thread.rs L737</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L737-L769</p>
+                <p>DisjointSlice&lt;'a, T, Runtime2DIndex&gt;::get_mut · disjoint.rs L553</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L553-L583</p>
+                <p>tests::witnesses_from_two_row_widths_cannot_alias_one_element · disjoint.rs L710</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L710-L724</p>
+                <p>对读 从步长算可达跨度。最终线性偏移合法，无法替代对原始各维坐标的检查。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="为不完整的 warp 留位置" ID="ID_cr000000000000000000000104" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L671-L689">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>warp_index 只给每个 warp 的首个 lane 写入资格。编号还要容纳每块末尾未满的 warp。</p>
+                <p>每块 48 线程时，首线程 32 和下一块的 48 若都按全局编号除以 32，会同时得到 1。</p>
+                <p>__internal::warp_index · thread.rs L671</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L671-L689</p>
+                <p>对读 逐单元核验完整覆盖。线程分组既可能重叠也可能漏项，需要按单元验证。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="切片怎样跨过 ABI？" ID="ID_cr000000000000000000000111" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>宏从一份签名生成主机借用与打包逻辑，驱动只接收参数表。设备入口序言再按相同次序恢复逻辑参数。</p>
+              <p>两端能各自编译通过，仍可能在参数个数、长度单位或别名属性上不一致。检查时要同时打开发送端和接收端。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="从同一签名生成两端" ID="ID_cr000000000000000000000106" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L296-L298">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda_module 看到整个内联模块。解析器生成包含设备类型、主机借用、打包方式和启动契约的描述。</p>
+                <p>复杂绑定没有稳定的同名变量可供检查。限制参数写法能让生成的检查指向真实参数。</p>
+                <p>cuda_module · lib.rs L296</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L296-L298</p>
+                <p>expand_cuda_module_inner · mod.rs L81</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/mod.rs#L81-L459</p>
+                <p>cuda_module_kernel · mod.rs L631</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/mod.rs#L631-L715</p>
+                <p>cuda_module_param_from_typed · model.rs L137</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L137-L174</p>
+                <p>cuda_module_host_type · model.rs L176</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L176-L254</p>
+                <p>对读 从符号建立可达根。过程宏生成的入口身份供后端收集器识别。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="每片传地址和元素数" ID="ID_cr000000000000000000000107" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L230-L246">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>普通切片传设备地址、u64 元素数。两个输入和一个普通 DisjointSlice 共六个槽，零长度仍要给 Rust 一个对齐的非空哨兵。</p>
+                <p>1024 个 f32 占 4096 字节。把 4096 放进长度槽会让设备端边界检查错误地放行。</p>
+                <p>kernel_slice_device_ptr · launch.rs L230</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L230-L246</p>
+                <p>read_only_device_buffer_arg · launch.rs L259</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L259-L267</p>
+                <p>writable_device_buffer_arg · launch.rs L283</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L283-L291</p>
+                <p>push_kernel_device_slice · launch.rs L301</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308</p>
+                <p>对读 对照声明和写回参数。ABI 适配必须在两端分别清点槽位和方向。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="动态行宽多占一槽" ID="ID_cr000000000000000000000108" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L434-L443">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>动态二维切片在地址、长度之后还有 u32 行宽。宏先按拼写选择打包方式，再用封闭 trait 让 rustc 核实真实类型。</p>
+                <p>类型别名可能藏住第三槽。错一次会使后面所有参数错位，甚至读到参数表之外。</p>
+                <p>push_kernel_row_width_device_slice · launch.rs L434</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L434-L443</p>
+                <p>add_cuda_module_disjoint_abi_bounds · model.rs L387</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L387-L407</p>
+                <p>translate_type · types.rs L460</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466</p>
+                <p>对读 分清胖指针与地址空间。动态行宽从宏生成的槽进入实例化后的视图布局。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="稳定实参后再取地址" ID="ID_cr000000000000000000000109" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同步宏生成独立局部变量，参数表放的是这些主机变量的地址。异步构造器先把值收入存储，最后形成指针表。</p>
+                <p>收集途中若扩容或移动，提前记录的指针就会悬空。参数表只需撑到驱动读取，设备分配要撑到计算完成。</p>
+                <p>cuda_module_arg_marshalling · launchers.rs L1303</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356</p>
+                <p>push_kernel_device_slice · launch.rs L301</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308</p>
+                <p>KernelArgStorage::push · launch.rs L203</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L203-L259</p>
+                <p>KernelArgStorage::with_param_ptrs · launch.rs L265</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L265-L320</p>
+                <p>AsyncKernelLaunchBuilder&lt;'a&gt;::retain_buffer · launch.rs L430</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L430-L432</p>
+                <p>对读 首轮只消费一次操作。入队过程中先稳定主机参数，再把设备资源留到真正完成。</p>
+                <p>对读 先把资源交给提交对象。驱动读取主机参数和设备使用显存有两个不同的结束点。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="设备序言还原切片" ID="ID_cr000000000000000000000110" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1043-L1109">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>降低阶段按入口身份和类型分类形参，依次消费扁平槽，把指针、长度和附加字段插回设备函数体期望的结构。</p>
+                <p>传输形状相同不保证语义相同。可写切片和受限写视图对优化器可承诺的引用性质仍需分别判断。</p>
+                <p>classify_argument_type · lowering.rs L1043</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1043-L1109</p>
+                <p>build_entry_prologue · lowering.rs L922</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L922-L1015</p>
+                <p>reconstruct_slice · lowering.rs L1122</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L1122-L1159</p>
+                <p>kernel_reference_param_validities · lowering.rs L419</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L419-L453</p>
+                <p>对读 在类型还在时查读写。恢复逻辑结构后仍要保证元素与指针含义一致。</p>
+                <p>对读 合流后再拆聚合参数。ABI 入口重建与控制流合流拆分处在不同阶段，聚合值在两处承担的角色也不同。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="网格能覆盖整个输出吗？" ID="ID_cr000000000000000000000117" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>完整性、边界和独占性需要不同证据。先看主机配置有没有派足线程，再看设备端如何拒绝多出来的线程。</p>
+              <p>网格少一块时，所有实际发生的访存都可能合法。没有线程负责的元素会一直保留初值。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="先算足够的线程块" ID="ID_cr000000000000000000000112" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L44-L52">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>for_num_elems 取每块 256 线程，块数向上取整。1025 项需要 5 块，共 1280 个候选位置。</p>
+                <p>这个辅助函数不知道内核如何分工。一个线程若处理多项或一个 warp 只写一项，公式都要重推。</p>
+                <p>LaunchConfig::for_num_elems · launch.rs L44</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L44-L52</p>
+                <p>main · main.rs L54</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L54-L116</p>
+                <p>对读 给分区规定覆盖权限。存在尾块时，覆盖要求决定网格应向上取整还是只处理前缀。</p>
+                <p>对读 驻留线程块轮转领取工作。一个驻留线程块可承担多项工作，此时不能照搬一维网格公式。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把不变条件放进准备阶段" ID="ID_cr000000000000000000000113" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L573-L579">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>声明启动契约后可准备绑定内核身份的配置。静态限制先检查，再核对设备、函数和动态共享内存限制。</p>
+                <p>准备阶段能复用几何检查，无法预先知道下一次调用用的是哪条流、哪组切片。</p>
+                <p>generate_cuda_module_launch_method · launchers.rs L573</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L573-L579</p>
+                <p>PreparedLaunch&lt;C&gt;::__prepare · launch.rs L899</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L899-L1043</p>
+                <p>generate_cuda_module_prepared_launch_method · launchers.rs L630</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715</p>
+                <p>对读 装载成功仍要校验实参。复用准备结果以后，本次实参仍要重新校验。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="每次再验证输入关系" ID="ID_cr000000000000000000000114" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成的 requires 在打包前判断实际参数关系。独立 sum_pairs 实验对两个输入都要求长度至少等于输出。</p>
+                <p>长度足够不推出线程数足够。写全覆盖有专门检查，普通长度条件不会隐式生成它。</p>
+                <p>generate_requires_checks · contract.rs L714</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792</p>
+                <p>generate_cuda_module_prepared_launch_method · launchers.rs L630</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L630-L715</p>
+                <p>复现实验代码</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/experiment.md</p>
+                <p>对读 区分索引、互斥和覆盖。主机的大小关系是设备证明可以使用的一部分前提。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="让尾部线程安全退出" ID="ID_cr000000000000000000000115" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>vecadd 在 get_mut 成功后才读 a[i] 和 b[i]。按一维一线程一项计算，1280 个线程里有 255 个落在输出之外。</p>
+                <p>若把输入读取提到判断前面，输出写保护仍在，多发的线程却可能越界读输入。带块屏障的算法还需另查控制流。</p>
+                <p>kernels::vecadd · main.rs L41</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47</p>
+                <p>DisjointSlice&lt;'a, T, IndexSpace&gt;::get_mut · disjoint.rs L487</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500</p>
+                <p>sync_threads · thread.rs L1146</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L1146-L1149</p>
+                <p>对读 分块只改变坐标层次。完整块和短尾分别处理是跨模型的共同问题。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="用哨兵检查没有发生的写" ID="ID_cr000000000000000000000116" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L54-L116">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在 5070 Laptop 上把输出预填为 −1。独立 sum_pairs 实验用 4 × 256 线程计算 1025 项，末项仍为 −1，5 块时变为 3072。</p>
+                <p>两种执行都可以没有 memcheck 报错。验证输出要检查期望值，不能只看驱动提交和内存检查结果。</p>
+                <p>main · main.rs L54</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L54-L116</p>
+                <p>5070 实机结果</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md</p>
+                <p>复现实验代码</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/experiment.md</p>
+                <p>对读 漏一个位置也能零报错。同一实验从算法覆盖和设备观测两个角度阅读。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="编译器与优化" ID="ID_cr000000000000000000000138" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>把 Rust 里的语义尽可能保留到最后一个需要它的检查点。每次降低前先找出下一层将看不见的事实。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="设备函数从哪里来？" ID="ID_cr000000000000000000000125" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>rustc 后端沿设备入口收集实例化后真正可达的函数。主机部分仍交给原生 LLVM 后端，两路在对象文件阶段汇合。</p>
+              <p>把整个宿主依赖图直接交给设备编译会引入许多 GPU 无法执行的分支。只收集本地 kernel 又可能漏掉对外导出的设备函数。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="让宿主与设备共用前端" ID="ID_cr000000000000000000000120" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1474-L1487">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>插件创建 CUDA 后端并保存宿主 LLVM 后端。共用分析结果可共享类型信息，设备编译只处理筛选后的实例。</p>
+                <p>前端已按宿主决定指针宽度和字节序。此路径拒绝 32 位和大端宿主，以免同一字段被两套布局解释。</p>
+                <p>__rustc_codegen_backend · lib.rs L1474</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1474-L1487</p>
+                <p>CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963</p>
+                <p>host_target_supported · lib.rs L1497</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1497-L1515</p>
+                <p>对读 用普通对象携带设备包。两套代码生成结果最终通过宿主链接器汇合。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="从符号建立可达根" ID="ID_cr000000000000000000000121" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs#L323-L363">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>过程宏为入口制作保留名字，收集器跨代码生成单元找根并补入导出包装器。可从主机启动与可被设备调用是两种身份。</p>
+                <p>仅循本 crate 的调用边遍历，可能把供外部调用的实现当死代码丢掉。</p>
+                <p>generate_simple_kernel · codegen.rs L323</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs#L323-L363</p>
+                <p>kernel_symbol · lib.rs L249</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L249-L251</p>
+                <p>device_symbol · lib.rs L262</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L262-L264</p>
+                <p>device_export_symbol · lib.rs L275</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L275-L277</p>
+                <p>collect_device_functions · collector.rs L1224</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448</p>
+                <p>对读 从同一签名生成两端。过程宏生成的入口身份供后端收集器识别。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="按具体实例稳定排序" ID="ID_cr000000000000000000000122" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs#L400-L462">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>泛型入口按实例计算名字，排序还要看定义路径、父级实参和闭包的消歧信息。</p>
+                <p>同一行列显示的多个闭包可能是不同实例。只按显示文本排序会受构建元数据或遍历次序影响。</p>
+                <p>generate_generic_cuda_kernel_impl · codegen.rs L400</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs#L400-L462</p>
+                <p>compute_kernel_export_name · collector.rs L436</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L436-L452</p>
+                <p>structural_instance_key · collector.rs L1486</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1486-L1491</p>
+                <p>tests::closure_generic_kernel_roots_ignore_metadata · collector.rs L3608</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L3608-L3638</p>
+                <p>对读 让导出声明与实现同源。身份唯一和有序输出在泛型实例与跨模型导出中都重要。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="只遍历可达的设备分支" ID="ID_cr000000000000000000000123" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1730-L1838">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>收集器取优化 MIR，检查宿主专属操作，按实例化后的可达块继续。crate 过滤还会看定义归属。</p>
+                <p>显示路径含 std 的重导出可能来自 core。按字符串过滤会误拒合法依赖，遍历死分支也会引入假错误。</p>
+                <p>DeviceCollector&lt;'tcx&gt;::collect · collector.rs L1730</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1730-L1838</p>
+                <p>DeviceCollector&lt;'tcx&gt;::should_collect_from_crate · collector.rs L2640</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L2640-L2758</p>
+                <p>DeviceCollector&lt;'tcx&gt;::is_generated_intrinsic_placeholder_or_report_mismatch · collector.rs L2917</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L2917-L2942</p>
+                <p>对读 注册后沿依赖恢复程序。两种前端都要找对依赖集合，依赖单位各有不同。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="跨过 rustc 依赖边界" ID="ID_cr000000000000000000000124" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L923-L1365">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>generate_device_code 把具体实例、可达边和可选调试信息转到 rustc_public，再由导入器按模块交给共享后端。</p>
+                <p>每次转换都要传递足够信息。缺失可达边或特殊类型信息，后端就得猜测前端已经知道的事实。</p>
+                <p>generate_device_code · device_codegen.rs L923</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L923-L1365</p>
+                <p>run_pipeline · pipeline.rs L552</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750</p>
+                <p>compile_translated_module · pipeline.rs L249</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816</p>
+                <p>对读 独立编译出 IR 与启动规则。把可独立测试的中间表示与特定的前端上下文分开。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="内存何时能变成 SSA？" ID="ID_cr000000000000000000000131" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先证明内存槽的行为可以由值流表达，再把读写改成到达定义。经过合流点时用块参数携带不同路径的值。</p>
+              <p>未知别名、第二次写或 volatile 访问都会改变推理前提。消除一次真实读取可能改变程序的可观察行为。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="先还原可达控制流" ID="ID_cr000000000000000000000126" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/body.rs#L2201-L2872">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>translate_body 先检查块和可达边，再扫描配置和类型。translate_block 依次处理语句、终结指令，特定不可返回的 panic 块收束为陷阱。</p>
+                <p>死分支连地址空间推断都可能干扰。对错误路径的简化也不能套用到仍有可观察工作的块。</p>
+                <p>translate_body · body.rs L2201</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/body.rs#L2201-L2872</p>
+                <p>translate_block · block.rs L57</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/block.rs#L57-L131</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="证明只读再提取字段" ID="ID_cr000000000000000000000127" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>准备流水线先规范化可证明只读的聚合参数访问，把字段投影改成值提取，让后续 mem2reg 看见直接槽访问。</p>
+                <p>多一次写就可能让初值过期。对应负例要求整个候选槽退出这项优化。</p>
+                <p>prepare_mir_module · prep.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298</p>
+                <p>canonicalize_read_only_aggregate_arguments · scalarize_borrowed_aggregate_reads.rs L129</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L129-L158</p>
+                <p>tests::additional_store_rejects_the_entire_slot · scalarize_borrowed_aggregate_reads.rs L1281</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L1281-L1289</p>
+                <p>对读 用差分检查优化前后。同一项优化既要检查可成功情形，又要检查必须放弃的反例。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="逐个认定可提升操作" ID="ID_cr000000000000000000000128" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L311-L321">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>load 和 store 通过 PromotableOpInterface 报告自己是否直接且非 volatile 地访问候选槽。</p>
+                <p>间接地址和必须真实发生的读写无法只靠前一个值替代。优化要在不确定时放弃。</p>
+                <p>PromotableOpInterface for MirStoreOp::promotion_kind · memory.rs L311</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L311-L321</p>
+                <p>PromotableOpInterface for MirLoadOp::promotion_kind · memory.rs L669</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L669-L679</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="用到达定义替换读取" ID="ID_cr000000000000000000000129" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L681-L704">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>可提升的读取使用当前路径的 SSA 定义，必要时来自块参数。转换还尝试在原位置留下调试值。</p>
+                <p>局部变量的内存槽消失后，调试者仍关心原始变量。优化和可调试性需要一起考虑。</p>
+                <p>PromotableOpInterface for MirLoadOp::promote · memory.rs L681</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L681-L704</p>
+                <p>prepare_mir_module · prep.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298</p>
+                <p>对读 隔离 Windows 输出路径。优化后的调试信息还要经得起实际汇编器校验。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="合流后再拆聚合参数" ID="ID_cr000000000000000000000130" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/scalarize_block_args.rs#L80-L98">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>降到 LLVM 后把聚合块参数拆成多个标量，避免合流处只剩一个大结构体 PHI。</p>
+                <p>这时普通内存槽已消失，依赖栈槽的 SROA 可能找不到对象。代价是更多参数和转换工作。</p>
+                <p>scalarize_aggregate_block_args · scalarize_block_args.rs L80</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/scalarize_block_args.rs#L80-L98</p>
+                <p>lower_mir_to_llvm_with_options · lib.rs L386</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457</p>
+                <p>对读 设备序言还原切片。ABI 入口重建与控制流合流拆分处在不同阶段，聚合值在两处承担的角色也不同。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="哪些语义必须提前查？" ID="ID_cr000000000000000000000137" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>MIR 仍区分指针来源、元素类型、可变性和地址空间。降低时部分差异会消失，检查和传播要抢在擦除之前完成。</p>
+              <p>等看到 LLVM 里的相同指针表示，再追问它原来是否拥有独占借用、指向哪个元素，证据可能已经消失。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="分清胖指针与地址空间" ID="ID_cr000000000000000000000132" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L327-L405">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>翻译器区分字符串、切片和共享数组指针，按实例化字段恢复受限视图。线程作用域已由 Rust 校验，进入 IR 可以更紧凑。</p>
+                <p>把字符串只当地址会丢长度。共享内存地址如果被误作普通指针，后续转换也无法凭空恢复。</p>
+                <p>translate_pointer_like · types.rs L327</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L327-L405</p>
+                <p>translate_type · types.rs L460</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L460-L1466</p>
+                <p>对读 动态行宽多占一槽。动态行宽从宏生成的槽进入实例化后的视图布局。</p>
+                <p>对读 把计划写进类型。高层布局角色在部分编译阶段可以有更紧凑的运行时表示。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="在类型还在时查读写" ID="ID_cr000000000000000000000133" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L285-L306">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>MIR 的 load 核对结果与被指向元素类型，store 核对写入值类型。指针偏移不能随意换元素、可变性或地址空间。</p>
+                <p>到只剩地址空间的阶段才查，就需要额外保存一份元素类型来源。</p>
+                <p>Verify for MirStoreOp::verify · memory.rs L285</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L285-L306</p>
+                <p>Verify for MirLoadOp::verify · memory.rs L643</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L643-L664</p>
+                <p>Verify for MirPtrOffsetOp::verify · memory.rs L954</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L954-L1018</p>
+                <p>对读 重解释要检查位模式。字节层的有效值与 MIR 中的元素类型都是指针无法单独说明的条件。</p>
+                <p>对读 设备序言还原切片。恢复逻辑结构后仍要保证元素与指针含义一致。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="禁止凭空造强引用" ID="ID_cr000000000000000000000134" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/verification.rs#L25-L45">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>检查器递归追查指针生产者，阻止通用常量偷偷携带 MIR 指针。通用重解释允许保持种类或弱化为 Erased。</p>
+                <p>已遗忘的唯一性不能靠一次类型转换恢复。否则后端会基于没有证据的别名保证优化。</p>
+                <p>verify_pointer_kind_producers · verification.rs L25</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/verification.rs#L25-L45</p>
+                <p>MirPointerKind::can_retype_generically_to · types.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/types.rs#L261-L263</p>
+                <p>verify_operation · verify.rs L23</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/verify.rs#L23-L54</p>
+                <p>对读 跨操作核对来源和顺序。相同底层类型未必能证明值来自正确的对象。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="不要扩大指针偏移承诺" ID="ID_cr000000000000000000000135" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L941-L950">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>lowering 从 MIR 结果类型确定元素步长。允许回绕的偏移要显式关闭 inbounds，测试再检查 LLVM GEP。</p>
+                <p>标记过强会把一个本来允许的操作变成优化器可假定不会发生的情况。只核对地址数值找不到问题。</p>
+                <p>MirPtrOffsetOp::is_inbounds · memory.rs L941</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L941-L950</p>
+                <p>convert_ptr_offset · access.rs L272</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/access.rs#L272-L316</p>
+                <p>convert_wrapping_ptr_offset_lowers_to_non_inbounds_gep · access.rs L445</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/tests/access.rs#L445-L475</p>
+                <p>emit_arith_offset · memory.rs L307</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/memory.rs#L307-L400</p>
+                <p>对读 所有证明成功后再删断言。删除检查或强化假设之前都需要能回查的证明条件。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="跨函数传播后再导出" ID="ID_cr000000000000000000000136" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>降低前沿调用图传播动态共享内存对齐等条件，导出时建立符号和外部声明索引，写出目标、布局及函数。</p>
+                <p>只看入口本身会忽略深层辅助函数需要的对齐。阶段验证和导出文本比对有助于缩小首次出错的位置。</p>
+                <p>lower_mir_to_llvm_with_options · lib.rs L386</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457</p>
+                <p>propagate_kernel_dynamic_shared_alignments · lowering.rs L81</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L81-L119</p>
+                <p>propagate_alignments_through_call_graph · lowering.rs L147</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lowering.rs#L147-L176</p>
+                <p>verify_operation · verify.rs L23</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/verify.rs#L23-L54</p>
+                <p>export_module_with_externs_impl · module.rs L570</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752</p>
+                <p>export_llvm_ir · export.rs L270</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/export.rs#L270-L283</p>
+                <p>对读 在变换前后复核需求。转换可能引入指令或消掉表面调用，导出前后都要留意。</p>
+                <p>对读 把观测语义落实到指令。语义化事件在导出前转化为可发出的指令与元数据。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="cuTile 即时编译" ID="ID_cr000000000000000000000158" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>把工作单位提高到张量分区。宏保存程序，运行时结合实际布局做特化，编译器把没能静态证明的条件交回启动器或设备。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="一段代码由谁解释？" ID="ID_cr000000000000000000000145" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>rustc 处理主机包装和类型分派。宏另存可重建的模块表示，运行期编译器据此解析设备程序、推断类型并生成 Tile IR。</p>
+              <p>若只保留展开后的主机函数，JIT 到拿到具体形状时已看不到原来的 DSL 结构和跨模块调用。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="宏从一份模块分出两路" ID="ID_cr000000000000000000000140" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs#L132-L134">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>module 递归处理项目。module_inner 既产出主机代码，也保留可重建的模块 AST、正文和源码位置。</p>
+                <p>取不到原文时只能退回 token 字符串，注释等信息可能丢失。单模块摘要还看不见依赖模块变化。</p>
+                <p>module · lib.rs L132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs#L132-L134</p>
+                <p>module · _module.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L198-L223</p>
+                <p>process_items · _module.rs L242</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L242-L350</p>
+                <p>module_inner · _module.rs L353</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L353-L444</p>
+                <p>emit_module_ast_self_and_registry_entry · _module.rs L1173</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L1173-L1217</p>
+                <p>对读 让导出声明与实现同源。宏同时保存可调用代码与另一端能读懂的描述。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="注册后沿依赖恢复程序" ID="ID_cr000000000000000000000141" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L1227-L1279">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>宏把绝对模块路径和 AST 构造函数放到链接期注册表。JIT 从 kernel 出发沿 use 扩展，按注册键与真实模块路径分别去重。</p>
+                <p>同一实现可能经过多个名字重导出。依赖公开名字做唯一标识会重复收集，或使路径变化影响解析。</p>
+                <p>emit_ast_self_and_registry · _module.rs L1227</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L1227-L1279</p>
+                <p>CUDATileModules::from_kernel · _module.rs L356</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_module.rs#L356-L456</p>
+                <p>对读 只遍历可达的设备分支。两种前端都要找对依赖集合，依赖单位各有不同。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="从入口签名生成启动器" ID="ID_cr000000000000000000000142" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L661-L734">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先规范化别名，验证参数，再推导启动器应存储、封送和归还哪些参数。Tensor 与映射分区采用不同传参规则。</p>
+                <p>只读、可写与封装访问权的包装器承担不同约束。统一按值搬走所有 Tensor 会丢失这层区别。</p>
+                <p>function · _module.rs L661</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L661-L734</p>
+                <p>validate_entry_point_parameters · validate_dsl_syntax.rs L106</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/validate_dsl_syntax.rs#L106-L155</p>
+                <p>kernel_launcher · _module.rs L863</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L863-L1111</p>
+                <p>generate_kernel_launcher · kernel_launcher_generator.rs L502</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344</p>
+                <p>get_tensor_code · kernel_launcher_generator.rs L1745</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L1745-L1936</p>
+                <p>对读 组合器在同流串接。上游传给下游的是张量或缓冲句柄，数值可能还没有写好。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="让推断和改写认同一处调用" ID="ID_cr000000000000000000000143" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/node_ids.rs#L28-L31">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>给表达式编号，结合具体泛型推断类型，再依据选中的实现改写适用的分派调用。宿主侧还有按秩生成的辅助 trait。</p>
+                <p>只按同名函数替换会误选实现。多个独立的秩参数也会让生成的组合数量增长。</p>
+                <p>assign_expr_ids · node_ids.rs L28</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/node_ids.rs#L28-L31</p>
+                <p>infer_function · type_inference.rs L402</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/type_inference.rs#L402-L433</p>
+                <p>lower_function · typed_dispatch_lowering.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/typed_dispatch_lowering.rs#L79-L84</p>
+                <p>emit_shadow_dispatch · shadow_dispatch.rs L82</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/shadow_dispatch.rs#L82-L104</p>
+                <p>对读 沿定义识别 thread_idx_x。同名调用必须结合具体实现身份才能决定如何降低。</p>
+                <p>对读 在调用点补输出与令牌。调用分派和参数方向需要把调用点与声明对应起来。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="独立编译出 IR 与启动规则" ID="ID_cr000000000000000000000144" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L263-L265">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>前端 KernelCompiler 能在没有驱动时导出模块、检查统计与启动条件。提供目标能力后可在编译阶段筛掉不支持的操作。</p>
+                <p>这只检查前端及目标约束。汇编器能否接受字节码、驱动能否加载以及数值正确性仍要另外验证。</p>
+                <p>KernelCompiler&lt;F&gt;::compile · compile_api.rs L263</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L263-L265</p>
+                <p>KernelCompiler&lt;F&gt;::compile_resolved · compile_api.rs L277</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L277-L332</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::compile · _function.rs L1009</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_function.rs#L1009-L1041</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::compile_entry_function · _function.rs L1168</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_function.rs#L1168-L1318</p>
+                <p>对读 跨过 rustc 依赖边界。把可独立测试的中间表示与特定的前端上下文分开。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="形状和边界何时确定？" ID="ID_cr000000000000000000000151" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>布局描述哪些地址可达，分区定义允许处理的块。编译器从静态推断开始，将能外提的约束交给启动器，其余按策略留下设备检查。</p>
+              <p>只看逻辑元素数可能低估存储跨度。只看总块数又会漏掉某一个维度上多出来的工作。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="从步长算可达跨度" ID="ID_cr000000000000000000000146" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L989-L1016">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>形状 [2,3]、步长 [5,1] 只有 6 个位置，最大偏移为 7，需要能访问 8 个元素的跨度。换成连续视图前还要验证连续性和总字节数。</p>
+                <p>逻辑大小不能直接作为外部指针需要担保的存储范围。忽略洞会把行间距当成有效数据。</p>
+                <p>addressable_bytes · tensor.rs L989</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L989-L1016</p>
+                <p>validate_view_shape_for · tensor.rs L963</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L963-L981</p>
+                <p>对读 二维坐标到目标再展平。最终线性偏移合法，无法替代对原始各维坐标的检查。</p>
+                <p>对读 区分 size 与 cosize。逻辑计数与物理跨度的区别同时出现在 Tensor 与 Layout。</p>
+                <p>对读 用组合串联两次映射。复合布局同样需要追踪实际可达偏移。</p>
+                <p>对读 形状解码，步长寻址。逻辑位置转成偏移后才能判断外部存储需要多大。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="偏移后重新计算对齐" ID="ID_cr000000000000000000000147" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1656-L1673">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>切片累计 offset_bytes。重新 view 时用基址加实际偏移计算对齐、整除和步长提示，交给 JIT。</p>
+                <p>基址 16 字节对齐，偏移 4 字节后就不能沿用原承诺。仓库同时查提示值和真实宽块复制。</p>
+                <p>TensorView&lt;'a, T&gt;::view · tensor.rs L1656</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1656-L1673</p>
+                <p>TensorView&lt;'a, T&gt;::slice · tensor.rs L1679</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1679-L1708</p>
+                <p>compute_spec · specialization.rs L152</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187</p>
+                <p>view_of_offset_slice_keeps_measured_alignment · tensor_views.rs L280</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L280-L296</p>
+                <p>view_of_offset_slice_launches_with_wide_tiles · tensor_views.rs L299</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tensor_views.rs#L299-L318</p>
+                <p>对读 切片共享分配身份。两种切片都移动可见起点，一侧关心访问身份，另一侧还要重新评估对齐。</p>
+                <p>对读 按实际字节验证复制单元。真实起点对齐会影响是否可以做宽复制。</p>
+                <p>对读 重排使用相对偏移。偏移的单位和基准点一起决定后续对齐判断。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="给分区规定覆盖权限" ID="ID_cr000000000000000000000148" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1360-L1365">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>可写分区要求底层唯一。1025 项按 128 分块得到 9 块。Exact 要求逐轴精确覆盖，AtMost 允许前缀，只有上界时启动器拒绝猜测。</p>
+                <p>取得最外层 Tensor 的所有权，底下仍可能有别的视图。块数相同的两种分区也可以有不同的覆盖要求。</p>
+                <p>Tensor&lt;T&gt;::assert_unique_storage · tensor.rs L1360</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1360-L1365</p>
+                <p>IntoPartition for Tensor&lt;T&gt;::partition · tensor.rs L1789</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1789-L1799</p>
+                <p>TryPartition&lt;T&gt; for Arc&lt;Tensor&lt;T&gt;&gt;::try_partition · tensor.rs L1878</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1878-L1893</p>
+                <p>partition_launch_grid · tensor.rs L916</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L916-L954</p>
+                <p>KernelOutputStored&lt;T&gt; for Partition&lt;Tensor&lt;T&gt;&gt;::grid_bound · tensor.rs L2111</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2111-L2118</p>
+                <p>infer_launch_grid · tile_kernel.rs L1430</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1430-L1459</p>
+                <p>对读 回放时重新获取访问。可写分区仍需在回放时重新申请当前流上的访问。</p>
+                <p>对读 先算足够的线程块。存在尾块时，覆盖要求决定网格应向上取整还是只处理前缀。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="按轴拆解边界条件" ID="ID_cr000000000000000000000149" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L129-L150">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>编译器先建立每轴目标，区分已证明、确定越界和信息不足。利用 block_id 小于实际网格，可以把部分证明推迟到启动时。</p>
+                <p>网格条件必须在本次提交前执行。检查了编译时的一组形状，不能直接保证新的实参合法。</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::form_axis_goals · goals.rs L129</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L129-L150</p>
+                <p>fold_static · goals.rs L102</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L102-L115</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::discharge_by_block_id_axiom · goals.rs L239</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282</p>
+                <p>validate_grid_bounds · tile_kernel.rs L1278</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1278-L1304</p>
+                <p>validate_launch_checks · tile_kernel.rs L1346</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356</p>
+                <p>launch_checks_are_enforced_at_launch · differential_placement.rs L690</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L690-L701</p>
+                <p>对读 用差分检查优化前后。编译器生成的条件要用运行时拒绝测试闭环验证。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="安排剩余检查的位置" ID="ID_cr000000000000000000000150" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>普通访问把残余检查放在安全的循环前置位置或访问点。有界分区缺乏证明时直接报错，严格策略也能禁止设备内检查。</p>
+                <p>含 continue 的循环可能根本不访问某个极端坐标。把检查无条件外提，就会改变哪些程序能正常结束。</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::compile_check_partition_access · mod.rs L78</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::compile_check_bounded_partition_access · mod.rs L258</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L258-L401</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::classify_hoist · placement.rs L97</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L97-L254</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::place_residual_check · placement.rs L331</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::deny_residual_check · _function.rs L480</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_function.rs#L480-L497</p>
+                <p>placement_is_outcome_refining · differential_placement.rs L604</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665</p>
+                <p>对读 用差分检查优化前后。外提检查的效果应通过逐次检查版本对照。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="命中缓存还要查什么？" ID="ID_cr000000000000000000000157" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>启动点记最近一次特化，进程缓存去重并发编译，可选磁盘缓存保存设备产物。它们复用的对象和有效范围不同。</p>
+              <p>命中了二进制并不等于本次实参已获批准。特化键、产物完整性和当前网格要分别判断。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="用实际条件确定特化" ID="ID_cr000000000000000000000152" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设备、泛型、步长、对齐提示、选项和工具链参与匹配，链接库沿用同一份解析快照。不同地址可有相同提示。</p>
+                <p>每个地址都生一份代码会抑制复用。反过来若忽略对齐或外部库变化，旧代码可能带着失效前提运行。</p>
+                <p>_specialization_from_context · tile_kernel.rs L383</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433</p>
+                <p>compute_spec · specialization.rs L152</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187</p>
+                <p>TileKernel::jit_compile · tile_kernel.rs L1547</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1547-L1576</p>
+                <p>对读 分开冷启动和热缓存。特化键决定预热对之后的哪个请求有效。</p>
+                <p>对读 在固定实现和按需生成间选。按请求生成实现时，缓存需要看见影响特化的依赖。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="启动点和进程分层查找" ID="ID_cr000000000000000000000153" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>启动点只留最近一次函数与校验器，进程级按完整键共享初始化槽，失败允许重试。清理缓存时推进世代使启动点失效。</p>
+                <p>两个特化来回切换会让最近一次缓存频繁失效。清理之前还要由调用者确认相关流空闲。</p>
+                <p>LaunchSite::get · tile_kernel.rs L521</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L521-L546</p>
+                <p>LaunchSite::store · tile_kernel.rs L549</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L549-L553</p>
+                <p>compile_for_launch_site · tile_kernel.rs L1132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252</p>
+                <p>bump_kernel_cache_epoch · tile_kernel.rs L618</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L618-L620</p>
+                <p>clear_kernel_cache · tile_kernel.rs L647</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L647-L649</p>
+                <p>对读 分离提交与等待开销。启动点评估和查缓存也会占用主机提交时间。</p>
+                <p>对读 缓存驱动加载结果。两种缓存的失败处理恰好不同，观察重试时先问缓存里存的是结果还是成功值。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="序列化前协商能力" ID="ID_cr000000000000000000000154" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/toolchain.rs#L48-L108">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先核对工具支持的字节码版本、目标架构与所需操作，再检查支配关系和块内编号。输出的版本与字节一起进入后续处理。</p>
+                <p>工具存在不代表该版本和目标可用。IR 的引用可见性正确，也仍可能因写入时编号不一致而失效。</p>
+                <p>negotiate_bytecode_version · toolchain.rs L48</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/toolchain.rs#L48-L108</p>
+                <p>TargetCapabilities::validate_module · capabilities.rs L143</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/capabilities.rs#L143-L187</p>
+                <p>serialize_tile_ir_bytecode_for_version · cuda_tile_runtime_utils.rs L595</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633</p>
+                <p>Module::verify_dominance · module.rs L226</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/ir/module.rs#L226-L248</p>
+                <p>Module::verify_bytecode_indices · module.rs L341</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/ir/module.rs#L341-L384</p>
+                <p>write_bytecode_version · writer.rs L44</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/writer.rs#L44-L136</p>
+                <p>对读 联合检查架构和 PTX。字节码格式版本和目标硬件能力需要分别检查。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="持久化按实际输入复用" ID="ID_cr000000000000000000000155" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L234-L258">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>可选磁盘缓存依据字节码、目标、编译选项、汇编器指纹和实际链接库生成键，校验条目后复用。未配置持久存储时直接编译。</p>
+                <p>算键本身可能先要生成字节码。库若在链接期间变化，跳过写缓存可避免用旧条件发布新结果。</p>
+                <p>KernelCompiler&lt;F&gt;::l2_cache_key · compile_api.rs L234</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L234-L258</p>
+                <p>l2_key · jit_cache.rs L738</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L738-L765</p>
+                <p>decode_entry · jit_cache.rs L856</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L856-L894</p>
+                <p>compile_bytecode_cached_at_controlled · cuda_tile_runtime_utils.rs L1013</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112</p>
+                <p>main · jit_disk_cache.rs L34</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/jit_disk_cache.rs#L34-L74</p>
+                <p>对读 明确交给哪一套工具。磁盘产物的身份必须包含外部编译和链接输入。</p>
+                <p>对读 留下尚待解析的引用。外部符号未解析完之前就持久化，需要清楚缓存了哪个阶段。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="装载成功仍要校验实参" ID="ID_cr000000000000000000000156" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L803-L925">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>驱动若拒绝命中的 cubin，按原键清条目并绕过缓存重编译。所有路径汇合后都核对本次网格及转交的启动条件。</p>
+                <p>文件校验、驱动加载和跨张量形状检查各自能独立失败。可复用的是校验器，每次的判断结果要重算。</p>
+                <p>compile_kernel_binary · tile_kernel.rs L803</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L803-L925</p>
+                <p>load_kernel_binary · tile_kernel.rs L928</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L1034</p>
+                <p>generate_kernel_launcher · kernel_launcher_generator.rs L502</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344</p>
+                <p>validate_grid_bounds · tile_kernel.rs L1278</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1278-L1304</p>
+                <p>validate_launch_checks · tile_kernel.rs L1346</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356</p>
+                <p>evaluate_launch_check · tile_kernel.rs L1363</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1363-L1418</p>
+                <p>对读 把不变条件放进准备阶段。复用准备结果以后，本次实参仍要重新校验。</p>
+                <p>对读 先定位包再分派格式。缓存取回的是候选产物，实际装载仍可能失败。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="CuTe 布局" ID="ID_cr000000000000000000000178" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>从坐标出发，依次推导元素地址、线程归属和流水线时序。这里读的是本仓库的 CuTe 预览实现。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="坐标怎样变成地址？" ID="ID_cr000000000000000000000165" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>布局把逻辑坐标映到偏移。切块与组合重新组织映射，只有执行 load、store 或复制操作才真正搬数据。</p>
+              <p>按连续数组的习惯理解一切布局，会把有洞的空间分配得太小，也会把换视图误当成一次数据复制。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="形状解码，步长寻址" ID="ID_cr000000000000000000000160" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>crd2idx 把各维坐标乘步长后求和。扁平编号先按最左维变化最快拆成坐标，实际地址顺序仍由步长决定。</p>
+                <p>idx2crd 只知道形状，无法直接逆转任意物理地址。外部坐标最好先走 checked_call 检查。</p>
+                <p>crd2idx · layout.rs L47</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77</p>
+                <p>idx2crd · layout.rs L86</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L86-L101</p>
+                <p>Layout::call · layout.rs L688</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L688-L690</p>
+                <p>Layout::checked_call · layout.rs L703</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L703-L705</p>
+                <p>对读 从步长算可达跨度。逻辑位置转成偏移后才能判断外部存储需要多大。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分 size 与 cosize" ID="ID_cr000000000000000000000161" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L659-L661">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>四个位置、步长 2 对应偏移 0、2、4、6。size 是 4，非负步长下 cosize 按最大偏移加一得到 7。</p>
+                <p>只给 4 个存储槽会漏掉最后两个地址。使用外部布局还需验证维度为正且乘积可表示。</p>
+                <p>Layout::size · layout.rs L659</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L659-L661</p>
+                <p>Layout::checked_size · layout.rs L672</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L672-L674</p>
+                <p>Layout::cosize · layout.rs L775</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L775-L781</p>
+                <p>对读 从步长算可达跨度。逻辑计数与物理跨度的区别同时出现在 Tensor 与 Layout。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="用组合串联两次映射" ID="ID_cr000000000000000000000162" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L130-L159">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>composition 把第二个布局的输出交给第一个。coalesce 在相邻步长关系满足时合并模式，逆布局帮助反查归属。</p>
+                <p>可合并后的步长仍可能大于一。可求右逆也不能单独证明所有单元都被覆盖。</p>
+                <p>composition · mapping.rs L130</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L130-L159</p>
+                <p>coalesce · mapping.rs L73</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L73-L88</p>
+                <p>right_inverse · mapping.rs L402</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L402-L440</p>
+                <p>left_inverse · mapping.rs L477</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L477-L481</p>
+                <p>对读 从步长算可达跨度。复合布局同样需要追踪实际可达偏移。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分块只改变坐标层次" ID="ID_cr000000000000000000000163" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L46-L49">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>zipped_divide 把块内与块间坐标分别成组。local_tile 等价于先分块再固定块编号，仍是原存储上的视图。</p>
+                <p>末块会在逻辑上补足，真实长度可能不足。完整块 load 与尾部逐项处理需要分开。</p>
+                <p>logical_divide · tiling.rs L46</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L46-L49</p>
+                <p>zipped_divide · tiling.rs L102</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L102-L128</p>
+                <p>Tensor&lt;'a, T, Contiguous1D, T&gt;::local_tile · mod.rs L983</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L983-L988</p>
+                <p>Tensor&lt;'a, T, Zipped1D&lt;TILE&gt;, T&gt;::slice · mod.rs L998</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L998-L1000</p>
+                <p>tests::local_tile_equals_zipped_divide_then_slice · mod.rs L1472</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L1472-L1503</p>
+                <p>Tensor&lt;'a, T, Tile1D&lt;TILE&gt;, T&gt;::is_full · mod.rs L1015</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L1015-L1017</p>
+                <p>对读 让尾部线程安全退出。完整块和短尾分别处理是跨模型的共同问题。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="重排使用相对偏移" ID="ID_cr000000000000000000000164" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L230-L242">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Swizzle 对块内偏移做位域变换。满足源和目标位域分离时，两次作用可以撤销重排。</p>
+                <p>先加绝对基址会引入基址位。把元素偏移与字节偏移混用，也可能得到完全不同的地址。</p>
+                <p>Swizzle::apply · swizzle.rs L230</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L230-L242</p>
+                <p>Swizzle::is_involution · swizzle.rs L250</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L250-L258</p>
+                <p>validate_per_thread_atom_contiguity · thread_value.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344</p>
+                <p>对读 偏移后重新计算对齐。偏移的单位和基准点一起决定后续对齐判断。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="哪些线程搬哪些值？" ID="ID_cr000000000000000000000171" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先把线程号与线程内值编号映射到逻辑单元，再映射到内存。覆盖正确之后，还要匹配具体指令的宽度和对齐。</p>
+              <p>线程数乘每线程值数恰好等于块大小，也可能出现一个单元被拿了两次、另一个完全遗漏。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="构造线程和值的布局" ID="ID_cr000000000000000000000166" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>make_layout_tv 先描述单元归谁，再用右逆和重塑改为从线程查单元。blocked 与 raked 的重复顺序影响相邻值的归属。</p>
+                <p>布局回答了谁去搬，不能据此直接选定每条复制指令能搬多少字节。</p>
+                <p>make_layout_tv · thread_value.rs L70</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79</p>
+                <p>blocked_product · tiling.rs L250</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L250-L252</p>
+                <p>raked_product · tiling.rs L275</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L275-L277</p>
+                <p>tile_to_shape · tiling.rs L289</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L289-L341</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="逐单元核验完整覆盖" ID="ID_cr000000000000000000000167" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L75-L152">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>检查线程布局紧凑性、总分配数，再逐一登记逻辑单元的归属。既查重复，也查遗漏。</p>
+                <p>只比工作量总和，重复和遗漏会抵消。枚举检查增加验证成本，换来更明确的失败位置。</p>
+                <p>validate_tv_exact_coverage · thread_value.rs L75</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L75-L152</p>
+                <p>validate_tv_layout · thread_value.rs L161</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L161-L181</p>
+                <p>对读 为不完整的 warp 留位置。线程分组既可能重叠也可能漏项，需要按单元验证。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="按实际字节验证复制单元" ID="ID_cr000000000000000000000168" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L197-L223">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先核对线程轴、每线程值轴是否都能整分为 copy atom，再逐线程计算计入偏移和重排后的连续性、起点对齐。</p>
+                <p>逻辑上每项恰好一次的交错映射，也可能无法由一次宽复制完成。</p>
+                <p>validate_atom_compatibility · thread_value.rs L197</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L197-L223</p>
+                <p>validate_per_thread_atom_contiguity · thread_value.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344</p>
+                <p>对读 偏移后重新计算对齐。真实起点对齐会影响是否可以做宽复制。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把计划写进类型" ID="ID_cr000000000000000000000169" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TiledCopy 用类型参数携带指令单元和多个布局，运行时 get_slice 只需保留本线程编号。</p>
+                <p>类型能说明数据角色，真实参与线程、行距、地址对齐和异步等待仍依赖执行现场。</p>
+                <p>TiledCopy&lt;Atom, ThreadLayout, ValueLayout, TileLayout&gt;::new · tiled.rs L171</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175</p>
+                <p>TiledCopy&lt;Atom, ThreadLayout, ValueLayout, TileLayout&gt;::get_slice · tiled.rs L184</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L184-L192</p>
+                <p>ThrCopy&lt;Atom, ThreadLayout, ValueLayout, TileLayout&gt;::copy · tiled.rs L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L264</p>
+                <p>verify_tensor_story · tensor.rs L83</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tensor.rs#L83-L131</p>
+                <p>对读 分清胖指针与地址空间。高层布局角色在部分编译阶段可以有更紧凑的运行时表示。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="驻留线程块轮转领取工作" ID="ID_cr000000000000000000000170" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L169-L179">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>持久化调度器以物理网格宽度为步长推进逻辑块。实际网格受总工作量与可驻留量共同限制。</p>
+                <p>170 个工作者处理 256 块时，第二轮只有 86 个仍有活。测试要逐块查次数，不能假定整波满载。</p>
+                <p>StaticPersistentTileScheduler&lt;M_TILES, N_TILES, BATCHES&gt;::for_worker · scheduler.rs L169</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L169-L179</p>
+                <p>StaticPersistentTileScheduler&lt;M_TILES, N_TILES, BATCHES&gt;::has_work · scheduler.rs L189</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L189-L191</p>
+                <p>StaticPersistentTileScheduler&lt;M_TILES, N_TILES, BATCHES&gt;::advance_to_next_work · scheduler.rs L209</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L209-L211</p>
+                <p>StaticPersistentTileScheduler&lt;M_TILES, N_TILES, BATCHES&gt;::get_grid_shape · scheduler.rs L236</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L236-L248</p>
+                <p>tests::grid_stride_170_covers_the_full_16_by_16_problem_once · scheduler.rs L512</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L512-L535</p>
+                <p>对读 先算足够的线程块。一个驻留线程块可承担多项工作，此时不能照搬一维网格公式。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="计算与搬运如何交错？" ID="ID_cr000000000000000000000177" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>块缩放 GEMM 样例中八个 warp 做计算，第九个 warp 的 lane 0 发起搬运。多槽环形缓冲让生产者与消费者在不同阶段推进。</p>
+              <p>共享槽的地址会循环复用。没有相位、完成字节数和消费者释放协议，读到的可能是上一轮或下一轮数据。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="槽号之外再跟踪相位" ID="ID_cr000000000000000000000172" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/blockscale_gemm_cute/src/main.rs#L186-L386">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生产者从槽 0 相位 1 开始，消费者从槽 0 相位 0 开始。游标只在回绕时翻转相位。样例三槽游标跨输出块延续。</p>
+                <p>如果每个输出块都重置游标，等待条件就可能和上一轮遗留的屏障状态不匹配。</p>
+                <p>kernels::blockscale_gemm · main.rs L186</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/blockscale_gemm_cute/src/main.rs#L186-L386</p>
+                <p>PipelineState&lt;Producer, STAGES&gt;::new · mod.rs L64</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L64-L66</p>
+                <p>PipelineState&lt;Consumer, STAGES&gt;::new · mod.rs L80</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L80-L82</p>
+                <p>PipelineState&lt;Role, STAGES&gt;::advance · mod.rs L112</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L112-L114</p>
+                <p>tests::slot_wrap_flips_phase_once_per_ring · mod.rs L591</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L591-L598</p>
+                <p>emit_pipeline_state_advance · sm120.rs L541</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/pipeline/sm120.rs#L541-L613</p>
+                <p>对读 唤醒与完成分开发布。复用通知槽都要区分新旧任务，主机标志与设备屏障各有协议。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="先等空槽再承诺字节" ID="ID_cr000000000000000000000173" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L302-L304">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生产者 acquire 后登记 expect_tx，各次 TMA 搬运关联同一完成屏障。验证器沿屏障使用链累计传输字节。</p>
+                <p>承诺 8 字节却搬 16 字节时，每个调用看起来都可能合法。必须把传输与屏障放在一起查。</p>
+                <p>PipelineTmaAsync&lt;STAGES, CONSUMER_WARPS, TX_BYTES&gt;::producer_acquire · mod.rs L302</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L302-L304</p>
+                <p>PipelineTmaAsync&lt;STAGES, CONSUMER_WARPS, TX_BYTES&gt;::producer_expect_tx · mod.rs L319</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L319-L324</p>
+                <p>size_in_bytes · mod.rs L237</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/mod.rs#L237-L245</p>
+                <p>copy_tma_2d · mod.rs L274</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/mod.rs#L274-L282</p>
+                <p>expected_tma_transaction_bytes · pipeline.rs L128</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L128-L165</p>
+                <p>rejects_expect_tx_when_direct_tma_bytes_do_not_match · tests.rs L906</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tests.rs#L906-L958</p>
+                <p>对读 区分索引、互斥和覆盖。屏障和精确传输量还需要检查跨操作关系。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="等数据就绪再执行 MMA" ID="ID_cr000000000000000000000174" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L333-L335">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个消费 warp 先等本阶段完成，按 lane 与 warp 选 A、B 和缩放片段。样例两份 A 与八份 B 形成十六个结果片段。</p>
+                <p>同一 K 半段、同一已完成槽及全 warp 参与缺一不可。仅有相同的数值类型仍可能拿错片段。</p>
+                <p>PipelineTmaAsync&lt;STAGES, CONSUMER_WARPS, TX_BYTES&gt;::consumer_wait · mod.rs L333</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L333-L335</p>
+                <p>Mxf4TiledMma&lt;SharedLayout&gt;::get_slice · tiled.rs L56</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs#L56-L58</p>
+                <p>Mxf4TiledMma&lt;SharedLayout&gt;::load_a_128 · tiled.rs L150</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs#L150-L157</p>
+                <p>Mxf4TiledMma&lt;SharedLayout&gt;::load_scale_atom_128 · tiled.rs L304</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs#L304-L312</p>
+                <p>Mxf4AccumulatorTile2x8::gemm · fragments.rs L255</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/fragments.rs#L255-L263</p>
+                <p>require_mma_lane · mma.rs L131</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mma.rs#L131-L142</p>
+                <p>对读 量化前先选误差度量。低精度矩阵运算应配合看缩放片段与误差量纲。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="最后一次读完才能释放" ID="ID_cr000000000000000000000175" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L350-L352">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个消费 warp 由 lane 0 贡献一次释放通知。生产者收尾时再等待一圈，确保在途槽全部可复用。</p>
+                <p>有人提前通知会让下一轮覆盖仍在读取的数据，少一次通知又可能导致等待不结束。</p>
+                <p>PipelineTmaAsync&lt;STAGES, CONSUMER_WARPS, TX_BYTES&gt;::consumer_release · mod.rs L350</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L350-L352</p>
+                <p>PipelineTmaAsync&lt;STAGES, CONSUMER_WARPS, TX_BYTES&gt;::producer_tail · mod.rs L367</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L367-L369</p>
+                <p>kernels::blockscale_gemm · main.rs L186</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/blockscale_gemm_cute/src/main.rs#L186-L386</p>
+                <p>对读 忙时转交完成事件。消费未结束之前禁止复用存储，这一原则跨越两种时间尺度。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="跨操作核对来源和顺序" ID="ID_cr000000000000000000000176" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CuTe 验证器追踪游标角色、基址与容量的共同来源，并以控制流支配和可达性查生产者顺序。</p>
+                <p>两个同类型覆盖视图仍不能互换基址和容量。验证器能查静态来源，无法替调用者确认真实指针范围和动态参与。</p>
+                <p>verify_cute_semantics · mod.rs L324</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344</p>
+                <p>require_producer_pipeline_order · pipeline.rs L293</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L293-L312</p>
+                <p>verify_pipeline_story · pipeline.rs L315</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623</p>
+                <p>require_smem_overlay_pair · mma.rs L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mma.rs#L145-L173</p>
+                <p>rejects_pipeline_lifecycle_state_from_the_wrong_role_root · tests.rs L667</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tests.rs#L667-L695</p>
+                <p>rejects_mma_base_and_capacity_from_unrelated_same_typed_overlays · tests.rs L764</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tests.rs#L764-L793</p>
+                <p>对读 禁止凭空造强引用。相同底层类型未必能证明值来自正确的对象。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="指令与链接" ID="ID_cr000000000000000000000198" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>一路追踪指令身份，一路追踪机器码载荷。两路都要回答名字是否正确、硬件是否支持、链接后还能否找到实现。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="这条指令在目标上可用吗？" ID="ID_cr000000000000000000000185" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>从面向人的函数名追到稳定 ABI 身份和后端操作，再检查指令集版本与硬件要求。三份信息不能互相替代。</p>
+              <p>能 import 一个函数只说明声明存在。错误的后端版本、缺少的能力或选错目标都会让后面的路径失败。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="把声明、策略与证据对齐" ID="ID_cr000000000000000000000180" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/driver.rs#L72-L140">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成器联结上游声明、策略和对应后端的证据，校验孤立项与缺失项。一次生成把同一份目录交给多个渲染器。</p>
+                <p>目录收录率衡量的是名字集合，不能当成在某一块显卡上执行过多少条指令。</p>
+                <p>resolve · driver.rs L72</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/driver.rs#L72-L140</p>
+                <p>run · generate.rs L140</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L140-L194</p>
+                <p>stale_generated_outputs · generate.rs L196</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L196-L207</p>
+                <p>compute · coverage.rs L178</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/coverage.rs#L178-L235</p>
+                <p>底层指令与 ABI 身份</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/atlas/intrinsics.md</p>
+                <p>对读 漏一个位置也能零报错。覆盖目录和在硬件上验证输出是两种证据。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把 ABI 编号当成长久承诺" ID="ID_cr000000000000000000000181" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/abi_ledger.rs#L48-L77">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>账本把目录 ID、操作身份与原始 Rust 安全性及签名绑在一起。旧项退役保留墓碑，新项在末尾追加。</p>
+                <p>重用旧编号可能把旧程序静默解释成全新操作。改变 unsafe 标记也会改变调用者义务。</p>
+                <p>bind_generated_abi_ids · abi_ledger.rs L48</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/abi_ledger.rs#L48-L77</p>
+                <p>raw_rust_signature · abi_ledger.rs L197</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/abi_ledger.rs#L197-L203</p>
+                <p>validate_history · abi_history.rs L215</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/abi_history.rs#L215-L275</p>
+                <p>ensure_identity_unchanged · abi_history.rs L277</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/abi_history.rs#L277-L305</p>
+                <p>tests::identity_changes_and_tombstone_resurrection_are_rejected · abi_history.rs L349</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/abi_history.rs#L349-L368</p>
+                <p>tests::raw_rust_safety_arguments_and_result_are_immutable · abi_history.rs L371</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/abi_history.rs#L371-L406</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="沿定义识别 thread_idx_x" ID="ID_cr000000000000000000000182" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics/src/generated/mod.rs#L9011-L9015">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>公开名指向 v1 的 i0001，导入器用实际定义路径识别，检查零实参并生成读 %tid.x 的结构化操作。</p>
+                <p>%tid.x 是块内编号。只验重导出地址相同，没有真的读取 GPU 寄存器，也还没得到全局下标。</p>
+                <p>tests::public_thread_idx_x_reexports_abi_i0001 · mod.rs L9011</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics/src/generated/mod.rs#L9011-L9015</p>
+                <p>i0001 · abi_v1.rs L18765</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics/src/generated/abi_v1.rs#L18765-L18769</p>
+                <p>classify_raw_intrinsic · mod.rs L77</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/mod.rs#L77-L98</p>
+                <p>classify_raw_intrinsic_path · mod.rs L100</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/mod.rs#L100-L115</p>
+                <p>require_supported_raw_intrinsic · mod.rs L117</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/mod.rs#L117-L137</p>
+                <p>try_dispatch · sreg.rs L38</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/sreg.rs#L38-L808</p>
+                <p>对读 让宏注入线程作用域。高层线程编号最终依赖对硬件寄存器的读取。</p>
+                <p>对读 先证明一维编号唯一。块内寄存器还需要块号与块宽才能推出全局位置。</p>
+                <p>对读 让推断和改写认同一处调用。同名调用必须结合具体实现身份才能决定如何降低。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="联合检查架构和 PTX" ID="ID_cr000000000000000000000183" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/driver.rs#L681-L724">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>目标表按 SM 数字和后缀查默认下限。再比较指令所需 PTX 版本和硬件集合，只有超出默认下限时才补特性。</p>
+                <p>提高 PTX 版本不能凭空增加硬件单元。构建机能生成目标代码也不保证当前设备能执行。</p>
+                <p>validate_candidate_target · driver.rs L681</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/driver.rs#L681-L724</p>
+                <p>recorded_ptx_floor · lib.rs L475</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-target-spec/src/lib.rs#L475-L483</p>
+                <p>is_known_nvvm_target · lib.rs L490</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-target-spec/src/lib.rs#L490-L493</p>
+                <p>PtxSpelling::feature_beyond_floor · lib.rs L549</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-target-spec/src/lib.rs#L549-L555</p>
+                <p>resolve_ptx_target_with_generated · select.rs L197</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/target/select.rs#L197-L254</p>
+                <p>required_ptx_feature · select.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/target/select.rs#L261-L269</p>
+                <p>对读 序列化前协商能力。字节码格式版本和目标硬件能力需要分别检查。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="在变换前后复核需求" ID="ID_cr000000000000000000000184" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/ptx.rs#L625-L861">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成 PTX 的路径在链接与优化前后扫描需求并合并。显式目标若不符合条件就拒绝。</p>
+                <p>只扫描早期模块会漏掉后引入的内建操作。只看优化结果，又可能丢掉源程序声明的要求。</p>
+                <p>generate_ptx_impl · ptx.rs L625</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/ptx.rs#L625-L861</p>
+                <p>resolve_ptx_target_with_generated · select.rs L197</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/target/select.rs#L197-L254</p>
+                <p>required_ptx_feature · select.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/target/select.rs#L261-L269</p>
+                <p>对读 跨函数传播后再导出。转换可能引入指令或消掉表面调用，导出前后都要留意。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="代码怎样进入驱动？" ID="ID_cr000000000000000000000191" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>设备代码可以在构建时或装载时完成。主机对象带着产物、类型与目录信息，加载端先辨认手里的载荷，再决定是否还需编译或链接。</p>
+              <p>PTX、cubin、NVVM IR 和 LTOIR 处于不同阶段。把它们当成同一种可直接执行的字节串，会在错误的地方寻找问题。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="留下尚待解析的引用" ID="ID_cr000000000000000000000186" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>明确请求提前固化时，只处理合适的 NVVM IR 和 LTOIR。存在外部设备引用或仍须合并 PTX 包时拒绝抢先生成 cubin。</p>
+                <p>提早完成可以减少装载时的工作，也会关闭后续跨模块解析的机会。此处先检查能否安全结束链接。</p>
+                <p>materialize_artifact_for_embedding · lib.rs L1213</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264</p>
+                <p>validate_collection · materialize.rs L176</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191</p>
+                <p>merge_ptx_bundles · embedded.rs L160</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L160-L255</p>
+                <p>对读 持久化按实际输入复用。外部符号未解析完之前就持久化，需要清楚缓存了哪个阶段。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="用普通对象携带设备包" ID="ID_cr000000000000000000000187" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将载荷、入口目录、目标和选项打进 .oxart，建立可被链接器引用的锚符号。join_codegen 把设备对象追加到宿主编译结果。</p>
+                <p>静态库中无人引用的数据可能不会被提取。程序能链接成功，也要核对目标包确实留在最终映像。</p>
+                <p>build_artifact_blob · lib.rs L445</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531</p>
+                <p>build_host_object_with_section · lib.rs L816</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L816-L880</p>
+                <p>write_device_artifact_object · lib.rs L1032</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1032-L1149</p>
+                <p>CodegenBackend for CudaCodegenBackend::join_codegen · lib.rs L965</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L965-L997</p>
+                <p>artifact_anchor_symbol_v2 · lib.rs L373</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L373-L394</p>
+                <p>对读 让宿主与设备共用前端。两套代码生成结果最终通过宿主链接器汇合。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="先定位包再分派格式" ID="ID_cr000000000000000000000188" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L64-L75">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>加载端从执行文件或受支持的锚点映像读取包，核对记录格式并按名字选择。cubin 与 PTX 可交给驱动，IR 路径还需检查设备兼容性。</p>
+                <p>共享库可能与主程序分开。特定旧目标有 PTX 桥接路线，但不能把这种兼容性推广到所有架构后缀。</p>
+                <p>load_embedded_module · embedded.rs L64</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L64-L75</p>
+                <p>load_embedded_module_from_anchor · embedded.rs L89</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L89-L101</p>
+                <p>read_artifact_bundles_from_object_bytes · lib.rs L667</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L667-L687</p>
+                <p>parse_artifact_blob · lib.rs L547</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L547-L647</p>
+                <p>load_bundle · embedded.rs L600</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666</p>
+                <p>execution_route · ltoir.rs L1319</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1319-L1372</p>
+                <p>对读 把可用性分层检查。有了上下文才能讨论向该设备装载哪些镜像。</p>
+                <p>对读 装载成功仍要校验实参。缓存取回的是候选产物，实际装载仍可能失败。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="明确交给哪一套工具" ID="ID_cr000000000000000000000189" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L221-L238">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一条路线用 libNVVM 将 NVVM IR 编到 LTOIR，再按顺序交给 nvJitLink。PTX 也有独立的 ptxas 汇编或链接路径。</p>
+                <p>输入顺序、选项、工具与库的实际来源都能改变产物。工具握手内部一致仍需核对调用时使用的文件。</p>
+                <p>Finalizer::materialize_nvvm_ir · lib.rs L221</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L221-L238</p>
+                <p>NvvmCompiler::compile_nvvm_ir_to_ltoir · nvvm.rs L113</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L113-L146</p>
+                <p>LtoLinker::run_link · link.rs L208</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L208-L259</p>
+                <p>LtoLinker::link_ptx_to_cubin · link.rs L146</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L146-L168</p>
+                <p>PtxAssembler::assemble_ptx_impl · ptx.rs L358</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L358-L413</p>
+                <p>with_revalidated_tool_identity · provenance.rs L187</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/provenance.rs#L187-L205</p>
+                <p>对读 持久化按实际输入复用。磁盘产物的身份必须包含外部编译和链接输入。</p>
+                <p>对读 分别确认库与可执行文件。能查到编译工具不代表它们来自同一套安装。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分别查镜像结构和入口" ID="ID_cr000000000000000000000190" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L17-L151">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>链接路径先查 cubin 格式，再按期望集合核对入口。ELF 中要求函数带入口标记，PTX 中按语法区分 .entry 与 .func。</p>
+                <p>合法镜像也可能丢了一个 kernel。期望集合为空时不会清点，独立 ptxas 路径也没有接收这份清单。</p>
+                <p>is_valid_cubin · validation.rs L17</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L17-L151</p>
+                <p>require_expected_kernels · entries.rs L29</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L29-L56</p>
+                <p>cubin_entry_names · entries.rs L92</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L92-L126</p>
+                <p>ptx_entry_names · entries.rs L130</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L130-L141</p>
+                <p>tests::a_dropped_kernel_fails_the_link_even_in_a_well_formed_image · entries.rs L229</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L229-L247</p>
+                <p>PtxAssembler::assemble_ptx_impl · ptx.rs L358</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L358-L413</p>
+                <p>对读 隔离 Windows 输出路径。构建失败应分开核查文件输出、镜像格式与实际入口。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="两套编程模型怎样互调？" ID="ID_cr000000000000000000000197" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>Oxide 导出设备实现与一份可核查声明。cuTile 在调用点恢复输出与副作用顺序，编译阶段再用指定库解析外部调用。</p>
+              <p>只约定同名符号不足以使两端相容。片段形状、参数方向、写回位置和参与线程都影响最终行为。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="让导出声明与实现同源" ID="ID_cr000000000000000000000192" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L263-L320">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>tile_export 从签名生成包装和描述，把标量返回改为末尾输出指针。收集器查重并把清单另存为 .tileexports.json。</p>
+                <p>动态切片的长度没有落在这套固定调用约定里。独立清单与实际 IR 也必须交叉核对。</p>
+                <p>classify_param_type · tile_export.rs L263</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L263-L320</p>
+                <p>expand_tile_export · tile_export.rs L406</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L406-L688</p>
+                <p>collect_tile_exports · collector.rs L1080</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1080-L1169</p>
+                <p>write_tile_export_descriptions · lib.rs L1016</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1016-L1029</p>
+                <p>check_implementation_symbols · tilelib.rs L684</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L684-L753</p>
+                <p>跨编程模型调用</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/atlas/interop.md</p>
+                <p>对读 按具体实例稳定排序。身份唯一和有序输出在泛型实例与跨模型导出中都重要。</p>
+                <p>对读 宏从一份模块分出两路。宏同时保存可调用代码与另一端能读懂的描述。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对照声明和写回参数" ID="ID_cr000000000000000000000193" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L488-L606">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>检查版本、覆盖范围和可写参数。声明把写回槽表示成 Tile 结果，实际实现使用 fragment 参数与空返回列表。</p>
+                <p>形状总量相等不能证明任意布局无重叠。参数化形状选取的具体探针也只能覆盖对应取值。</p>
+                <p>TileExportDesc::validate · lib.rs L488</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L488-L606</p>
+                <p>TileExportDesc::abi_params · lib.rs L626</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs#L626-L641</p>
+                <p>Library::verify · verify.rs L51</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/verify.rs#L51-L89</p>
+                <p>verify_parameters · verify.rs L230</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/verify.rs#L230-L305</p>
+                <p>verify_fragment · verify.rs L311</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/verify.rs#L311-L396</p>
+                <p>declaration_signature · writer.rs L362</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L362-L370</p>
+                <p>implementation_signature · writer.rs L372</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L372-L380</p>
+                <p>对读 每片传地址和元素数。ABI 适配必须在两端分别清点槽位和方向。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="在调用点补输出与令牌" ID="ID_cr000000000000000000000194" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/foreign_decl.rs#L139-L198">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>外部声明显式标 unsafe。调用点检查形参，为隐式输出补初始 tile，生成 PreviewCall，并通过令牌把有副作用的调用串起来。</p>
+                <p>调用处知道声明，看不见外部函数体。令牌能表达顺序，无法证明外部实现履行声明。</p>
+                <p>ForeignFnDecl::from_item_fn · foreign_decl.rs L139</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/foreign_decl.rs#L139-L198</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::compile_foreign_call · compile_foreign.rs L384</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L384-L551</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::foreign_call_token · compile_foreign.rs L558</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L558-L579</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::seed_ffi_token · compile_foreign.rs L584</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_foreign.rs#L584-L604</p>
+                <p>对读 让推断和改写认同一处调用。调用分派和参数方向需要把调用点与声明对应起来。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="在固定实现和按需生成间选" ID="ID_cr000000000000000000000195" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L794-L807">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>固定库把描述和现成 LTOIR 一起交给工具。动态 provider 先公布候选目录，选定调用后再生成相应实现。</p>
+                <p>参数化请求需要能够生成新名字。当前候选打分同为零，接口存在并不代表已按性能择优。</p>
+                <p>create_tile_lib_command · tilelib.rs L794</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L794-L807</p>
+                <p>provider_tile_lib_command · tilelib.rs L812</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L812-L825</p>
+                <p>Payload::from_parts · payload.rs L85</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L85-L125</p>
+                <p>Payload::catalog · payload.rs L160</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L160-L169</p>
+                <p>provide_impls · ffi.rs L202</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L202-L306</p>
+                <p>filter_and_rank · ffi.rs L308</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L308-L368</p>
+                <p>对读 用实际条件确定特化。按请求生成实现时，缓存需要看见影响特化的依赖。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把跨语言边界收紧" ID="ID_cr000000000000000000000196" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>provider 校验 ABI 与输出地址，按请求汇合实现，拒绝混合架构批次，把 panic 转为状态码。cuTile 确实有外部调用才链接。</p>
+                <p>跨语言返回的目录还要按原分配方式回收。名称前缀能指示归属，却不能单独保证形状满足 warp 整除要求。</p>
+                <p>entry · ffi.rs L67</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152</p>
+                <p>instantiate_calls · ffi.rs L451</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L451-L624</p>
+                <p>finish · ffi.rs L639</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L639-L665</p>
+                <p>free_impls · ffi.rs L667</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L667-L678</p>
+                <p>Payload::export_for_requested · payload.rs L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L145-L154</p>
+                <p>resolve_tile_libraries · tile_library.rs L247</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L247-L308</p>
+                <p>link · tile_library.rs L324</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="验证与性能" ID="ID_cr000000000000000000000218" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>把一个结论拆成可以被反例推翻的命题。区分静态验证、真实执行、计时口径与本机工具链限制。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="怎样证明一个内核正确？" ID="ID_cr000000000000000000000205" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h1" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>把安全目标写清楚，再选择适用的证据。类型、契约、Lean、差分和真实设备检查各自只回答一部分问题。</p>
+              <p>一个无越界反例、一次输出一致或一个成功退出码，无法单独证明其他输入、调度与目标下都正确。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="区分索引、互斥和覆盖" ID="ID_cr000000000000000000000200" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Lean 报告以参数或静态对象列出实际证明的义务。入口属性、线程块形状和 requires 构成证明适用的前提。</p>
+                <p>写入不冲突不推出全部写过，覆盖全部输出也不推出输入足够长。先看报告里真的列出了哪些结论。</p>
+                <p>proved_obligation_descriptions · codegen.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133</p>
+                <p>parse_kernel_verification_spec · spec.rs L613</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/spec.rs#L613-L814</p>
+                <p>parse_contract_requires · spec.rs L534</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/spec.rs#L534-L554</p>
+                <p>DisjointSlice&lt;'a, T, IndexSpace&gt;::get_mut · disjoint.rs L487</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500</p>
+                <p>generate_requires_checks · contract.rs L714</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792</p>
+                <p>对读 把独占引用推迟到取值时。拿到一次合法写入资格，仍未证明所有输出都有人写。</p>
+                <p>对读 每次再验证输入关系。主机的大小关系是设备证明可以使用的一部分前提。</p>
+                <p>对读 先等空槽再承诺字节。屏障和精确传输量还需要检查跨操作关系。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="所有证明成功后再删断言" ID="ID_cr000000000000000000000201" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate.rs#L70-L81">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先逐个翻译和检查有验证标记的内核，全部通过后再批量擦除相关断言。缓存把工具声明、库内容和完整生成源码都纳入判断。</p>
+                <p>若验证到一半就开始修改模块，后续失败会留下部分已删除的检查。只用函数名也容易误用旧结论。</p>
+                <p>translate_function · translate.rs L70</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate.rs#L70-L81</p>
+                <p>translate_mir_program · program.rs L483</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate/program.rs#L483-L4241</p>
+                <p>verify_module_kernels · runner.rs L541</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/runner.rs#L541-L674</p>
+                <p>proof_cache_key · runner.rs L111</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/runner.rs#L111-L145</p>
+                <p>check_generated_lean_in_cache · runner.rs L313</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/runner.rs#L313-L420</p>
+                <p>对读 不要扩大指针偏移承诺。删除检查或强化假设之前都需要能回查的证明条件。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="用差分检查优化前后" ID="ID_cr000000000000000000000202" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>分区检查用逐次检查版本作对照，比较优化后的结局和输出。另有案例把第二个张量故意缩短，查启动期拒绝是否生效。</p>
+                <p>越界时从中止变为正常结束就是危险变化。只比较两次都成功的数值会漏掉这类错误。</p>
+                <p>placement_is_outcome_refining · differential_placement.rs L604</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665</p>
+                <p>launch_checks_are_enforced_at_launch · differential_placement.rs L690</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L690-L701</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::place_residual_check · placement.rs L331</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654</p>
+                <p>对读 证明只读再提取字段。同一项优化既要检查可成功情形，又要检查必须放弃的反例。</p>
+                <p>对读 按轴拆解边界条件。编译器生成的条件要用运行时拒绝测试闭环验证。</p>
+                <p>对读 安排剩余检查的位置。外提检查的效果应通过逐次检查版本对照。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="先跑基线再扰动时序" ID="ID_cr000000000000000000000203" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L220-L281">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>PTX 工具列出候选位置，先运行基线。基线通过后再按种子插入延迟并保留位置报告。</p>
+                <p>文本可重建，硬件调度仍会波动。输出若带耗时，即使数值没有问题，逐字比较也会制造噪声。</p>
+                <p>Document&lt;'source&gt;::parse · lib.rs L220</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L220-L281</p>
+                <p>run_campaign · campaign.rs L227</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L227-L351</p>
+                <p>RunKind::baseline_verdict · campaign.rs L118</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L118-L129</p>
+                <p>perturb_ptx · lib.rs L172</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L172-L270</p>
+                <p>classify_output_change · campaign.rs L722</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L722-L729</p>
+                <p>对读 按负载特性选策略。一次时序扰动与一次轮询选流都不构成跨流顺序证明。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把观测语义落实到指令" ID="ID_cr000000000000000000000204" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/plan.rs#L51-L71">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>IKET 先按模块去重事件名、选择记录方法，再插入架构相关物理指令、移除编译期令牌并写元数据。</p>
+                <p>事件编号有容量限制。原生模式超过 30 个名字会报错，架构变化也会影响记录方式。</p>
+                <p>plan_instrumentation · plan.rs L51</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/plan.rs#L51-L71</p>
+                <p>select_instrument_method · method.rs L65</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/method.rs#L65-L97</p>
+                <p>placeholder_config · physical.rs L59</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/physical.rs#L59-L83</p>
+                <p>materialize · iket.rs L96</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L96-L271</p>
+                <p>erase_token_plumbing · iket.rs L548</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L548-L583</p>
+                <p>对读 跨函数传播后再导出。语义化事件在导出前转化为可发出的指令与元数据。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="测到的是哪一段时间？" ID="ID_cr000000000000000000000211" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h2" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先固定输入和正确性，再说明计时的起点、终点、预热和同步方式。主机等待、驱动提交、设备执行和端到端时延不能混为一谈。</p>
+              <p>如果一次包含首次编译和读回，另一次只计设备重放，即使数值有巨大差距也不能归因于内核优化。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="分开冷启动和热缓存" ID="ID_cr000000000000000000000206" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/jit_disk_cache.rs#L34-L74">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>磁盘缓存样例显式启用持久化，在两次进程启动中运行相同加法。计时从 add 前开始，包含读回与同步。</p>
+                <p>进程级统计还可能计入填充内核。只看计数，容易误判被计时的那次加法是否命中。</p>
+                <p>main · jit_disk_cache.rs L34</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/jit_disk_cache.rs#L34-L74</p>
+                <p>TileKernel::jit_compile · tile_kernel.rs L1547</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1547-L1576</p>
+                <p>compile_bytecode_cached_at_controlled · cuda_tile_runtime_utils.rs L1013</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112</p>
+                <p>对读 用实际条件确定特化。特化键决定预热对之后的哪个请求有效。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分离提交与等待开销" ID="ID_cr000000000000000000000207" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L52-L218">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>launch_overhead 分别测每次同步、每次等待、批量提交后统一同步。同一工作量可以有不同的主机等待次数。</p>
+                <p>批量更快可能源于减少等待。冒烟配置主要验证基准能运行，可靠的性能对比还需完整采样。</p>
+                <p>launch_overhead · launch_overhead.rs L52</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L52-L218</p>
+                <p>bench_config · launch_overhead.rs L220</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L220-L228</p>
+                <p>对读 让主机借用覆盖复制。复制是否同步直接改变端到端计时。</p>
+                <p>对读 启动点和进程分层查找。启动点评估和查缓存也会占用主机提交时间。</p>
+                <p>对读 把 kHz 与 MHz 分清。性能比较要同时说明计量单位和计时边界。</p>
+                <p>对读 同步接口也要收尾。同步返回点和批量等待的位置会改变测量边界。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="用同流事件包围图重放" ID="ID_cr000000000000000000000208" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/nvfp4_moe.rs#L800-L873">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>MoE 样例先比较直接启动和图重放的输出，再在同一流上用事件包围多次重放，排除预热与结果检查。</p>
+                <p>这个口径不含完整请求准备。若中途有提交失败，还须等待已提交工作结束才能释放资源。</p>
+                <p>main · nvfp4_moe.rs L800</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/nvfp4_moe.rs#L800-L873</p>
+                <p>time_graph · nvfp4_moe.rs L769</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/nvfp4_moe.rs#L769-L798</p>
+                <p>check_output · nvfp4_moe.rs L733</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/nvfp4_moe.rs#L733-L765</p>
+                <p>对读 结束捕获也处理失败。捕获开销和重放开销属于不同时间区间。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="量化前先选误差度量" ID="ID_cr000000000000000000000209" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs#L824-L837">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一处推理基准用 f64 累积余弦相似度，另一处 MoE 示例先拒绝非有限值，再检查按参考全局幅度归一的最大误差。</p>
+                <p>余弦对整体系数不敏感，全局幅度可能掩盖小值的相对误差。要结合下游需求解释两者。</p>
+                <p>cosine_similarity_bf16 · benchmark.rs L824</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs#L824-L837</p>
+                <p>check_output · nvfp4_moe.rs L733</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/nvfp4_moe.rs#L733-L765</p>
+                <p>Qwen3Engine::forward_nvfp4 · benchmark.rs L747</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs#L747-L819</p>
+                <p>模型、精度与计时</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/atlas/models.md</p>
+                <p>对读 等数据就绪再执行 MMA。低精度矩阵运算应配合看缩放片段与误差量纲。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="按产品请求界定范围" ID="ID_cr000000000000000000000210" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs#L840-L984">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Qwen3 基准从构造的隐藏向量开始，结果继续喂入下一步。语音基准复用已装载引擎，从准备好的 token 测到完整波形。</p>
+                <p>两者的边界都比冷启动请求窄。报告时要说明有没有装载模型、预处理、读回和一致性检查。</p>
+                <p>run_benchmark · benchmark.rs L840</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs#L840-L984</p>
+                <p>benchmark · tts.rs L850</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/tts.rs#L850-L901</p>
+                <p>模型、精度与计时</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/atlas/models.md</p>
+                <p>对读 结束捕获也处理失败。测量请求时先决定是否把捕获、初始化等一次性准备算进去。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="5070 上验证了什么？" ID="ID_cr000000000000000000000217" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h3" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>Windows 与 RTX 5070 Laptop GPU 提供这组观测的环境。下列实验包含真实设备运算，也包含只检查工具和路径的主机实验。</p>
+              <p>指定某个硬件型号不能保证所有后端可用。测试报告把执行、明确跳过、环境受限和原版失败分开记录。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="漏一个位置也能零报错" ID="ID_cr000000000000000000000212" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>sum_pairs 预填 −1，1025 项只发 1024 个线程时最后一项未变。发 1280 个线程后末项为 3072。输入短一项则在提交前被拒绝。</p>
+                <p>这是独立实验的实测，未开启 Lean。memcheck 没发现非法访问，哨兵和逐项比对才发现漏写。</p>
+                <p>5070 实机结果</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md</p>
+                <p>复现实验代码</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/experiment.md</p>
+                <p>LaunchConfig::for_num_elems · launch.rs L44</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L44-L52</p>
+                <p>generate_requires_checks · contract.rs L714</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L714-L792</p>
+                <p>对读 用哨兵检查没有发生的写。同一实验从算法覆盖和设备观测两个角度阅读。</p>
+                <p>对读 把声明、策略与证据对齐。覆盖目录和在硬件上验证输出是两种证据。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="反查随机数的端点" ID="ID_cr000000000000000000000213" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/api.rs#L423-L425">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CUDA 13.0 这次种子 123 的 f32 试验在零基位置 20,514,413 读到位型 0x3f800000，即 1.0，与本地函数注释所写的右开区间冲突。</p>
+                <p>一个反例足以推翻不可能出现 1.0 的说法。样本无法说明 0 的全域性质，也不能据此推断 f64 分布。</p>
+                <p>curand::RNG::generate_uniform_f32 · api.rs L423</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/api.rs#L423-L425</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>对读 重解释要检查位模式。类型合法的 f32 仍可能违反更强的数值区间说明。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="把 kHz 与 MHz 分清" ID="ID_cr000000000000000000000214" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L137-L141">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设备属性读出 1,425,000 kHz。cuTile 示例把它送入按 MHz 计算的 5090 公式。与先除 1000 再传入相比，两条路径结果相差 1000 倍。</p>
+                <p>这个实验只比较示例换算。它没有测量本机 5070 的实际吞吐，也不能给出 5090 的真实性能。</p>
+                <p>rtx_5090_tensorcore_f16_sol_tflops · lib.rs L137</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L137-L141</p>
+                <p>rtx_5090_tensorcore_f16_sol_tflops_at · lib.rs L120</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L120-L134</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>对读 分离提交与等待开销。性能比较要同时说明计量单位和计时边界。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="隔离 Windows 输出路径" ID="ID_cr000000000000000000000215" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/debug_info.rs#L3213-L3227">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>llvm-export 的集成测试把 llvm-as 输出写到 /dev/null，本机原版失败。仅在仓库外副本改为标准输出参数 − 后，两侧诊断断言均通过。</p>
+                <p>这支持本机输出路径的解释。仓库原测试未改，这项仍记为失败。另有需要特定 CUTLASS 工具链的用例未执行。</p>
+                <p>run_llvm_as · debug_info.rs L3213</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/debug_info.rs#L3213-L3227</p>
+                <p>official_spec_for · cutlass_toolchain.rs L89</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L98</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>对读 用到达定义替换读取。优化后的调试信息还要经得起实际汇编器校验。</p>
+                <p>对读 分别查镜像结构和入口。构建失败应分开核查文件输出、镜像格式与实际入口。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分别确认库与可执行文件" ID="ID_cr000000000000000000000216" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L106-L146">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>本机仅在子进程把 CUDA_TOOLKIT_PATH 切到 12.8。两种 DLL 与 libdevice 的首个已有文件随之改变，ptxas 和 nvcc 仍优先找到 PATH 上的 13.0。</p>
+                <p>这次观察的是候选路径，还没有证明最终装入了哪个文件。排查版本问题要把库、bitcode 与工具分别列出。</p>
+                <p>root_candidates_from_env · lib.rs L106</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L106-L146</p>
+                <p>windows_runtime_library_candidates · lib.rs L202</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L202-L222</p>
+                <p>libdevice_candidates_from_roots · lib.rs L380</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L380-L385</p>
+                <p>toolkit_executable_candidates_from_roots_and_path · lib.rs L399</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L399-L428</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>对读 构建时选择头文件。构建时选的声明与运行时找到的库可能来自不同安装。</p>
+                <p>对读 明确交给哪一套工具。能查到编译工具不代表它们来自同一套安装。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="跨层阅读路线" ID="ID_cr000000000000000000000291" POSITION="right">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>按阅读顺序排列，包含概念联系，不能用作调用栈。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="1025 项向量加法" ID="ID_cr000000000000000000000228" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>少发一块为什么没有报错？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  选择上下文" ID="ID_cr000000000000000000000220" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a13">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>is_cuda_driver_available 只报告动态表能否取得。Context::new 才校验序号、初始化驱动、持有主上下文并绑定线程。</p>
+                <p>能拿到函数表时仍可能没有目标 GPU。排障时应当单独记录失败发生在哪一步。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  复制三个数组" ID="ID_cr000000000000000000000221" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a24">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同步 from_host 先让缓冲接管分配，再等待非空传输完成。异步 unchecked 路径把源切片保活责任交给调用者。</p>
+                <p>函数返回后 DMA 仍可能读主机地址。页锁定解决传输条件，源内存的寿命和防改写仍要另行保证。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  准备网格" ID="ID_cr000000000000000000000222" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c32">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>声明启动契约后可准备绑定内核身份的配置。静态限制先检查，再核对设备、函数和动态共享内存限制。</p>
+                <p>准备阶段能复用几何检查，无法预先知道下一次调用用的是哪条流、哪组切片。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  核对长度" ID="ID_cr000000000000000000000223" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c33">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成的 requires 在打包前判断实际参数关系。独立 sum_pairs 实验对两个输入都要求长度至少等于输出。</p>
+                <p>长度足够不推出线程数足够。写全覆盖有专门检查，普通长度条件不会隐式生成它。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  打包六个槽" ID="ID_cr000000000000000000000224" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c22">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>普通切片传设备地址、u64 元素数。两个输入和一个普通 DisjointSlice 共六个槽，零长度仍要给 Rust 一个对齐的非空哨兵。</p>
+                <p>1024 个 f32 占 4096 字节。把 4096 放进长度槽会让设备端边界检查错误地放行。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  生成编号" ID="ID_cr000000000000000000000225" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c12">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>blockIdx.x × blockDim.x + threadIdx.x 计算前检查能否表示。未知形状时还要检查 Y、Z 轴是否都退化为一维。</p>
+                <p>多个 Y 行可能有相同的 X。算术回绕也会把两个线程映到一个位置，两者都会破坏独占写入。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  尝试写入" ID="ID_cr000000000000000000000226" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c13">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>get_mut 同时看元素大小、索引有效性和切片长度，满足条件才从裸指针形成独占引用。vecadd 也在成功分支里读取输入。</p>
+                <p>线程身份只能解决位置冲突，无法证明另一块输入同样长。仍要用长度关系约束输入。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  读回与哨兵" ID="ID_cr000000000000000000000227" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h31">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>sum_pairs 预填 −1，1025 项只发 1024 个线程时最后一项未变。发 1280 个线程后末项为 3072。输入短一项则在提交前被拒绝。</p>
+                <p>这是独立实验的实测，未开启 Lean。memcheck 没发现非法访问，哨兵和逐项比对才发现漏写。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="取消 GPU 等待" ID="ID_cr000000000000000000000237" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>已入队的资源最后交给谁？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  调度" ID="ID_cr000000000000000000000229" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b11">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。直接调用 sync 则进入阻塞路径。</p>
+                <p>调度成功只说明选到了流。没有驱动 Future 的后续轮询，异步路径可能一直没有提交。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  首次轮询" ID="ID_cr000000000000000000000230" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b13">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>第一次 poll 用 Option::take 取走操作，把 execute 的结果暂存起来。后续唤醒只推进完成检查。</p>
+                <p>此时可能已经有可传递的输出句柄，句柄指向的数据却还在生成中。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  提交保活" ID="ID_cr000000000000000000000231" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b21">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>启动前保留函数和每块登记存储，并在实际流上取得租约。结果句柄仍可独立交给后续操作。</p>
+                <p>只留下设备地址就没有分配所有者，也丢了读写意图。访问表无法保护没有登记的对象。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  登记访问" ID="ID_cr000000000000000000000232" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a32">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>检查上下文后，在分配内部加锁登记一次访问。租约持有 owner 和编号，析构时精确移除对应记录。</p>
+                <p>只有流句柄的底层入口不做完整上下文检查。编号也不能替外部系统建立同步。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  等待通知" ID="ID_cr000000000000000000000233" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b22">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>poll 先限时探测，再尝试设备写完成位或主机回调。槽位不足时还可回退，登记唤醒器后会复查。</p>
+                <p>短任务省掉通知开销，长任务避免一直占着 CPU。复查必不可少，否则可能错过恰好发生的完成。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  丢弃结果" ID="ID_cr000000000000000000000234" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b24">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceFuture 的 Drop 主动销毁尚未交付的结果。最后一份 Submission 析构时，才按流状态决定资源去向。</p>
+                <p>取消发生在首次轮询前和真正提交后，后果不同。已经入队的工作无法通过销毁等待者撤回。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  转交事件" ID="ID_cr000000000000000000000235" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b25">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>正常完成时先解除提交保活，再交付结果。若最后的提交引用提前消失，忙流交给事件跟踪，无法确认完成则保留资源。</p>
+                <p>有些错误路径会延长资源寿命。只按 Rust 对象的析构时间估算显存峰值就会偏低。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  后台回收" ID="ID_cr000000000000000000000236" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a34">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把流尾事件交给访问表和回收线程。新访问可先发现旧事件完成，无需等待后台线程扫到该项。</p>
+                <p>事件记录、查询或移交失败时，代码倾向保留资源。它用可能的泄漏换取不提前释放。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="从 Rust 到模块" ID="ID_cr000000000000000000000246" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>一次构建怎样产出可装载的内核？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  展开宏" ID="ID_cr000000000000000000000238" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c21">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda_module 看到整个内联模块。解析器生成包含设备类型、主机借用、打包方式和启动契约的描述。</p>
+                <p>复杂绑定没有稳定的同名变量可供检查。限制参数写法能让生成的检查指向真实参数。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  搜索入口" ID="ID_cr000000000000000000000239" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d12">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>过程宏为入口制作保留名字，收集器跨代码生成单元找根并补入导出包装器。可从主机启动与可被设备调用是两种身份。</p>
+                <p>仅循本 crate 的调用边遍历，可能把供外部调用的实现当死代码丢掉。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  追踪实例" ID="ID_cr000000000000000000000240" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d14">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>收集器取优化 MIR，检查宿主专属操作，按实例化后的可达块继续。crate 过滤还会看定义归属。</p>
+                <p>显示路径含 std 的重导出可能来自 core。按字符串过滤会误拒合法依赖，遍历死分支也会引入假错误。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  翻译 MIR" ID="ID_cr000000000000000000000241" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d21">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>translate_body 先检查块和可达边，再扫描配置和类型。translate_block 依次处理语句、终结指令，特定不可返回的 panic 块收束为陷阱。</p>
+                <p>死分支连地址空间推断都可能干扰。对错误路径的简化也不能套用到仍有可观察工作的块。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  提升局部值" ID="ID_cr000000000000000000000242" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d23">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>load 和 store 通过 PromotableOpInterface 报告自己是否直接且非 volatile 地访问候选槽。</p>
+                <p>间接地址和必须真实发生的读写无法只靠前一个值替代。优化要在不确定时放弃。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  降低与导出" ID="ID_cr000000000000000000000243" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d35">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>降低前沿调用图传播动态共享内存对齐等条件，导出时建立符号和外部声明索引，写出目标、布局及函数。</p>
+                <p>只看入口本身会忽略深层辅助函数需要的对齐。阶段验证和导出文本比对有助于缩小首次出错的位置。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  嵌入产物" ID="ID_cr000000000000000000000244" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g22">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将载荷、入口目录、目标和选项打进 .oxart，建立可被链接器引用的锚符号。join_codegen 把设备对象追加到宿主编译结果。</p>
+                <p>静态库中无人引用的数据可能不会被提取。程序能链接成功，也要核对目标包确实留在最终映像。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  运行时装载" ID="ID_cr000000000000000000000245" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g23">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>加载端从执行文件或受支持的锚点映像读取包，核对记录格式并按名字选择。cubin 与 PTX 可交给驱动，IR 路径还需检查设备兼容性。</p>
+                <p>共享库可能与主程序分开。特定旧目标有 PTX 桥接路线，但不能把这种兼容性推广到所有架构后缀。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="cuTile 首次启动" ID="ID_cr000000000000000000000255" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>JIT 能复用什么，什么必须重算？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  保存程序" ID="ID_cr000000000000000000000247" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e11">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>module 递归处理项目。module_inner 既产出主机代码，也保留可重建的模块 AST、正文和源码位置。</p>
+                <p>取不到原文时只能退回 token 字符串，注释等信息可能丢失。单模块摘要还看不见依赖模块变化。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  计算对齐" ID="ID_cr000000000000000000000248" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e22">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>切片累计 offset_bytes。重新 view 时用基址加实际偏移计算对齐、整除和步长提示，交给 JIT。</p>
+                <p>基址 16 字节对齐，偏移 4 字节后就不能沿用原承诺。仓库同时查提示值和真实宽块复制。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  建特化键" ID="ID_cr000000000000000000000249" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e31">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设备、泛型、步长、对齐提示、选项和工具链参与匹配，链接库沿用同一份解析快照。不同地址可有相同提示。</p>
+                <p>每个地址都生一份代码会抑制复用。反过来若忽略对齐或外部库变化，旧代码可能带着失效前提运行。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  查询进程" ID="ID_cr000000000000000000000250" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e32">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>启动点只留最近一次函数与校验器，进程级按完整键共享初始化槽，失败允许重试。清理缓存时推进世代使启动点失效。</p>
+                <p>两个特化来回切换会让最近一次缓存频繁失效。清理之前还要由调用者确认相关流空闲。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  生成约束" ID="ID_cr000000000000000000000251" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e24">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>编译器先建立每轴目标，区分已证明、确定越界和信息不足。利用 block_id 小于实际网格，可以把部分证明推迟到启动时。</p>
+                <p>网格条件必须在本次提交前执行。检查了编译时的一组形状，不能直接保证新的实参合法。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  序列化" ID="ID_cr000000000000000000000252" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e33">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先核对工具支持的字节码版本、目标架构与所需操作，再检查支配关系和块内编号。输出的版本与字节一起进入后续处理。</p>
+                <p>工具存在不代表该版本和目标可用。IR 的引用可见性正确，也仍可能因写入时编号不一致而失效。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  查持久缓存" ID="ID_cr000000000000000000000253" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e34">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>可选磁盘缓存依据字节码、目标、编译选项、汇编器指纹和实际链接库生成键，校验条目后复用。未配置持久存储时直接编译。</p>
+                <p>算键本身可能先要生成字节码。库若在链接期间变化，跳过写缓存可避免用旧条件发布新结果。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  装载与复核" ID="ID_cr000000000000000000000254" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e35">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>驱动若拒绝命中的 cubin，按原键清条目并绕过缓存重编译。所有路径汇合后都核对本次网格及转交的启动条件。</p>
+                <p>文件校验、驱动加载和跨张量形状检查各自能独立失败。可复用的是校验器，每次的判断结果要重算。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="CuTe 三槽流水线" ID="ID_cr000000000000000000000264" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>同一块共享内存何时才可覆盖？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  算存储跨度" ID="ID_cr000000000000000000000256" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f12">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>四个位置、步长 2 对应偏移 0、2、4、6。size 是 4，非负步长下 cosize 按最大偏移加一得到 7。</p>
+                <p>只给 4 个存储槽会漏掉最后两个地址。使用外部布局还需验证维度为正且乘积可表示。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  分配线程" ID="ID_cr000000000000000000000257" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f21">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>make_layout_tv 先描述单元归谁，再用右逆和重塑改为从线程查单元。blocked 与 raked 的重复顺序影响相邻值的归属。</p>
+                <p>布局回答了谁去搬，不能据此直接选定每条复制指令能搬多少字节。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  查复制单元" ID="ID_cr000000000000000000000258" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f23">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先核对线程轴、每线程值轴是否都能整分为 copy atom，再逐线程计算计入偏移和重排后的连续性、起点对齐。</p>
+                <p>逻辑上每项恰好一次的交错映射，也可能无法由一次宽复制完成。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  初始相位" ID="ID_cr000000000000000000000259" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f31">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生产者从槽 0 相位 1 开始，消费者从槽 0 相位 0 开始。游标只在回绕时翻转相位。样例三槽游标跨输出块延续。</p>
+                <p>如果每个输出块都重置游标，等待条件就可能和上一轮遗留的屏障状态不匹配。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  生产者搬运" ID="ID_cr000000000000000000000260" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f32">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生产者 acquire 后登记 expect_tx，各次 TMA 搬运关联同一完成屏障。验证器沿屏障使用链累计传输字节。</p>
+                <p>承诺 8 字节却搬 16 字节时，每个调用看起来都可能合法。必须把传输与屏障放在一起查。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  等待与计算" ID="ID_cr000000000000000000000261" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f33">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个消费 warp 先等本阶段完成，按 lane 与 warp 选 A、B 和缩放片段。样例两份 A 与八份 B 形成十六个结果片段。</p>
+                <p>同一 K 半段、同一已完成槽及全 warp 参与缺一不可。仅有相同的数值类型仍可能拿错片段。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  消费者释放" ID="ID_cr000000000000000000000262" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f34">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个消费 warp 由 lane 0 贡献一次释放通知。生产者收尾时再等待一圈，确保在途槽全部可复用。</p>
+                <p>有人提前通知会让下一轮覆盖仍在读取的数据，少一次通知又可能导致等待不结束。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  查完整协议" ID="ID_cr000000000000000000000263" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f35">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CuTe 验证器追踪游标角色、基址与容量的共同来源，并以控制流支配和可达性查生产者顺序。</p>
+                <p>两个同类型覆盖视图仍不能互换基址和容量。验证器能查静态来源，无法替调用者确认真实指针范围和动态参与。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="跟踪 thread_idx_x" ID="ID_cr000000000000000000000273" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>如何从可读的 Rust 名字走到线程寄存器？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  对齐目录" ID="ID_cr000000000000000000000265" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g11">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成器联结上游声明、策略和对应后端的证据，校验孤立项与缺失项。一次生成把同一份目录交给多个渲染器。</p>
+                <p>目录收录率衡量的是名字集合，不能当成在某一块显卡上执行过多少条指令。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  固定 ABI" ID="ID_cr000000000000000000000266" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g12">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>账本把目录 ID、操作身份与原始 Rust 安全性及签名绑在一起。旧项退役保留墓碑，新项在末尾追加。</p>
+                <p>重用旧编号可能把旧程序静默解释成全新操作。改变 unsafe 标记也会改变调用者义务。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  收集调用" ID="ID_cr000000000000000000000267" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/D.md#d14">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>收集器取优化 MIR，检查宿主专属操作，按实例化后的可达块继续。crate 过滤还会看定义归属。</p>
+                <p>显示路径含 std 的重导出可能来自 core。按字符串过滤会误拒合法依赖，遍历死分支也会引入假错误。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  认出 i0001" ID="ID_cr000000000000000000000268" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g13">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>公开名指向 v1 的 i0001，导入器用实际定义路径识别，检查零实参并生成读 %tid.x 的结构化操作。</p>
+                <p>%tid.x 是块内编号。只验重导出地址相同，没有真的读取 GPU 寄存器，也还没得到全局下标。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  汇总指令" ID="ID_cr000000000000000000000269" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g15">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成 PTX 的路径在链接与优化前后扫描需求并合并。显式目标若不符合条件就拒绝。</p>
+                <p>只扫描早期模块会漏掉后引入的内建操作。只看优化结果，又可能丢掉源程序声明的要求。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  选择目标" ID="ID_cr000000000000000000000270" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g14">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>目标表按 SM 数字和后缀查默认下限。再比较指令所需 PTX 版本和硬件集合，只有超出默认下限时才补特性。</p>
+                <p>提高 PTX 版本不能凭空增加硬件单元。构建机能生成目标代码也不保证当前设备能执行。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  拼出全局号" ID="ID_cr000000000000000000000271" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c12">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>blockIdx.x × blockDim.x + threadIdx.x 计算前检查能否表示。未知形状时还要检查 Y、Z 轴是否都退化为一维。</p>
+                <p>多个 Y 行可能有相同的 X。算术回绕也会把两个线程映到一个位置，两者都会破坏独占写入。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  取写权限" ID="ID_cr000000000000000000000272" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c13">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>get_mut 同时看元素大小、索引有效性和切片长度，满足条件才从裸指针形成独占引用。vecadd 也在成功分支里读取输入。</p>
+                <p>线程身份只能解决位置冲突，无法证明另一块输入同样长。仍要用长度关系约束输入。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="Oxide 供 cuTile 调用" ID="ID_cr000000000000000000000281" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>跨模型的一次返回值落在何处？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  导出包装" ID="ID_cr000000000000000000000274" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g31">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>tile_export 从签名生成包装和描述，把标量返回改为末尾输出指针。收集器查重并把清单另存为 .tileexports.json。</p>
+                <p>动态切片的长度没有落在这套固定调用约定里。独立清单与实际 IR 也必须交叉核对。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  核对槽位" ID="ID_cr000000000000000000000275" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g32">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>检查版本、覆盖范围和可写参数。声明把写回槽表示成 Tile 结果，实际实现使用 fragment 参数与空返回列表。</p>
+                <p>形状总量相等不能证明任意布局无重叠。参数化形状选取的具体探针也只能覆盖对应取值。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  选择供给方式" ID="ID_cr000000000000000000000276" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g34">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>固定库把描述和现成 LTOIR 一起交给工具。动态 provider 先公布候选目录，选定调用后再生成相应实现。</p>
+                <p>参数化请求需要能够生成新名字。当前候选打分同为零，接口存在并不代表已按性能择优。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  恢复模块" ID="ID_cr000000000000000000000277" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e12">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>宏把绝对模块路径和 AST 构造函数放到链接期注册表。JIT 从 kernel 出发沿 use 扩展，按注册键与真实模块路径分别去重。</p>
+                <p>同一实现可能经过多个名字重导出。依赖公开名字做唯一标识会重复收集，或使路径变化影响解析。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  补写回槽" ID="ID_cr000000000000000000000278" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g33">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>外部声明显式标 unsafe。调用点检查形参，为隐式输出补初始 tile，生成 PreviewCall，并通过令牌把有副作用的调用串起来。</p>
+                <p>调用处知道声明，看不见外部函数体。令牌能表达顺序，无法证明外部实现履行声明。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  解析外部实现" ID="ID_cr000000000000000000000279" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/G.md#g35">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>provider 校验 ABI 与输出地址，按请求汇合实现，拒绝混合架构批次，把 panic 转为状态码。cuTile 确实有外部调用才链接。</p>
+                <p>跨语言返回的目录还要按原分配方式回收。名称前缀能指示归属，却不能单独保证形状满足 warp 整除要求。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  装载与复核" ID="ID_cr000000000000000000000280" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/E.md#e35">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>驱动若拒绝命中的 cubin，按原键清条目并绕过缓存重编译。所有路径汇合后都核对本次网格及转交的启动条件。</p>
+                <p>文件校验、驱动加载和跨张量形状检查各自能独立失败。可复用的是校验器，每次的判断结果要重算。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="从图捕获到计时" ID="ID_cr000000000000000000000290" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>怎么分开准备时间与设备重放时间？</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="1  捕获操作" ID="ID_cr000000000000000000000282" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b31">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>capture_on 在记录失败或可展开的 panic 后仍尝试结束捕获并清理句柄。末尾同步等待图上传。</p>
+                <p>上传完成只说明可执行图已准备好。图中记录的计算还需要实际回放。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="2  合并访问" ID="ID_cr000000000000000000000283" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b32">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>捕获时保存缓存访问描述。按分配身份去重，同一块存储有一次写就保留写意图。</p>
+                <p>去重若只取第一处读访问，会漏报后面的写。合并为写又会让部分共享机会消失。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="3  取输出句柄" ID="ID_cr000000000000000000000284" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b33">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>take_output 用 Option::take 交出一次捕获期产生的句柄。地址和形状能先进入主机逻辑。</p>
+                <p>捕获期并未算出数值。读取设备结果仍要在一次有效回放完成以后。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="4  更新输入" ID="ID_cr000000000000000000000285" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b34">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>update 在图的流上排入输入更新，并把执行上下文纳入待处理集合。</p>
+                <p>若改在另一条流回放，需要核对更新与读取的顺序，避免图读到上一轮的数据。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="5  排好依赖" ID="ID_cr000000000000000000000286" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a35">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>consumer.join(producer) 在生产流记录事件，让消费流等待这一点。fork 为新流建立与父流既有工作的依赖。</p>
+                <p>这只约束记录点之前的工作。随后提交到生产流的新写入还需要新的顺序证明。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="6  回放再登记" ID="ID_cr000000000000000000000287" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b35">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>GraphLaunch::execute 核验上下文，保留图句柄，逐个申请捕获资源的访问，然后才发出 cuGraphLaunch。</p>
+                <p>复用图减少重复描述的工作，资源检查仍要逐次执行。否则捕获结束后产生的新冲突会消失在检查之外。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="7  校验数值" ID="ID_cr000000000000000000000288" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h24">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一处推理基准用 f64 累积余弦相似度，另一处 MoE 示例先拒绝非有限值，再检查按参考全局幅度归一的最大误差。</p>
+                <p>余弦对整体系数不敏感，全局幅度可能掩盖小值的相对误差。要结合下游需求解释两者。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="8  事件计时" ID="ID_cr000000000000000000000289" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h23">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>MoE 样例先比较直接启动和图重放的输出，再在同一流上用事件包围多次重放，排除预热与结果检查。</p>
+                <p>这个口径不含完整请求准备。若中途有提交失败，还须等待已提交工作结束才能释放资源。</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="主要 crate" ID="ID_cr000000000000000000000352" POSITION="right">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>按学习主题分组，精确路径和 Cargo 依赖可在源码树检查。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="A  主机与资源" ID="ID_cr000000000000000000000298" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>从驱动入口走到显存租约。先问谁拥有资源，再问此时谁还在访问。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cuda-bindings" ID="ID_cr000000000000000000000293" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>读 cuda.h 和 curand.h 生成 Rust 声明及动态符号表，把编译时看得见的函数与驱动运行时实际提供的函数区分开。加载库失败和库中缺少个别符号走不同错误码，调用者仍要维护裸指针契约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-core" ID="ID_cr000000000000000000000294" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把上下文、流、显存与模块组织成带所有权的对象。用同一分配身份追踪不同视图，在主机提交点核对跨流冲突。分配级保护会保守拒绝部分不相交的操作。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-core-derive" ID="ID_cr000000000000000000000295" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>让编译器逐字段检查 DeviceCopy 的要求，减少用户重复写不安全标记的机会。它解决跨设备复制资格，不能替代启动时的指针、长度或流检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-repr" ID="ID_cr000000000000000000000296" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-repr/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把元素表示能否互换独立为 no_std 契约，避免设备代码为了理解表示就引入完整驱动依赖。等宽仍不足以推出有效位模式与析构规则兼容。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-repr/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-repr/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-toolkit-discovery" ID="ID_cr000000000000000000000297" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>统一查找 CUDA Toolkit 路径。让多个动态加载库共享查找政策，避免分别命中不同安装位置。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="B  异步与调度" ID="ID_cr000000000000000000000300" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>区分操作描述、入队、设备完成和结果交付。沿着资源所有者而非 await 的语法找边界。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cuda-async" ID="ID_cr000000000000000000000299" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把惰性描述、调度、事件唤醒和完成后资源回收分离。提前丢弃 Future 时，已入队工作必须保留分配和访问记录。用额外状态换取 CPU 不必同步等待。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="C  SIMT 线程" ID="ID_cr000000000000000000000305" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>从一行 c[i] = a[i] + b[i] 展开。调用约定传递事实，线程索引限制写入，启动配置决定是否覆盖全部输出。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cuda-device" ID="ID_cr000000000000000000000301" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将线程标识、独占写入、共享内存、线程束操作和设备指令暴露给内核。限制索引构造能把写入纪律放进类型，但仍需可信的启动几何。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-host" ID="ID_cr000000000000000000000302" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将宏推导的参数类型映射到驱动需要的指针、长度和标量，查找二进制内嵌的设备程序。负责衔接两侧表示，不判断算子数学结果。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-macros" ID="ID_cr000000000000000000000303" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从一次 kernel 声明同时生成设备标记和主机接口，避免手工维护两份签名。宏只看到语法，还要靠编译期 trait 与运行时检查核实真实类型和值。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="reserved-oxide-symbols" ID="ID_cr000000000000000000000304" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>集中维护编译器、宏与构建工具约定的保留符号。重命名一端会使入口发现或产物关联失败，因此把这项协议与实际编译逻辑分开。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="D  编译器与优化" ID="ID_cr000000000000000000000317" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>把 Rust 里的语义尽可能保留到最后一个需要它的检查点。每次降低前先找出下一层将看不见的事实。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cargo-oxide" ID="ID_cr000000000000000000000306" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/main.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在 Cargo 外层协调工具链、后端、目标架构与构建指纹。将影响产物的选项传给编译器，避免构建缓存复用错误版本。它是编排入口，不执行用户算法。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/main.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="rustc_codegen_cuda" ID="ID_cr000000000000000000000307" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>接触 rustc 内部接口，收集单态化后的设备可达实例，再让宿主 LLVM 后端继续编译 CPU 代码并链接设备产物。独立工作区隔离固定 rustc-dev 版本带来的构建约束。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="mir-importer" ID="ID_cr000000000000000000000308" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把 Rust 编译器提供的具体函数和类型翻译成项目可操作的 IR。翻译阶段需要保留布局、类型与设备固有函数语义，过早丢失会使后续验证无据可依。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-oxide-codegen" ID="ID_cr000000000000000000000309" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>组织从已导入 IR 到设备产物的准备、验证、降低和工具调用。接口与 rustc 分开，为其他前端复用后端留出位置，内部 IR 仍要匹配仓库修订。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="dialect-mir" ID="ID_cr000000000000000000000310" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用 Pliron 操作、类型与属性保存 Rust MIR 中的控制流、内存和类型信息。它给多个优化和检查过程提供共同表示，避免每个过程直接依赖 rustc 内部对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="mir-transforms" ID="ID_cr000000000000000000000311" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在较高层表示仍保留循环和聚合结构时进行分析、展开与标量化。必须先证明变换前提，并限制代码量膨胀。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="mir-lower" ID="ID_cr000000000000000000000312" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把 MIR 操作逐步改写成更接近 LLVM 的操作。此处必须决定地址计算、参数布局及控制流表示，后续文本输出很难再恢复原意。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="dialect-nvvm" ID="ID_cr000000000000000000000313" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>为 GPU 专属操作提供明确的语义节点，让验证和变换能够识别特殊寄存器、同步及指令约束，避免依赖后期字符串匹配。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="nvvm-transforms" ID="ID_cr000000000000000000000314" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>根据目标与 NVVM 能接受的规则调整 LLVM 层操作。同一段中间代码在某个后端合法，不保证下一个工具能接收。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="llvm-export" ID="ID_cr000000000000000000000315" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把结构化 LLVM 方言输出成工具链消费的文本 IR。打印器负责语法和属性表示，语义变换由更早的阶段承担。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-oxide-mlir-export" ID="ID_cr000000000000000000000316" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按输出配置映射并打印 MLIR。不同消费者只接受各自的操作与属性集合，映射失败要在交付下游前暴露。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="E  cuTile 即时编译" ID="ID_cr000000000000000000000324" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>把工作单位提高到张量分区。宏保存程序，运行时结合实际布局做特化，编译器把没能静态证明的条件交回启动器或设备。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cutile" ID="ID_cr000000000000000000000318" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>面向用户的张量、分区及启动 API，把可写输出区域转为工作网格，组织编译缓存和执行。存储是否有其他别名仍需运行时核实。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile-macro" ID="ID_cr000000000000000000000319" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>读取模块和入口属性，生成主机启动包装、参数与形状处理逻辑。生成代码负责把编译时决定保留的条件带到每次执行。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile-compiler" ID="ID_cr000000000000000000000320" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把内核语法、实参特化和目标能力转为 Tile IR，决定哪些边界检查可以消除或移到主机。编译条件和实际启动必须对应。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile-ir" ID="ID_cr000000000000000000000321" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用纯 Rust 表达 Tile IR 与序列化字节码，使 IR 结构测试可与 GPU 执行分开。最终可执行性仍要由工具链验证。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile-kernels" ID="ID_cr000000000000000000000322" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>复用逐元素、矩阵及模型算子。它给分区、布局与精度抽象提供真实调用方，不能用单个算子的性能替代整个模型表现。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-tile-rs" ID="ID_cr000000000000000000000323" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>构建上游 C++ 转换器并提供字节码解码入口。昂贵的 LLVM 构建被隔离在默认工作区成员之外。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="F  CuTe 布局" ID="ID_cr000000000000000000000329" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>从坐标出发，依次推导元素地址、线程归属和流水线时序。这里读的是本仓库的 CuTe 预览实现。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cute-layout" ID="ID_cr000000000000000000000325" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用形状和步长表达坐标到存储位置的映射，组合、切分、求逆都复用同一套代数。布局能脱离实际 GPU 测试，减少手算地址散落到内核中的机会。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cute-rs" ID="ID_cr000000000000000000000326" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>让用户用张量视图、拷贝和 MMA 原语、操作数角色与流水线类型表达硬件计算。布局错误可以提前暴露，线程集体是否全部到达仍要单独保证。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutlass-primitives" ID="ID_cr000000000000000000000327" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>提供入口属性和接近指令的类型化原语，供显式控制硬件的代码使用。它与完整的 CuTe 张量抽象有不同的职责范围。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="dialect-cute" ID="ID_cr000000000000000000000328" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将布局和操作数角色保留到 IR，在交付 CUTLASS 前检查整个模块，避免局部类型正确的片段拼接出不兼容的计算。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="G  指令与链接" ID="ID_cr000000000000000000000341" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>一路追踪指令身份，一路追踪机器码载荷。两路都要回答名字是否正确、硬件是否支持、链接后还能否找到实现。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cuda-intrinsics-gen" ID="ID_cr000000000000000000000330" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从上游定义和项目规则抽取指令信息，确定性地产生声明和分派表。改生成规则后可以重建多处派生文件，代价是多了一致性验收环节。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-intrinsics" ID="ID_cr000000000000000000000331" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成底层固有函数及 ABI 目录，向不同编译阶段提供共同的指令身份。实际是否能发出该指令还取决于目标和降低路径。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-target-spec" ID="ID_cr000000000000000000000332" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-target-spec/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>统一解析 GPU 目标和 PTX 版本下限。把硬件代号、可用指令与工具版本的约束集中起来，避免构建与加载各自猜测。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-target-spec/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-target-spec/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-artifact-finalizer" ID="ID_cr000000000000000000000333" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在无需创建驱动上下文的阶段处理 NVVM IR 与 LTOIR 的收尾工作。分离链接和模块执行，便于离线构建和复用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="libnvvm-sys" ID="ID_cr000000000000000000000334" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>运行时装载 NVVM 编译接口，将 NVIDIA 编译库的存在性与主程序编译分离。此层仍需维护 C ABI 和资源释放顺序。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="nvjitlink-sys" ID="ID_cr000000000000000000000335" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>动态发现并封装 nvJitLink 符号，承接设备代码链接。构建成功并不等于运行环境有正确版本的动态库。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-artifacts" ID="ID_cr000000000000000000000336" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用架构无关的数据结构描述设备产物、目标和打包格式。对象读写拆成特性，使只读元数据的调用者无需带上写入端。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-tile-export" ID="ID_cr000000000000000000000337" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>给暴露到 Tile 库的设备函数定义可序列化描述。宏与打包工具交换这份约定，便于分开构建。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-tile-provider-sys" ID="ID_cr000000000000000000000338" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按编译器头文件生成 Tile IR 链接提供者的 C ABI，集中处理版本与布局差异。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-tile-provider" ID="ID_cr000000000000000000000339" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>作为动态提供者接收 Tile 汇编器回调，枚举、筛选与实例化可用实现。相较提前打包所有实现，动态选择要求调用双方保持 ABI 一致。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-tilebc" ID="ID_cr000000000000000000000340" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>根据导出描述生成 Tile 库需要的字节码。接口针对导出的库，不承担全套 cuTile 用户程序的前端编译。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="H  验证与性能" ID="ID_cr000000000000000000000351" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>把一个结论拆成可以被反例推翻的命题。区分静态验证、真实执行、计时口径与本机工具链限制。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="lean-exporter" ID="ID_cr000000000000000000000342" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将受支持的标量 MIR 子集导出给 Lean 验证模型。证明范围受可翻译操作和显式前提限制，不能从单个证明推出整个程序正确。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="fuzzer" ID="ID_cr000000000000000000000343" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>通过适配器和轨迹接口比较编译结果。内部 rustlantis 是独立生成工具，不作为业务运行时的 Cargo 依赖。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="dialect-iket" ID="ID_cr000000000000000000000344" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-iket/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>记录在内核中希望观察的事件及其语义，暂不绑定采样手段。后端因此可以决定消除观测点或插入具体记录动作。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-iket/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-iket/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="iket-lower" ID="ID_cr000000000000000000000345" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把语义事件、目标能力与兼容策略合成插桩计划，编码事件名和元数据。将测量策略与被测内核分离，便于比较不同观测开销。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="dialect-ptx" ID="ID_cr000000000000000000000346" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把 PTX 文本投影成结构化操作，在保留源码关系的同时支持指令级分析。与直接面向 Rust 的 MIR 方言处在不同阶段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ptx-parse" ID="ID_cr000000000000000000000347" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>保留原始文本位置并解析 PTX 结构。没有变动的内容可原样回写，降低分析工具破坏汇编细节的风险。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ptx-schedule" ID="ID_cr000000000000000000000348" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从 PTX 构建调度分析并实施可复现的指令顺序扰动。得到候选顺序后还需用真实硬件验证性能和行为。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile-benchmarks" ID="ID_cr000000000000000000000349" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/src/main.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把数据准备、算子调用、同步与计时条件放进基准。需要区分首次编译与稳态、算子与端到端时间。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/src/main.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile-examples" ID="ID_cr000000000000000000000350" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用可执行的小程序展示 API 组合、异步与互操作，阅读时先看输入和独立验收条件，再回溯生成器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+  </node>
+</map>

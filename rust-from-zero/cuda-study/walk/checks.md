@@ -199,3 +199,97 @@ cargo test --locked --offline -p llvm-export --test export_test debug_info::llvm
 ```
 
 原版退出 101，复现同一失败。临时副本退出 0，1 通过、109 过滤，没有进入工具缺失的跳过分支。`Command::output()` 已经单独捕获 stdout 和 stderr，可以让前者接收 bitcode。用例仍需证明应接受的形式没有无效调试信息警告，另一形式出现指定的验证器拒绝消息。这个对照支持“输出路径导致本机失败”，未将原快照算作全绿。文件内其余四处也写了相同路径，是否触发还取决于各处找工具的逻辑。
+
+## 在 Windows 补上仅 Unix 运行的 LLVM 目标表检查
+
+[目标表入口](packages/cuda-target-spec/README.md) 的最后三个后端实验在 `cfg(unix)` 下，本机前述 13 项测试没有运行它们。我按同一 IR、同一 Rust 工具链的 llc.exe 单独重做。LLVM 报告 `23.1.1-rust-1.99.1-stable`。28 个默认目标全部同时匹配输出的 `.target` 和 `.version`。另测八个显式组合，拒绝时还核对了 `Minimum required PTX version` 诊断。
+
+| 目标 | 接受的显式 PTX | 被拒绝的显式 PTX |
+| --- | --- | --- |
+| sm_90a | 8.0 | 7.8 |
+| sm_103a | 8.8 | 8.6 |
+| sm_120 | 8.7 | 未测 |
+| sm_120a | 8.7 | 未测 |
+| sm_120f | 8.8 | 8.7 |
+
+下面是在仓库中可复跑的精简 PowerShell 版本，复核 28 个默认值和最后一行的两个显式输入。最后的负例会输出 LLVM 诊断，预期拒绝后再跑正例。临时目录保留文本以便查看。这里测的是编译工具的目标选择，没有在某张卡上运行这 28 种内核。
+
+
+```powershell
+$sysroot = rustc +1.99.1 --print sysroot
+$hostTriple = ((rustc +1.99.1 -vV | Select-String '^host: ').Line -split ' ')[1]
+$llc = Join-Path $sysroot "lib/rustlib/$hostTriple/bin/llc.exe"
+$probe = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $probe | Out-Null
+$ir = Join-Path $probe 'probe.ll'
+@'
+target triple = "nvptx64-nvidia-cuda"
+define void @probe() {
+entry:
+  ret void
+}
+'@ | Set-Content -Encoding ascii -LiteralPath $ir
+$src = git show b6464743ab49bf4fc058e22fd180bc52c0556fcd:cuda-oxide/crates/cuda-target-spec/src/lib.rs
+$table = $src[311..452] -join ' '
+$rows = [regex]::Matches($table, "capability: (\d+),\s*suffix: (?:None|Some\('([af])'\)),\s*floor: (\d+)")
+if ($rows.Count -ne 28) { throw 'unexpected target count' }
+foreach ($row in $rows) {
+    $arch = 'sm_' + $row.Groups[1].Value + $row.Groups[2].Value
+    $path = Join-Path $probe "$arch.ptx"
+    & $llc -mtriple=nvptx64-nvidia-cuda "-mcpu=$arch" -filetype=asm $ir -o $path
+    if ($LASTEXITCODE) { throw $arch }
+    $text = Get-Content -Raw -LiteralPath $path
+    $version = [regex]::Match($text, '(?m)^\.version (\d+)\.(\d+)')
+    $target = [regex]::Match($text, '(?m)^\.target (\w+)')
+    $floor = 10 * [int]$version.Groups[1].Value + [int]$version.Groups[2].Value
+    if (($floor -ne [int]$row.Groups[3].Value) -or ($target.Groups[1].Value -ne $arch)) { throw $arch }
+}
+"28 matched. PTX files are in $probe"
+& $llc -mtriple=nvptx64-nvidia-cuda -mcpu=sm_120f '-mattr=+ptx87' -filetype=asm $ir -o (Join-Path $probe 'negative.ptx')
+if ($LASTEXITCODE -eq 0) { throw 'unexpected acceptance of sm_120f with PTX 8.7' }
+& $llc -mtriple=nvptx64-nvidia-cuda -mcpu=sm_120f '-mattr=+ptx88' -filetype=asm $ir -o (Join-Path $probe 'positive.ptx')
+if ($LASTEXITCODE) { throw 'unexpected rejection of sm_120f with PTX 8.8' }
+```
+
+## 库与可执行文件可能来自不同 Toolkit
+
+在有 12.8 和 13.0 的 Windows 机器上，直接导入[路径发现模块](packages/cuda-toolkit-discovery/README.md)列出候选，只保留确实为文件的路径。以下列的是首个已有文件来自哪个版本。改变安装根时不动 PATH，重复运行两次结果一致。
+
+| 当前进程中的设置 | libNVVM | nvJitLink | libdevice.10.bc | ptxas | nvcc |
+| --- | --- | --- | --- | --- | --- |
+| 原有环境 | 13.0 | 13.0 | 13.0 | 13.0 | 13.0 |
+| 只改 CUDA_TOOLKIT_PATH 为 12.8 根目录 | 12.8 | 12.8 | 12.8 | 13.0 | 13.0 |
+
+这个实验没有执行这些候选工具，也没有装入 DLL。它能说明搜索优先级可能导致混用版本。要检查一次实际链接，还须核对调用端的版本过滤和装入记录。
+
+把下面的 `probe.rs` 放到与 `cuda-rust` 并排的新目录中。使用可运行 `rustc` 的 Windows 开发者 PowerShell，确保 `CUDA_PATH_V12_8` 已指向另一份有效安装。
+
+```rust
+#[path = "../cuda-rust/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs"]
+mod find;
+fn main() {
+    let target = "x86_64-pc-windows-msvc";
+    for (name, choices) in [
+        ("nvvm", find::libnvvm_dll_candidates(target)),
+        ("nvJitLink", find::nvjitlink_dll_candidates(target)),
+        ("bitcode", find::libdevice_candidates(target)),
+        ("ptxas", find::toolkit_executable_candidates("ptxas", target)),
+        ("nvcc", find::toolkit_executable_candidates("nvcc", target)),
+    ] {
+        let first = choices.iter().find(|p| p.is_file());
+        println!("{name} {first:?}");
+    }
+}
+```
+
+```powershell
+if (-not $env:CUDA_PATH_V12_8) { throw 'Need a second toolkit at CUDA_PATH_V12_8' }
+rustc --edition 2024 -A dead_code probe.rs -o probe.exe
+if ($LASTEXITCODE) { throw 'Build failed' }
+$previous = $env:CUDA_TOOLKIT_PATH
+try {
+    .\probe.exe
+    $env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH_V12_8
+    .\probe.exe
+} finally { $env:CUDA_TOOLKIT_PATH = $previous }
+```

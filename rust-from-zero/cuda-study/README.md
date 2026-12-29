@@ -2,9 +2,17 @@
 
 沿一行 `c[i] = a[i] + b[i]`，从 Rust 的类型、借用和宏读到编译器、GPU 与异步运行时。笔记依据 [学习分支快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)。引用固定到具体文件和行号，后续提交不改变这里解释的源码版本。
 
+## 系统设计思维导图
+
+[下载单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html) · [XMind 可编辑版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind) · [全展开大图](map/full.svg) · [架构全景](map/system.md) · [在 GitHub 按问题阅读](map/README.md)
+
+[![CUDA Rust 的八个设计分支](map/overview.png)](map/README.md)
+
+下载后用浏览器打开 `index.html`。从一个问题下钻到设计取舍、反例和固定行号，或从“源码树”查包、目录和函数。要比较 SIMT、CuTe、cuTile 各自由谁编译、怎样装载，先点底部的“架构全景”。
+
 ## 按文件继续读
 
-[逐段研读目录](walk/README.md) 以连续行号标出已读内容。当前收录 120 份文件，含 34 份 `lib.rs`。每个包入口还会链接到同包已研读的实现和测试。点击行号可以核查原文。
+[逐段研读目录](walk/README.md) 以连续行号标出已读内容。当前收录 122 份文件，含 36 份 `lib.rs`。每个包入口还会链接到同包已研读的实现和测试。点击行号可以核查原文。
 
 ## 从什么问题开始
 
