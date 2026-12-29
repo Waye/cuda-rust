@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000465">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000481">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -3125,9 +3125,13 @@
               <head />
               <body>
                 <p>PTX 工具列出候选位置，先运行基线。基线通过后再按种子插入延迟并保留位置报告。</p>
-                <p>文本可重建，硬件调度仍会波动。输出若带耗时，即使数值没有问题，逐字比较也会制造噪声。</p>
+                <p>先核对原始指令还在。单块写回实验中，同行放置屏障和写回的 32 个改写里有 14 个丢了写回，分行对照都正常。即使变体真的只改时序，也要排除带计时输出的比较噪声。</p>
                 <p>Document&lt;'source&gt;::parse · lib.rs L220</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L220-L281</p>
+                <p>ControlFlow::analyze · cfg.rs L188</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L188-L222</p>
+                <p>analyze_ptx · lib.rs L118</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L118-L169</p>
                 <p>run_campaign · campaign.rs L227</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L227-L351</p>
                 <p>RunKind::baseline_verdict · campaign.rs L118</p>
@@ -3136,6 +3140,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L172-L270</p>
                 <p>classify_output_change · campaign.rs L722</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L722-L729</p>
+                <p>injection_points · lib.rs L279</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L279-L294</p>
+                <p>EditScript::apply_with_map · edit.rs L148</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/edit.rs#L148-L198</p>
+                <p>PTX 调度与同行写回的实机对照</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/schedule-lab.md</p>
                 <p>对读 按负载特性选策略。一次时序扰动与一次轮询选流都不构成跨流顺序证明。</p>
               </body>
             </html>
@@ -4880,7 +4890,7 @@
         </node>
       </node>
     </node>
-    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000463" POSITION="right">
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000479" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
@@ -7207,6 +7217,338 @@
                 <p>LibNvJitLink  →  提供文件  →  PinnedToolProvenance。链接库以同样方法提供原文件。不清楚文件身份时，仍能有链接能力，但不能给上层完整复用依据。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L347-L360</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L58-L65</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="H  PTX 改写与调度实验" ID="ID_cr000000000000000000000478" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#h" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>改写后写回消失，怎样区分时序问题和改写器的问题？</p>
+              <p>从原文和控制流两边找位置，先核对插入后还剩哪些指令，再解释基线和变体的结果。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="Statement  ·  给一条语句两个坐标" ID="ID_cr000000000000000000000463" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2831">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Statement  ·  ptx-parse</p>
+                <p>同一语句保留 token 区间和原文字节区间。取语法结构不必重新切行，要编辑时可以直接回到输入。</p>
+                <p>一行可以有两条语句。只有源码行号时，无法判断一条行注释之后还藏着哪些有效指令。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/syntax.rs#L44-L50</p>
+                <p>Document  →  持有  →  Statement。每个语句占一个槽，另建按 scope 和 statement 的索引，支持反向定位。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L244-L280</p>
+                <p>Statement  →  投影  →  Instruction。语句分类为 Instruction 后仍要识别头、谓词和配对的操作数，失败可增加诊断。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L1179-L1205</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L1258-L1293</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Document  ·  借用原文，持有多张索引" ID="ID_cr000000000000000000000464" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2813">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Document  ·  ptx-parse</p>
+                <p>文档收集语句、作用域、函数、标签和指令。一次解析支持按位置、按语句和按定义范围查询。</p>
+                <p>能把每个字节归类也可能已经把普通写回读成了注释。两份文档都没有诊断仍须核对指令序列。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45</p>
+                <p>Document  →  持有  →  Statement。每个语句占一个槽，另建按 scope 和 statement 的索引，支持反向定位。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L244-L280</p>
+                <p>Document  →  恢复控制流  →  ControlFlow。先验证版本。按已闭合函数体恢复局部图，有不可信分支就返回错误。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L187-L221</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/version.rs#L43-L63</p>
+                <p>Document  →  查函数  →  ScheduleSite。普通位置通过 body 范围寻找包含它的函数。回跳从 CFG 取得函数名。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L118-L130</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L440-L453</p>
+                <p>Document  →  索引指令  →  Instruction。按 statement 回查和按字节窗口查询都指向同一批借用原文的指令。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L443-L473</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ControlFlow  ·  只承诺函数内的控制流" ID="ID_cr000000000000000000000465" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2172">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ControlFlow  ·  dialect-ptx</p>
+                <p>先查 PTX 版本，再恢复每个有体定义的基本块。找不到分支目标、越过函数末尾或版本超过 9.3 时停止。</p>
+                <p>此处把 call 当成在本函数中继续执行。未实现跨函数到达性分析。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L182-L185</p>
+                <p>Document  →  恢复控制流  →  ControlFlow。先验证版本。按已闭合函数体恢复局部图，有不可信分支就返回错误。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L187-L221</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/version.rs#L43-L63</p>
+                <p>ControlFlow  →  逐函数分块  →  BasicBlock。每个函数持有自己的块。第一条、标签目标和终结符后继都要切出一个新块。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L155-L185</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L472-L507</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Instruction  ·  保留谓词和完整指令头" ID="ID_cr000000000000000000000466" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2824">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Instruction  ·  ptx-parse</p>
+                <p>同一条指令能按完整 head 区分 red 与 redux，也能按 base_opcode 识别带修饰的跳转。操作数保留各自的原文区间。</p>
+                <p>span 结束在分号之后。下一条语句未必另起一行。谓词存在原指令上，插进去的延迟不会自动继承它。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L159-L169</p>
+                <p>Statement  →  投影  →  Instruction。语句分类为 Instruction 后仍要识别头、谓词和配对的操作数，失败可增加诊断。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L1179-L1205</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L1258-L1293</p>
+                <p>Instruction  →  筛头部  →  ScheduleSite。按头和限定词筛出候选，复制文本、范围与谓词，使报告可以和解析器分开保存。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L296-L338</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L390-L438</p>
+                <p>Document  →  索引指令  →  Instruction。按 statement 回查和按字节窗口查询都指向同一批借用原文的指令。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L443-L473</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ScheduleSite  ·  让每次抽签指向原位置" ID="ID_cr000000000000000000000467" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2852">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ScheduleSite  ·  ptx-schedule</p>
+                <p>普通指令按操作码选出九类，按控制流再加第十类后向跳转。以字节起点合并、排序、重新编号。</p>
+                <p>普通 st.global 不属于有序访问候选。改写后候选总数保持不变，也可能已经丢失写回。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L51-L60</p>
+                <p>Document  →  查函数  →  ScheduleSite。普通位置通过 body 范围寻找包含它的函数。回跳从 CFG 取得函数名。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L118-L130</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L440-L453</p>
+                <p>Instruction  →  筛头部  →  ScheduleSite。按头和限定词筛出候选，复制文本、范围与谓词，使报告可以和解析器分开保存。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L296-L338</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L390-L438</p>
+                <p>BasicBlock  →  查回跳  →  ScheduleSite。块尾是 bra 或 brx 且存在同号或更早的后继时增加候选位置。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L132-L162</p>
+                <p>InjectionDecision  →  记录原点  →  ScheduleSite。把原始位置一并带进报告，改写后的字节坐标不能直接套用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L73-L78</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L239-L247</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="BasicBlock  ·  分清顺落和分支目标" ID="ID_cr000000000000000000000468" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2170">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>BasicBlock  ·  dialect-ptx</p>
+                <p>块用语句编号指回指令，保留有序跳表和按种类去重的边。调度器读取块末跳转及后继编号。</p>
+                <p>按源码向后跳不一定构成环。入口先跳到末尾 A，A 再跳回前面的 B 返回，也会被选为回跳。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L98-L107</p>
+                <p>ControlFlow  →  逐函数分块  →  BasicBlock。每个函数持有自己的块。第一条、标签目标和终结符后继都要切出一个新块。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L155-L185</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L472-L507</p>
+                <p>BasicBlock  →  查回跳  →  ScheduleSite。块尾是 bra 或 brx 且存在同号或更早的后继时增加候选位置。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L132-L162</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="InjectionOptions  ·  控制概率与延迟上限" ID="ID_cr000000000000000000000469" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2857">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>InjectionOptions  ·  ptx-schedule</p>
+                <p>先固定种子，再用强度、上限和可选关键词控制选择。聚焦匹配位置时偏向在该指令之后加延迟。</p>
+                <p>种子决定文本抽签。样例中 512 ns 是每一侧的上限，种子 31 在两侧分别插入 512 与 349 ns。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L97-L102</p>
+                <p>InjectionOptions  →  控制抽签  →  InjectionDecision。聚焦命中且选中时普通位置只在后面加长延迟。回跳另走只在前方加延迟的规则。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L171-L222</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L465-L484</p>
+                <p>InjectionOptions  →  改写  →  Rewrite。所有决策从本次输入和选项计算，生成的新 PTX 自带汇总行。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L171-L183</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L250-L270</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="InjectionDecision  ·  给每个位置保留前后值" ID="ID_cr000000000000000000000470" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2854">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>InjectionDecision  ·  ptx-schedule</p>
+                <p>一个候选点无论命中与否都在报告中占一项。两边都为零，才能从本轮的改写列表中排除它。</p>
+                <p>指令后方的插入带双斜线。写回与屏障原本同行时，随机干预可能直接改掉程序。先看下方实测，再看时序。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L74-L78</p>
+                <p>InjectionDecision  →  记录原点  →  ScheduleSite。把原始位置一并带进报告，改写后的字节坐标不能直接套用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L73-L78</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L239-L247</p>
+                <p>InjectionOptions  →  控制抽签  →  InjectionDecision。聚焦命中且选中时普通位置只在后面加长延迟。回跳另走只在前方加延迟的规则。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L171-L222</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L465-L484</p>
+                <p>InjectionDecision  →  产生插入  →  EditScript。同一对数值分别驱动插入和报告构造。after 文本缺尾部换行，是本轮反例的起点。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L224-L247</p>
+                <p>RewriteReport  →  收集  →  InjectionDecision。decisions 与所有静态候选一一对应。零延迟也保留，便于对齐两个实验。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L80-L88</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L259-L268</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="EditScript  ·  按原偏移集中改写" ID="ID_cr000000000000000000000471" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2807">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>EditScript  ·  ptx-parse</p>
+                <p>先排互斥的插入、删除或替换，再对照 UTF-8 边界一次粘回原文。可额外生成偏移映射。</p>
+                <p>两条指令被移到同一个内联汇编块边界时，两个插入会因同一点冲突而被拒绝。无冲突也不等于语义相同。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/edit.rs#L42-L44</p>
+                <p>InjectionDecision  →  产生插入  →  EditScript。同一对数值分别驱动插入和报告构造。after 文本缺尾部换行，是本轮反例的起点。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L224-L247</p>
+                <p>EditScript  →  生成正文  →  Rewrite。申请目标容量，复制未动片段与新增内容，然后附统计头。检查 UTF-8 边界不会阻止注释改变指令含义。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/edit.rs#L148-L196</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L250-L269</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Rewrite  ·  把新文本和报告配对" ID="ID_cr000000000000000000000472" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2856">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Rewrite  ·  ptx-schedule</p>
+                <p>一次调用给出 PTX 与报告，独立 CLI 可以分开保存。批量实验还要把它装入可执行副本。</p>
+                <p>零强度也会多一行统计注释。对比完整文件摘要或只看有几处延迟都无法证明其他指令保留。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L91-L94</p>
+                <p>InjectionOptions  →  改写  →  Rewrite。所有决策从本次输入和选项计算，生成的新 PTX 自带汇总行。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L171-L183</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L250-L270</p>
+                <p>Rewrite  →  带报告  →  RewriteReport。产物文本和改写记录由同一个返回对象交付。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L90-L94</p>
+                <p>EditScript  →  生成正文  →  Rewrite。申请目标容量，复制未动片段与新增内容，然后附统计头。检查 UTF-8 边界不会阻止注释改变指令含义。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/edit.rs#L148-L196</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L250-L269</p>
+                <p>Rewrite  →  运行副本  →  SeedResult。实验驱动把文本写到文件，重建副本里的设备包，再运行并记录。这里的设备对照直接加载 PTX 和 cubin，单独隔离改写环节。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L362-L400</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L819-L846</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="RewriteReport  ·  统计静态位置的改动" ID="ID_cr000000000000000000000473" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2855">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>RewriteReport  ·  ptx-schedule</p>
+                <p>一个位置两侧都有延迟仍只算一次。记录所有决策和各延迟之和，便于把异常追溯到一个原始跨度。</p>
+                <p>循环会重复走同一处，谓词可能改变执行路径，静态延迟总和不能当成实际增加的时间。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L81-L88</p>
+                <p>RewriteReport  →  收集  →  InjectionDecision。decisions 与所有静态候选一一对应。零延迟也保留，便于对齐两个实验。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L80-L88</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L259-L268</p>
+                <p>Rewrite  →  带报告  →  RewriteReport。产物文本和改写记录由同一个返回对象交付。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L90-L94</p>
+                <p>SeedResult  →  保存  →  RewriteReport。每个种子带一份报告。实验工具错误另构造空统计，因此还要检查运行类别。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L153-L161</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L436-L443</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="SeedResult  ·  给每个种子保留证据" ID="ID_cr000000000000000000000474" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2845">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SeedResult  ·  ptx-schedule</p>
+                <p>实际执行结果、注入记录、复查结果、产物目录和重放脚本放在一起。种子间都从同一原版生成。</p>
+                <p>确认计数只要求每次都是某类异常。复查中出现不同类别也可能 confirmed，要逐次看 outcomes。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L154-L161</p>
+                <p>SeedResult  →  保存  →  RewriteReport。每个种子带一份报告。实验工具错误另构造空统计，因此还要检查运行类别。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L153-L161</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L436-L443</p>
+                <p>CampaignSummary  →  汇总变体  →  SeedResult。只统计已进入结果数组的种子。设备健康异常可能导致尚有余下种子未执行。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L191-L208</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L310-L350</p>
+                <p>SeedResult  →  首次结果  →  RunResult。首轮进程结果完整保存。复查时额外记每次 outcome，双流日志另存。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L153-L161</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L393-L444</p>
+                <p>Rewrite  →  运行副本  →  SeedResult。实验驱动把文本写到文件，重建副本里的设备包，再运行并记录。这里的设备对照直接加载 PTX 和 cubin，单独隔离改写环节。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L362-L400</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L819-L846</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="RunKind  ·  同一结果要看先后阶段" ID="ID_cr000000000000000000000475" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2842">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>RunKind  ·  ptx-schedule</p>
+                <p>基线只在 Pass 时允许继续。Skipped 表明主动退出，其他异常使基线不可用。变体超时会再跑原版检查健康。</p>
+                <p>HarnessError 不算调度线索，Skipped 也没有证明设备执行过。设备卡住的判断仍然只是候选。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L78-L89</p>
+                <p>RunResult  →  分类  →  RunKind。先查超时和非零退出，再找不匹配和跳过标记。检查顺序决定同时有多个信号时的结论。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L144-L151</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L789-L807</p>
+                <p>RunKind  →  控制实验  →  CampaignSummary。一个分类在基线阶段决定是否进入试验，在种子阶段则用于决定要不要复查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L118-L128</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L283-L307</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="RunResult  ·  先保存进程证据" ID="ID_cr000000000000000000000476" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2844">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>RunResult  ·  ptx-schedule</p>
+                <p>退出码、是否超时、stdout 与 stderr 一并记录。分别读管道避免日志过多时写端阻塞，形成假超时。</p>
+                <p>在进程判定之后才可选地比较 stdout。带计时数字的日志一变就会被记作输出变化。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L145-L151</p>
+                <p>RunResult  →  分类  →  RunKind。先查超时和非零退出，再找不匹配和跳过标记。检查顺序决定同时有多个信号时的结论。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L144-L151</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L789-L807</p>
+                <p>CampaignSummary  →  保存基线  →  RunResult。基线若不能运行，仍返回含设置和原版结果、种子列表为空的摘要。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L191-L200</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L280-L308</p>
+                <p>SeedResult  →  首次结果  →  RunResult。首轮进程结果完整保存。复查时额外记每次 outcome，双流日志另存。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L153-L161</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L393-L444</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CampaignSummary  ·  合并基线与种子" ID="ID_cr000000000000000000000477" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2849">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CampaignSummary  ·  ptx-schedule</p>
+                <p>记录共用设置、静态位置、基线和实际种子。即使基线拒绝运行，也能查看静态位置并解释为何没有变体。</p>
+                <p>finding_count 统计首次出现线索的种子，不能等同已确认的竞态数。核对执行覆盖和原始指令是进一步的责任。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L192-L200</p>
+                <p>CampaignSummary  →  保存基线  →  RunResult。基线若不能运行，仍返回含设置和原版结果、种子列表为空的摘要。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L191-L200</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L280-L308</p>
+                <p>CampaignSummary  →  汇总变体  →  SeedResult。只统计已进入结果数组的种子。设备健康异常可能导致尚有余下种子未执行。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L191-L208</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L310-L350</p>
+                <p>RunKind  →  控制实验  →  CampaignSummary。一个分类在基线阶段决定是否进入试验，在种子阶段则用于决定要不要复查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L118-L128</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L283-L307</p>
               </body>
             </html>
           </richcontent>

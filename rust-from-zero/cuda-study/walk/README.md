@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 62 / 69 | 15,674 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 45 / 51 | 14,475 / 24,799 |
+| 仓库中全部 `lib.rs` | 64 / 69 | 18,501 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 47 / 51 | 17,302 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 187 / 2,412 | 66,071 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 198 / 2,412 | 73,355 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **257 份文件、68,210 行、2,573 个连续区间**。这些文件含 2,587 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **270 份文件、75,698 行、2,797 个连续区间**。这些文件含 2,937 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -43,6 +43,10 @@
 - 给第 0 个线程格子 0、4、8、12。先用[逻辑格号](packages/cute-layout/2729-layout.rs.md)解码，再问[分工如何构造](packages/cute-layout/2726-thread_value.rs.md)。这四格在 4×4 的行主序里刚好是一整行。现在试试[交换内存布局](../map/types.md#f)，观察同一分工如何失去向量化条件。
 - [TiledCopy](packages/cute-rs/2752-tiled.rs.md) 自身占零字节。为什么[编译器操作](packages/dialect-cute/3016-mod.rs.md)反而要九个参数？沿[源与目的载体](packages/cute-rs/2750-cooperative.rs.md)区分“类型里已知”和“启动后才知道”。
 - 对照[完整验证器](packages/cute-layout/2738-cooperative.rs.md)、[边缘参考模型](packages/cute-layout/2733-predication.rs.md)、[实际导出](packages/cuda-oxide-mlir-export/856-cooperative.rs.md)与[标量解释器测试](packages/cuda-oxide-mlir-export/883-cooperative.rs.md)，回答“如果一个线程整组都在边界外，它还写共享区吗”。
+
+## 一个写入失败，怎样排除测试工具本身的影响
+
+[字节到词法单元](packages/ptx-parse/1526-lexer.rs.md) → [语句和函数](packages/ptx-parse/README.md) → [控制流](packages/dialect-ptx/1037-cfg.rs.md) → [选点和改写](packages/ptx-schedule/README.md) → [基线和变体](packages/ptx-schedule/1531-campaign.rs.md)。先试着解释为什么一行两条指令可以被完整解析，插入延迟后仍然能完整解析，却只有一条在做原来的事。再看[两版 CUDA 的对照](schedule-lab.md)。
 
 
 ## 工作区
@@ -147,7 +151,9 @@
 | [cuda-oxide/crates/oxide-artifacts/Cargo.toml](packages/oxide-artifacts/Cargo.md)<br>oxide-artifacts · 谁需要解析对象文件 | 18 | 3 | 0 |
 | [cuda-oxide/crates/oxide-artifacts/src/lib.rs](packages/oxide-artifacts/README.md)<br>oxide-artifacts · 让设备代码随主机链接而存活 | 1531 | 50 | 76 |
 | [cuda-oxide/crates/ptx-parse/Cargo.toml](packages/ptx-parse/Cargo.md)<br>ptx-parse · 原文与结构并存 | 13 | 2 | 0 |
+| [cuda-oxide/crates/ptx-parse/src/lib.rs](packages/ptx-parse/README.md)<br>ptx-parse · 一份原文怎样变成多种查询 | 1796 | 49 | 129 |
 | [cuda-oxide/crates/ptx-schedule/Cargo.toml](packages/ptx-schedule/Cargo.md)<br>ptx-schedule · 保留可追踪的指令顺序改动 | 21 | 2 | 0 |
+| [cuda-oxide/crates/ptx-schedule/src/lib.rs](packages/ptx-schedule/README.md)<br>ptx-schedule · 从控制流还原可扰动位置 | 1031 | 32 | 30 |
 
 ## 编译与中间表示
 

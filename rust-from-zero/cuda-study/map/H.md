@@ -70,9 +70,13 @@ Lean 报告以参数或静态对象列出实际证明的义务。入口属性、
 
 PTX 工具列出候选位置，先运行基线。基线通过后再按种子插入延迟并保留位置报告。
 
-**要留意的边界**　文本可重建，硬件调度仍会波动。输出若带耗时，即使数值没有问题，逐字比较也会制造噪声。
+**要留意的边界**　先核对原始指令还在。单块写回实验中，同行放置屏障和写回的 32 个改写里有 14 个丢了写回，分行对照都正常。即使变体真的只改时序，也要排除带计时输出的比较噪声。
 
-**查源码**　[`Document<'source>::parse` lib.rs L220](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L220-L281) · [`run_campaign` campaign.rs L227](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L227-L351) · [`RunKind::baseline_verdict` campaign.rs L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L118-L129) · [`perturb_ptx` lib.rs L172](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L172-L270) · [`classify_output_change` campaign.rs L722](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L722-L729)
+**查源码**　[`Document<'source>::parse` lib.rs L220](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L220-L281) · [`ControlFlow::analyze` cfg.rs L188](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L188-L222) · [`analyze_ptx` lib.rs L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L118-L169) · [`run_campaign` campaign.rs L227](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L227-L351) · [`RunKind::baseline_verdict` campaign.rs L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L118-L129) · [`perturb_ptx` lib.rs L172](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L172-L270) · [`classify_output_change` campaign.rs L722](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L722-L729) · [`injection_points` lib.rs L279](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L279-L294) · [`EditScript::apply_with_map` edit.rs L148](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/edit.rs#L148-L198)
+
+**相关记录**　[PTX 调度与同行写回的实机对照](../walk/schedule-lab.md) · [lib.rs 逐段笔记](../walk/packages/ptx-parse/README.md) · [cfg.rs 逐段笔记](../walk/packages/dialect-ptx/1037-cfg.rs.md) · [lib.rs 逐段笔记](../walk/packages/ptx-schedule/README.md) · [campaign.rs 逐段笔记](../walk/packages/ptx-schedule/1531-campaign.rs.md) · [edit.rs 逐段笔记](../walk/packages/ptx-parse/1525-edit.rs.md)
+
+**类型关系**　[`Statement`](types.md#t2831) · [`Document`](types.md#t2813) · [`ControlFlow`](types.md#t2172) · [`Instruction`](types.md#t2824) · [`ScheduleSite`](types.md#t2852) · [`BasicBlock`](types.md#t2170) · [`InjectionOptions`](types.md#t2857) · [`InjectionDecision`](types.md#t2854) · [`EditScript`](types.md#t2807) · [`Rewrite`](types.md#t2856) · [`RewriteReport`](types.md#t2855) · [`SeedResult`](types.md#t2845) · [`RunKind`](types.md#t2842) · [`RunResult`](types.md#t2844) · [`CampaignSummary`](types.md#t2849)
 
 对读 [B12 按负载特性选策略](B.md#b12)。一次时序扰动与一次轮询选流都不构成跨流顺序证明。
 
@@ -122,7 +126,7 @@ launch_overhead 分别测每次同步、每次等待、批量提交后统一同�
 
 **相关记录**　[本轮实测与限制](../walk/checks.md) · [slot_table.rs 逐段笔记](../walk/packages/cuda-async/50-slot_table.rs.md)
 
-**类型关系**　[`SlotTable`](types.md#t86)
+**类型关系**　[`SlotTable`](types.md#t86) · [`RewriteReport`](types.md#t2855) · [`RunResult`](types.md#t2844)
 
 对读 [A24 让主机借用覆盖复制](A.md#a24)。复制是否同步直接改变端到端计时。
 
@@ -192,6 +196,8 @@ sum_pairs 预填 −1，1025 项只发 1024 个线程时最后一项未变。发
 
 **相关记录**　[5070 实机结果](../lab/evidence.md) · [复现实验代码](../lab/experiment.md) · [launch.rs 逐段笔记](../walk/packages/cuda-core/88-launch.rs.md) · [contract.rs 逐段笔记](../walk/packages/cuda-macros/485-contract.rs.md)
 
+**类型关系**　[`Document`](types.md#t2813) · [`ScheduleSite`](types.md#t2852) · [`InjectionDecision`](types.md#t2854) · [`CampaignSummary`](types.md#t2849)
+
 对读 [C35 用哨兵检查没有发生的写](C.md#c35)。同一实验从算法覆盖和设备观测两个角度阅读。
 
 对读 [G11 把声明、策略与证据对齐](G.md#g11)。覆盖目录和在硬件上验证输出是两种证据。
@@ -236,6 +242,8 @@ llvm-export 的集成测试把 llvm-as 输出写到 /dev/null，本机原版失�
 
 **相关记录**　[本轮实测与限制](../walk/checks.md)
 
+**类型关系**　[`RunKind`](types.md#t2842)
+
 对读 [D24 用到达定义替换读取](D.md#d24)。优化后的调试信息还要经得起实际汇编器校验。
 
 对读 [G25 分别查镜像结构和入口](G.md#g25)。构建失败应分开核查文件输出、镜像格式与实际入口。
@@ -272,9 +280,9 @@ llvm-export 的集成测试把 llvm-as 输出写到 /dev/null，本机原版失�
 
 **`dialect-ptx`**　把 PTX 文本投影成结构化操作，在保留源码关系的同时支持指令级分析。与直接面向 Rust 的 MIR 方言处在不同阶段。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs) · [清单研读](../walk/packages/dialect-ptx/Cargo.md) · [入口研读](../walk/packages/dialect-ptx/README.md)
 
-**`ptx-parse`**　保留原始文本位置并解析 PTX 结构。没有变动的内容可原样回写，降低分析工具破坏汇编细节的风险。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs) · [清单研读](../walk/packages/ptx-parse/Cargo.md)
+**`ptx-parse`**　保留原始文本位置并解析 PTX 结构。没有变动的内容可原样回写，降低分析工具破坏汇编细节的风险。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs) · [清单研读](../walk/packages/ptx-parse/Cargo.md) · [入口研读](../walk/packages/ptx-parse/README.md)
 
-**`ptx-schedule`**　从 PTX 构建调度分析并实施可复现的指令顺序扰动。得到候选顺序后还需用真实硬件验证性能和行为。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs) · [清单研读](../walk/packages/ptx-schedule/Cargo.md)
+**`ptx-schedule`**　从 PTX 构建调度分析并实施可复现的指令顺序扰动。得到候选顺序后还需用真实硬件验证性能和行为。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs) · [清单研读](../walk/packages/ptx-schedule/Cargo.md) · [入口研读](../walk/packages/ptx-schedule/README.md)
 
 **`cutile-benchmarks`**　把数据准备、算子调用、同步与计时条件放进基准。需要区分首次编译与稳态、算子与端到端时间。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/Cargo.toml) · [main.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/src/main.rs) · [清单研读](../walk/packages/cutile-benchmarks/Cargo.md) · [入口研读](../walk/packages/cutile-benchmarks/README.md)
 

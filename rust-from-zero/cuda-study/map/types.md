@@ -2,7 +2,7 @@
 
 [系统导图](README.md) · [三条编译路径](system.md) · [逐段笔记](../walk/README.md) · [实验](../walk/checks.md)
 
-共 7 组、102 个关键类型、161 条关系。每条关系都给出可核对的行号。实线表示字段中保存的对象、句柄、集合或可选值。虚线表示申请、转换或其他使用。图中绘出 119 条主要关系，其余列在相应类型下。图是精选关系，未画出的边不能推断为不存在。
+共 8 组、117 个关键类型、183 条关系。每条关系都给出可核对的行号。实线表示字段中保存的对象、句柄、集合或可选值。虚线表示申请、转换或其他使用。图中绘出 136 条主要关系，其余列在相应类型下。图是精选关系，未画出的边不能推断为不存在。
 
 先挑一张图。看字段时问它把哪项约束留到了下一层，再看共享、失效或失败时由谁负责。读原文时使用固定快照。图中涉及的性能取舍按设计动机理解，具体速度要看对应的实测。
 
@@ -15,6 +15,7 @@
 | [E 张量、特化与启动检查](#e) | 同样大小的输入会编译三次，大小不同的输入却能共用一个键？ | 15 | 26 |
 | [F 线程分工与真实访存](#f) | 线程拿到的四个格子都不相邻，为什么仍能一次搬完？ | 15 | 24 |
 | [G 设备包、编译器与链接器](#g) | 同一个 kernel 名字，从主机文件到 GPU 要过哪些检查？ | 15 | 23 |
+| [H PTX 改写与调度实验](#h) | 改写后写回消失，怎样区分时序问题和改写器的问题？ | 15 | 22 |
 
 <a id="a"></a>
 
@@ -1735,3 +1736,255 @@ Library 与已解析的 C 函数指针一起持有。Program 借用这个对象�
 **从这里可以追过来**　[`LoadedLinkerTool`](types.md#t265)
 
 **设计决策**　[G24 明确交给哪一套工具](G.md#g24) · [G25 分别查镜像结构和入口](G.md#g25)
+
+<a id="h"></a>
+
+## H　PTX 改写与调度实验
+
+**改写后写回消失，怎样区分时序问题和改写器的问题？**　从原文和控制流两边找位置，先核对插入后还剩哪些指令，再解释基线和变体的结果。
+
+[![PTX 改写与调度实验](types-H.svg)](types-H.svg)
+
+[`Statement`](types.md#t2831) · [`Document`](types.md#t2813) · [`ControlFlow`](types.md#t2172) · [`Instruction`](types.md#t2824) · [`ScheduleSite`](types.md#t2852) · [`BasicBlock`](types.md#t2170) · [`InjectionOptions`](types.md#t2857) · [`InjectionDecision`](types.md#t2854) · [`EditScript`](types.md#t2807) · [`Rewrite`](types.md#t2856) · [`RewriteReport`](types.md#t2855) · [`SeedResult`](types.md#t2845) · [`RunKind`](types.md#t2842) · [`RunResult`](types.md#t2844) · [`CampaignSummary`](types.md#t2849)
+
+<a id="t2831"></a>
+
+### `Statement`　给一条语句两个坐标
+
+`ptx-parse` · [syntax.rs L44–50](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/syntax.rs#L44-L50) · [文件研读](../walk/packages/ptx-parse/1528-syntax.rs.md) · [回到本图](#h)
+
+同一语句保留 token 区间和原文字节区间。取语法结构不必重新切行，要编辑时可以直接回到输入。
+
+**取舍**　一行可以有两条语句。只有源码行号时，无法判断一条行注释之后还藏着哪些有效指令。
+
+- 使用 · 投影 → [`Instruction`](types.md#t2824)。语句分类为 Instruction 后仍要识别头、谓词和配对的操作数，失败可增加诊断。 [lib.rs L1179–1205](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L1179-L1205) · [lib.rs L1258–1293](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L1258-L1293)
+
+**从这里可以追过来**　[`Document`](types.md#t2813)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2813"></a>
+
+### `Document`　借用原文，持有多张索引
+
+`ptx-parse` · [lib.rs L29–45](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45) · [文件研读](../walk/packages/ptx-parse/README.md) · [回到本图](#h)
+
+文档收集语句、作用域、函数、标签和指令。一次解析支持按位置、按语句和按定义范围查询。
+
+**取舍**　能把每个字节归类也可能已经把普通写回读成了注释。两份文档都没有诊断仍须核对指令序列。
+
+- 字段 · 持有 → [`Statement`](types.md#t2831)。每个语句占一个槽，另建按 scope 和 statement 的索引，支持反向定位。 [lib.rs L29–45](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45) · [lib.rs L244–280](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L244-L280)
+- 使用 · 恢复控制流 → [`ControlFlow`](types.md#t2172)。先验证版本。按已闭合函数体恢复局部图，有不可信分支就返回错误。 [cfg.rs L187–221](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L187-L221) · [version.rs L43–63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/version.rs#L43-L63)
+- 使用 · 查函数 → [`ScheduleSite`](types.md#t2852)。普通位置通过 body 范围寻找包含它的函数。回跳从 CFG 取得函数名。 [lib.rs L118–130](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L118-L130) · [lib.rs L440–453](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L440-L453)
+- 字段 · 索引指令 → [`Instruction`](types.md#t2824)（补充）。按 statement 回查和按字节窗口查询都指向同一批借用原文的指令。 [lib.rs L29–45](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L29-L45) · [lib.rs L443–473](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L443-L473)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14) · [H31 漏一个位置也能零报错](H.md#h31)
+
+<a id="t2172"></a>
+
+### `ControlFlow`　只承诺函数内的控制流
+
+`dialect-ptx` · [cfg.rs L182–185](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L182-L185) · [文件研读](../walk/packages/dialect-ptx/1037-cfg.rs.md) · [回到本图](#h)
+
+先查 PTX 版本，再恢复每个有体定义的基本块。找不到分支目标、越过函数末尾或版本超过 9.3 时停止。
+
+**取舍**　此处把 call 当成在本函数中继续执行。未实现跨函数到达性分析。
+
+- 使用 · 逐函数分块 → [`BasicBlock`](types.md#t2170)。每个函数持有自己的块。第一条、标签目标和终结符后继都要切出一个新块。 [cfg.rs L155–185](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L155-L185) · [cfg.rs L472–507](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L472-L507)
+
+**从这里可以追过来**　[`Document`](types.md#t2813)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2824"></a>
+
+### `Instruction`　保留谓词和完整指令头
+
+`ptx-parse` · [lib.rs L159–169](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lib.rs#L159-L169) · [文件研读](../walk/packages/ptx-parse/README.md) · [回到本图](#h)
+
+同一条指令能按完整 head 区分 red 与 redux，也能按 base_opcode 识别带修饰的跳转。操作数保留各自的原文区间。
+
+**取舍**　span 结束在分号之后。下一条语句未必另起一行。谓词存在原指令上，插进去的延迟不会自动继承它。
+
+- 使用 · 筛头部 → [`ScheduleSite`](types.md#t2852)。按头和限定词筛出候选，复制文本、范围与谓词，使报告可以和解析器分开保存。 [lib.rs L296–338](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L296-L338) · [lib.rs L390–438](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L390-L438)
+
+**从这里可以追过来**　[`Statement`](types.md#t2831) · [`Document`](types.md#t2813)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2852"></a>
+
+### `ScheduleSite`　让每次抽签指向原位置
+
+`ptx-schedule` · [lib.rs L51–60](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L51-L60) · [文件研读](../walk/packages/ptx-schedule/README.md) · [回到本图](#h)
+
+普通指令按操作码选出九类，按控制流再加第十类后向跳转。以字节起点合并、排序、重新编号。
+
+**取舍**　普通 st.global 不属于有序访问候选。改写后候选总数保持不变，也可能已经丢失写回。
+
+**从这里可以追过来**　[`Document`](types.md#t2813) · [`Instruction`](types.md#t2824) · [`BasicBlock`](types.md#t2170) · [`InjectionDecision`](types.md#t2854)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14) · [H31 漏一个位置也能零报错](H.md#h31)
+
+<a id="t2170"></a>
+
+### `BasicBlock`　分清顺落和分支目标
+
+`dialect-ptx` · [cfg.rs L98–107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/cfg.rs#L98-L107) · [文件研读](../walk/packages/dialect-ptx/1037-cfg.rs.md) · [回到本图](#h)
+
+块用语句编号指回指令，保留有序跳表和按种类去重的边。调度器读取块末跳转及后继编号。
+
+**取舍**　按源码向后跳不一定构成环。入口先跳到末尾 A，A 再跳回前面的 B 返回，也会被选为回跳。
+
+- 使用 · 查回跳 → [`ScheduleSite`](types.md#t2852)。块尾是 bra 或 brx 且存在同号或更早的后继时增加候选位置。 [lib.rs L132–162](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L132-L162)
+
+**从这里可以追过来**　[`ControlFlow`](types.md#t2172)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2857"></a>
+
+### `InjectionOptions`　控制概率与延迟上限
+
+`ptx-schedule` · [lib.rs L97–102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L97-L102) · [文件研读](../walk/packages/ptx-schedule/README.md) · [回到本图](#h)
+
+先固定种子，再用强度、上限和可选关键词控制选择。聚焦匹配位置时偏向在该指令之后加延迟。
+
+**取舍**　种子决定文本抽签。样例中 512 ns 是每一侧的上限，种子 31 在两侧分别插入 512 与 349 ns。
+
+- 使用 · 控制抽签 → [`InjectionDecision`](types.md#t2854)。聚焦命中且选中时普通位置只在后面加长延迟。回跳另走只在前方加延迟的规则。 [lib.rs L171–222](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L171-L222) · [lib.rs L465–484](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L465-L484)
+- 使用 · 改写 → [`Rewrite`](types.md#t2856)。所有决策从本次输入和选项计算，生成的新 PTX 自带汇总行。 [lib.rs L171–183](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L171-L183) · [lib.rs L250–270](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L250-L270)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2854"></a>
+
+### `InjectionDecision`　给每个位置保留前后值
+
+`ptx-schedule` · [lib.rs L74–78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L74-L78) · [文件研读](../walk/packages/ptx-schedule/README.md) · [回到本图](#h)
+
+一个候选点无论命中与否都在报告中占一项。两边都为零，才能从本轮的改写列表中排除它。
+
+**取舍**　指令后方的插入带双斜线。写回与屏障原本同行时，随机干预可能直接改掉程序。先看下方实测，再看时序。
+
+- 字段 · 记录原点 → [`ScheduleSite`](types.md#t2852)。把原始位置一并带进报告，改写后的字节坐标不能直接套用。 [lib.rs L73–78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L73-L78) · [lib.rs L239–247](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L239-L247)
+- 使用 · 产生插入 → [`EditScript`](types.md#t2807)。同一对数值分别驱动插入和报告构造。after 文本缺尾部换行，是本轮反例的起点。 [lib.rs L224–247](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L224-L247)
+
+**从这里可以追过来**　[`InjectionOptions`](types.md#t2857) · [`RewriteReport`](types.md#t2855)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14) · [H31 漏一个位置也能零报错](H.md#h31)
+
+<a id="t2807"></a>
+
+### `EditScript`　按原偏移集中改写
+
+`ptx-parse` · [edit.rs L42–44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/edit.rs#L42-L44) · [文件研读](../walk/packages/ptx-parse/1525-edit.rs.md) · [回到本图](#h)
+
+先排互斥的插入、删除或替换，再对照 UTF-8 边界一次粘回原文。可额外生成偏移映射。
+
+**取舍**　两条指令被移到同一个内联汇编块边界时，两个插入会因同一点冲突而被拒绝。无冲突也不等于语义相同。
+
+- 使用 · 生成正文 → [`Rewrite`](types.md#t2856)（补充）。申请目标容量，复制未动片段与新增内容，然后附统计头。检查 UTF-8 边界不会阻止注释改变指令含义。 [edit.rs L148–196](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/edit.rs#L148-L196) · [lib.rs L250–269](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L250-L269)
+
+**从这里可以追过来**　[`InjectionDecision`](types.md#t2854)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2856"></a>
+
+### `Rewrite`　把新文本和报告配对
+
+`ptx-schedule` · [lib.rs L91–94](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L91-L94) · [文件研读](../walk/packages/ptx-schedule/README.md) · [回到本图](#h)
+
+一次调用给出 PTX 与报告，独立 CLI 可以分开保存。批量实验还要把它装入可执行副本。
+
+**取舍**　零强度也会多一行统计注释。对比完整文件摘要或只看有几处延迟都无法证明其他指令保留。
+
+- 字段 · 带报告 → [`RewriteReport`](types.md#t2855)。产物文本和改写记录由同一个返回对象交付。 [lib.rs L90–94](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L90-L94)
+- 使用 · 运行副本 → [`SeedResult`](types.md#t2845)（补充）。实验驱动把文本写到文件，重建副本里的设备包，再运行并记录。这里的设备对照直接加载 PTX 和 cubin，单独隔离改写环节。 [campaign.rs L362–400](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L362-L400) · [campaign.rs L819–846](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L819-L846)
+
+**从这里可以追过来**　[`InjectionOptions`](types.md#t2857) · [`EditScript`](types.md#t2807)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2855"></a>
+
+### `RewriteReport`　统计静态位置的改动
+
+`ptx-schedule` · [lib.rs L81–88](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L81-L88) · [文件研读](../walk/packages/ptx-schedule/README.md) · [回到本图](#h)
+
+一个位置两侧都有延迟仍只算一次。记录所有决策和各延迟之和，便于把异常追溯到一个原始跨度。
+
+**取舍**　循环会重复走同一处，谓词可能改变执行路径，静态延迟总和不能当成实际增加的时间。
+
+- 字段 · 收集 → [`InjectionDecision`](types.md#t2854)。decisions 与所有静态候选一一对应。零延迟也保留，便于对齐两个实验。 [lib.rs L80–88](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L80-L88) · [lib.rs L259–268](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L259-L268)
+
+**从这里可以追过来**　[`Rewrite`](types.md#t2856) · [`SeedResult`](types.md#t2845)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14) · [H22 分离提交与等待开销](H.md#h22)
+
+<a id="t2845"></a>
+
+### `SeedResult`　给每个种子保留证据
+
+`ptx-schedule` · [campaign.rs L154–161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L154-L161) · [文件研读](../walk/packages/ptx-schedule/1531-campaign.rs.md) · [回到本图](#h)
+
+实际执行结果、注入记录、复查结果、产物目录和重放脚本放在一起。种子间都从同一原版生成。
+
+**取舍**　确认计数只要求每次都是某类异常。复查中出现不同类别也可能 confirmed，要逐次看 outcomes。
+
+- 字段 · 保存 → [`RewriteReport`](types.md#t2855)。每个种子带一份报告。实验工具错误另构造空统计，因此还要检查运行类别。 [campaign.rs L153–161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L153-L161) · [campaign.rs L436–443](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L436-L443)
+- 字段 · 首次结果 → [`RunResult`](types.md#t2844)（补充）。首轮进程结果完整保存。复查时额外记每次 outcome，双流日志另存。 [campaign.rs L153–161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L153-L161) · [campaign.rs L393–444](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L393-L444)
+
+**从这里可以追过来**　[`CampaignSummary`](types.md#t2849) · [`Rewrite`](types.md#t2856)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14)
+
+<a id="t2842"></a>
+
+### `RunKind`　同一结果要看先后阶段
+
+`ptx-schedule` · [campaign.rs L78–89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L78-L89) · [文件研读](../walk/packages/ptx-schedule/1531-campaign.rs.md) · [回到本图](#h)
+
+基线只在 Pass 时允许继续。Skipped 表明主动退出，其他异常使基线不可用。变体超时会再跑原版检查健康。
+
+**取舍**　HarnessError 不算调度线索，Skipped 也没有证明设备执行过。设备卡住的判断仍然只是候选。
+
+- 使用 · 控制实验 → [`CampaignSummary`](types.md#t2849)（补充）。一个分类在基线阶段决定是否进入试验，在种子阶段则用于决定要不要复查。 [campaign.rs L118–128](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L118-L128) · [campaign.rs L283–307](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L283-L307)
+
+**从这里可以追过来**　[`RunResult`](types.md#t2844)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14) · [H34 隔离 Windows 输出路径](H.md#h34)
+
+<a id="t2844"></a>
+
+### `RunResult`　先保存进程证据
+
+`ptx-schedule` · [campaign.rs L145–151](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L145-L151) · [文件研读](../walk/packages/ptx-schedule/1531-campaign.rs.md) · [回到本图](#h)
+
+退出码、是否超时、stdout 与 stderr 一并记录。分别读管道避免日志过多时写端阻塞，形成假超时。
+
+**取舍**　在进程判定之后才可选地比较 stdout。带计时数字的日志一变就会被记作输出变化。
+
+- 字段 · 分类 → [`RunKind`](types.md#t2842)。先查超时和非零退出，再找不匹配和跳过标记。检查顺序决定同时有多个信号时的结论。 [campaign.rs L144–151](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L144-L151) · [campaign.rs L789–807](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L789-L807)
+
+**从这里可以追过来**　[`CampaignSummary`](types.md#t2849) · [`SeedResult`](types.md#t2845)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14) · [H22 分离提交与等待开销](H.md#h22)
+
+<a id="t2849"></a>
+
+### `CampaignSummary`　合并基线与种子
+
+`ptx-schedule` · [campaign.rs L192–200](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L192-L200) · [文件研读](../walk/packages/ptx-schedule/1531-campaign.rs.md) · [回到本图](#h)
+
+记录共用设置、静态位置、基线和实际种子。即使基线拒绝运行，也能查看静态位置并解释为何没有变体。
+
+**取舍**　finding_count 统计首次出现线索的种子，不能等同已确认的竞态数。核对执行覆盖和原始指令是进一步的责任。
+
+- 字段 · 保存基线 → [`RunResult`](types.md#t2844)。基线若不能运行，仍返回含设置和原版结果、种子列表为空的摘要。 [campaign.rs L191–200](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L191-L200) · [campaign.rs L280–308](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L280-L308)
+- 字段 · 汇总变体 → [`SeedResult`](types.md#t2845)。只统计已进入结果数组的种子。设备健康异常可能导致尚有余下种子未执行。 [campaign.rs L191–208](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L191-L208) · [campaign.rs L310–350](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L310-L350)
+
+**从这里可以追过来**　[`RunKind`](types.md#t2842)
+
+**设计决策**　[H14 先跑基线再扰动时序](H.md#h14) · [H31 漏一个位置也能零报错](H.md#h31)

@@ -17,3 +17,10 @@
 ## 直接查定义
 
 [`register` L36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs#L36-L43)
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/dialect-ptx/src/cfg.rs](1037-cfg.rs.md)<br>dialect-ptx · 从原文的语句恢复基本块 | 966 | 25 | 32 |
+| [cuda-oxide/crates/dialect-ptx/src/version.rs](1048-version.rs.md)<br>dialect-ptx · 何时拒绝新版本的 PTX | 63 | 3 | 2 |
