@@ -1,6 +1,6 @@
 # Rust 写的设备函数，怎样让另一个 Rust 内核调用
 
-[总览](../map/README.md) · [两套编程模型怎样互调](../map/G.md#g3) · [cuTile 的三层缓存](../map/E.md#e3) · [复现实验](#repro)
+[总览](../map/README.md) · [两套编程模型怎样互调](../map/G.md#g3) · [cuTile 的三层缓存](../map/E.md#e3) · [复现实验](#repro) · [直接调用提供者的三个回调](provider-lab.md)
 
 从 [warp_sum 的五轮异或交换](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L61-L70) 出发。它只接收一个 `f32`，函数里没有数组参数。为什么另一个包能向它交付 `Tile<f32, {[128]}>`，还让第 37 项只得到 32 至 63 之和？
 
@@ -96,11 +96,11 @@ relu_any 和 warp_sum_any 要等调用处给出 N。静态方式略去它们，�
 
 ### 06　构建提供者 · `5 项 · 666,112 B`
 
-用 408 字节的接口和含 IR 与描述的 665,600 字节宿主 DLL 打包。调用处给出 N 后，回调向汇编器提交目录，再按被选择的符号批量编译。DLL 在编译器进程里运行。
+用 408 字节的接口和含 IR 与描述的 665,600 字节宿主 DLL 打包。调用处给出 N 后，回调向汇编器提交目录，再按被选择的符号批量编译。DLL 在编译器进程里运行。另用驱动直接调用评分回调，三个候选都被改写为 0 分，两个相同请求共用一份代码。
 
 本机 Cargo 成功产出 DLL，但 CLI 硬编码了 .so。本次显式交给汇编器实际的 DLL，未改上游。967 字节总目录也被写出，却没有作为该包的输入。
 
-[回到 G34](../map/G.md#g34) · [`build_provider` L101](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L101-L219) · [`provider_tile_lib_command` L812](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L812-L825) · [`entry` L67](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152) · [`provide_impls` L202](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L202-L306) · [`instantiate_calls` L451](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L451-L624) · [`with_wrappers` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L44-L76)
+[回到 G34](../map/G.md#g34) · [`build_provider` L101](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L101-L219) · [`provider_tile_lib_command` L812](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L812-L825) · [`entry` L67](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152) · [`provide_impls` L202](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L202-L306) · [`filter_and_rank` L308](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L308-L368) · [`instantiate` L370](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L370-L432) · [`instantiate_calls` L451](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L451-L624) · [`build` L45](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L45-L120) · [`with_wrappers` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L44-L76)
 
 <a id="i6"></a>
 

@@ -28,4 +28,5 @@
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/oxide-tile-provider-sys/README.md](1498-README.md.md)<br>oxide-tile-provider-sys · 谁拥有回调接口 | 45 | 5 | 0 |
 | [cuda-oxide/crates/oxide-tile-provider-sys/build.rs](1499-build.rs.md)<br>oxide-tile-provider-sys · 何时重跑 bindgen | 171 | 9 | 4 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/src/bindings.rs](1500-bindings.rs.md)<br>oxide-tile-provider-sys · 读生成绑定要盯住所有权、标签与回调时序 | 1442 | 35 | 34 |
 | [cuda-oxide/crates/oxide-tile-provider-sys/upstream.lock](1502-upstream.lock.md)<br>oxide-tile-provider-sys · 绑定版本与实际工具版本分开记 | 15 | 2 | 0 |

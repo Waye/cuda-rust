@@ -1,6 +1,6 @@
 # CUDA Rust · 系统设计思维导图
 
-从一个具体问题走到机制、取舍和源码。八个方向下有 24 个问题、120 个设计决策和 76 条写明理由的横向联系。正文直接引用快照 [`b6464743a`](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd) 中 202 个文件里的 558 个不同定义。
+从一个具体问题走到机制、取舍和源码。八个方向下有 24 个问题、120 个设计决策和 76 条写明理由的横向联系。正文直接引用快照 [`b6464743a`](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd) 中 203 个文件里的 564 个不同定义。
 
 **[下载完整离线包](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust-offline.zip)**　·　[单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html)　·　[下载 XMind](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind)　·　[下载 FreeMind](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.mm)　·　[看全展开矢量图](full.svg)　·　[全部研读笔记](../README.md)
 

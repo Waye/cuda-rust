@@ -25,3 +25,9 @@
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/oxide-tile-provider/README.md](1504-README.md.md)<br>oxide-tile-provider · 汇编器怎样按需索取实现 | 59 | 7 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider/src/codegen.rs](1505-codegen.rs.md)<br>oxide-tile-provider · 将调用点专用的名字接到共享实现上 | 188 | 9 | 7 |
+| [cuda-oxide/crates/oxide-tile-provider/src/error.rs](1506-error.rs.md)<br>oxide-tile-provider · 用一块所有权对象承接跨语言错误 | 162 | 7 | 6 |
+| [cuda-oxide/crates/oxide-tile-provider/src/ffi.rs](1507-ffi.rs.md)<br>oxide-tile-provider · 三次回调与四类释放责任 | 1059 | 31 | 28 |
+| [cuda-oxide/crates/oxide-tile-provider/src/module.rs](1509-module.rs.md)<br>oxide-tile-provider · 一份代码缓冲为什么要带两张名字表 | 176 | 9 | 3 |
+| [cuda-oxide/crates/oxide-tile-provider/src/payload.rs](1510-payload.rs.md)<br>oxide-tile-provider · 从导出清单到候选目录 | 312 | 12 | 14 |
+| [cuda-oxide/crates/oxide-tile-provider/src/view.rs](1511-view.rs.md)<br>oxide-tile-provider · 何时必须复制外部调用信息 | 302 | 10 | 12 |

@@ -3090,8 +3090,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L101-L219</p>
                 <p>with_wrappers · codegen.rs L44</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L44-L76</p>
+                <p>tests::filter_and_rank_scores_everything_zero · ffi.rs L1021</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L1021-L1051</p>
                 <p>Rust 设备函数与 Tile 库实测</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
+                <p>DLL 评分、批量实例化与回收</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/provider-lab.md</p>
                 <p>对读 用实际条件确定特化。按请求生成实现时，缓存需要看见影响特化的依赖。</p>
               </body>
             </html>
@@ -3102,7 +3106,7 @@
             <html>
               <head />
               <body>
-                <p>provider 校验 ABI 与输出地址，按请求汇合实现，拒绝混合架构批次，把 panic 转为状态码。cuTile 确实有外部调用才链接。</p>
+                <p>provider 校验 ABI 与输出地址，按请求汇合实现，拒绝混合架构批次，捕获回调主体可展开的 panic 并转成状态码。cuTile 确实有外部调用才链接。</p>
                 <p>跨语言返回的目录还要按原分配方式回收。名称前缀能指示归属，却不能单独保证形状满足 warp 整除要求。</p>
                 <p>entry · ffi.rs L67</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152</p>
@@ -3120,8 +3124,20 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347</p>
                 <p>instantiate · ffi.rs L370</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L370-L432</p>
+                <p>free_module · ffi.rs L680</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L680-L683</p>
+                <p>free_error · ffi.rs L685</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L685-L688</p>
+                <p>destroy · ffi.rs L690</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L690-L697</p>
+                <p>ModuleStorage::build · module.rs L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L45-L120</p>
+                <p>ModuleStorage::free · module.rs L126</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L126-L133</p>
                 <p>Rust 设备函数与 Tile 库实测</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md</p>
+                <p>DLL 评分、批量实例化与回收</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/provider-lab.md</p>
               </body>
             </html>
           </richcontent>
@@ -4175,7 +4191,7 @@
             <html>
               <head />
               <body>
-                <p>provider 校验 ABI 与输出地址，按请求汇合实现，拒绝混合架构批次，把 panic 转为状态码。cuTile 确实有外部调用才链接。</p>
+                <p>provider 校验 ABI 与输出地址，按请求汇合实现，拒绝混合架构批次，捕获回调主体可展开的 panic 并转成状态码。cuTile 确实有外部调用才链接。</p>
                 <p>跨语言返回的目录还要按原分配方式回收。名称前缀能指示归属，却不能单独保证形状满足 warp 整除要求。</p>
               </body>
             </html>
@@ -10428,7 +10444,7 @@
               <head />
               <body>
                 <p>5 项 · 666,112 B</p>
-                <p>用 408 字节的接口和含 IR 与描述的 665,600 字节宿主 DLL 打包。调用处给出 N 后，回调向汇编器提交目录，再按被选择的符号批量编译。DLL 在编译器进程里运行。</p>
+                <p>用 408 字节的接口和含 IR 与描述的 665,600 字节宿主 DLL 打包。调用处给出 N 后，回调向汇编器提交目录，再按被选择的符号批量编译。DLL 在编译器进程里运行。另用驱动直接调用评分回调，三个候选都被改写为 0 分，两个相同请求共用一份代码。</p>
                 <p>本机 Cargo 成功产出 DLL，但 CLI 硬编码了 .so。本次显式交给汇编器实际的 DLL，未改上游。967 字节总目录也被写出，却没有作为该包的输入。</p>
                 <p>build_provider · tilelib_provider.rs L101</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L101-L219</p>
@@ -10438,8 +10454,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L67-L152</p>
                 <p>provide_impls · ffi.rs L202</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L202-L306</p>
+                <p>filter_and_rank · ffi.rs L308</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L308-L368</p>
+                <p>instantiate · ffi.rs L370</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L370-L432</p>
                 <p>instantiate_calls · ffi.rs L451</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/ffi.rs#L451-L624</p>
+                <p>ModuleStorage::build · module.rs L45</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L45-L120</p>
                 <p>with_wrappers · codegen.rs L44</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L44-L76</p>
               </body>
