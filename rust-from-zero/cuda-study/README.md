@@ -1,0 +1,23 @@
+# CUDA Rust 源码研读
+
+沿一行 `c[i] = a[i] + b[i]`，从 Rust 的类型、借用和宏读到编译器、GPU 与异步运行时。笔记依据 [学习分支快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)。引用固定到具体文件和行号，后续提交不改变这里解释的源码版本。
+
+## 从什么问题开始
+
+| 我想弄清楚 | 从这里读 |
+| --- | --- |
+| 为什么只少一个线程，memcheck 也会说没问题 | [九节实验讲义](lab/README.md) · [独立实验](lab/experiment.md) · [实机结果](lab/evidence.md) |
+| 三个切片怎样变成六个内核参数 | [SIMT 与 ABI](atlas/simt.md) · [从 IR 到 PTX、SASS](lab/device.md) |
+| Future 被丢弃以后谁持有显存 | [主机资源](atlas/host.md) · [逐个函数查阅](annotations/host.md) |
+| 为什么同时存在 SIMT、cuTile 和 CuTe | [十二章系统设计](atlas/README.md) · [51 个主要包的分工](atlas/packages.md) |
+| 哪些结论在 Windows RTX 5070 Laptop GPU 上验证过 | [选测范围和限制](atlas/method.md) · [1,440 项用例](atlas/tests.md) |
+
+## 怎样判断一条结论的依据
+
+- [原版研究](atlas/README.md) 包含 903 条人工整理的批注，对应 900 个不同 Rust 函数和一处宏定义。批注链接到相应源码，关注条件落在哪一层、少了它会怎样和这种选择的代价。
+- 33,066 是快照中静态提取的 Rust 函数和声明总量。它包括测试、生成代码与无体声明，不能当作逐行精读数量。单个定义的批注也不能证明整个文件都读过。
+- 实验是特定版本的样本。例子中看见的零错误不构成完整安全证明。性能方面的设计理由若未经基准验证，按待检验假设阅读。
+
+学习笔记和独立实验属于社区自学材料。Git 版保存可直接核查的正文、批注、实验源码与证据，省去本机缓存和整份源码的重复副本。
+
+[返回 Rust from Zero](../README.md)
