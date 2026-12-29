@@ -1,0 +1,37 @@
+# cutile · 沿一次向量加法读懂公开 API
+
+[逐段目录](../../README.md) · [`cutile-rs/cutile/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs) · 207 行 · 14 段 · 0 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+以 `vector_add(zeros([256]).partition([64]), ones, ones)` 为简写。追踪四种对象，宿主上的待执行操作、设备内存里的张量、每个块负责的分区以及内核里的 Tile 值。
+
+## 按源码顺序
+
+**[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L1-L21)**　概览把创建与类型转换留在内置 kernels，模型计算放到独立算子库。Rust 到 Tile IR 字节码再到 cubin 是这里宣称的编译链。运行端需另看异步和缓存。
+
+**[L22–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L22-L36)**　创建示例用 await 取结果。代码块标记 ignore，不宜当成已通过编译的 doctest。创建零张量、数列和常量张量虽然接口相似，底下的实现路径要分别看。
+
+**[L37–57](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L37-L57)**　输出 z 的类型携带编译期形状 `[N]`，两个只读输入用 `[-1]`。内核从 z 的当前块选取相应输入 tile，再做值运算并写回。模块宏负责让这些表达式同时能被宿主编译和 JIT 使用。
+
+**[L58–69](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L58-L69)**　`partition([64])` 对 256 个位置给出四个逻辑块。`first` 选出返回值中的第一项，`unpartition` 回到完整张量，再做主机读回。这里的 64 说明每块处理的元素数，不能直接推出 64 个线程或 64 次发射。
+
+**[L70–88](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L70-L88)**　矩阵乘示例分别等待两个随机张量，随后构造输出分区和显式泛型。想讨论能否重叠，先标出这两个 await 的位置，再看调度器。仅从 API 支持 async 无法推出每个输入会并行生成。
+
+**[L89–99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L89-L99)**　`core`、`tileir` 属于设备编程表面，tensor 和 tile_kernel 连接主机数据与执行，api 与 kernels 对应上层动作和背后实现。同一个 Tensor 名字要先找它从哪里导入。
+
+**[L100–120](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L100-L120)**　分区映射到块，Tile 是块内参与计算的值。把 Tile 想成主机拥有的又一块长寿命分配，会混淆内核内部存储与跨 launch 的显存寿命。具体寄存器用量需看最终编译物。
+
+**[L121–138](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L121-L138)**　future 组合负责依赖与传输，调优模块是可选的另一个维度。使用异步 API 不意味着程序会自动搜索最优 tile 形状。
+
+**[L139–147](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L139-L147)**　安全路径需要把类型、分区、前置条件同特化结果核对。若长度改为 257、分区仍为 64，向上取整产生 5 个块，最后只有 1 个有效位置。边界检查或填充必须保护剩余 63 个位置。不要把这份承诺无条件推广到手写裸指针访问。
+
+**[L148–166](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L148-L166)**　文档列出示例和性能目标。比较时应分开测编译、首次装载、缓存命中、热执行与拷贝，不能从“编译期特化”推出初次调用免费。
+
+**[L167–173](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L167-L173)**　`_core::core` 与 `_tileir::tileir` 导出为短路径。这里只改变 Rust 可见名字。
+
+**[L174–186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L174-L186)**　两个 linkme 静态项再把公开绝对路径映射到 `__module_ast_self`。JIT 根据 use 图查 [模块表](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/registry.rs#L33-L54)，无法只靠 Rust 的重导出推断另一个名字。类似问题也出现在 [旧算子入口](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/src/compat.rs#L9-L31)。
+
+**[L187–196](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L187-L196)**　API、计时、内置内核、常用导入、张量、发射基础设施并列，只有 tune 受特性控制。
+
+**[L197–207](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L197-L207)**　重导出 cuda_async、cuda_core、类型 ID、编译器、编译 API、宏和数值工具。`jit_cache` 的磁盘持久化要显式 enable，进程内已特化一次并不意味着重启后能直接取到磁盘产物。

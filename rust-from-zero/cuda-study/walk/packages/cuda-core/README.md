@@ -24,6 +24,7 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
+| [cuda-core/src/api.rs](79-api.rs.md)<br>cuda-core · 原始调用能保证到哪一刻 | 526 | 28 | 33 |
 | [cuda-core/tests/derive_device_copy/fail_enum.rs](101-fail_enum.rs.md)<br>枚举判别值的最小反例 | 19 | 2 | 1 |
 | [cuda-core/tests/derive_device_copy/fail_enum.stderr](102-fail_enum.stderr.md)<br>枚举负例诊断落在什么地方 | 5 | 1 | 0 |
 | [cuda-core/tests/derive_device_copy/fail_non_device_copy_field.rs](103-fail_non_device_copy_field.rs.md)<br>为什么静态引用仍不能随结构体搬上 GPU | 11 | 1 | 1 |

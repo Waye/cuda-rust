@@ -1,0 +1,23 @@
+# cutile-compiler · 从模块可见性还原 JIT 的边界
+
+[逐段目录](../../README.md) · [`cutile-rs/cutile-compiler/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs) · 38 行 · 5 段 · 0 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+## 按源码顺序
+
+**[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L1-L10)**　文件定位是 DSL 到 Tile IR 再到 cubin。这里声明模块，不会在导入 crate 时执行整条流水线。
+
+**[L11–20](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L11-L20)**　`ast`、`compile_api`、`compile_control`、错误、foreign 声明、泛型、提示均对外开放。`bounds` 私有。调用者能传入编译请求和描述，内部证明边界的方法可独立替换。
+
+**[L21–25](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L21-L25)**　`jit_cache` 与 `jit_env` 分离，缓存和环境各有排查点。`kernel_entry_generator` 私有，`kernel_naming` 和 `registry` 公开，说明生成内部可以改动，跨包查找的名字需要保持一致。
+
+**[L26–33](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L26-L33)**　syn 工具、tile 库、类型别名、使用路径分类等可复用。`value_facts` 不公开。静态推导出的事实不必变成用户输入 API。
+
+**[L34–38](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L34-L38)**　compiler、dump、passes 与 specialization 可以单独追踪，utils 从 compiler 再导出。排查同一 DSL 生成不同内核时应先检查特化输入，再对比中间表示。
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cutile-rs/cutile-compiler/src/registry.rs](5198-registry.rs.md)<br>运行时怎样找到别的 crate 中的内核模块 | 54 | 5 | 0 |
