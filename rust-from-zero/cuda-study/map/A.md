@@ -54,7 +54,9 @@ is_cuda_driver_available 只报告动态表能否取得。Context::new 才校验
 
 **查源码**　[`is_cuda_driver_available` dyn_load.rs L167](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169) · [`Context::new` runtime.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L176-L191)
 
-**相关记录**　[dyn_load.rs 逐段笔记](../walk/packages/cuda-bindings/65-dyn_load.rs.md)
+**相关记录**　[dyn_load.rs 逐段笔记](../walk/packages/cuda-bindings/65-dyn_load.rs.md) · [runtime.rs 逐段笔记](../walk/packages/cuda-core/95-runtime.rs.md)
+
+**类型关系**　[`Context`](types.md#t171)
 
 对读 [G23 先定位包再分派格式](G.md#g23)。有了上下文才能讨论向该设备装载哪些镜像。
 
@@ -67,6 +69,10 @@ is_cuda_driver_available 只报告动态表能否取得。Context::new 才校验
 **要留意的边界**　执行器可以把任务换到另一线程。共享同一 Arc 不会自动更改 CUDA 的线程局部状态。
 
 **查源码**　[`Context::new` runtime.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L176-L191) · [`Context::bind_to_thread` runtime.rs L290](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L290-L299) · [`Drop for Context::drop` runtime.rs L133](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L133-L151)
+
+**相关记录**　[runtime.rs 逐段笔记](../walk/packages/cuda-core/95-runtime.rs.md)
+
+**类型关系**　[`Context`](types.md#t171)
 
 对读 [B12 按负载特性选策略](B.md#b12)。主机执行线程与设备流是两个维度，切换执行线程仍要处理上下文。
 
@@ -102,6 +108,10 @@ Allocation 按来源决定如何释放。引入外部内存时保留外部 owner
 
 **查源码**　[`Drop for Allocation::drop` allocation.rs L95](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L95-L126) · [`RawDeviceBuffer::foreign` allocation.rs L214](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L214-L225) · [`RawDeviceBuffer::allocation_id` allocation.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L249-L251)
 
+**相关记录**　[allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+
+**类型关系**　[`Allocation`](types.md#t118) · [`DeviceAllocation`](types.md#t114) · [`Owner`](types.md#t117)
+
 对读 [B21 先把资源交给提交对象](B.md#b21)。分配所有权要通过提交对象跨过异步边界。
 
 <a id="a22"></a>
@@ -113,6 +123,10 @@ DeviceBuffer 先查元素区间，再转到字节偏移。RawDeviceBuffer 累计
 **要留意的边界**　首地址可以变，底层身份仍相同。把地址当作冲突表的键，会漏掉父视图与子视图的重叠写。
 
 **查源码**　[`DeviceBuffer<T>::slice` device_buffer.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263) · [`RawDeviceBuffer::slice_bytes` allocation.rs L254](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L254-L266) · [`RawDeviceBuffer::allocation_id` allocation.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L249-L251) · [`allocation_size` device_buffer.rs L1078](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1078-L1082)
+
+**相关记录**　[device_buffer.rs 逐段笔记](../walk/packages/cuda-core/83-device_buffer.rs.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+
+**类型关系**　[`DeviceBuffer`](types.md#t132) · [`RawDeviceBuffer`](types.md#t119) · [`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118)
 
 对读 [E22 偏移后重新计算对齐](E.md#e22)。两种切片都移动可见起点，一侧关心访问身份，另一侧还要重新评估对齐。
 
@@ -126,7 +140,9 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **查源码**　[`DeviceBuffer<T>::from_storage` device_buffer.rs L219](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L219-L240) · [`DeviceBuffer<T>::cast_elem` device_buffer.rs L371](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380) · [`DeviceBuffer<T>::from_storage_copy` device_buffer.rs L550](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L550-L557) · [`impl_device_copy` device_copy.rs L15](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/device_copy.rs#L15-L69) · [`check_fields` device_copy.rs L107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/device_copy.rs#L107-L115)
 
-**相关记录**　[device_copy.rs 逐段笔记](../walk/packages/cuda-core-derive/73-device_copy.rs.md)
+**相关记录**　[device_buffer.rs 逐段笔记](../walk/packages/cuda-core/83-device_buffer.rs.md) · [device_copy.rs 逐段笔记](../walk/packages/cuda-core-derive/73-device_copy.rs.md)
+
+**类型关系**　[`DeviceBuffer`](types.md#t132)
 
 对读 [D32 在类型还在时查读写](D.md#d32)。字节层的有效值与 MIR 中的元素类型都是指针无法单独说明的条件。
 
@@ -142,6 +158,10 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **查源码**　[`DeviceBuffer<T>::from_host` device_buffer.rs L577](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L577-L602) · [`DeviceBuffer<T>::from_host_async_unchecked` device_buffer.rs L614](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L614-L639) · [`memcpy_htod_async` memory.rs L111](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L111-L118) · [`PinnedHostBuffer<T>::allocate` pinned_host_buffer.rs L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L129-L157) · [`Drop for PinnedHostBuffer<T>::drop` pinned_host_buffer.rs L161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L161-L167)
 
+**相关记录**　[device_buffer.rs 逐段笔记](../walk/packages/cuda-core/83-device_buffer.rs.md)
+
+**类型关系**　[`DeviceBuffer`](types.md#t132)
+
 对读 [H22 分离提交与等待开销](H.md#h22)。复制是否同步直接改变端到端计时。
 
 <a id="a25"></a>
@@ -152,7 +172,11 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **要留意的边界**　第三条流若私下取得地址，释放方就看不见那次访问。调用方需要补足依赖。
 
-**查源码**　[`DeviceBuffer<T>::uninitialized_async` device_buffer.rs L922](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L922-L939) · [`DeviceBuffer<T>::drop_async` device_buffer.rs L1054](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1054-L1065) · [`malloc_async` memory.rs L33](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L33-L42) · [`free_async` memory.rs L61](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L61-L66)
+**查源码**　[`DeviceBuffer<T>::uninitialized_async` device_buffer.rs L922](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L922-L939) · [`DeviceBuffer<T>::drop_async` device_buffer.rs L1054](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1054-L1065) · [`malloc_async` memory.rs L33](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L33-L42) · [`free_async` memory.rs L61](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L61-L66) · [`Drop for Allocation::drop` allocation.rs L95](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L95-L126) · [`retain_until_complete` completion.rs L84](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L84-L100)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [device_buffer.rs 逐段笔记](../walk/packages/cuda-core/83-device_buffer.rs.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md) · [completion.rs 逐段笔记](../walk/packages/cuda-core/80-completion.rs.md)
+
+**类型关系**　[`Owner`](types.md#t117) · [`Stream`](types.md#t174)
 
 对读 [B25 忙时转交完成事件](B.md#b25)。析构和设备完成分离后，释放需要独立的完成证据。
 
@@ -172,7 +196,11 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **要留意的边界**　整块分配只维护一套冲突状态，两个不重叠的小切片也可能被拒绝。
 
-**查源码**　[`Accesses::register` allocation.rs L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76) · [`RawDeviceBuffer::is_unique` allocation.rs L270](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L270-L272) · [`RawDeviceBuffer::acquire` allocation.rs L276](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288)
+**查源码**　[`Accesses::register` allocation.rs L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76) · [`RawDeviceBuffer::is_unique` allocation.rs L270](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L270-L272) · [`RawDeviceBuffer::acquire` allocation.rs L276](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288) · [`tests::uniqueness_counts_byte_views_but_not_completion_leases` allocation.rs L403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L403-L416) · [`tests::concurrent_lease_retirement_cannot_change_user_uniqueness` allocation.rs L419](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L419-L435)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+
+**类型关系**　[`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118) · [`Accesses`](types.md#t116) · [`DeviceAllocation`](types.md#t114) · [`Access`](types.md#t115)
 
 对读 [B32 保留描述并合并权限](B.md#b32)。按分配合并访问让图重放也能复用跨流保护。
 
@@ -186,6 +214,10 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **查源码**　[`RawDeviceBuffer::acquire` allocation.rs L276](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288) · [`RawDeviceBuffer::acquire_on_stream` allocation.rs L294](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L294-L310) · [`Drop for AllocationLease::drop` allocation.rs L340](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L340-L349) · [`Drop for AccessLease::drop` submission.rs L40](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L40-L42)
 
+**相关记录**　[allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+
+**类型关系**　[`RawDeviceBuffer`](types.md#t119) · [`AllocationLease`](types.md#t120) · [`Accesses`](types.md#t116)
+
 对读 [B25 忙时转交完成事件](B.md#b25)。访问记录的寿命跟随提交与完成。
 
 <a id="a33"></a>
@@ -197,6 +229,10 @@ enqueue_access 在真正入队前登记。即便调用返回错误，也会尝�
 **要留意的边界**　多步骤提交可能只成功了一半。遇错立即释放会让已经入队的前半段访问失效存储。
 
 **查源码**　[`DeviceBuffer<T>::enqueue_access` device_buffer.rs L182](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L182-L193) · [`AllocationLease::retain_until_complete` allocation.rs L354](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L354-L374) · [`AsyncKernelLaunch<'a>::launch` launch.rs L571](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L571-L658)
+
+**相关记录**　[device_buffer.rs 逐段笔记](../walk/packages/cuda-core/83-device_buffer.rs.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+
+**类型关系**　[`AllocationLease`](types.md#t120)
 
 对读 [B21 先把资源交给提交对象](B.md#b21)。部分提交已经产生影响，启动前就要备好资源。
 
@@ -210,6 +246,10 @@ enqueue_access 在真正入队前登记。即便调用返回错误，也会尝�
 
 **查源码**　[`AllocationLease::retain_until_complete` allocation.rs L354](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L354-L374) · [`enqueue` completion.rs L18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L18-L70) · [`retain_until_complete` completion.rs L84](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L84-L100)
 
+**相关记录**　[allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md) · [completion.rs 逐段笔记](../walk/packages/cuda-core/80-completion.rs.md)
+
+**类型关系**　[`AllocationLease`](types.md#t120) · [`Accesses`](types.md#t116) · [`Access`](types.md#t115) · [`Event`](types.md#t175)
+
 对读 [B24 取消时只丢弃结果](B.md#b24)。取消等待留下的资源仍有回收路径。
 
 <a id="a35"></a>
@@ -221,6 +261,10 @@ consumer.join(producer) 在生产流记录事件，让消费流等待这一点�
 **要留意的边界**　这只约束记录点之前的工作。随后提交到生产流的新写入还需要新的顺序证明。
 
 **查源码**　[`Stream::fork` stream.rs L35](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L35-L39) · [`Stream::join` stream.rs L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L46-L48) · [`Event::record` runtime.rs L638](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L638-L647) · [`Stream::wait_event` runtime.rs L864](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L864-L879)
+
+**相关记录**　[stream.rs 逐段笔记](../walk/packages/cuda-core/96-stream.rs.md) · [runtime.rs 逐段笔记](../walk/packages/cuda-core/95-runtime.rs.md)
+
+**类型关系**　[`Stream`](types.md#t174) · [`Event`](types.md#t175)
 
 对读 [B34 更新输入也要排队](B.md#b34)。图的更新流与执行流不同，必须明确谁在等谁。
 

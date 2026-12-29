@@ -384,3 +384,69 @@ rustc +1.99.1 --edition 2024 --test --crate-name check_ranges --extern abi=libab
 ```
 
 容量为零时，可写空查询返回 0 项。只读空查询仍在 L90 对末项做 unwrap，触发可被 catch_unwind 捕获的 panic。非空表的 [5,7) 查询返回相交块起点 3，与逐字节返回索引的直觉不同。
+
+## 两个不相交的视图能在不同流上同时登记吗
+
+在仓库根目录重跑主机库测试，第一条通过 49 项，第二条把默认忽略的两项单独在 GPU 上跑完。两项分别验证清零的同步以及释放流等待分配流的事件。后者核对 Record 和 Wait 的方向，没有追踪最终 free 发生在哪条流。
+
+```powershell
+cargo +1.98.0 test --locked --offline -p cuda-core --lib -- --test-threads=1
+cargo +1.98.0 test --locked --offline -p cuda-core --lib device_buffer::gpu_fence_tests -- --ignored --test-threads=1
+```
+
+用上文独立临时项目，新建 `src/bin/permissions.rs`，运行 `cargo +1.98.0 run --offline --bin permissions`。下文在已有锁文件的情况下额外加了 `--locked`。1024 个 u32 分为不重叠的两半，地址相差 2048 字节，分配 ID 相同。真实调用设备清零和读回，两个流都来自设备 0 的同一上下文。中间 32 次只在 [访问表](packages/cuda-core/78-allocation.rs.md) 上试登记，未提交冲突写入或真正捕获图。
+
+| 条件 | 组合数 | 实测拒绝数 |
+| --- | ---: | ---: |
+| 普通执行，同一条流 | 4 | 0 |
+| 普通执行，两条流 | 4 | 3 |
+| 至少一项带录图标记 | 24 | 0 |
+
+位 0 和 1 表示前、后请求的写意图，位 2 表示不同流，位 3 和 4 为前、后请求的录图标志。实际仅 5、6、7 返回 DriverError 600。解除两个视图后，持有写租约时 `is_unique()` 为真，跨流读仍被拒绝，放下租约才通过。此处读写许可粒度是整块分配。测试结果无法证明重放无需重新拿租约。
+
+```rust
+use cuda_core::{Context, DeviceBuffer, DriverError};
+
+fn main() -> Result<(), DriverError> {
+    let context = Context::new(0)?;
+    let a = context.new_stream()?;
+    let b = context.new_stream()?;
+    assert_ne!(a.cu_stream(), b.cu_stream());
+    let buf = DeviceBuffer::<u32>::zeroed(&a, 1024)?;
+    let left = buf.slice(0..512)?;
+    let right = buf.slice(512..1024)?;
+    assert_eq!(left.storage().allocation_id(), right.storage().allocation_id());
+    assert_eq!(right.cu_deviceptr() - left.cu_deviceptr(), 2048);
+    let mut blocked = Vec::new();
+    for mask in 0..32 {
+        let old_write = mask & 1 != 0;
+        let new_write = mask & 2 != 0;
+        let other = mask & 4 != 0;
+        let old_record = mask & 8 != 0;
+        let new_record = mask & 16 != 0;
+        let old = left.storage().acquire(&a, old_write, old_record)?;
+        let req = right.storage().acquire(
+            if other { &b } else { &a }, new_write, new_record,
+        );
+        if req.is_err() {
+            blocked.push(mask);
+            println!("mask {mask} {:?}", req.as_ref().err());
+        }
+        drop(req);
+        drop(old);
+    }
+    assert_eq!(blocked, [5, 6, 7]);
+    let hold = left.storage().acquire(&a, true, false)?;
+    assert!(!buf.storage().is_unique());
+    drop(left);
+    drop(right);
+    assert!(buf.storage().is_unique());
+    assert!(buf.storage().acquire(&b, false, false).is_err());
+    drop(hold);
+    assert!(buf.storage().acquire(&b, false, false).is_ok());
+    assert_eq!(buf.to_host_vec(&b)?, vec![0; 1024]);
+    println!("32 cases, {} refused, unique test ok", blocked.len());
+    Ok(())
+}
+
+```

@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 55 / 69 | 7,145 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 38 / 51 | 5,946 / 24,799 |
+| 仓库中全部 `lib.rs` | 56 / 69 | 7,632 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 39 / 51 | 6,433 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 94 / 2,412 | 12,137 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 101 / 2,412 | 16,357 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **161 份文件、14,078 行、911 个连续区间**。这些文件含 453 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **168 份文件、18,298 行、1,059 个连续区间**。这些文件含 672 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -219,3 +219,4 @@
 | [cuda-oxide/crates/oxide-tile-provider/Cargo.toml](packages/oxide-tile-provider/Cargo.md)<br>oxide-tile-provider · 实际回答汇编器回调的层 | 20 | 3 | 0 |
 | [cuda-oxide/crates/oxide-tile-provider/src/lib.rs](packages/oxide-tile-provider/README.md)<br>oxide-tile-provider · 什么时候才决定提供哪份设备代码 | 128 | 7 | 0 |
 | [cuda-oxide/crates/oxide-tilebc/Cargo.toml](packages/oxide-tilebc/Cargo.md)<br>oxide-tilebc · 窄用途的字节码写入器 | 16 | 2 | 0 |
+| [cuda-oxide/crates/oxide-tilebc/src/lib.rs](packages/oxide-tilebc/README.md)<br>oxide-tilebc · 同一段计算为何有两份函数签名 | 487 | 18 | 17 |

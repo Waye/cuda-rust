@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000354">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000369">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -569,6 +569,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L33-L42</p>
                 <p>free_async · memory.rs L61</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L61-L66</p>
+                <p>Drop for Allocation::drop · allocation.rs L95</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L95-L126</p>
+                <p>retain_until_complete · completion.rs L84</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L84-L100</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 忙时转交完成事件。析构和设备完成分离后，释放需要独立的完成证据。</p>
               </body>
             </html>
@@ -598,6 +604,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L270-L272</p>
                 <p>RawDeviceBuffer::acquire · allocation.rs L276</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288</p>
+                <p>tests::uniqueness_counts_byte_views_but_not_completion_leases · allocation.rs L403</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L403-L416</p>
+                <p>tests::concurrent_lease_retirement_cannot_change_user_uniqueness · allocation.rs L419</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L419-L435</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 保留描述并合并权限。按分配合并访问让图重放也能复用跨流保护。</p>
               </body>
             </html>
@@ -2742,6 +2754,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L362-L370</p>
                 <p>implementation_signature · writer.rs L372</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/writer.rs#L372-L380</p>
+                <p>tests::declaration_entry_layout · lib.rs L193</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L193-L228</p>
+                <p>tests::implementation_entry_layout · lib.rs L233</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L233-L276</p>
+                <p>tests::parametric_declaration_entry_and_tile_type · lib.rs L390</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L390-L426</p>
+                <p>tests::parametric_implementation_entry · lib.rs L431</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L431-L470</p>
                 <p>对读 每片传地址和元素数。ABI 适配必须在两端分别清点槽位和方向。</p>
               </body>
             </html>
@@ -4640,6 +4660,265 @@
                 <p>用可执行的小程序展示 API 组合、异步与互操作，阅读时先看输入和独立验收条件，再回溯生成器。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000367" POSITION="right">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>分组展示字段与使用关系。每个类型的备注附带证据与关联类型。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="A  显存的身份与访问权" ID="ID_cr000000000000000000000366" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#a" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>为什么只剩一个视图，仍然不能写？</p>
+              <p>看清物理分配、用户视图、在途租约各自的寿命，再追到流尾事件。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="DeviceBuffer  ·  按元素解释显存" ID="ID_cr000000000000000000000354" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t132">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceBuffer  ·  cuda-core</p>
+                <p>DeviceBuffer 把 T、元素数和字节数绑定在一起，storage 留住分配。共享引用也可能对应原子写入，shared_access_writes 把这项事实传给提交层。</p>
+                <p>如果所有共享引用都登记成读，内部可变的元素会绕过跨流排斥。拿到裸指针还会失去这些信息。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L165-L172</p>
+                <p>DeviceBuffer  →  存储  →  RawDeviceBuffer。storage 持有字节视图，T 只存在于带类型的外层。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L165-L172</p>
+                <p>DeviceBuffer  →  切片  →  DeviceBufferView。验证元素区间后构造共享同一分配的子视图。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L242-L263</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="RawDeviceBuffer  ·  字节范围与别名计数" ID="ID_cr000000000000000000000355" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t119">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>RawDeviceBuffer  ·  cuda-core</p>
+                <p>起点是分配基址加累计偏移。两个 Arc 各管一件事，allocation 留住底层存储，views 专数可见视图。</p>
+                <p>若改数 allocation 的强引用，后台租约会让唯一视图偶尔看起来不唯一。反过来，唯一视图也不能证明 GPU 空闲。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L132-L139</p>
+                <p>DeviceBuffer  →  存储  →  RawDeviceBuffer。storage 持有字节视图，T 只存在于带类型的外层。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L165-L172</p>
+                <p>RawDeviceBuffer  →  申请  →  AllocationLease。acquire 核对上下文，登记成功返回带独立编号的租约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L274-L310</p>
+                <p>RawDeviceBuffer  →  共享  →  Allocation。allocation 是 Arc，视图另有一套 views 计数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L129-L139</p>
+                <p>DeviceBufferView  →  字节视图  →  RawDeviceBuffer。借用期在类型参数里，实际的偏移与分配身份留在该字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1103-L1109</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="AllocationLease  ·  一次在途使用的凭据" ID="ID_cr000000000000000000000356" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t120">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>AllocationLease  ·  cuda-core</p>
+                <p>分配强引用保证存储仍活着，id 使 Drop 能撤掉自己的那一项。提交后可把租约交给完成队列。</p>
+                <p>在 enqueue 返回时就撤销，后续流可能在 GPU 真正写完之前读到这块内存。记录事件失败时实现宁可保留租约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L334-L337</p>
+                <p>RawDeviceBuffer  →  申请  →  AllocationLease。acquire 核对上下文，登记成功返回带独立编号的租约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L274-L310</p>
+                <p>AllocationLease  →  撤销登记  →  Accesses。按 ID 删除记录。若完成已被其他请求观察，表内也可能已无此项。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L339-L350</p>
+                <p>AllocationLease  →  独立保活  →  Allocation。租约直接持有分配，不持有用户别名计数 views。计数唯一和允许访问因此可以给出不同答案。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L332-L337</p>
+                <p>AllocationLease  →  托付完成  →  Event。记录流尾事件，把租约连同该事件交给独立的后台线程。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L352-L375</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L102-L107</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceBufferView  ·  约束借来的子区间" ID="ID_cr000000000000000000000357" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t133">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceBufferView  ·  cuda-core</p>
+                <p>内部持有共享字节视图，同时以 PhantomData 约束父缓冲借用寿命。slice 的起点按元素算，borrow_storage 的 offset 已经是字节。</p>
+                <p>偏移换算两次会定位错误。即使两段完全不重叠，登记冲突的粒度仍然是整份分配。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1104-L1109</p>
+                <p>DeviceBuffer  →  切片  →  DeviceBufferView。验证元素区间后构造共享同一分配的子视图。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L242-L263</p>
+                <p>DeviceBufferView  →  共享身份  →  Allocation。子视图经 RawDeviceBuffer 共享同一份 Allocation。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L253-L266</p>
+                <p>DeviceBufferView  →  字节视图  →  RawDeviceBuffer。借用期在类型参数里，实际的偏移与分配身份留在该字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1103-L1109</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Allocation  ·  底层分配的共同身份" ID="ID_cr000000000000000000000358" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t118">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Allocation  ·  cuda-core</p>
+                <p>基址、容量、上下文、释放方式、访问表放在一份共享记录中。allocation_id 取活着的宿主分配对象的地址。</p>
+                <p>按视图首地址建表会漏掉同一分配中起点不同的重叠窗口。两次独立导入同一裸地址也不会自动合并身份。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L86-L92</p>
+                <p>RawDeviceBuffer  →  共享  →  Allocation。allocation 是 Arc，视图另有一套 views 计数。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L129-L139</p>
+                <p>DeviceBufferView  →  共享身份  →  Allocation。子视图经 RawDeviceBuffer 共享同一份 Allocation。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L253-L266</p>
+                <p>Allocation  →  保护  →  Accesses。每份分配有一个 Mutex 包住的活动访问表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L86-L92</p>
+                <p>Allocation  →  记录来源  →  Owner。释放策略是分配对象的字段，派生视图沿用这一策略。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L79-L92</p>
+                <p>AllocationLease  →  独立保活  →  Allocation。租约直接持有分配，不持有用户别名计数 views。计数唯一和允许访问因此可以给出不同答案。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L332-L337</p>
+                <p>Allocation  →  保留上下文  →  Context。延迟释放时仍需绑定最初的上下文。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L86-L92</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Accesses  ·  全分配的活动访问表" ID="ID_cr000000000000000000000359" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t116">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Accesses  ·  cuda-core</p>
+                <p>在互斥锁里先删掉已经确认完成的访问，再判断当前申请与每条旧记录。新编号使用 checked_add，避免回卷后误删。</p>
+                <p>用细区间可以放宽部分并发，但要处理所有偏移、重叠及间接别名。当前算法保守，逐项检查的工作量随活跃数增加。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L37-L40</p>
+                <p>Allocation  →  保护  →  Accesses。每份分配有一个 Mutex 包住的活动访问表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L86-L92</p>
+                <p>AllocationLease  →  撤销登记  →  Accesses。按 ID 删除记录。若完成已被其他请求观察，表内也可能已无此项。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L339-L350</p>
+                <p>Accesses  →  收录  →  Access。活动向量只按分配分组，没有表示子区间的字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L28-L40</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceAllocation  ·  外部存储的稳定约定" ID="ID_cr000000000000000000000360" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t114">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceAllocation  ·  cuda-core</p>
+                <p>该 unsafe trait 向外部实现者索取指针、有效字节范围和上下文的稳定性。保留拥有者后可以在不发起 CUDA 调用的情况下核对长度。</p>
+                <p>只保留数字地址，外部框架可能已经回收或重用它。就算保留了对象，外部裸访问仍要遵守双方的排斥协议。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L19-L26</p>
+                <p>Owner  →  外部对象  →  DeviceAllocation。Foreign 变体持有实现该 trait 的动态对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L79-L84</p>
+                <p>DeviceAllocation  →  提供  →  Context。context 方法给出由外部拥有者保证有效的上下文。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L19-L26</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Owner  ·  记录该由谁释放" ID="ID_cr000000000000000000000361" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t117">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Owner  ·  cuda-core</p>
+                <p>四种变体分别记同步分配、流序分配、借入和外部保活。最后一份分配析构时按来源选清理路径。</p>
+                <p>误把借入当成自有会两次释放。若只存一个 owned 位，还得从别处补回异步分配的原流。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L79-L84</p>
+                <p>Allocation  →  记录来源  →  Owner。释放策略是分配对象的字段，派生视图沿用这一策略。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L79-L92</p>
+                <p>Owner  →  外部对象  →  DeviceAllocation。Foreign 变体持有实现该 trait 的动态对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L79-L84</p>
+                <p>Owner  →  分配流  →  Stream。StreamOrdered 保留原分配流，最后使用它排队释放。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L94-L126</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Access  ·  流、写意图与完成点" ID="ID_cr000000000000000000000362" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t115">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Access  ·  cuda-core</p>
+                <p>一条记录有独立 ID、流、是否写、是否录图、可选完成事件。刚登记时还没有流尾事件，后续才可能填入。</p>
+                <p>没有事件的记录不能直接当作已结束。若把捕获期等同于实际执行，重放时的真实冲突会被漏检。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L28-L34</p>
+                <p>Accesses  →  收录  →  Access。活动向量只按分配分组，没有表示子区间的字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L28-L40</p>
+                <p>Access  →  可选事件  →  Event。租约为提交记录事件后，把同一个 Arc 放入访问记录及后台队列。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L352-L373</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Context  ·  区分设备与执行上下文" ID="ID_cr000000000000000000000363" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t171">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Context  ·  cuda-core</p>
+                <p>Context 携带原始上下文、设备与序号。Arc 维持寿命，bind_to_thread 在发驱动调用前检查并切换当前线程上的绑定。</p>
+                <p>设备序号相同未必拥有相同上下文。线程池移动任务后，原线程的绑定也不会自动迁移。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L120-L127</p>
+                <p>DeviceAllocation  →  提供  →  Context。context 方法给出由外部拥有者保证有效的上下文。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L19-L26</p>
+                <p>Stream  →  保活  →  Context。流持有上下文，最后一份流句柄释放之前上下文仍可用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L580-L585</p>
+                <p>Allocation  →  保留上下文  →  Context。延迟释放时仍需绑定最初的上下文。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L86-L92</p>
+                <p>Event  →  保留上下文  →  Context。record 检查流的上下文与事件持有的上下文是否相同。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L625-L646</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Stream  ·  排队、等待与回收" ID="ID_cr000000000000000000000364" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t174">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Stream  ·  cuda-core</p>
+                <p>Stream 通过 Arc 持有上下文。join 在另一流记录事件，在本流等待。析构时，繁忙句柄连同上下文和外部令牌一起延后处理。</p>
+                <p>若把忙流立即放回池中，使用者会接到带有旧依赖的句柄。复用还要满足所有权和实际优先级要求。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L580-L585</p>
+                <p>Owner  →  分配流  →  Stream。StreamOrdered 保留原分配流，最后使用它排队释放。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L94-L126</p>
+                <p>Stream  →  保活  →  Context。流持有上下文，最后一份流句柄释放之前上下文仍可用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L580-L585</p>
+                <p>Stream  →  记录并等  →  Event。consumer.join(producer) 在 producer 记录，再由 consumer 等待。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L40-L69</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Event  ·  标记一段已排队工作" ID="ID_cr000000000000000000000365" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t175">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Event  ·  cuda-core</p>
+                <p>Event 记录流上的一个位置，query 区分完成、仍忙和故障。测时还要求事件启用计时，流间顺序只需完成信号。</p>
+                <p>驱动出错时没有完成证据。新建还未记录的事件也不能替未来的提交证明完成。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L625-L628</p>
+                <p>Access  →  可选事件  →  Event。租约为提交记录事件后，把同一个 Arc 放入访问记录及后台队列。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L352-L373</p>
+                <p>Stream  →  记录并等  →  Event。consumer.join(producer) 在 producer 记录，再由 consumer 等待。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L40-L69</p>
+                <p>Event  →  保留上下文  →  Context。record 检查流的上下文与事件持有的上下文是否相同。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L625-L646</p>
+                <p>AllocationLease  →  托付完成  →  Event。记录流尾事件，把租约连同该事件交给独立的后台线程。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L352-L375</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L102-L107</p>
               </body>
             </html>
           </richcontent>

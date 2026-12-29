@@ -36,6 +36,10 @@ schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。�
 
 **查源码**　[`SchedulingPolicy for StreamPoolRoundRobin::next_stream` scheduling_policies.rs L61](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L61-L67) · [`SchedulingPolicy for SingleStream::next_stream` scheduling_policies.rs L95](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L95-L97) · [`Stream::join` stream.rs L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L46-L48)
 
+**相关记录**　[stream.rs 逐段笔记](../walk/packages/cuda-core/96-stream.rs.md)
+
+**类型关系**　[`Stream`](types.md#t174)
+
 对读 [A14 在线程上重新绑定](A.md#a14)。主机执行线程与设备流是两个维度，切换执行线程仍要处理上下文。
 
 对读 [H14 先跑基线再扰动时序](H.md#h14)。一次时序扰动与一次轮询选流都不构成跨流顺序证明。
@@ -146,6 +150,10 @@ DeviceFuture 的 Drop 主动销毁尚未交付的结果。最后一份 Submissio
 
 **查源码**　[`DeviceFuture<T, DO>::take_completed_result` device_future.rs L254](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L254-L262) · [`Drop for Submission::drop` submission.rs L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178) · [`retain_until_complete` completion.rs L84](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L84-L100) · [`enqueue` completion.rs L18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L18-L70)
 
+**相关记录**　[completion.rs 逐段笔记](../walk/packages/cuda-core/80-completion.rs.md)
+
+**类型关系**　[`AllocationLease`](types.md#t120) · [`Event`](types.md#t175)
+
 对读 [A25 释放沿用原来的流](A.md#a25)。析构和设备完成分离后，释放需要独立的完成证据。
 
 对读 [A32 把访问变成一份租约](A.md#a32)。访问记录的寿命跟随提交与完成。
@@ -184,6 +192,10 @@ capture_on 在记录失败或可展开的 panic 后仍尝试结束捕获并清�
 
 **查源码**　[`GraphExecHandle::adopt_capture` cuda_graph.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165) · [`ExecutionContext::retain_buffer` device_operation.rs L165](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L165-L176) · [`RawDeviceBuffer::allocation_id` allocation.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L249-L251)
 
+**相关记录**　[allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+
+**类型关系**　[`Access`](types.md#t115)
+
 对读 [A31 登记整块分配的读写](A.md#a31)。按分配合并访问让图重放也能复用跨流保护。
 
 <a id="b33"></a>
@@ -206,6 +218,8 @@ update 在图的流上排入输入更新，并把执行上下文纳入待处理�
 
 **查源码**　[`CudaGraph<T>::update` cuda_graph.rs L338](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L338-L354) · [`Stream::join` stream.rs L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L46-L48)
 
+**相关记录**　[stream.rs 逐段笔记](../walk/packages/cuda-core/96-stream.rs.md)
+
 对读 [A35 跨流依赖显式定向](A.md#a35)。图的更新流与执行流不同，必须明确谁在等谁。
 
 <a id="b35"></a>
@@ -217,6 +231,8 @@ GraphLaunch::execute 核验上下文，保留图句柄，逐个申请捕获资�
 **要留意的边界**　复用图减少重复描述的工作，资源检查仍要逐次执行。否则捕获结束后产生的新冲突会消失在检查之外。
 
 **查源码**　[`DeviceOp for GraphLaunch::execute` cuda_graph.rs L403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433) · [`ReplayResource for BufferAccess::retain_for_launch` device_operation.rs L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L114-L119) · [`GraphExecHandle::adopt_capture` cuda_graph.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165)
+
+**类型关系**　[`Access`](types.md#t115)
 
 对读 [E23 给分区规定覆盖权限](E.md#e23)。可写分区仍需在回放时重新申请当前流上的访问。
 

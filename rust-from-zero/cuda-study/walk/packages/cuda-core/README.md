@@ -24,7 +24,13 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
+| [cuda-core/src/allocation.rs](78-allocation.rs.md)<br>cuda-core · 谁持有显存，谁有权访问 | 436 | 21 | 30 |
 | [cuda-core/src/api.rs](79-api.rs.md)<br>cuda-core · 原始调用能保证到哪一刻 | 526 | 28 | 33 |
+| [cuda-core/src/completion.rs](80-completion.rs.md)<br>cuda-core · 让事件决定何时析构 | 107 | 9 | 4 |
+| [cuda-core/src/context.rs](81-context.rs.md)<br>cuda-core · 查询硬件能力与调整上下文状态 | 548 | 19 | 28 |
+| [cuda-core/src/device_buffer.rs](83-device_buffer.rs.md)<br>cuda-core · 从 DeviceBuffer 的字段追到拷贝与释放 | 1276 | 39 | 55 |
+| [cuda-core/src/runtime.rs](95-runtime.rs.md)<br>cuda-core · 句柄的关系如何决定回收次序 | 1296 | 37 | 80 |
+| [cuda-core/src/stream.rs](96-stream.rs.md)<br>cuda-core · 读懂 fork 和 join 的方向 | 70 | 5 | 5 |
 | [cuda-core/tests/derive_device_copy/fail_enum.rs](101-fail_enum.rs.md)<br>枚举判别值的最小反例 | 19 | 2 | 1 |
 | [cuda-core/tests/derive_device_copy/fail_enum.stderr](102-fail_enum.stderr.md)<br>枚举负例诊断落在什么地方 | 5 | 1 | 0 |
 | [cuda-core/tests/derive_device_copy/fail_non_device_copy_field.rs](103-fail_non_device_copy_field.rs.md)<br>为什么静态引用仍不能随结构体搬上 GPU | 11 | 1 | 1 |
