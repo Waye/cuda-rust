@@ -158,7 +158,7 @@
 
 ### [oxide-artifacts](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/Cargo.toml)
 
-用架构无关的数据结构描述设备产物、目标和打包格式。对象读写拆成特性，使只读元数据的调用者无需带上写入端。
+用架构无关的数据结构描述设备产物、目标和打包格式。默认只带元数据。本次实测中只请求 object-read 或 object-write 都会经 object 同时启用两端。 [查看解析与编译对照](../map/cargo-lab.md)
 
 3 个条目，76 个 Rust 函数或签名。普通本地依赖　无直接声明
 

@@ -8,7 +8,7 @@
 
 **[L1–17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L1-L17)**　这个包的角色是供 rustc 加载的统一主机和设备后端。清单用 `dylib`，并放了一个空的 `[workspace]` 把依赖解析和构建隔离出来。查编译错误时要先辨认正在使用哪份锁文件。
 
-**[L18–22](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L22)**　Windows 写 COFF 需要树内实现。这里从这个图的根打补丁，连 finalizer 间接使用的 `oxide-artifacts` 也可以统一到同一个包。与 [外层使用注册表](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L115-L121) 对照，两处都在维护各自图里的类型一致性。
+**[L18–22](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L22)**　Windows 写 COFF 需要树内实现。这里从这个图的根打补丁，让后端直接使用的 `oxide-artifacts` 与通过 mir-importer 到达的那份统一。清单注释提到 finalizer，但本快照中 cargo tree 显示 cuda-artifact-finalizer 自身没有到 oxide-artifacts 的依赖路径。见[补丁的解析实测](../../../map/cargo-lab.md)。与 [外层使用注册表](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L115-L121) 对照，两处都在维护各自图里的类型一致性。
 
 **[L23–38](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L23-L38)**　引入 MIR 导入、降低、方言、LLVM 导出和保留符号。Tile 描述从元数据函数的 MIR 读回。artifact 启用 object-write，最终编译策略交给能动态加载编译库的 finalizer，构建端不必链接 libcuda 驱动。
 

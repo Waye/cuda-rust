@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000481">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000694">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -4741,7 +4741,7 @@
             <html>
               <head />
               <body>
-                <p>用架构无关的数据结构描述设备产物、目标和打包格式。对象读写拆成特性，使只读元数据的调用者无需带上写入端。</p>
+                <p>用架构无关的数据结构描述设备产物、目标和打包格式。默认只带元数据。本次实测中只请求 object-read 或 object-write 都会经 object 同时启用两端。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/Cargo.toml</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs</p>
               </body>
@@ -7579,6 +7579,2652 @@
             </html>
           </richcontent>
         </node>
+      </node>
+    </node>
+    <node TEXT="工作区与包依赖" ID="ID_cr000000000000000000000673" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>由使用方展开，展示应用根补丁之前的 135 条声明。主题内附使用证据。分组由实际工作区决定。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="根工作区" ID="ID_cr000000000000000000000492" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#ws-host" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>共享主机资源、异步执行和表示契约。工作区排除两个子树，使它们可以独立选择工具链与 Cargo 解析策略。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cuda-async" ID="ID_cr000000000000000000000483" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p1" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把惰性描述、调度、事件唤醒和完成后资源回收分离。提前丢弃 Future 时，已入队工作必须保留分配和访问记录。用额外状态换取 CPU 不必同步等待。</p>
+                <p>默认直接依赖　cuda-bindings、cuda-core</p>
+                <p>默认直接使用者　cutile、cutile-benchmarks、cutile-compiler、cutile-examples</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-core · 保持底层所有权" ID="ID_cr000000000000000000000481" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L24-L26">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>异步对象需要持有真实的 RawDeviceBuffer。Future 被丢弃时，是否还能释放这块存储取决于提交状态与在途访问。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/Cargo.toml#L14</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L24-L26</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-bindings · 探查图捕获" ID="ID_cr000000000000000000000482" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L111-L116">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>提交路径先向驱动查询流是否正在捕获。这里需要驱动原始状态码，不能只把操作包装成一次 await。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/Cargo.toml#L16</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L111-L116</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-bindings" ID="ID_cr000000000000000000000484" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>读 cuda.h 和 curand.h 生成 Rust 声明及动态符号表，把编译时看得见的函数与驱动运行时实际提供的函数区分开。加载库失败和库中缺少个别符号走不同错误码，调用者仍要维护裸指针契约。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cuda-async、cuda-core、cutile-examples</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-core" ID="ID_cr000000000000000000000489" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p4" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把上下文、流、显存与模块组织成带所有权的对象。用同一分配身份追踪不同视图，在主机提交点核对跨流冲突。分配级保护会保守拒绝部分不相交的操作。</p>
+                <p>默认直接依赖　cuda-bindings、cuda-core-derive、cuda-repr、oxide-artifacts · 发布</p>
+                <p>默认直接使用者　cuda-async、cuda-host、cutile、cutile-benchmarks、cutile-compiler、cutile-examples</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-bindings · 启动驱动调用" ID="ID_cr000000000000000000000485" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/api.rs#L56-L67">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把网格、线程块、共享内存、流和参数表按驱动 ABI 交给 cuLaunchKernel，错误处理与资源策略留在上层。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/Cargo.toml#L16</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/api.rs#L56-L67</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-core-derive · 派生复制契约" ID="ID_cr000000000000000000000486" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs#L43">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从核心包重导出 DeviceCopy 派生宏。语法树处理留在 proc-macro 包，使用者可以从一个路径取得 trait 和派生入口。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/Cargo.toml#L17</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs#L43</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-repr · 共享位表示" ID="ID_cr000000000000000000000487" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs#L37">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>核心包重导出 DeviceRepr。主机端能按表示转换设备缓冲的元素类型，设备端也能实现同一个小 trait。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/Cargo.toml#L18</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs#L37</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-artifacts · 发布 · 读取对象中的包" ID="ID_cr000000000000000000000488" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/embedded.rs#L69-L70">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从当前程序或给定二进制的字节取出 OwnedArtifactBundle。清单显式请求 object-read，实际开启的 feature 还要看解析结果。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/Cargo.toml#L27</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/embedded.rs#L69-L70</p>
+                  <p>显式请求　object-read</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-core-derive" ID="ID_cr000000000000000000000490" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>让编译器逐字段检查 DeviceCopy 的要求，减少用户重复写不安全标记的机会。它解决跨设备复制资格，不能替代启动时的指针、长度或流检查。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cuda-core</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-repr" ID="ID_cr000000000000000000000491" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p356">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把元素表示能否互换独立为 no_std 契约，避免设备代码为了理解表示就引入完整驱动依赖。等宽仍不足以推出有效位模式与析构规则兼容。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cuda-core、cuda-device</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="cuda-oxide" ID="ID_cr000000000000000000000627" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#ws-oxide" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>把设备定义、导入、优化、输出和检查工具放在同一工作区，主机类型走根目录路径依赖。宏的默认特性在工作区统一关掉，再由具体使用者显式请求。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cargo-oxide" ID="ID_cr000000000000000000000502" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p6" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在 Cargo 外层协调工具链、后端、目标架构与构建指纹。将影响产物的选项传给编译器，避免构建缓存复用错误版本。它是编排入口，不执行用户算法。</p>
+                <p>默认直接依赖　cuda-artifact-finalizer、libnvvm-sys、nvjitlink-sys、oxide-artifacts · 发布、oxide-tile-export、oxide-tilebc、ptx-parse、ptx-schedule、reserved-oxide-symbols</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-artifact-finalizer · 确认工具身份" ID="ID_cr000000000000000000000493" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/materialize.rs#L304-L305">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>物化前发现 Finalizer，并可用握手数据约束工具选择。命令行与实际编译共享同一个校验点。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L22</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L96</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/materialize.rs#L304-L305</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  libnvvm-sys · 检查 NVVM 库" ID="ID_cr000000000000000000000494" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/doctor.rs#L542-L546">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>诊断命令主动尝试动态加载 libNVVM，单独定位工具缺失，避免把后面的 IR 错误与加载失败混为一谈。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L23</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L112</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/doctor.rs#L542-L546</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  nvjitlink-sys · 检查链接库" ID="ID_cr000000000000000000000495" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/doctor.rs#L557-L561">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>独立探测 nvJitLink，回答系统能否进行设备链接。能加载 NVVM 还不足以证明链接器可用。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L24</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L113</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/doctor.rs#L557-L561</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-artifacts · 发布 · 传递编译选项" ID="ID_cr000000000000000000000496" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/interop.rs#L472-L474">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>按共同格式读取随产物输出的编译选项，保留目标和调试策略，让后续消费端可核对。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L25</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L121</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/interop.rs#L472-L474</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-tile-export · 解释导出描述" ID="ID_cr000000000000000000000497" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L45">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>进入 tilelib 时，需要与宏及后端共用 TileExportDesc、ABI 参数种类和描述文件后缀。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L26</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L124</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L45</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-tilebc · 写 Tile 字节码" ID="ID_cr000000000000000000000498" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L46">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用统一的 Declaration、Implementation、Library 和版本定义生成接口与实现，命令行无需自己拼二进制字段。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L27</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L128</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L46</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  ptx-parse · 查证 PTX 目标" ID="ID_cr000000000000000000000499" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/interop.rs#L386-L398">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从生成物的 .target 取出实际架构。命令行上的目标只是请求，后端可能作调整。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L28</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L135</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/interop.rs#L386-L398</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  ptx-schedule · 发起多轮扰动" ID="ID_cr000000000000000000000500" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/main.rs#L1011-L1014">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把调度实验选项交给 run_campaign。基线、种子与结果判定集中在同一库，CLI 负责入参和退出状态。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L29</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L136</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/main.rs#L1011-L1014</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  reserved-oxide-symbols · 约定握手变量" ID="ID_cr000000000000000000000501" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/materialize.rs#L12-L15">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>前端设置物化及工具来源环境变量，后端用同一组常量读取，降低两端拼写漂移的风险。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L30</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/materialize.rs#L12-L15</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-artifact-finalizer" ID="ID_cr000000000000000000000506" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p7" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在无需创建驱动上下文的阶段处理 NVVM IR 与 LTOIR 的收尾工作。分离链接和模块执行，便于离线构建和复用。</p>
+                <p>默认直接依赖　libnvvm-sys、nvjitlink-sys、ptx-parse</p>
+                <p>默认直接使用者　cargo-oxide、cuda-host、mir-importer、oxide-tile-provider、rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  libnvvm-sys · 同根加载 NVVM" ID="ID_cr000000000000000000000503" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L44-L52">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>按工具包根目录配对 libdevice 和 libNVVM，宿主工具加载 provider 时可指定自己的工具包。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L112</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L44-L52</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  nvjitlink-sys · 规范链接输入" ID="ID_cr000000000000000000000504" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L320-L325">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>在调用 nvJitLink 前统一解释 PTX 的终止符与字节范围，避免摘要和链接器看到不同输入。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml#L13</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L113</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L320-L325</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  ptx-parse · 清点可启动入口" ID="ID_cr000000000000000000000505" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L132-L138">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从 PTX 的可调用项中只取 .entry。设备辅助函数即使同名可见也不能充当可启动内核。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml#L14</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L135</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L132-L138</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-device" ID="ID_cr000000000000000000000509" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p8" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将线程标识、独占写入、共享内存、线程束操作和设备指令暴露给内核。限制索引构造能把写入纪律放进类型，但仍需可信的启动几何。</p>
+                <p>默认直接依赖　cuda-macros、cuda-repr</p>
+                <p>默认直接使用者　cuda-host、cute-rs、cutlass-primitives</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-macros · 导出设备宏" ID="ID_cr000000000000000000000507" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L15-L20">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>内核作者从 cuda-device 取得宏。工作区为这条路径关闭宏的默认 host 特性，纯设备包可以只引入描述与命名工具。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L102</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/lib.rs#L15-L20</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-repr · 原子与整数同布局" ID="ID_cr000000000000000000000508" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/atomic.rs#L187">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>透明包装的设备原子类型为底层整数实现 DeviceRepr，允许更换缓冲的元素视图，仍需遵守原子的别名规则。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/Cargo.toml#L20</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/atomic.rs#L187</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-host" ID="ID_cr000000000000000000000518" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p9" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将宏推导的参数类型映射到驱动需要的指针、长度和标量，查找二进制内嵌的设备程序。负责衔接两侧表示，不判断算子数学结果。</p>
+                <p>默认直接依赖　cuda-artifact-finalizer、cuda-core、cuda-device、cuda-macros、oxide-artifacts · 发布、ptx-parse</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-device · 验证原子视图" ID="ID_cr000000000000000000000510" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/tests/shared_launch_lifetimes.rs#L87-L90">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>清单列作普通依赖。可直接定位的显式引用在 async 集成测试中，用原子视图验证提交后底层缓冲能否保持有效。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L95</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/tests/shared_launch_lifetimes.rs#L87-L90</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-macros · 生成主机入口" ID="ID_cr000000000000000000000511" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs#L175-L184">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>显式请求 host，重导出同步启动和模块宏。async 特性还会开放懒提交的启动宏。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L102</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs#L175-L184</p>
+                  <p>显式请求　host</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-core · 装入主机上下文" ID="ID_cr000000000000000000000512" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L90">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>在加载层使用核心包的 CudaContext、CudaModule 与驱动错误，让产物选择和底层资源生命周期分开处理。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L18</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L110</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L90</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-artifact-finalizer · 补完 NVVM 产物" ID="ID_cr000000000000000000000513" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L279-L282">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>运行时选择到待编译 IR 后再发现 NVVM 编译器。复用离线物化使用的工具发现和选项模型。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L96</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L279-L282</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  ptx-parse · 诊断泛型入口" ID="ID_cr000000000000000000000514" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/entry_registry.rs#L131-L138">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>提取合并 PTX 中的 .entry 建立诊断索引，避免把 .func 算进类型 ID 查找。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L20</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L135</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/entry_registry.rs#L131-L138</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-artifacts · 发布 · 解包宿主文件" ID="ID_cr000000000000000000000515" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L109-L111">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>读取二进制中的设备产物，再按模块、入口和目标决定可装载版本。与 cuda-core 共享发布包的类型身份。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L22</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L121</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L109-L111</p>
+                  <p>显式请求　object-read</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="可选  cuda-async · 适配异步切片" ID="ID_cr000000000000000000000516" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L565-L568">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>打开 async 后为 DeviceBox 切片实现内核参数接口。默认启动路径可省掉异步执行层。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L24</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L111</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L565-L568</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  oxide-artifacts · 发布 · 构造测试产物" ID="ID_cr000000000000000000000517" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded/mapped_image.rs#L284-L288">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>开发项供测试构造嵌入对象的输入。这里是带 Unix 路径接口的映射文件测试，Windows 解析到声明不代表会执行这个测试。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/Cargo.toml#L38</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L121</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded/mapped_image.rs#L284-L288</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-intrinsics" ID="ID_cr000000000000000000000519" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p11">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成底层固有函数及 ABI 目录，向不同编译阶段提供共同的指令身份。实际是否能发出该指令还取决于目标和降低路径。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-intrinsics-gen" ID="ID_cr000000000000000000000522" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p10" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从上游定义和项目规则抽取指令信息，确定性地产生声明和分派表。改生成规则后可以重建多处派生文件，代价是多了一致性验收环节。</p>
+                <p>默认直接依赖　cuda-target-spec、ptx-parse</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-target-spec · 核对目标下限" ID="ID_cr000000000000000000000520" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/targets.rs#L42-L53">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>查询 SM 首次可由哪个 PTX 版本表示，拒绝硬件下限和指令集版本自相矛盾的记录。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/Cargo.toml#L14</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L76</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/targets.rs#L42-L53</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  ptx-parse · 解析指令模板" ID="ID_cr000000000000000000000521" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/ptx.rs#L6">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>共享 PTX 文档、解析错误和顶层拆分规则，让寄存器列表内部的逗号保留在同一操作数中。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L135</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/ptx.rs#L6</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-macros" ID="ID_cr000000000000000000000529" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p12" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从一次 kernel 声明同时生成设备标记和主机接口，避免手工维护两份签名。宏只看到语法，还要靠编译期 trait 与运行时检查核实真实类型和值。</p>
+                <p>默认直接依赖　oxide-tile-export、reserved-oxide-symbols</p>
+                <p>默认直接使用者　cuda-device、cuda-host</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  reserved-oxide-symbols · 生成保留符号" ID="ID_cr000000000000000000000523" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/constants.rs#L13">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>生成常量内存符号时调用共享命名器。代码生成与运行时可以按协议恢复名称。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L42</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/constants.rs#L13</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-tile-export · 序列化导出签名" ID="ID_cr000000000000000000000524" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L16-L19">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>tile_export 按共享词汇构建导出描述。宏可以只产出元数据，重型字节码工具留给后续阶段。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L45</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L124</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tile_export.rs#L16-L19</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cutlass-primitives · 编译描述符样例" ID="ID_cr000000000000000000000525" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/grid_constant_arguments.rs#L7-L9">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>测试用实际 TensorMap 和布局实例验证 grid_constant 参数形式，使用方能及早发现宏生成签名漂移。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L48</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L84</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/grid_constant_arguments.rs#L7-L9</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cuda-host · 解析主机展开" ID="ID_cr000000000000000000000526" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L62">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>编译测试需要真实 RowWidth 与主机入口，并显式请求 async。由此出现回到 cuda-macros 的开发依赖环。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L55</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L97</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L62</p>
+                  <p>显式请求　async</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cuda-core · 检查启动维数" ID="ID_cr000000000000000000000527" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L61">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把核心包的二维 LaunchConfig 传给生成的 prepare 方法，能在类型检查时发现维数不匹配。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L56</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L110</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L61</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cuda-device · 验证设备语法" ID="ID_cr000000000000000000000528" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L12-L14">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>通过设备包公开的 Uniform、DisjointSlice 和宏编译样例，验证用户从设备入口实际看到的接口。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L57</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L95</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L12-L14</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-oxide-codegen" ID="ID_cr000000000000000000000545" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p14" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>组织从已导入 IR 到设备产物的准备、验证、降低和工具调用。接口与 rustc 分开，为其他前端复用后端留出位置，内部 IR 仍要匹配仓库修订。</p>
+                <p>默认直接依赖　cuda-oxide-mlir-export、cuda-target-spec、dialect-cute、dialect-iket、dialect-mir、dialect-nvvm、iket-lower、lean-exporter、libnvvm-sys、llvm-export、mir-lower、mir-transforms、nvvm-transforms、ptx-parse、reserved-oxide-symbols</p>
+                <p>默认直接使用者　mir-importer</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-target-spec · 解算目标架构" ID="ID_cr000000000000000000000530" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L146">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把目标字符串与设备提示交给统一 SM 下限策略，使架构选择与后面指令能力验证共享口径。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L14</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L76</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L146</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  ptx-parse · 编辑发射的 PTX" ID="ID_cr000000000000000000000531" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/ptx.rs#L18">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对 PTX 完成语法解析后再按位置编辑，保护指令之外的文本和嵌套参数。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L16</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L135</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/ptx.rs#L18</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-mir · 识别 MIR 函数" ID="ID_cr000000000000000000000532" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/api.rs#L378">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>按操作类型读取 MirFuncOp，对前端构造的模块做结构化检查，避免从文本外形推断函数。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L18</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/api.rs#L378</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  lean-exporter · 插入证明检查" ID="ID_cr000000000000000000000533" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L210-L215">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>在准备阶段将带验证要求的内核交给 Lean 导出与检查路径，错误归到验证阶段，保留其消息。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L82</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L210-L215</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-iket · 保留事件语义" ID="ID_cr000000000000000000000534" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L10-L17">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>在代码生成末段识别 mark、range 与 token 等操作，保留在高层选择插桩策略的机会。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L20</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L87</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L10-L17</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-nvvm · 落到内联 PTX" ID="ID_cr000000000000000000000535" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L22">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>晚期插桩可产生 NVVM 方言的 InlinePtxOp。这个方向从语义事件通往设备端表示。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L21</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L89</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L22</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-cute · 检查 CuTe 操作" ID="ID_cr000000000000000000000536" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1031-L1034">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>交给方言自己的语义检查器验证模块。能构造操作与满足拷贝、布局和协作约束是两道不同检查。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L22</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L85</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1031-L1034</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-oxide-mlir-export · 选择 MLIR 导出" ID="ID_cr000000000000000000000537" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L36-L39">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>外部消费者要读取特定 MLIR 形式。渲染和兼容配置下沉到单独出口，主流程仍能选择原生路径。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L23</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L81</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L36-L39</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  iket-lower · 安排插桩元数据" ID="ID_cr000000000000000000000538" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L23-L27">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>复用占位 PTX、事件编码和规划逻辑，让何时插入与如何编码分别演进。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L24</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L91</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/iket.rs#L23-L27</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  mir-lower · 降到 LLVM 方言" ID="ID_cr000000000000000000000539" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lower.rs#L42-L49">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把 FMA 收缩开关、指令后端和模块消歧标识一并传下去。上层选策略，转换层处理每个操作。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L25</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L90</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lower.rs#L42-L49</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  mir-transforms · 选择展开策略" ID="ID_cr000000000000000000000540" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L267-L269">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>根据准备选项区分只处理显式展开提示和同时启用自动展开，复用同一分析状态。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L26</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L93</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L267-L269</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  llvm-export · 统一外部声明" ID="ID_cr000000000000000000000541" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/export.rs#L73-L77">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把设备外部函数的签名适配到 LLVM 导出器要求的接口，输出端无需认识全部上层结构。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L27</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L78</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/export.rs#L73-L77</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  libnvvm-sys · 定位设备数学库" ID="ID_cr000000000000000000000542" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L503">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>尝试定位 libdevice，将可用性带入后续编译选择。查找与真正链接是分开的阶段。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L28</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L112</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L503</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  nvvm-transforms · 适配 NVVM 版本" ID="ID_cr000000000000000000000543" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L637-L640">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把已经生成的操作转到目标 NVVM 方言与能力允许的形式，后续序列化才有稳定输入。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L29</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L94</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L637-L640</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  reserved-oxide-symbols · 共享指针策略" ID="ID_cr000000000000000000000544" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/options.rs#L95-L97">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>按共享名字读取短指针开关，避免命令行写入和后端读取两套变量名。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml#L36</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/options.rs#L95-L97</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-oxide-mlir-export" ID="ID_cr000000000000000000000552" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p15" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按输出配置映射并打印 MLIR。不同消费者只接受各自的操作与属性集合，映射失败要在交付下游前暴露。</p>
+                <p>默认直接依赖　cute-layout、dialect-cute、dialect-mir、dialect-nvvm、llvm-export、reserved-oxide-symbols</p>
+                <p>默认直接使用者　cuda-oxide-codegen</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  dialect-mir · 映射 MIR 元素类型" ID="ID_cr000000000000000000000546" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tensor/elementwise.rs#L302">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>MLIR 发射需要区分源方言的半精度类型，保留决定目标指令及数据形状的信息。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml#L15</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tensor/elementwise.rs#L302</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-nvvm · 分派矩阵操作" ID="ID_cr000000000000000000000547" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L237-L239">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>按注册的 RegisterMmaOp 标识分派发射逻辑，语义操作和目标表示之间保留检查点。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml#L16</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L89</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L237-L239</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-cute · 推断协作拷贝宽度" ID="ID_cr000000000000000000000548" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L45">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从 CuTe 方言取得元素宽度，导出时据此选择合法的协作拷贝路径。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L85</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L45</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cute-layout · 限制静态枚举" ID="ID_cr000000000000000000000549" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/ldmatrix.rs#L90">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>调用布局检查的统一规模上限，防止大布局在静态验证时产生失控的枚举成本。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml#L18</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L83</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/ldmatrix.rs#L90</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  llvm-export · 识别数组和向量" ID="ID_cr000000000000000000000550" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/primitives.rs#L195-L200">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>MLIR 输出仍可能遇到 LLVM 方言的数组或向量。转换先判别确切类型再按目标语义渲染。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L78</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/primitives.rs#L195-L200</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  reserved-oxide-symbols · 辨认设备导出" ID="ID_cr000000000000000000000551" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/mir/core.rs#L226">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>借共享谓词判断源符号是否已经具备设备身份，避免跨出口后命名不一致。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml#L20</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/mir/core.rs#L226</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cuda-target-spec" ID="ID_cr000000000000000000000553" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p16">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>统一解析 GPU 目标和 PTX 版本下限。把硬件代号、可用指令与工具版本的约束集中起来，避免构建与加载各自猜测。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cuda-intrinsics-gen、cuda-oxide-codegen、libnvvm-sys</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cuda-toolkit-discovery" ID="ID_cr000000000000000000000554" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p17">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>统一查找 CUDA Toolkit 路径。让多个动态加载库共享查找政策，避免分别命中不同安装位置。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　libnvvm-sys、nvjitlink-sys</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cute-layout" ID="ID_cr000000000000000000000555" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p320">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用形状和步长表达坐标到存储位置的映射，组合、切分、求逆都复用同一套代数。布局能脱离实际 GPU 测试，减少手算地址散落到内核中的机会。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cuda-oxide-mlir-export、cute-rs、dialect-cute、mir-importer</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cute-rs" ID="ID_cr000000000000000000000560" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p321" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>让用户用张量视图、拷贝和 MMA 原语、操作数角色与流水线类型表达硬件计算。布局错误可以提前暴露，线程集体是否全部到达仍要单独保证。</p>
+                <p>默认直接依赖　cuda-device、cute-layout</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cute-layout · 计算持久化分块" ID="ID_cr000000000000000000000556" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L352">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用 grouped-M 布局将线性工作编号映射到二维输出块。调度顺序和布局代数可一起检验。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/Cargo.toml#L11</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L83</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L352</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-device · 共享线程束操作" ID="ID_cr000000000000000000000557" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/arch.rs#L73">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从设备库调用 shuffle_sync，把指定通道的值广播到参与线程，集体算法避免直接拼 PTX。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L95</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/arch.rs#L73</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="可选  cuda-core · 允许主机传描述符" ID="ID_cr000000000000000000000558" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/mod.rs#L101">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>打开 host 特性才让 TensorMap 实现核心包的 DeviceCopy。纯设备路径无需承担主机接口依赖。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/Cargo.toml#L13</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L110</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/mod.rs#L101</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cuda-host · 补足宏生成路径" ID="ID_cr000000000000000000000559" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/Cargo.toml#L21">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>清单注释说明混合工作区检查会让示例展开主机元数据。主机包用作开发依赖，在测试图里能看到这条边。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/Cargo.toml#L21</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L97</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cutlass-primitives" ID="ID_cr000000000000000000000564" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p322" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>提供入口属性和接近指令的类型化原语，供显式控制硬件的代码使用。它与完整的 CuTe 张量抽象有不同的职责范围。</p>
+                <p>默认直接依赖　cuda-device</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-device · 发出异步拷贝" ID="ID_cr000000000000000000000561" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/async_copy.rs#L30-L32">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把按字节数分类的拷贝原语接到设备库的 cp.async 封装上。高层继续负责共享内存地址与阶段调度。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/Cargo.toml#L11</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L95</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/async_copy.rs#L30-L32</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="可选  cuda-core · 主机编码 TMA" ID="ID_cr000000000000000000000562" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/host/tma.rs#L10">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>host 特性引入核心包的驱动接口，将 TensorMap 的主机编码能力与设备原语分开。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L110</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/host/tma.rs#L10</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cuda-host · 支持混合特性测试" ID="ID_cr000000000000000000000563" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/Cargo.toml#L22">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>宏测试在特性合并时也会生成主机端引用。清单把相关包放在开发图，默认设备图保持精简。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/Cargo.toml#L22</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L97</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="dialect-cute" ID="ID_cr000000000000000000000567" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p323" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将布局和操作数角色保留到 IR，在交付 CUTLASS 前检查整个模块，避免局部类型正确的片段拼接出不兼容的计算。</p>
+                <p>默认直接依赖　cute-layout、dialect-mir</p>
+                <p>默认直接使用者　cuda-oxide-codegen、cuda-oxide-mlir-export、mir-importer</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cute-layout · 检验布局对齐" ID="ID_cr000000000000000000000565" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/epilogue.rs#L275-L277">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从共享布局代数获得相位对齐并与相应操作要求比较，形状相符仍可能不满足硬件前提。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L83</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/epilogue.rs#L275-L277</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-mir · 检验拷贝指针" ID="ID_cr000000000000000000000566" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/global.rs#L8">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>寄存器到全局内存的操作需要核对 MIR 指针、元素类型与地址空间，避免把布局正确等同于地址合法。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/Cargo.toml#L20</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/global.rs#L8</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="dialect-iket" ID="ID_cr000000000000000000000568" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p18">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>记录在内核中希望观察的事件及其语义，暂不绑定采样手段。后端因此可以决定消除观测点或插入具体记录动作。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cuda-oxide-codegen、iket-lower、mir-importer</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="dialect-mir" ID="ID_cr000000000000000000000569" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p19">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用 Pliron 操作、类型与属性保存 Rust MIR 中的控制流、内存和类型信息。它给多个优化和检查过程提供共同表示，避免每个过程直接依赖 rustc 内部对象。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cuda-oxide-codegen、cuda-oxide-mlir-export、dialect-cute、dialect-nvvm、lean-exporter、mir-importer、mir-lower、mir-transforms、rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="dialect-nvvm" ID="ID_cr000000000000000000000571" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p20" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>为 GPU 专属操作提供明确的语义节点，让验证和变换能够识别特殊寄存器、同步及指令约束，避免依赖后期字符串匹配。</p>
+                <p>默认直接依赖　dialect-mir</p>
+                <p>默认直接使用者　cuda-oxide-codegen、cuda-oxide-mlir-export、lean-exporter、mir-importer、mir-lower、rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  dialect-mir · 限制指针原子操作" ID="ID_cr000000000000000000000570" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/ops/atomic.rs#L157">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>原子操作验证时检查 MIR 指针的地址空间。前端类型一直参与合法性判定。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/ops/atomic.rs#L157</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="dialect-ptx" ID="ID_cr000000000000000000000573" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p21" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把 PTX 文本投影成结构化操作，在保留源码关系的同时支持指令级分析。与直接面向 Rust 的 MIR 方言处在不同阶段。</p>
+                <p>默认直接依赖　ptx-parse</p>
+                <p>默认直接使用者　ptx-schedule</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  ptx-parse · 保存可调用项类别" ID="ID_cr000000000000000000000572" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/attributes.rs#L24-L29">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把解析器的 Entry 和 Function 转成方言属性，使后续分析无须重新识别 PTX 指令前缀。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L135</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/attributes.rs#L24-L29</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="fuzzer" ID="ID_cr000000000000000000000574" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p22">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>通过适配器和轨迹接口比较编译结果。内部 rustlantis 是独立生成工具，不作为业务运行时的 Cargo 依赖。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="iket-lower" ID="ID_cr000000000000000000000576" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p30" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把语义事件、目标能力与兼容策略合成插桩计划，编码事件名和元数据。将测量策略与被测内核分离，便于比较不同观测开销。</p>
+                <p>默认直接依赖　dialect-iket</p>
+                <p>默认直接使用者　cuda-oxide-codegen</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  dialect-iket · 编码事件载荷" ID="ID_cr000000000000000000000575" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/metadata.rs#L9">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>在 CUBIN 事件元数据编码中复用方言的载荷类型，避免另造一套编号口径。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L87</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/iket-lower/src/metadata.rs#L9</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="lean-exporter" ID="ID_cr000000000000000000000579" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p31" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>将受支持的标量 MIR 子集导出给 Lean 验证模型。证明范围受可翻译操作和显式前提限制，不能从单个证明推出整个程序正确。</p>
+                <p>默认直接依赖　dialect-mir、dialect-nvvm</p>
+                <p>默认直接使用者　cuda-oxide-codegen</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  dialect-mir · 恢复高层值形状" ID="ID_cr000000000000000000000577" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate/program.rs#L15-L18">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>翻译程序时保留切片、结构、枚举与指针种类。只有低层机器整数就很难恢复这些验证条件。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/Cargo.toml#L16</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate/program.rs#L15-L18</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-nvvm · 翻译硬件同步" ID="ID_cr000000000000000000000578" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate/program.rs#L19-L25">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从 NVVM 方言识别集群屏障与作用域原子操作，使同步参与语义翻译。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L89</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate/program.rs#L19-L25</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="libnvvm-sys" ID="ID_cr000000000000000000000582" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p32" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>运行时装载 NVVM 编译接口，将 NVIDIA 编译库的存在性与主程序编译分离。此层仍需维护 C ABI 和资源释放顺序。</p>
+                <p>默认直接依赖　cuda-target-spec、cuda-toolkit-discovery</p>
+                <p>默认直接使用者　cargo-oxide、cuda-artifact-finalizer、cuda-oxide-codegen</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-toolkit-discovery · 定位动态编译库" ID="ID_cr000000000000000000000580" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L660">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>使用工具包发现器产生 libNVVM 候选路径，FFI 层再负责加载并解析导出符号。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L77</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L660</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-target-spec · 复用目标类型" ID="ID_cr000000000000000000000581" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L61">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>重导出 CudaArch 和解析错误。工具封装及策略层处理同一种架构标识。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/Cargo.toml#L13</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L76</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L61</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="llvm-export" ID="ID_cr000000000000000000000585" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p33" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把结构化 LLVM 方言输出成工具链消费的文本 IR。打印器负责语法和属性表示，语义变换由更早的阶段承担。</p>
+                <p>默认直接依赖　reserved-oxide-symbols</p>
+                <p>默认直接使用者　cuda-oxide-codegen、cuda-oxide-mlir-export、mir-importer、mir-lower、nvvm-transforms、rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  reserved-oxide-symbols · 保留参数有效性" ID="ID_cr000000000000000000000583" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/lib.rs#L240-L242">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用约定的属性键标记引用参数，并在后续按同样规则解析参数下标，避免丢失入参约束。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/Cargo.toml#L22</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/lib.rs#L240-L242</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  libnvvm-sys · 实测 PTX 参数存储" ID="ID_cr000000000000000000000584" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/grid_constant.rs#L247-L253">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>测试将 LLVM IR 交给真实 libNVVM 检查参数布局，找不到动态库的环境会跳过这一项。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/Cargo.toml#L26</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L112</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/grid_constant.rs#L247-L253</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="mir-importer" ID="ID_cr000000000000000000000597" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p34" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把 Rust 编译器提供的具体函数和类型翻译成项目可操作的 IR。翻译阶段需要保留布局、类型与设备固有函数语义，过早丢失会使后续验证无据可依。</p>
+                <p>默认直接依赖　cuda-artifact-finalizer、cuda-oxide-codegen、cute-layout、dialect-cute、dialect-iket、dialect-mir、dialect-nvvm、llvm-export、mir-lower、oxide-artifacts · 发布、reserved-oxide-symbols</p>
+                <p>默认直接使用者　rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  llvm-export · 传递调试位置" ID="ID_cr000000000000000000000586" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L475-L477">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把全局变量调试信息挂上操作，之后按 LLVM 导出器可识别的格式输出，保留源位置。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L16</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L78</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L475-L477</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-mir · 标识 Rust 静态量" ID="ID_cr000000000000000000000587" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L328-L330">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>导入时区分导出和内部静态量，采用与后续 MIR 操作一致的符号键。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L328-L330</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-iket · 映射事件令牌" ID="ID_cr000000000000000000000588" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L745">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>遇到设备库的 RangeToken，构造语义方言的令牌类型。后续仍能区分事件与普通整数。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L18</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L87</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L745</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-nvvm · 构造异步预取" ID="ID_cr000000000000000000000589" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/tma.rs#L64">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>生成的翻译器查找具体 NVVM 预取操作的注册信息。新增指令要同步更新声明、翻译与操作定义。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L89</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/tma.rs#L64</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-cute · 检查流水线角色" ID="ID_cr000000000000000000000590" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/classify.rs#L307">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>根据接收者和 Producer 属性识别 producer_acquire，不能只凭方法名认定设备操作。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L20</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L85</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/classify.rs#L307</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cute-layout · 计算 TMA 对齐" ID="ID_cr000000000000000000000591" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L608-L611">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从共享布局和元素字节数计算相位对齐。这里有直接布局运算，也有用定义路径识别标记类型的另一套逻辑。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L21</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L83</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L608-L611</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  mir-lower · 对读字节布局" ID="ID_cr000000000000000000000592" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/promoted.rs#L1542-L1549">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>清单列为普通项。这里是回归测试，用 lower 的字节保真判据防止导入时允许的聚合布局在下一层错位。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L22</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L90</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/promoted.rs#L1542-L1549</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-artifact-finalizer · 输出预期入口" ID="ID_cr000000000000000000000593" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L989-L992">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>将内核集合写成最终化阶段认识的配套文本，使链接后还能检测入口丢失。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L23</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L96</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L989-L992</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-artifacts · 发布 · 编码调试策略" ID="ID_cr000000000000000000000594" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L965-L971">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把编译端的调试级别转换到产物协议的枚举。作为后端依赖时解析到本地副本，单独解析则用发布包。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L24</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L121</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L965-L971</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-oxide-codegen · 传递模块请求" ID="ID_cr000000000000000000000595" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L40-L43">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>翻译层通过内部接口组装 ModulePipelineRequest 并交给 compile_translated_module。生成器可以在没有 rustc 前端的场合独立使用。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L25</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L92</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L40-L43</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  reserved-oxide-symbols · 保存常量参数约束" ID="ID_cr000000000000000000000596" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/body.rs#L45-L47">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用统一属性名前缀记录 grid_constant 参数的对齐和指向类型，避免到后端时只剩一个指针。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/Cargo.toml#L26</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/body.rs#L45-L47</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="mir-lower" ID="ID_cr000000000000000000000603" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p35" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把 MIR 操作逐步改写成更接近 LLVM 的操作。此处必须决定地址计算、参数布局及控制流表示，后续文本输出很难再恢复原意。</p>
+                <p>默认直接依赖　dialect-mir、dialect-nvvm、llvm-export、mir-transforms、reserved-oxide-symbols</p>
+                <p>默认直接使用者　cuda-oxide-codegen、mir-importer、rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  llvm-export · 创建 LLVM 操作" ID="ID_cr000000000000000000000598" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/intrinsics/basic.rs#L39-L46">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用导出层的内联汇编操作承载模板、约束、结果类型和汇编种类，然后替换原操作。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/Cargo.toml#L14</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L78</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/intrinsics/basic.rs#L39-L46</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-mir · 还原聚合字段地址" ID="ID_cr000000000000000000000599" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/addressing.rs#L12-L13">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>区分元组、结构、枚举与联合体的源类型，结合槽位布局计算字段地址。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/addressing.rs#L12-L13</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-nvvm · 理解 WGMMA 时序" ID="ID_cr000000000000000000000600" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/wgmma_deferred_accumulator.rs#L69-L78">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>延迟累加器逻辑必须认识矩阵操作、提交、围栏和等待操作，才能决定值何时可被消费。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/Cargo.toml#L18</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L89</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/wgmma_deferred_accumulator.rs#L69-L78</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  mir-transforms · 复用循环分析" ID="ID_cr000000000000000000000601" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/wgmma_deferred_accumulator.rs#L79">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>使用归纳变量和循环结构分析来处理跨迭代的 WGMMA 累加，避免在低层重新猜测循环。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L93</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/wgmma_deferred_accumulator.rs#L79</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  reserved-oxide-symbols · 还原外部函数名" ID="ID_cr000000000000000000000602" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/call.rs#L106">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>导入器靠保留前缀发现设备外部符号。生成 LLVM 调用前还原原始名称，供外部定义参与链接。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/Cargo.toml#L21</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/call.rs#L106</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="mir-transforms" ID="ID_cr000000000000000000000606" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p36" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在较高层表示仍保留循环和聚合结构时进行分析、展开与标量化。必须先证明变换前提，并限制代码量膨胀。</p>
+                <p>默认直接依赖　dialect-mir、reserved-oxide-symbols</p>
+                <p>默认直接使用者　cuda-oxide-codegen、mir-lower</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  dialect-mir · 检查内联意图" ID="ID_cr000000000000000000000604" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L672-L674">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>标量化借用聚合之前读取 MIR 的内联属性。优化依据包含显式提示，不能单看局部指令形状。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/Cargo.toml#L13</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L86</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L672-L674</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  reserved-oxide-symbols · 排除可外调符号" ID="ID_cr000000000000000000000605" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L802-L804">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>导出函数可能有模块外调用者。遇到设备导出就拒绝用当前模块的调用点证明所有实参都来自本地槽位。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/Cargo.toml#L14</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L114</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L802-L804</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="nvjitlink-sys" ID="ID_cr000000000000000000000608" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p37" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>动态发现并封装 nvJitLink 符号，承接设备代码链接。构建成功并不等于运行环境有正确版本的动态库。</p>
+                <p>默认直接依赖　cuda-toolkit-discovery</p>
+                <p>默认直接使用者　cargo-oxide、cuda-artifact-finalizer</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-toolkit-discovery · 查找设备链接库" ID="ID_cr000000000000000000000607" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L810">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>共享工具包搜索与平台路径逻辑，FFI 包只负责加载和调用 nvJitLink。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L77</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L810</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="nvvm-transforms" ID="ID_cr000000000000000000000610" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p38" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>根据目标与 NVVM 能接受的规则调整 LLVM 层操作。同一段中间代码在某个后端合法，不保证下一个工具能接收。</p>
+                <p>默认直接依赖　llvm-export</p>
+                <p>默认直接使用者　cuda-oxide-codegen</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  llvm-export · 检查可转换语义" ID="ID_cr000000000000000000000609" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/legalize.rs#L14-L26">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>读取 LLVM 方言的溢出标记、原子序、浮点标记和操作接口，旧版本没有等价形式时需要报错。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/Cargo.toml#L13</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L78</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/legalize.rs#L14-L26</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="oxide-artifacts · 本地" ID="ID_cr000000000000000000000611" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p39">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用架构无关的数据结构描述设备产物、目标和打包格式。默认只带元数据。本次实测中只请求 object-read 或 object-write 都会经 object 同时启用两端。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-tile-export" ID="ID_cr000000000000000000000612" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p40">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>给暴露到 Tile 库的设备函数定义可序列化描述。宏与打包工具交换这份约定，便于分开构建。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cargo-oxide、cuda-macros、oxide-tile-provider、oxide-tilebc、rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-tile-provider" ID="ID_cr000000000000000000000617" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p42" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>作为动态提供者接收 Tile 汇编器回调，枚举、筛选与实例化可用实现。相较提前打包所有实现，动态选择要求调用双方保持 ABI 一致。</p>
+                <p>默认直接依赖　cuda-artifact-finalizer、oxide-tile-export、oxide-tile-provider-sys、oxide-tilebc</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-artifact-finalizer · 按请求编译实现" ID="ID_cr000000000000000000000613" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L30">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>provider 收到目标和实例化请求后使用 NVVM 编译器与统一选项物化设备实现。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L96</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L30</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-tile-provider-sys · 暴露回调 ABI" ID="ID_cr000000000000000000000614" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs#L53">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>向导出宏重导出低层绑定，让生成的动态库入口与宿主期待的 FFI 布局一致。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/Cargo.toml#L13</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L134</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs#L53</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-tile-export · 解析可服务项" ID="ID_cr000000000000000000000615" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L9">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>随设备代码保存 TileExportDesc，回答汇编器请求某个导出时是否有匹配的参数和实现。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/Cargo.toml#L14</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L124</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L9</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-tilebc · 生成实现描述" ID="ID_cr000000000000000000000616" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L10">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>复用描述转换器及字节码版本，与静态库生成路径对齐，实例化时才能返回汇编器能解释的实现。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/Cargo.toml#L15</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L128</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L10</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="oxide-tile-provider-sys" ID="ID_cr000000000000000000000618" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p41">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按编译器头文件生成 Tile IR 链接提供者的 C ABI，集中处理版本与布局差异。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　oxide-tile-provider</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="oxide-tilebc" ID="ID_cr000000000000000000000620" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p43" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>根据导出描述生成 Tile 库需要的字节码。接口针对导出的库，不承担全套 cuTile 用户程序的前端编译。</p>
+                <p>默认直接依赖　oxide-tile-export</p>
+                <p>默认直接使用者　cargo-oxide、oxide-tile-provider</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  oxide-tile-export · 建模访问与同步" ID="ID_cr000000000000000000000619" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L19">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把导出描述中的访问、元素和同步约束映射到 Tile 库模型，静态生成与动态 provider 共用。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/Cargo.toml#L12</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L124</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L19</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="ptx-parse" ID="ID_cr000000000000000000000621" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p44">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>保留原始文本位置并解析 PTX 结构。没有变动的内容可原样回写，降低分析工具破坏汇编细节的风险。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cargo-oxide、cuda-artifact-finalizer、cuda-host、cuda-intrinsics-gen、cuda-oxide-codegen、dialect-ptx、ptx-schedule</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ptx-schedule" ID="ID_cr000000000000000000000625" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p45" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从 PTX 构建调度分析并实施可复现的指令顺序扰动。得到候选顺序后还需用真实硬件验证性能和行为。</p>
+                <p>默认直接依赖　dialect-ptx、oxide-artifacts · 发布、ptx-parse</p>
+                <p>默认直接使用者　cargo-oxide</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  dialect-ptx · 构建控制流" ID="ID_cr000000000000000000000622" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L13">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用 PTX 方言的 ControlFlow 验证候选位置与分支关系，为插入扰动提供结构约束。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/Cargo.toml#L16</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L88</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L13</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-artifacts · 发布 · 选择待改写载荷" ID="ID_cr000000000000000000000623" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L850-L854">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从可执行文件里取出嵌入包，按入口与种类筛选内容，防止把非 PTX 二进制当指令文本处理。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/Cargo.toml#L17</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L121</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/campaign.rs#L850-L854</p>
+                  <p>显式请求　object-read</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  ptx-parse · 提交局部编辑" ID="ID_cr000000000000000000000624" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L14">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>在保留原始位置的 PTX 文档上组织 EditScript。编辑边界直接决定插入的行注释会不会吞掉下一条指令。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/Cargo.toml#L18</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L135</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L14</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="reserved-oxide-symbols" ID="ID_cr000000000000000000000626" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p46">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>集中维护编译器、宏与构建工具约定的保留符号。重命名一端会使入口发现或产物关联失败，因此把这项协议与实际编译逻辑分开。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cargo-oxide、cuda-macros、cuda-oxide-codegen、cuda-oxide-mlir-export、llvm-export、mir-importer、mir-lower、mir-transforms、rustc_codegen_cuda</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="独立后端" ID="ID_cr000000000000000000000638" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#ws-rustc" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>rustc 私有接口和动态后端的构建要求独立。清单在本地路径上打补丁，以便后端与 MIR 导入器共用一份产物协议实现。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="rustc_codegen_cuda" ID="ID_cr000000000000000000000637" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p47" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>接触 rustc 内部接口，收集单态化后的设备可达实例，再让宿主 LLVM 后端继续编译 CPU 代码并链接设备产物。独立工作区隔离固定 rustc-dev 版本带来的构建约束。</p>
+                <p>默认直接依赖　cuda-artifact-finalizer、dialect-mir、dialect-nvvm、llvm-export、mir-importer、mir-lower、oxide-artifacts · 本地、oxide-tile-export、reserved-oxide-symbols</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  mir-importer · 移交设备代码" ID="ID_cr000000000000000000000628" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1303-L1308">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>后端完成函数收集与配置转换，再调用 run_pipeline。rustc 私有类型的适配集中在入口侧。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L26</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1303-L1308</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  mir-lower · 声明降级库" ID="ID_cr000000000000000000000629" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L27">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>后端把它列作普通依赖。该包的 Rust 文件未找到直接命名引用。转换入口可从 mir-importer 经 cuda-oxide-codegen 另行追踪。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L27</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  llvm-export · 映射调试级别" ID="ID_cr000000000000000000000630" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1367-L1374">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把 rustc 的 DebugInfo 映射为 LLVM 导出层使用的 DebugKind，组织设备调试信息。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L28</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1367-L1374</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-mir · 保留内联指令" ID="ID_cr000000000000000000000631" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1108-L1110">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从收集到的函数记录 InlineIntentAttr，交给后续导入和优化处理。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L29</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/device_codegen.rs#L1108-L1110</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  dialect-nvvm · 声明 NVVM 方言" ID="ID_cr000000000000000000000632" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L30">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>后端直接列出这个包。未找到后端 Rust 文件中的直接命名引用，导入与降级层各有独立使用证据。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L30</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  reserved-oxide-symbols · 选出编译目标包" ID="ID_cr000000000000000000000633" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L436-L438">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>依据共享环境变量限定设备代码生成的包，避免把整个依赖图都当作用户内核入口。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L31</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L436-L438</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-tile-export · 留下导出清单" ID="ID_cr000000000000000000000634" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1019-L1024">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>将从元数据恢复的 TileExportDesc 写到约定后缀的文件，供后续 tilelib 读取。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L33</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1019-L1024</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  oxide-artifacts · 发布 · 封装宿主对象" ID="ID_cr000000000000000000000635" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1132-L1139">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把设备包写入目标平台的宿主对象。根清单明确要求 Windows 的本地 COFF 写入逻辑，解析结果要按构建入口看。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L34</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1132-L1139</p>
+                  <p>显式请求　object-write</p>
+                  <p>实际解析为本地　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-artifact-finalizer · 物化设备镜像" ID="ID_cr000000000000000000000636" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L17-L20">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>显式请求物化时使用统一的最终化选项、编译器、输出和资源用量类型，复用命令行校验过的策略。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L37</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L17-L20</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+      <node TEXT="cutile-rs" ID="ID_cr000000000000000000000670" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#ws-tile" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>张量接口、宏、IR、运行时编译、算子和示例在这一侧。高成本的上游转换器包装不在默认成员内。cuTile 与 Oxide 之间可以通过产物协议交换实现。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="cuda-tile-rs" ID="ID_cr000000000000000000000639" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p358">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>构建上游 C++ 转换器并提供字节码解码入口。昂贵的 LLVM 构建被隔离在默认工作区成员之外。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile" ID="ID_cr000000000000000000000645" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p369" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>面向用户的张量、分区及启动 API，把可写输出区域转为工作网格，组织编译缓存和执行。存储是否有其他别名仍需运行时核实。</p>
+                <p>默认直接依赖　cuda-async、cuda-core、cutile-compiler、cutile-ir、cutile-macro</p>
+                <p>默认直接使用者　cutile-kernels</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-core · 组织异步复制" ID="ID_cr000000000000000000000640" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/api.rs#L152">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>张量 API 复用核心包的设备间、设备到主机以及主机到设备拷贝，保持流与指针语义一致。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/Cargo.toml#L26</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L82</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/api.rs#L152</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-async · 返回设备操作" ID="ID_cr000000000000000000000641" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/api.rs#L143-L148">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>高层张量操作借用默认调度策略并产生 DeviceFuture，让调用者决定何时等待。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/Cargo.toml#L28</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/api.rs#L143-L148</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cutile-compiler · 注册内建模块" ID="ID_cr000000000000000000000642" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L175-L183">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把库中的核心接口和 Tile IR 模块加入编译器的分布式模块表，运行时能按路径恢复语法树。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/Cargo.toml#L29</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L90</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L175-L183</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cutile-macro · 标记内建模块" ID="ID_cr000000000000000000000643" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/_core.rs#L323">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>由 cutile 自身也调用过程宏，并通过 tile_rust_crate 指明展开所处环境，减少内外两套宏路径的差异。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/Cargo.toml#L30</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L91</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/_core.rs#L323</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cutile-ir · 验证依赖启动能力" ID="ID_cr000000000000000000000644" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L38-L41">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对程序化依赖启动调用 IR 的特性检查，预热阶段也能拒绝当前设备无法满足的请求。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/Cargo.toml#L31</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L93</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L38-L41</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cutile-benchmarks" ID="ID_cr000000000000000000000650" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p359" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把数据准备、算子调用、同步与计时条件放进基准。需要区分首次编译与稳态、算子与端到端时间。</p>
+                <p>默认直接依赖　cuda-async、cuda-core、cutile-compiler</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="开发  cutile · 定义计时内核" ID="ID_cr000000000000000000000646" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/fmha.rs#L16-L20">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>基准目标用模块和入口宏声明内核。把应用层 API 放在开发依赖里，常规图不会直接连到 cutile。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L92</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/fmha.rs#L16-L20</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cutile-compiler · 引入编译能力" ID="ID_cr000000000000000000000647" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/Cargo.toml#L58">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>普通依赖中列出编译器。当前包的 Rust 源文件未见直接命名引用，不能据此断言每个基准都调用它。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/Cargo.toml#L58</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L90</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-async · 隔离调度成本" ID="ID_cr000000000000000000000648" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/execution_lock.rs#L13">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>以 DeviceOp 和 value 构造可控操作，对读同步提交与手动等待路径，估计线程本地执行锁的影响。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/Cargo.toml#L59</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L83</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/execution_lock.rs#L13</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-core · 建立测量环境" ID="ID_cr000000000000000000000649" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/execution_lock.rs#L30-L32">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>在新线程上创建上下文和流，避免已有线程状态混进执行锁基准。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/Cargo.toml#L60</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L82</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/execution_lock.rs#L30-L32</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cutile-compiler" ID="ID_cr000000000000000000000654" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p364" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把内核语法、实参特化和目标能力转为 Tile IR，决定哪些边界检查可以消除或移到主机。编译条件和实际启动必须对应。</p>
+                <p>默认直接依赖　cuda-async、cuda-core、cutile-ir</p>
+                <p>默认直接使用者　cutile、cutile-benchmarks、cutile-examples、cutile-kernels、cutile-macro</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cuda-core · 读取驱动能力" ID="ID_cr000000000000000000000651" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L78-L80">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>直接查询驱动版本，把运行环境信息纳入编译工具能力检查。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/Cargo.toml#L26</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L82</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L78-L80</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-async · 保留启动检查" ID="ID_cr000000000000000000000652" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L62">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>编译结果携带运行时 LaunchCheck 列表。静态可证明的部分提前处理，依赖真实入参的约束延到提交前。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/Cargo.toml#L27</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L83</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L62</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cutile-ir · 构造 Tile 模块" ID="ID_cr000000000000000000000653" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L59-L60">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>编译器持有结构化模块和可选字节码版本。可以先检查程序，再选择编码方式。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/Cargo.toml#L28</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L93</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L59-L60</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cutile-examples" ID="ID_cr000000000000000000000662" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p365" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用可执行的小程序展示 API 组合、异步与互操作，阅读时先看输入和独立验收条件，再回溯生成器。</p>
+                <p>默认直接依赖　cuda-async、cuda-bindings、cuda-core、cutile-compiler、cutile-ir</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cutile-compiler · 查询工具链能力" ID="ID_cr000000000000000000000655" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/requirements.rs#L10">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>示例在分配与启动前取得当前工具包能力，区分前提不满足和实际执行失败。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L27</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L90</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/requirements.rs#L10</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cutile-ir · 表达示例前提" ID="ID_cr000000000000000000000656" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/requirements.rs#L11-L13">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>复用 IR 的 Feature、目标能力和位置类型，示例与编译器按同一套规则解释硬件需求。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L28</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L93</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/requirements.rs#L11-L13</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-bindings · 声明底层绑定" ID="ID_cr000000000000000000000657" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L29">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>清单直接列出 cuda-bindings。包内 Rust 文件未找到直接命名引用，经 cuda-core 和 cuda-async 也能到达它。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L29</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L81</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-core · 读取设备时钟" ID="ID_cr000000000000000000000658" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L18">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>示例工具从上下文取得设备时钟，换算性能数据前先确认使用哪块设备。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L30</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L82</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L18</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cuda-async · 传播执行错误" ID="ID_cr000000000000000000000659" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/async_add.rs#L9">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>异步示例入口直接以 DeviceError 为错误类型，提交及等待失败可以沿同一条路径返回。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L31</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L83</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/async_add.rs#L9</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cutile · 组织调参示例" ID="ID_cr000000000000000000000660" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/autotune.rs#L21-L25">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从 cutile 使用搜索、确认和工作控制接口，具体调参示例还要求 experimental-tune。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L40</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L92</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/autotune.rs#L21-L25</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cutile-kernels · 复用向量算子" ID="ID_cr000000000000000000000661" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/async_add.rs#L6">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>示例调用内核集合里的逐点加法，验证真实用户如何通过公开包边界取得实现。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/Cargo.toml#L41</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L94</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/async_add.rs#L6</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cutile-ir" ID="ID_cr000000000000000000000663" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p366">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用纯 Rust 表达 Tile IR 与序列化字节码，使 IR 结构测试可与 GPU 执行分开。最终可执行性仍要由工具链验证。</p>
+                <p>默认直接依赖　图内无</p>
+                <p>默认直接使用者　cutile、cutile-compiler、cutile-examples</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="cutile-kernels" ID="ID_cr000000000000000000000667" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p367" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>复用逐元素、矩阵及模型算子。它给分区、布局与精度抽象提供真实调用方，不能用单个算子的性能替代整个模型表现。</p>
+                <p>默认直接依赖　cutile、cutile-compiler</p>
+                <p>默认直接使用者　图内无</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cutile · 声明内核模块" ID="ID_cr000000000000000000000664" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/cutile/argmax.rs#L9">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>内核库借公开的 module 宏把 Rust 代码注册为可供设备 JIT 读取的模块。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/Cargo.toml#L15</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L92</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/cutile/argmax.rs#L9</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="普通  cutile-compiler · 保留旧模块路径" ID="ID_cr000000000000000000000665" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/src/compat.rs#L15-L24">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>兼容路径除了 Rust 重导出，还要把替代绝对路径登记到编译器的 AST 注册表，供设备侧查找。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/Cargo.toml#L16</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L90</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/src/compat.rs#L15-L24</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="开发  cutile-ir · 固定字节码测试" ID="ID_cr000000000000000000000666" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/tests/smoke.rs#L8">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>冒烟测试显式选择 BytecodeVersion，检查内核集合能否在指定目标与编码版本下编译。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/Cargo.toml#L19</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L93</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/tests/smoke.rs#L8</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="cutile-macro" ID="ID_cr000000000000000000000669" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p368" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>读取模块和入口属性，生成主机启动包装、参数与形状处理逻辑。生成代码负责把编译时决定保留的条件带到每次执行。</p>
+                <p>默认直接依赖　cutile-compiler</p>
+                <p>默认直接使用者　cutile</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="普通  cutile-compiler · 共用内核命名" ID="ID_cr000000000000000000000668" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L94">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>宏和编译器共用 KernelNaming，使展开侧请求的入口与 JIT 生成的名字一致。</p>
+                  <p>声明　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/Cargo.toml#L25</p>
+                  <p>工作区　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/Cargo.toml#L90</p>
+                  <p>使用举例　https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L94</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+      <node TEXT="crates.io" ID="ID_cr000000000000000000000672" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#ws-reg" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>图中唯一单列的第三方同名来源。只纳入 oxide-artifacts 0.2.1，便于比较补丁前后。同名、同版本的包来自不同来源时，Rust 类型仍可能不相容。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="oxide-artifacts · 发布" ID="ID_cr000000000000000000000671" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#p39000">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>图中唯一单列的第三方同名来源。只纳入 oxide-artifacts 0.2.1，便于比较补丁前后。同名、同版本的包来自不同来源时，Rust 类型仍可能不相容。</p>
+                <p>默认直接使用者　cargo-oxide、cuda-core、cuda-host、mir-importer、ptx-schedule</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
+    <node TEXT="普通依赖图之外" ID="ID_cr000000000000000000000691" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/dependencies.md#outside">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>默认解析时这 17 对之间没有有向路径。逐一检查约定、工具、生成文件、宏展开及根补丁。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="cargo-oxide → rustc_codegen_cuda · 编译器插件" ID="ID_cr000000000000000000000674" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/backend.rs#L114">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>cargo-oxide 准备后端动态库，并把路径写入 -Zcodegen-backend。真正装入这个 dylib 的是 rustc，CLI 自身无需链接 rustc_private。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/backend.rs#L114</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/codegen_env.rs#L426</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L11-L16</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cargo-oxide → oxide-tile-provider · 新生成的包" ID="ID_cr000000000000000000000675" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L58-L74">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>打包工具替用户写出独立的 cdylib 项目，这份新清单才依赖 provider。运行库导出一个 C 回调入口给汇编器。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L58-L74</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L116-L121</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs#L111-L117</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="rustc_codegen_cuda → cuda-device · 识别设备标记" ID="ID_cr000000000000000000000676" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L821-L822">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>收集器在用户程序中寻找设备库的定义路径与标记。编译器本体不需要把全部内核 API 链入自己。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L821-L822</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L838-L857</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-macros → cuda-host · 展开后的名字" ID="ID_cr000000000000000000000677" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L758-L761">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>宏输出带 cuda_host 前缀的代码，名字要在调用方解析。切到含开发项后，宏包为验证实际展开也引入了主机包。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/contract.rs#L758-L761</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L24-L35</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L61-L62</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-macros → cuda-core · 展开后的类型" ID="ID_cr000000000000000000000678" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L205">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>过程宏能生成 cuda_core 的配置类型路径，实际类型检查在使用方进行。开发目标需要这些类型来编译正反例。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L205</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml#L47-L57</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/pass/launch_contract_uniform_scalar.rs#L58-L61</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="mir-importer → cute-rs · 按定义路径识别" ID="ID_cr000000000000000000000679" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L43">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>导入器匹配 CuTe 类型的完整定义路径，再检查泛型槽和取值。重命名被识别的类型仍可能影响编译器。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L43</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L314-L317</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/block_scaled/mod.rs#L141-L148</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-intrinsics-gen → cuda-intrinsics · 写入生成文件" ID="ID_cr000000000000000000000680" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L16">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>指令生成器把声明写到兄弟包，声明包再 include!。生成流程可以改变这个包的内容，Cargo 编译关系仍是分开的。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L16</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics/src/lib.rs#L8-L15</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-intrinsics-gen → cuda-device · 同一生成批次" ID="ID_cr000000000000000000000681" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L17">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>生成器管理设备包下的一组文件。理解指令接口时要反查生成源，单看设备包的直接依赖无法追到生成器。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L17</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/generated/async_copy.rs#L6-L13</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-intrinsics-gen → mir-importer · 生成翻译规则" ID="ID_cr000000000000000000000682" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L20-L21">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>翻译器里的部分分派由指令工具生成，编译时再引用方言操作。变更指令签名要一起检查生成物。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L20-L21</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/tma.rs#L64-L69</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-intrinsics-gen → mir-lower · 生成降级规则" ID="ID_cr000000000000000000000683" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L22">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>管理输出目录包括 mir-lower 的转换代码。生成时的工具依赖和编译模板的目标包是两个维度。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L22</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/generated_intrinsics/active_mask.rs#L6-L15</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cutile → oxide-tile-provider · 借 Tile 库交换" ID="ID_cr000000000000000000000684" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L902-L905">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>cuTile 在 JIT 时把选好的 Tile 库送往汇编器。若库带动态 provider，由汇编器请求实现。静态库走预制实现，不要求回调。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L902-L905</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L13-L20</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs#L111-L117</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cutile-compiler → oxide-tilebc · 用文件传递接口" ID="ID_cr000000000000000000000685" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L242-L252">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>编译器接收已打包的 Tile 库。字节码生成器参与上游打包，消费者通过文件获得接口和实现。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L242-L252</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib.rs#L11-L20</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L11-L19</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-host → rustc_codegen_cuda · 在对象中交换" ID="ID_cr000000000000000000000686" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L109-L111">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>独立后端写宿主对象，运行时解析已嵌入的设备包。跨这个边界需要约定格式和版本，双方可以在不同 Cargo 图里编译。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L109-L111</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1132-L1139</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-core → oxide-artifacts · 本地 · 同名的另一来源" ID="ID_cr000000000000000000000687" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/Cargo.toml#L27">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>cuda-core 直接选择注册表的 0.2.1，本地源码只在单独选包或打补丁的图里出现。若改动本地包后行为未变，先查来源。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/Cargo.toml#L27</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L115-L121</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="rustc_codegen_cuda → oxide-artifacts · 发布 · 由根清单替换" ID="ID_cr000000000000000000000688" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>独立后端作为构建根，把本来指向 crates.io 的两处关系都换到本地。可以切到 mir-importer 单独解析，观察发布版本重新出现。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L34</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L115-L121</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="mir-importer → oxide-artifacts · 本地 · 同一调用方换根" ID="ID_cr000000000000000000000689" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L115-L121">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>单查 mir-importer 得到注册表的 0.2.1。把它放进 rustc_codegen_cuda 的解析图，根的补丁会让它与后端共享本地版本。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L115-L121</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21</p>
+            </body>
+          </html>
+        </richcontent>
+      </node>
+      <node TEXT="cuda-artifact-finalizer → oxide-artifacts · 发布 · 清单注释与本次解析" ID="ID_cr000000000000000000000690" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>后端补丁的注释提到 finalizer。本快照下，从 cuda-artifact-finalizer 的普通依赖不能到达 oxide-artifacts。实际在后端图里指向本地副本的是后端本身和 mir-importer。</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L18-L21</p>
+              <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml#L11-L20</p>
+            </body>
+          </html>
+        </richcontent>
       </node>
     </node>
   </node>

@@ -4,11 +4,13 @@
 
 ## 系统设计思维导图
 
-**[下载完整离线包](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust-offline.zip)** · [单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html) · [XMind 可编辑版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind) · [全展开大图](map/full.svg) · [架构全景](map/system.md) · [关键类型与关系](map/types.md) · [在 GitHub 按问题阅读](map/README.md)
+**[下载完整离线包](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust-offline.zip)** · [单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html) · [XMind 可编辑版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind) · [全展开大图](map/full.svg) · [架构全景](map/system.md) · [关键类型与关系](map/types.md) · [主要包依赖图](map/dependencies.md) · [在 GitHub 按问题阅读](map/README.md)
 
 [![CUDA Rust 的八个设计分支](map/overview.png)](map/README.md)
 
 离线包解压后用浏览器打开 `index.html`。从一个问题下钻到设计取舍、反例和固定行号，或从“源码树”查包、目录和函数。要比较 SIMT、CuTe、cuTile 各自由谁编译、怎样装载，先点底部的“架构全景”。
+
+在“依赖地图”选定一个起点和终点，比较默认、全特性及开发场景下的路径。可以点开[工作区图](map/workspaces.svg)、[声明矩阵](map/matrix.svg)或[包身份实验](map/cargo-lab.md)，了解为什么相同版本的两个包在编译器里有时不能互换类型。
 
 ## 按文件继续读
 

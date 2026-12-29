@@ -284,4 +284,4 @@ GraphLaunch::execute 核验上下文，保留图句柄，逐个申请捕获资�
 
 按学习主题归类，具体的本地路径依赖以各自的 Cargo.toml 为准。
 
-**`cuda-async`**　把惰性描述、调度、事件唤醒和完成后资源回收分离。提前丢弃 Future 时，已入队工作必须保留分配和访问记录。用额外状态换取 CPU 不必同步等待。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs) · [清单研读](../walk/packages/cuda-async/Cargo.md) · [入口研读](../walk/packages/cuda-async/README.md)
+**`cuda-async`**　把惰性描述、调度、事件唤醒和完成后资源回收分离。提前丢弃 Future 时，已入队工作必须保留分配和访问记录。用额外状态换取 CPU 不必同步等待。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs) · [依赖依据](dependencies.md#p1) · [清单研读](../walk/packages/cuda-async/Cargo.md) · [入口研读](../walk/packages/cuda-async/README.md)
