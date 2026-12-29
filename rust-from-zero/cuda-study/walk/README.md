@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 58 / 69 | 10,765 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 41 / 51 | 9,566 / 24,799 |
+| 仓库中全部 `lib.rs` | 62 / 69 | 15,674 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 45 / 51 | 14,475 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 172 / 2,412 | 53,285 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 187 / 2,412 | 66,071 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **242 份文件、55,424 行、2,173 个连续区间**。这些文件含 2,065 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **257 份文件、68,210 行、2,573 个连续区间**。这些文件含 2,587 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -131,6 +131,7 @@
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml](packages/cuda-artifact-finalizer/Cargo.md)<br>cuda-artifact-finalizer · 让离线和线上使用相同的最终编译策略 | 20 | 3 | 0 |
+| [cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs](packages/cuda-artifact-finalizer/README.md)<br>cuda-artifact-finalizer · 为何把编译和链接从驱动装载中分开 | 633 | 23 | 19 |
 | [cuda-oxide/crates/cuda-target-spec/Cargo.toml](packages/cuda-target-spec/Cargo.md)<br>cuda-target-spec · 目标策略不依赖当前机器 | 14 | 2 | 0 |
 | [cuda-oxide/crates/cuda-target-spec/src/lib.rs](packages/cuda-target-spec/README.md)<br>cuda-target-spec · 同一张 5070 为什么会对应不同的目标判断 | 1020 | 40 | 52 |
 | [cuda-oxide/crates/cuda-toolkit-discovery/Cargo.toml](packages/cuda-toolkit-discovery/Cargo.md)<br>cuda-toolkit-discovery · 先发现路径，再加载工具 | 12 | 2 | 0 |
@@ -140,8 +141,11 @@
 | [cuda-oxide/crates/fuzzer/Cargo.toml](packages/fuzzer/Cargo.md)<br>fuzzer · 差分测试的程序生成器在哪里 | 16 | 2 | 0 |
 | [cuda-oxide/crates/fuzzer/src/lib.rs](packages/fuzzer/README.md)<br>fuzzer · 用小型 trace 比较两个执行结果 | 26 | 2 | 0 |
 | [cuda-oxide/crates/libnvvm-sys/Cargo.toml](packages/libnvvm-sys/Cargo.md)<br>libnvvm-sys · 找到编译库不等于创建 CUDA Context | 15 | 2 | 0 |
+| [cuda-oxide/crates/libnvvm-sys/src/lib.rs](packages/libnvvm-sys/README.md)<br>libnvvm-sys · 把动态库寿命和每次编译分开管理 | 1276 | 39 | 55 |
 | [cuda-oxide/crates/nvjitlink-sys/Cargo.toml](packages/nvjitlink-sys/Cargo.md)<br>nvjitlink-sys · 把链接器做成按需使用的库 | 14 | 2 | 0 |
+| [cuda-oxide/crates/nvjitlink-sys/src/lib.rs](packages/nvjitlink-sys/README.md)<br>nvjitlink-sys · 一轮链接为什么以消费所有权结束 | 1469 | 44 | 62 |
 | [cuda-oxide/crates/oxide-artifacts/Cargo.toml](packages/oxide-artifacts/Cargo.md)<br>oxide-artifacts · 谁需要解析对象文件 | 18 | 3 | 0 |
+| [cuda-oxide/crates/oxide-artifacts/src/lib.rs](packages/oxide-artifacts/README.md)<br>oxide-artifacts · 让设备代码随主机链接而存活 | 1531 | 50 | 76 |
 | [cuda-oxide/crates/ptx-parse/Cargo.toml](packages/ptx-parse/Cargo.md)<br>ptx-parse · 原文与结构并存 | 13 | 2 | 0 |
 | [cuda-oxide/crates/ptx-schedule/Cargo.toml](packages/ptx-schedule/Cargo.md)<br>ptx-schedule · 保留可追踪的指令顺序改动 | 21 | 2 | 0 |
 

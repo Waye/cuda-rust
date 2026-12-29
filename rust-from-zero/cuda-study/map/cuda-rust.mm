@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000449">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000465">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -2772,8 +2772,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L373-L394</p>
                 <p>main · main.rs L79</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_in_lib/src/main.rs#L79-L190</p>
-                <p>本轮实测与限制</p>
-                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>read_expected_kernels · ltoir.rs L1187</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1187-L1219</p>
+                <p>write_artifact_target_sidecar · ltoir.rs L1284</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1284-L1300</p>
+                <p>归档、链接与加载器五组实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/link-lab.md</p>
                 <p>对读 让宿主与设备共用前端。两套代码生成结果最终通过宿主链接器汇合。</p>
               </body>
             </html>
@@ -2784,7 +2788,7 @@
             <html>
               <head />
               <body>
-                <p>加载端从执行文件或受支持的锚点映像读取包，核对记录格式并按名字选择。cubin 与 PTX 可交给驱动，IR 路径还需检查设备兼容性。</p>
+                <p>同一内嵌包先看 cubin 和 PTX。独立文件却先看 .target，有记录只认两种 IR。Windows 的非泛型宏生成器从当前程序读包，Linux 和 Android 还能按锚地址定位。</p>
                 <p>共享库可能与主程序分开。特定旧目标有 PTX 桥接路线，但不能把这种兼容性推广到所有架构后缀。</p>
                 <p>load_embedded_module · embedded.rs L64</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L64-L75</p>
@@ -2796,6 +2800,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L547-L647</p>
                 <p>load_bundle · embedded.rs L600</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666</p>
+                <p>load_kernel_module · ltoir.rs L936</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L936-L1034</p>
+                <p>select_file_artifact · ltoir.rs L1046</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1046-L1077</p>
                 <p>execution_route · ltoir.rs L1319</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1319-L1372</p>
                 <p>kernels::scale · lib.rs L23</p>
@@ -2804,8 +2812,8 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs#L121-L183</p>
                 <p>check_merged_module · main.rs L214</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs#L214-L250</p>
-                <p>本轮实测与限制</p>
-                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
+                <p>归档、链接与加载器五组实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/link-lab.md</p>
                 <p>对读 把可用性分层检查。有了上下文才能讨论向该设备装载哪些镜像。</p>
                 <p>对读 装载成功仍要校验实参。缓存取回的是候选产物，实际装载仍可能失败。</p>
               </body>
@@ -2831,6 +2839,24 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L358-L413</p>
                 <p>with_revalidated_tool_identity · provenance.rs L187</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/provenance.rs#L187-L205</p>
+                <p>FinalizationOptions::nvjitlink_ptx_options · options.rs L125</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L125-L129</p>
+                <p>FinalizationOptions::ptxas_options · options.rs L132</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L132-L143</p>
+                <p>FinalizationOptions::append_nvjitlink_codegen_options · options.rs L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L145-L152</p>
+                <p>ptxas_candidates · ptx.rs L416</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L416-L445</p>
+                <p>Program&lt;'a&gt;::verify · lib.rs L423</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L423-L434</p>
+                <p>Program&lt;'a&gt;::compile · lib.rs L450</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L450-L473</p>
+                <p>Linker&lt;'a&gt;::add · lib.rs L467</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L467-L480</p>
+                <p>Linker&lt;'a&gt;::finish_with_info_log · lib.rs L500</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L500-L521</p>
+                <p>归档、链接与加载器五组实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/link-lab.md</p>
                 <p>对读 持久化按实际输入复用。磁盘产物的身份必须包含外部编译和链接输入。</p>
                 <p>对读 分别确认库与可执行文件。能查到编译工具不代表它们来自同一套安装。</p>
               </body>
@@ -2856,6 +2882,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L229-L247</p>
                 <p>PtxAssembler::assemble_ptx_impl · ptx.rs L358</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L358-L413</p>
+                <p>live_tests::live_link_fails_when_nvjitlink_drops_an_expected_kernel · lib.rs L485</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L485-L511</p>
+                <p>live_tests::live_pipeline_accepts_toolkit_cubins_and_emits_ptx_for_both_fma_policies · lib.rs L429</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L429-L478</p>
+                <p>归档、链接与加载器五组实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/link-lab.md</p>
                 <p>对读 隔离 Windows 输出路径。构建失败应分开核查文件输出、镜像格式与实际入口。</p>
               </body>
             </html>
@@ -3331,8 +3363,8 @@
             <html>
               <head />
               <body>
-                <p>本机仅在子进程把 CUDA_TOOLKIT_PATH 切到 12.8。两种 DLL 与 libdevice 的首个已有文件随之改变，ptxas 和 nvcc 仍优先找到 PATH 上的 13.0。</p>
-                <p>这次观察的是候选路径，还没有证明最终装入了哪个文件。排查版本问题要把库、bitcode 与工具分别列出。</p>
+                <p>只把子进程的 CUDA_TOOLKIT_PATH 切到 12.8。一般发现接口先找到了 PATH 上的 13.0 工具。PtxAssembler 却先查根目录，实际选中了 12.8。</p>
+                <p>候选顺序取决于调用入口。另用两版工具核对两种库、libdevice 和汇编器的文件摘要，并比较设备上执行的乘加指令。</p>
                 <p>root_candidates_from_env · lib.rs L106</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L106-L146</p>
                 <p>windows_runtime_library_candidates · lib.rs L202</p>
@@ -3341,6 +3373,18 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L380-L385</p>
                 <p>toolkit_executable_candidates_from_roots_and_path · lib.rs L399</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L399-L428</p>
+                <p>PtxAssembler::discover · ptx.rs L277</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L277-L300</p>
+                <p>ptxas_candidates · ptx.rs L416</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L416-L445</p>
+                <p>PtxAssembler::ptxas_digest · ptx.rs L314</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L314-L320</p>
+                <p>NvvmCompiler::libnvvm_digest · nvvm.rs L91</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L91-L99</p>
+                <p>LtoLinker::nvjitlink_digest · link.rs L68</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L68-L76</p>
+                <p>归档、链接与加载器五组实测</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/link-lab.md</p>
                 <p>本轮实测与限制</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 构建时选择头文件。构建时选的声明与运行时找到的库可能来自不同安装。</p>
@@ -3647,7 +3691,7 @@
             <html>
               <head />
               <body>
-                <p>加载端从执行文件或受支持的锚点映像读取包，核对记录格式并按名字选择。cubin 与 PTX 可交给驱动，IR 路径还需检查设备兼容性。</p>
+                <p>同一内嵌包先看 cubin 和 PTX。独立文件却先看 .target，有记录只认两种 IR。Windows 的非泛型宏生成器从当前程序读包，Linux 和 Android 还能按锚地址定位。</p>
                 <p>共享库可能与主程序分开。特定旧目标有 PTX 桥接路线，但不能把这种兼容性推广到所有架构后缀。</p>
               </body>
             </html>
@@ -4836,7 +4880,7 @@
         </node>
       </node>
     </node>
-    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000447" POSITION="right">
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000463" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
@@ -6831,6 +6875,338 @@
                 <p>Emitter  →  生成异或  →  Swizzle。按同一套源位掩码生成按位与，随后向指定方向移动，最后和原偏移异或。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L228-L253</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L182-L229</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="G  设备包、编译器与链接器" ID="ID_cr000000000000000000000462" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#g" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>同一个 kernel 名字，从主机文件到 GPU 要过哪些检查？</p>
+              <p>上面两行确定输入与策略，中间按需编译和链接，下面两行核对实际加载的库与跨进程交接信息。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="ArtifactBundleSpec  ·  填一份设备包清单" ID="ID_cr000000000000000000000447" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2698">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ArtifactBundleSpec  ·  oxide-artifacts</p>
+                <p>记录名字和目标，分别收集载荷与可调用符号。只借用输入，便于生产者复用已有的大段 PTX 或 IR。</p>
+                <p>能组成清单，还要能通过格式校验、打包进主机对象、让需要它的归档成员真正被取出。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L249-L255</p>
+                <p>ArtifactBundleSpec  →  编码再读  →  ArtifactBundle。规格先产生按偏移组织的字节。解析器检查头、版本和总长后，才构成借用视图。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L462</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L547-L579</p>
+                <p>ArtifactBundleSpec  →  携带  →  ArtifactCompileOptions。清单与载荷同时记录收缩和调试承诺，让后续生产和装载阶段可复原同一组策略。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L249-L255</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ArtifactBundle  ·  按偏移借用原始载荷" ID="ID_cr000000000000000000000448" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2701">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ArtifactBundle  ·  oxide-artifacts</p>
+                <p>解析器用长度划界，按固定宽度的记录表定位名字和字节。查询时无须为每个内核再复制一份设备代码。</p>
+                <p>记录向量仍需分配，底层字节由外部持有。按名字或种类查找只返回第一个匹配项。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L299-L305</p>
+                <p>ArtifactBundleSpec  →  编码再读  →  ArtifactBundle。规格先产生按偏移组织的字节。解析器检查头、版本和总长后，才构成借用视图。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L462</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L547-L579</p>
+                <p>ArtifactBundle  →  复制持有  →  OwnedArtifactBundle。消费记录容器并逐条复制所借数据。新包可以离开原始主机映像的生命周期。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L356-L381</p>
+                <p>ArtifactBundle  →  保存  →  ArtifactCompileOptions。旧包使用默认策略，新包从头部第 24 字节起解码并检查标志组合。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L299-L305</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L576-L580</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="OwnedArtifactBundle  ·  脱离原始映像保存" ID="ID_cr000000000000000000000449" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2704">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>OwnedArtifactBundle  ·  oxide-artifacts</p>
+                <p>把借用字符串和数据转成 String 和 Vec。即使主机文件缓冲区释放，装载器也能稍后取到目标、策略和入口目录。</p>
+                <p>要付出实际复制成本。同一包里先挑 cubin，再看 PTX，最后才是两个 IR 分支。独立文件发现次序另有规则。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L335-L341</p>
+                <p>ArtifactBundle  →  复制持有  →  OwnedArtifactBundle。消费记录容器并逐条复制所借数据。新包可以离开原始主机映像的生命周期。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L356-L381</p>
+                <p>OwnedArtifactBundle  →  按目标选  →  ExecutionRoute。加载 IR 之前，读取包里原始目标，和当前设备的数字能力一起选输出。已有 cubin 或 PTX 直接装载，不走这里。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L660</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1319-L1372</p>
+                <p>OwnedArtifactBundle  →  保存  →  ArtifactCompileOptions。从借用视图变为持有版本时直接复制小型选项字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L335-L341</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L356-L362</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ArtifactCompileOptions  ·  保留延迟生效的策略" ID="ID_cr000000000000000000000450" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2693">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ArtifactCompileOptions  ·  oxide-artifacts</p>
+                <p>包内用位表示是否禁止融合、是否保留行号或完整调试。文件形态把策略写到相邻的选项文件，两个版本号分别演进。</p>
+                <p>单独的选项文件可以使下次写出的目标附有版本标记。缺少配套的入口清单可能到下一次构建才报错。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L68</p>
+                <p>ArtifactBundleSpec  →  携带  →  ArtifactCompileOptions。清单与载荷同时记录收缩和调试承诺，让后续生产和装载阶段可复原同一组策略。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L249-L255</p>
+                <p>ArtifactCompileOptions  →  解释位值  →  FinalizationOptions。将记录中的布尔量和调试三选一解释出来，再附加原始架构。构建、磁盘复用与嵌入分派可以共用该转换。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L653-L665</p>
+                <p>ArtifactBundle  →  保存  →  ArtifactCompileOptions。旧包使用默认策略，新包从头部第 24 字节起解码并检查标志组合。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L299-L305</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L576-L580</p>
+                <p>OwnedArtifactBundle  →  保存  →  ArtifactCompileOptions。从借用视图变为持有版本时直接复制小型选项字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L335-L341</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L356-L362</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="FinalizationOptions  ·  同一语义翻成多套选项" ID="ID_cr000000000000000000000451" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t271">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>FinalizationOptions  ·  cuda-artifact-finalizer</p>
+                <p>目标、收缩、调试只有一套类型化选择，再翻成交给 libNVVM、nvJitLink 或 ptxas 的不同参数序列。</p>
+                <p>在这台 5070 上，普通乘加的两条 PTX 路径在禁止收缩时产生不同舍入结果。传参无误只是一层证据。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L46-L50</p>
+                <p>ArtifactCompileOptions  →  解释位值  →  FinalizationOptions。将记录中的布尔量和调试三选一解释出来，再附加原始架构。构建、磁盘复用与嵌入分派可以共用该转换。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L653-L665</p>
+                <p>Finalizer  →  接收策略  →  FinalizationOptions。同一份选项分别传给编译与链接，生成的目标前缀和附加开关由具体阶段决定。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L219-L238</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L91-L111</p>
+                <p>NvvmCompiler  →  编译选项  →  FinalizationOptions。库从目标生成 compute 名，加入 LTO 与 FMA，全调试时还显式改变优化策略。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L113-L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L91-L102</p>
+                <p>LtoLinker  →  链接选项  →  FinalizationOptions。链接通常使用 sm 名，取决于输入点是否启用 LTO。诊断选项单独附加。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L208-L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L104-L152</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ExecutionRoute  ·  保留原目标，选择输出" ID="ID_cr000000000000000000000452" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t498">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ExecutionRoute  ·  cuda-host</p>
+                <p>把最初生成 IR 的架构与运行上下文分别取得。同号或兼容的小版本可走 cubin。部分旧目标可先生成 PTX，让驱动在新 GPU 上完成 JIT。</p>
+                <p>架构专属后缀、跨系列与倒退都有单独限制。下方实测区分独立文件选择与后续 IR 路线，不能按目录中是否已有 cubin 猜测。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1310-L1316</p>
+                <p>OwnedArtifactBundle  →  按目标选  →  ExecutionRoute。加载 IR 之前，读取包里原始目标，和当前设备的数字能力一起选输出。已有 cubin 或 PTX 直接装载，不走这里。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L660</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1319-L1372</p>
+                <p>ExecutionRoute  →  选择输出  →  LtoLinker。LTOIR 已经存在时，执行路线决定最后调用 nvJitLink 取 cubin 还是 PTX，无须重新发现编译前端。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L641-L660</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L602-L651</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="NvvmCompiler  ·  在每个请求中新建程序" ID="ID_cr000000000000000000000453" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t269">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>NvvmCompiler  ·  cuda-artifact-finalizer</p>
+                <p>持有已选编译库、libdevice 字节及其摘要。每轮先加 libdevice，后加用户 IR，按固定顺序编成 LTOIR。</p>
+                <p>单独的 verify 和 compile 接受集可能不同。先要求验证器通过，在本机 13.0 上会多拒绝两组能编译的原子读取样例。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L26-L30</p>
+                <p>Finalizer  →  持有  →  NvvmCompiler。组合对象拥有编译器。处理原始 IR 时通过它生成中间字节，再交给链接器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L176-L188</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L221-L235</p>
+                <p>NvvmCompiler  →  共享  →  LoadedNvvmTool。已加载工具只保留一份库与可选摘要。每个 NvvmCompiler 还能独立持有这次读取的 libdevice。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L16-L30</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L204-L233</p>
+                <p>NvvmCompiler  →  编译选项  →  FinalizationOptions。库从目标生成 compute 名，加入 LTO 与 FMA，全调试时还显式改变优化策略。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L113-L145</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L91-L102</p>
+                <p>NvvmCompiler  →  交付字节  →  LtoLinker。编译器交出的拥有型 Vec 在调用者处保留，链接器从这段数据借用一个有名输入。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L221-L238</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Finalizer  ·  跨两阶段完成一次请求" ID="ID_cr000000000000000000000454" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t264">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Finalizer  ·  cuda-artifact-finalizer</p>
+                <p>把前端和链接器组合成不必先打开 CUDA Driver 的接口。已有 LTOIR 时可以直接交给链接器。把期望名字传到最终的验收步骤。</p>
+                <p>编译、链接与镜像结构都通过，仍可能没有入口。若目标是可启动内核，要传入准确的需求清单。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L176-L179</p>
+                <p>Finalizer  →  接收策略  →  FinalizationOptions。同一份选项分别传给编译与链接，生成的目标前缀和附加开关由具体阶段决定。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L219-L238</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L91-L111</p>
+                <p>Finalizer  →  持有  →  NvvmCompiler。组合对象拥有编译器。处理原始 IR 时通过它生成中间字节，再交给链接器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L176-L188</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L221-L235</p>
+                <p>Finalizer  →  持有  →  LtoLinker。链接器是独立成员，可以直接链接一份或多份现成的 LTOIR。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L176-L188</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L265-L276</p>
+                <p>Finalizer  →  生成交接  →  MaterializerHandshakeV1。导出时两份工具来源缺一不可。消费方先核对交接内部一致性，再交给两边各自的发现流程。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L190-L217</p>
+                <p>MaterializerHandshakeV1  →  辅助发现  →  Finalizer。交接信息是减少重复读取的提示。无法确认匹配时按实际打开文件计算，最终来源仍需调用方比对。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L190-L207</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L257-L267</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LtoLinker  ·  保留输入顺序，再验收" ID="ID_cr000000000000000000000455" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t267">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LtoLinker  ·  cuda-artifact-finalizer</p>
+                <p>按原序加入模块，调用完成后取回 cubin 或 PTX。只有明确请求报告且遇到不认识的选项，才移除诊断参数再试。</p>
+                <p>业务需要的内核清单不会成为链接参数。它决定是否接受这次结果，复用缓存也要再检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L40-L42</p>
+                <p>ExecutionRoute  →  选择输出  →  LtoLinker。LTOIR 已经存在时，执行路线决定最后调用 nvJitLink 取 cubin 还是 PTX，无须重新发现编译前端。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L641-L660</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L602-L651</p>
+                <p>Finalizer  →  持有  →  LtoLinker。链接器是独立成员，可以直接链接一份或多份现成的 LTOIR。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L176-L188</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L265-L276</p>
+                <p>LtoLinker  →  共享  →  LoadedLinkerTool。LtoLinker 可以廉价克隆。Arc 指向加载状态，每个请求仍创建自己的链接会话。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L19-L25</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L40-L55</p>
+                <p>LtoLinker  →  链接选项  →  FinalizationOptions。链接通常使用 sm 名，取决于输入点是否启用 LTO。诊断选项单独附加。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L208-L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L104-L152</p>
+                <p>NvvmCompiler  →  交付字节  →  LtoLinker。编译器交出的拥有型 Vec 在调用者处保留，链接器从这段数据借用一个有名输入。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L221-L238</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LoadedNvvmTool  ·  固定编译库的实际文件" ID="ID_cr000000000000000000000456" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t268">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LoadedNvvmTool  ·  cuda-artifact-finalizer</p>
+                <p>进程可复用同一工具实例，摘要可缺。已知身份时，操作前后都确认保留文件仍符合预期。</p>
+                <p>普通发现会固定首个成功实例。另有按根目录打开的特殊分支，当前代码直接拼 Linux 库名，也没有提供缓存摘要。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L16-L19</p>
+                <p>NvvmCompiler  →  共享  →  LoadedNvvmTool。已加载工具只保留一份库与可选摘要。每个 NvvmCompiler 还能独立持有这次读取的 libdevice。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L16-L30</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L204-L233</p>
+                <p>LoadedNvvmTool  →  保留库表  →  LibNvvm。通过 Arc 使持有动态库和函数指针表的对象在编译期间一直有效。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L16-L19</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L164-L182</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="MaterializerHandshakeV1  ·  向后端交接编译材料" ID="ID_cr000000000000000000000457" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t277">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>MaterializerHandshakeV1  ·  cuda-artifact-finalizer</p>
+                <p>父进程交出有版本的记录，包含两份库的身份与摘要、libdevice 摘要、组合值。子进程仍要自己打开库。</p>
+                <p>内部一致检查只核对版本和内容摘要的组合。实际的文件证据与预期来源还得在当前进程确认。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/provenance.rs#L122-L133</p>
+                <p>Finalizer  →  生成交接  →  MaterializerHandshakeV1。导出时两份工具来源缺一不可。消费方先核对交接内部一致性，再交给两边各自的发现流程。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L190-L217</p>
+                <p>MaterializerHandshakeV1  →  两份凭据  →  PinnedToolProvenance。libNVVM 和 nvJitLink 各保存一份有名字的配对记录，libdevice 则直接记录实际字节的摘要。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/provenance.rs#L106-L133</p>
+                <p>MaterializerHandshakeV1  →  辅助发现  →  Finalizer。交接信息是减少重复读取的提示。无法确认匹配时按实际打开文件计算，最终来源仍需调用方比对。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L190-L207</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L257-L267</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LoadedLinkerTool  ·  共享工具，隔离链接会话" ID="ID_cr000000000000000000000458" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t265">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LoadedLinkerTool  ·  cuda-artifact-finalizer</p>
+                <p>常驻的只有库表与可选内容摘要。每次 run_link 另建本轮 Linker，输入、选项和结果都属于这一次请求。</p>
+                <p>进程里先前已成功装入的库会继续被复用。仅在途中修改搜索路径不能可靠切换工具链。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L19-L22</p>
+                <p>LtoLinker  →  共享  →  LoadedLinkerTool。LtoLinker 可以廉价克隆。Arc 指向加载状态，每个请求仍创建自己的链接会话。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L19-L25</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L40-L55</p>
+                <p>LoadedLinkerTool  →  保留库表  →  LibNvJitLink。与前端相同，装入的函数表及其文件证据一起保留。不同请求可共享库对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L19-L24</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L201-L226</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LibNvvm  ·  让程序借用函数表" ID="ID_cr000000000000000000000459" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2376">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LibNvvm  ·  libnvvm-sys</p>
+                <p>Library 与已解析的 C 函数指针一起持有。Program 借用这个对象，析构仍能调用原表里的销毁函数。</p>
+                <p>版本查询函数有可选项。本机两个版本的 llvm_version 都给 None，还要以实际调用检验支持范围。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L164-L182</p>
+                <p>LoadedNvvmTool  →  保留库表  →  LibNvvm。通过 Arc 使持有动态库和函数指针表的对象在编译期间一直有效。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L16-L19</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L164-L182</p>
+                <p>LibNvvm  →  提供文件  →  PinnedToolProvenance。库可借出已复查的原文件。外层将其身份和先前计算的内容摘要组合成交接字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L295-L308</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L81-L88</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="PinnedToolProvenance  ·  把摘要绑定到打开的文件" ID="ID_cr000000000000000000000460" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t276">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>PinnedToolProvenance  ·  cuda-artifact-finalizer</p>
+                <p>对单份动态库记录内容与同一个文件句柄采集到的身份。跨进程可复用的依据与一般路径查找区分开。</p>
+                <p>Windows 本地会比卷号和文件索引。跨进程协议缺少 Unix 身份字段时仍重新读内容，不能单凭相同长度和时间复用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/provenance.rs#L109-L114</p>
+                <p>MaterializerHandshakeV1  →  两份凭据  →  PinnedToolProvenance。libNVVM 和 nvJitLink 各保存一份有名字的配对记录，libdevice 则直接记录实际字节的摘要。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/provenance.rs#L106-L133</p>
+                <p>LibNvvm  →  提供文件  →  PinnedToolProvenance。库可借出已复查的原文件。外层将其身份和先前计算的内容摘要组合成交接字段。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/libnvvm-sys/src/lib.rs#L295-L308</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L81-L88</p>
+                <p>LibNvJitLink  →  提供文件  →  PinnedToolProvenance。链接库以同样方法提供原文件。不清楚文件身份时，仍能有链接能力，但不能给上层完整复用依据。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L347-L360</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L58-L65</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="LibNvJitLink  ·  处理多代链接 API" ID="ID_cr000000000000000000000461" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2677">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LibNvJitLink  ·  nvjitlink-sys</p>
+                <p>库层尝试公共函数名和两代带版本的名字。每次链接借用函数表，finish 消耗本轮状态并复制出自己的向量。</p>
+                <p>PTX 输出能力由两个可选函数共同提供。显式传 PTX 才会处理 C 字符串的终止符，二进制载荷必须原样保留。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L201-L226</p>
+                <p>LoadedLinkerTool  →  保留库表  →  LibNvJitLink。与前端相同，装入的函数表及其文件证据一起保留。不同请求可共享库对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L19-L24</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L201-L226</p>
+                <p>LibNvJitLink  →  提供文件  →  PinnedToolProvenance。链接库以同样方法提供原文件。不清楚文件身份时，仍能有链接能力，但不能给上层完整复用依据。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvjitlink-sys/src/lib.rs#L347-L360</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L58-L65</p>
               </body>
             </html>
           </richcontent>

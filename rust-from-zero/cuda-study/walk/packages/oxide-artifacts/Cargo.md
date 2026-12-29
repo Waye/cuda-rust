@@ -2,6 +2,8 @@
 
 [逐段目录](../../README.md) · [`cuda-oxide/crates/oxide-artifacts/Cargo.toml`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/Cargo.toml) · 18 行 · 3 段 · 0 个 Rust 函数或声明
 
+同包　[lib.rs](README.md)
+
 ## 按源码顺序
 
 **[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/Cargo.toml#L1-L10)**　0.2.1 的共享设备产物元数据独立版本。将描述放在中立包，构建端写和宿主读可以共享格式定义。

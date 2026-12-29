@@ -244,13 +244,15 @@ llvm-export 的集成测试把 llvm-as 输出写到 /dev/null，本机原版失�
 
 ### H35　分别确认库与可执行文件
 
-本机仅在子进程把 CUDA_TOOLKIT_PATH 切到 12.8。两种 DLL 与 libdevice 的首个已有文件随之改变，ptxas 和 nvcc 仍优先找到 PATH 上的 13.0。
+只把子进程的 CUDA_TOOLKIT_PATH 切到 12.8。一般发现接口先找到了 PATH 上的 13.0 工具。PtxAssembler 却先查根目录，实际选中了 12.8。
 
-**要留意的边界**　这次观察的是候选路径，还没有证明最终装入了哪个文件。排查版本问题要把库、bitcode 与工具分别列出。
+**要留意的边界**　候选顺序取决于调用入口。另用两版工具核对两种库、libdevice 和汇编器的文件摘要，并比较设备上执行的乘加指令。
 
-**查源码**　[`root_candidates_from_env` lib.rs L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L106-L146) · [`windows_runtime_library_candidates` lib.rs L202](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L202-L222) · [`libdevice_candidates_from_roots` lib.rs L380](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L380-L385) · [`toolkit_executable_candidates_from_roots_and_path` lib.rs L399](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L399-L428)
+**查源码**　[`root_candidates_from_env` lib.rs L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L106-L146) · [`windows_runtime_library_candidates` lib.rs L202](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L202-L222) · [`libdevice_candidates_from_roots` lib.rs L380](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L380-L385) · [`toolkit_executable_candidates_from_roots_and_path` lib.rs L399](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-toolkit-discovery/src/lib.rs#L399-L428) · [`PtxAssembler::discover` ptx.rs L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L277-L300) · [`ptxas_candidates` ptx.rs L416](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L416-L445) · [`PtxAssembler::ptxas_digest` ptx.rs L314](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs#L314-L320) · [`NvvmCompiler::libnvvm_digest` nvvm.rs L91](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L91-L99) · [`LtoLinker::nvjitlink_digest` link.rs L68](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/link.rs#L68-L76)
 
-**相关记录**　[本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/packages/cuda-toolkit-discovery/README.md)
+**相关记录**　[归档、链接与加载器五组实测](../walk/link-lab.md) · [本轮实测与限制](../walk/checks.md) · [lib.rs 逐段笔记](../walk/packages/cuda-toolkit-discovery/README.md) · [ptx.rs 逐段笔记](../walk/packages/cuda-artifact-finalizer/205-ptx.rs.md) · [nvvm.rs 逐段笔记](../walk/packages/cuda-artifact-finalizer/202-nvvm.rs.md) · [link.rs 逐段笔记](../walk/packages/cuda-artifact-finalizer/201-link.rs.md)
+
+**类型关系**　[`FinalizationOptions`](types.md#t271) · [`NvvmCompiler`](types.md#t269) · [`LoadedNvvmTool`](types.md#t268) · [`MaterializerHandshakeV1`](types.md#t277) · [`LoadedLinkerTool`](types.md#t265) · [`LibNvvm`](types.md#t2376) · [`PinnedToolProvenance`](types.md#t276)
 
 对读 [A11 构建时选择头文件](A.md#a11)。构建时选的声明与运行时找到的库可能来自不同安装。
 

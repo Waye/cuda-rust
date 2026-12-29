@@ -36,4 +36,7 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/cuda-host/src/embedded.rs](353-embedded.rs.md)<br>cuda-host · 从打包文件、加载位置到泛型 PTX 合并 | 1102 | 34 | 32 |
+| [cuda-oxide/crates/cuda-host/src/ltoir.rs](359-ltoir.rs.md)<br>cuda-host · 从同名文件中选对程序，再决定在哪里完成编译 | 2072 | 51 | 70 |
+| [cuda-oxide/crates/cuda-host/src/ltoir_cache.rs](360-ltoir_cache.rs.md)<br>cuda-host · 让八个并发请求复用一次设备编译 | 1048 | 32 | 48 |
 | [cuda-oxide/crates/cuda-host/src/type_id.rs](362-type_id.rs.md)<br>同签名同参数类型的两个泛型内核如何区分 | 190 | 13 | 16 |
