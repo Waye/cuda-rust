@@ -1143,6 +1143,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L137-L174</p>
                 <p>cuda_module_host_type · model.rs L176</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/model.rs#L176-L254</p>
+                <p>scale_bare · lib.rs L21</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/device-only/src/lib.rs#L21-L27</p>
+                <p>kernels::scale_in_module · lib.rs L36</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/tests/device-only/src/lib.rs#L36-L42</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 从符号建立可达根。过程宏生成的入口身份供后端收集器识别。</p>
               </body>
             </html>
@@ -1252,6 +1258,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch.rs#L44-L52</p>
                 <p>main · main.rs L54</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L54-L116</p>
+                <p>kernels::recurse_sum · main.rs L21</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/src/main.rs#L21-L27</p>
+                <p>main · main.rs L30</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/src/main.rs#L30-L51</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 给分区规定覆盖权限。存在尾块时，覆盖要求决定网格应向上取整还是只处理前缀。</p>
                 <p>对读 驻留线程块轮转领取工作。一个驻留线程块可承担多项工作，此时不能照搬一维网格公式。</p>
               </body>
@@ -1406,6 +1418,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1486-L1491</p>
                 <p>tests::closure_generic_kernel_roots_ignore_metadata · collector.rs L3608</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L3608-L3638</p>
+                <p>specialization_names · main.rs L42</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_kernel/src/main.rs#L42-L49</p>
+                <p>verify_generated_ptx · main.rs L51</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_kernel/src/main.rs#L51-L90</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 让导出声明与实现同源。身份唯一和有序输出在泛型实例与跨模型导出中都重要。</p>
               </body>
             </html>
@@ -1424,6 +1442,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L2640-L2758</p>
                 <p>DeviceCollector&lt;'tcx&gt;::is_generated_intrinsic_placeholder_or_report_mismatch · collector.rs L2917</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L2917-L2942</p>
+                <p>apply · lib.rs L28</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/extern_crate_closure/helper-lib/src/lib.rs#L28-L30</p>
+                <p>kernels::gated_double · main.rs L33</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/extern_crate_closure/src/main.rs#L33-L44</p>
+                <p>rec1 · lib.rs L9</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/reprolib/src/lib.rs#L9-L14</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 注册后沿依赖恢复程序。两种前端都要找对依赖集合，依赖单位各有不同。</p>
               </body>
             </html>
@@ -1642,6 +1668,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752</p>
                 <p>export_llvm_ir · export.rs L270</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/export.rs#L270-L283</p>
+                <p>cross_crate_probe · lib.rs L55</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/shared_memory_helper/helper-lib/src/lib.rs#L55-L57</p>
+                <p>kernels::bin_pool_addr · main.rs L87</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs#L87-L92</p>
                 <p>对读 在变换前后复核需求。转换可能引入指令或消掉表面调用，导出前后都要留意。</p>
                 <p>对读 把观测语义落实到指令。语义化事件在导出前转化为可发出的指令与元数据。</p>
               </body>
@@ -2434,6 +2464,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/abi_history.rs#L349-L368</p>
                 <p>tests::raw_rust_safety_arguments_and_result_are_immutable · abi_history.rs L371</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/abi_history.rs#L371-L406</p>
+                <p>unsupported_intrinsic_abi · main.rs L13</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_abi/src/main.rs#L13-L19</p>
+                <p>unknown_intrinsic_id · main.rs L13</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_unknown_id/src/main.rs#L13-L19</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
               </body>
             </html>
           </richcontent>
@@ -2457,6 +2493,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/mod.rs#L117-L137</p>
                 <p>try_dispatch · sreg.rs L38</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/generated/sreg.rs#L38-L808</p>
+                <p>intrinsic_callable_trait · main.rs L18</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_callable/src/main.rs#L18-L24</p>
+                <p>intrinsic_function_pointer · main.rs L13</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_fn_pointer/src/main.rs#L13-L20</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 让宏注入线程作用域。高层线程编号最终依赖对硬件寄存器的读取。</p>
                 <p>对读 先证明一维编号唯一。块内寄存器还需要块号与块宽才能推出全局位置。</p>
                 <p>对读 让推断和改写认同一处调用。同名调用必须结合具体实现身份才能决定如何降低。</p>
@@ -2552,6 +2594,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L965-L997</p>
                 <p>artifact_anchor_symbol_v2 · lib.rs L373</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L373-L394</p>
+                <p>main · main.rs L79</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_in_lib/src/main.rs#L79-L190</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 让宿主与设备共用前端。两套代码生成结果最终通过宿主链接器汇合。</p>
               </body>
             </html>
@@ -2576,6 +2622,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666</p>
                 <p>execution_route · ltoir.rs L1319</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/ltoir.rs#L1319-L1372</p>
+                <p>kernels::scale · lib.rs L23</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_embedded/embedded-kernel-lib/src/lib.rs#L23-L29</p>
+                <p>assert_merged_namespace · main.rs L121</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs#L121-L183</p>
+                <p>check_merged_module · main.rs L214</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs#L214-L250</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 把可用性分层检查。有了上下文才能讨论向该设备装载哪些镜像。</p>
                 <p>对读 装载成功仍要校验实参。缓存取回的是候选产物，实际装载仍可能失败。</p>
               </body>
@@ -3068,7 +3122,7 @@
             <html>
               <head />
               <body>
-                <p>llvm-export 的集成测试把 llvm-as 输出写到 /dev/null，本机原版失败。仅在仓库外副本改为标准输出参数 − 后，两侧诊断断言均通过。</p>
+                <p>llvm-export 的集成测试把 llvm-as 输出写到 /dev/null，本机原版失败。仅在仓库外副本改为标准输出参数 - 后，两侧诊断断言均通过。</p>
                 <p>这支持本机输出路径的解释。仓库原测试未改，这项仍记为失败。另有需要特定 CUTLASS 工具链的用例未执行。</p>
                 <p>run_llvm_as · debug_info.rs L3213</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/debug_info.rs#L3213-L3227</p>

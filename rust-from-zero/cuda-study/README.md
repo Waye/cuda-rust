@@ -4,15 +4,15 @@
 
 ## 系统设计思维导图
 
-[下载单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html) · [XMind 可编辑版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind) · [全展开大图](map/full.svg) · [架构全景](map/system.md) · [在 GitHub 按问题阅读](map/README.md)
+**[下载完整离线包](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust-offline.zip)** · [单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html) · [XMind 可编辑版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind) · [全展开大图](map/full.svg) · [架构全景](map/system.md) · [在 GitHub 按问题阅读](map/README.md)
 
 [![CUDA Rust 的八个设计分支](map/overview.png)](map/README.md)
 
-下载后用浏览器打开 `index.html`。从一个问题下钻到设计取舍、反例和固定行号，或从“源码树”查包、目录和函数。要比较 SIMT、CuTe、cuTile 各自由谁编译、怎样装载，先点底部的“架构全景”。
+离线包解压后用浏览器打开 `index.html`。从一个问题下钻到设计取舍、反例和固定行号，或从“源码树”查包、目录和函数。要比较 SIMT、CuTe、cuTile 各自由谁编译、怎样装载，先点底部的“架构全景”。
 
 ## 按文件继续读
 
-[逐段研读目录](walk/README.md) 以连续行号标出已读内容。当前收录 122 份文件，含 36 份 `lib.rs`。每个包入口还会链接到同包已研读的实现和测试。点击行号可以核查原文。
+[逐段研读目录](walk/README.md) 以连续行号标出已读内容。当前收录 161 份文件，含 55 份 `lib.rs`。每个包入口还会链接到同包已研读的实现和测试。点击行号可以核查原文。
 
 ## 从什么问题开始
 

@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 36 / 69 | 5,537 / 27,111 |
+| 仓库中全部 `lib.rs` | 55 / 69 | 7,145 / 27,111 |
 | 51 个主要包的入口，含单独的三个 `main.rs` | 38 / 51 | 5,946 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 61 / 2,412 | 9,043 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 94 / 2,412 | 12,137 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **122 份文件、10,785 行、705 个连续区间**。这些文件含 315 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **161 份文件、14,078 行、911 个连续区间**。这些文件含 453 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -96,6 +96,30 @@
 | [cutile-rs/cutile/Cargo.toml](packages/cutile/Cargo.md)<br>cutile · 用户只导入一包，底下需要哪些角色 | 44 | 5 | 0 |
 | [cutile-rs/cutile/src/lib.rs](packages/cutile/README.md)<br>cutile · 沿一次向量加法读懂公开 API | 207 | 14 | 0 |
 
+## 独立示例、工具、负例与教学副本
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/cuda-macros/tests/device-only/src/lib.rs](others/device-only-kernels-686.md)<br>设备独立编译 · 关闭 host 时宏应少生成什么 | 43 | 3 | 2 |
+| [cuda-oxide/crates/fuzzer/rustlantis/abi/src/lib.rs](others/abi-1062.md)<br>Rustlantis ABI · 分开表示大小与对齐 | 2 | 1 | 0 |
+| [cuda-oxide/crates/fuzzer/rustlantis/config/src/lib.rs](others/config-1066.md)<br>Rustlantis 配置 · 限制生成规模并保护既有种子 | 196 | 9 | 18 |
+| [cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs](others/difftest-1069.md)<br>差分运行器 · 什么结果才算相同 | 345 | 14 | 20 |
+| [cuda-oxide/crates/fuzzer/rustlantis/mir/src/lib.rs](others/mir-1090.md)<br>Rustlantis MIR · 生成器自己的描述语言 | 5 | 2 | 0 |
+| [cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs](others/rangemap-1097.md)<br>RangeMap · 为什么可写访问需要切开区间 | 333 | 15 | 12 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_embedded/embedded-kernel-lib/src/lib.rs](others/embedded-kernel-lib-1729.md)<br>跨包的泛型内核 · 为什么需要合并 PTX 包 | 30 | 3 | 1 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_kernel/kernel-lib/src/lib.rs](others/kernel-lib-1735.md)<br>泛型内核库 · 类型实参和常量实参由谁决定 | 73 | 7 | 5 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/merged-symbols-lib/src/lib.rs](others/merged-symbols-lib-1740.md)<br>合并 PTX 的库侧 · 设备符号也需要命名空间 | 84 | 6 | 4 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/reprolib/src/lib.rs](others/reprolib-1746.md)<br>跨包递归 · 依赖中的函数体为什么也得保留 | 14 | 2 | 1 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_in_lib/kernel-lib/src/lib.rs](others/module-kernels-1759.md)<br>跨包的具体内核 · 为什么普通链接还要锚点 | 54 | 5 | 2 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_abi/fake_cuda_intrinsics/src/lib.rs](others/cuda-intrinsics-1896.md)<br>指令负例 · 熟悉的编号出现在未知世代 | 14 | 2 | 1 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_unknown_id/fake_cuda_intrinsics/src/lib.rs](others/cuda-intrinsics-1907.md)<br>指令负例 · 已知世代里没有这个编号 | 14 | 2 | 1 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/extern_crate_closure/helper-lib/src/lib.rs](others/helper-lib-1961.md)<br>跨包闭包 · 设备收集不能假定每个 DefId 有名字 | 48 | 4 | 3 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/mathdx_ffi_test/libmathdx-sys/src/lib.rs](others/libmathdx-sys-2195.md)<br>libmathdx-sys · 如何在运行期得到另一份可链接 IR | 73 | 6 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/shared_memory_helper/helper-lib/src/lib.rs](others/shared-memory-helper-lib-2371.md)<br>跨包共享内存 · 只改变辅助函数的边界 | 57 | 5 | 1 |
+| [cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/lib.rs](others/qwen3_8b_cute-3291.md)<br>Qwen3 8B 预览 · 一份模型如何复用多个 CuTe 示例 | 116 | 6 | 0 |
+| [rust-from-zero/module/src/lib.rs](others/pair-layout-5596.md)<br>教学模块 pair_layout · 用一行奇数个四位码理解布局 | 71 | 7 | 4 |
+| [rust-from-zero/upstream/cuda-repr/src/lib.rs](others/cuda-repr-5609.md)<br>教学副本 · DeviceRepr 的表示约束 | 36 | 4 | 0 |
+
 ## 目标、链接与工具
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -144,6 +168,31 @@
 | [cuda-oxide/crates/nvvm-transforms/Cargo.toml](packages/nvvm-transforms/Cargo.md)<br>nvvm-transforms · 兼容工作落在哪个表示层 | 13 | 2 | 0 |
 | [cuda-oxide/crates/nvvm-transforms/src/lib.rs](packages/nvvm-transforms/README.md)<br>nvvm-transforms · 同一输入为何有两套合法化规则 | 49 | 4 | 1 |
 | [cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml](packages/rustc_codegen_cuda/Cargo.md)<br>rustc_codegen_cuda · 为什么单独编一个 dylib | 63 | 6 | 0 |
+
+## 补充文件
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/cuda-macros/tests/device-only/Cargo.toml](others/685-Cargo.toml.md)<br>device-only 清单 · 怎样避免特性统一掩盖负例 | 21 | 2 | 0 |
+| [cuda-oxide/crates/fuzzer/rustlantis/abi/Cargo.toml](others/1060-Cargo.toml.md)<br>Rustlantis ABI 清单 · 无外部依赖的布局量 | 8 | 1 | 0 |
+| [cuda-oxide/crates/fuzzer/rustlantis/abi/src/align.rs](others/1061-align.rs.md)<br>Rustlantis Align · 偏移后还剩多少对齐 | 114 | 7 | 9 |
+| [cuda-oxide/crates/fuzzer/rustlantis/abi/src/size.rs](others/1063-size.rs.md)<br>Rustlantis Size · 为什么单独包装字节数 | 211 | 9 | 21 |
+| [cuda-oxide/crates/fuzzer/rustlantis/config/Cargo.toml](others/1065-Cargo.toml.md)<br>Rustlantis 配置清单 · 配置读取与执行器分离 | 8 | 1 | 0 |
+| [cuda-oxide/crates/fuzzer/rustlantis/difftest/Cargo.toml](others/1067-Cargo.toml.md)<br>Rustlantis 差分清单 · 把多后端执行放在外围 | 17 | 2 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_embedded/src/main.rs](others/1730-main.rs.md)<br>泛型包由谁装载 · 同一库声明的两份特化 | 96 | 6 | 1 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_kernel/src/main.rs](others/1736-main.rs.md)<br>泛型跨库的应用 · 把查名、查 PTX 与实机验算分开 | 306 | 13 | 3 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_merged_symbols/src/main.rs](others/1741-main.rs.md)<br>合并 PTX 的应用侧 · 双向合并、六个内核、两种证据 | 282 | 15 | 7 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cross_crate_recursion/src/main.rs](others/1747-main.rs.md)<br>跨包递归的应用 · 一个输出不等于一个线程 | 51 | 5 | 2 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/cuda_module_in_lib/src/main.rs](others/1760-main.rs.md)<br>具体内核库的应用 · 链接保留、按名加载、计算结果分别验 | 190 | 8 | 2 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_abi/src/main.rs](others/1897-main.rs.md)<br>负例调用者 · v2 不能被当作 v1 | 23 | 3 | 2 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_callable/src/main.rs](others/1900-main.rs.md)<br>指令负例 · 普通 Fn 组合器改变了调用形式 | 28 | 3 | 3 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_fn_pointer/src/main.rs](others/1903-main.rs.md)<br>指令负例 · 生成的内建函数不能任意转成函数指针 | 24 | 3 | 2 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_unknown_id/src/main.rs](others/1908-main.rs.md)<br>负例调用者 · v1 里没有 i9999 | 23 | 3 | 2 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/extern_crate_closure/src/main.rs](others/1962-main.rs.md)<br>跨包闭包的调用者 · 让两种闭包都在设备路径可达 | 83 | 5 | 3 |
+| [cuda-oxide/scripts/check-device-only-build.sh](others/4925-check-device-only-build.sh.md)<br>设备独立构建守卫 · 为什么清单和实际依赖图都要查 | 136 | 8 | 0 |
+| [rust-from-zero/module/Cargo.toml](others/5594-Cargo.toml.md)<br>pair-layout 的清单 · 隔离教学包 | 9 | 2 | 0 |
+| [rust-from-zero/module/src/main.rs](others/5597-main.rs.md)<br>四位布局示范 · 固定数据，改变每行宽度 | 12 | 2 | 1 |
+| [rust-from-zero/module/tests/layout.rs](others/5598-layout.rs.md)<br>四位布局测试 · 为什么只测往返不够 | 43 | 5 | 5 |
 
 ## 设备接口与启动
 

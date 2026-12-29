@@ -293,3 +293,94 @@ try {
     .\probe.exe
 } finally { $env:CUDA_TOOLKIT_PATH = $previous }
 ```
+
+## 宿主与设备边界的实测
+
+### 设备独立构建
+
+按 [原检查脚本](others/4925-check-device-only-build.sh.md)的两个条件，在单独的 Windows PowerShell 子进程使用 1.99.1 和已有离线依赖测试。子进程移除所有名称以 CUDA 开头的环境变量，并在工作树外使用新的目标目录。机器上仍安装 Toolkit，PATH 中也可能存在其工具，所以另行核对依赖图。
+
+```powershell
+# 从仓库根目录运行。环境调整只在此子进程内有效。
+Get-ChildItem Env:CUDA* | ForEach-Object { [Environment]::SetEnvironmentVariable($_.Name, $null, 'Process') }
+$env:CARGO_TARGET_DIR = Join-Path $env:TEMP ("device-fixture-" + [guid]::NewGuid())
+$manifest = "cuda-oxide/crates/cuda-macros/tests/device-only/Cargo.toml"
+$meta = cargo +1.99.1 metadata --locked --offline --format-version 1 --manifest-path $manifest | ConvertFrom-Json
+if ($LASTEXITCODE) { throw 'Cannot read locked graph' }
+$names = $meta.packages.name
+if ($names.Count -lt 4 -or @($names | Where-Object { $_ -in @("cuda-host","cuda-core","cuda-bindings") }).Count) { throw 'Unexpected host dependency graph' }
+cargo +1.99.1 check --locked --offline --manifest-path $manifest
+if ($LASTEXITCODE) { throw 'Type check failed' }
+```
+
+本次元数据中有 21 个包记录，包含两个版本的 syn。没有这三个主机包，两种宏入口都通过了类型检查。脚本注释中的历史 8 项无需照搬到这个快照。另在独立的 [pair-layout](others/5594-Cargo.toml.md) 清单执行 `cargo +1.99.1 test --locked --offline --manifest-path rust-from-zero/module/Cargo.toml`，5 个集成测试和 1 个文档测试全部通过。
+
+### 六个跨包程序
+
+在 `cuda-oxide` 下用已经构建的 `target/debug/cargo-oxide.exe`，每项执行 `.\target\debug\cargo-oxide.exe run <示例名>`。沿用上面的 Windows、CUDA 13.0 与 1.99.1 环境，本组均实际运行并读回 GPU 结果。以下每行是一份示例程序，与单元测试套件分开统计。
+
+| 示例 | 实测与判读 |
+| --- | --- |
+| [cross_crate_recursion](others/1747-main.rs.md) | 求和返回 136。配置为一块 256 线程，只有一个结果位置。没有测量各线程真实指令次数。 |
+| [extern_crate_closure](others/1962-main.rs.md) | 1000 处结果与宿主参考一致。参考复用相同的两个辅助函数。 |
+| [cuda_module_in_lib](others/1760-main.rs.md) | 检出 cuda_module_in_lib 和 module-kernels 两份包，库里的缩放与加法、应用里的 iota 都通过。 |
+| [cross_crate_embedded](others/1730-main.rs.md) | 库声明的 scale 在应用侧实例化，f32 与 i32 两种调用验证通过。 |
+| [cross_crate_kernel](others/1736-main.rs.md) | 五组调用通过，涵盖两种 scale、加法、辅助函数和常量参数 4 与 8。 |
+| [cross_crate_merged_symbols](others/1741-main.rs.md) | 正反两种合并顺序下各运行六个内核。两份动态共享内存声明和两份地址检查均通过，另跑 memcheck 报告 0 个错误。 |
+
+```powershell
+$examples = "crates/rustc-codegen-cuda/examples"
+& "$examples/cuda_module_in_lib/target/release/cuda_module_in_lib.exe" --verify-bundles
+& "$examples/cross_crate_kernel/target/release/cross_crate_kernel.exe" --verify-ptx
+& "$examples/cross_crate_kernel/target/release/cross_crate_kernel.exe" --print-specializations
+compute-sanitizer --tool memcheck --error-exitcode 33 "$examples/cross_crate_merged_symbols/target/release/cross_crate_merged_symbols.exe"
+```
+
+前两项分别在建立上下文前核对包名与四个 PTX 实例入口。这次没有进入“无 PTX 文本”的提前返回。名字输出包含两个不同的 `scale_TID_…` 和两个不同的 `add_const_TID_…`。后缀不作为未来构建的固定值。合并例子编译时的动态共享内存提示仍然存在，两个使用池的启动都显式传入 256 字节。
+
+### 四个指令调用负例
+
+同一环境下改用 `.\target\debug\cargo-oxide.exe build <示例名>`，只执行编译。四项都以 101 结束，逐项核对了第一条领域诊断。它们是有意拒绝的用例，不与正常运行通过的程序混计。
+
+| 示例 | 从诊断确认的拒绝点 |
+| --- | --- |
+| [error_generated_intrinsic_abi](others/1897-main.rs.md) | v2 下的 i0001，后端只支持 v1 |
+| [error_generated_intrinsic_unknown_id](others/1908-main.rs.md) | 已支持 v1，但账本没有 i9999 |
+| [error_generated_intrinsic_callable](others/1900-main.rs.md) | 指令作为函数项交给 Fn 调用，不能在设备代码中这样传递 |
+| [error_generated_intrinsic_fn_pointer](others/1903-main.rs.md) | 在 L14 把 i0001 转为函数指针，翻译阶段要求直接调用 |
+
+前两项标题都包含 ABI mismatch，还需要看具体路径才能定位。后两项涉及的是已知指令，差异发生在调用形式。将“认识编号”和“允许调用形式”分开比单看退出码更有信息量。
+
+### Rustlantis 的零长度区间对照
+
+这是[生成器辅助区间表](others/rangemap-1097.md)的 CPU 侧结果，与 CUDA 缓冲区的空切片逻辑无关。用原始 abi 和 rangemap 源码直接构建 rlib，另以 `rustc --test` 执行后者随附的 4 个测试，全部通过。再用下面的独立探针查未覆盖的边界。
+
+```rust
+use abi::size::Size;
+use rangemap::RangeMap;
+fn main() {
+    let mut empty = RangeMap::<u8>::new(Size::ZERO, 7);
+    assert_eq!(empty.iter_mut(Size::ZERO, Size::ZERO).count(), 0);
+    let read = std::panic::catch_unwind(|| empty.iter(Size::ZERO, Size::ZERO).count());
+    assert!(read.is_err());
+    let mut m = RangeMap::new(Size::from_bytes(16), 0);
+    for (_, x) in m.iter_mut(Size::from_bytes(3), Size::from_bytes(6)) { *x = 1 }
+    let v = m.iter(Size::from_bytes(5), Size::from_bytes(2))
+        .map(|(s, v)| (s.bytes(), *v)).collect::<Vec<_>>();
+    assert_eq!(v, [(3, 1)]);
+}
+```
+
+将其存在与源码检出并排的试验目录中，命名为 `ranges.rs`，在该目录运行。
+
+```powershell
+$src = "../cuda-rust/cuda-oxide/crates/fuzzer/rustlantis"
+rustc +1.99.1 --edition 2024 --crate-name abi --crate-type rlib $src/abi/src/lib.rs -o libabi.rlib
+rustc +1.99.1 --edition 2024 --crate-type rlib --crate-name rangemap --extern abi=libabi.rlib $src/rangemap/src/lib.rs -o librangemap.rlib
+rustc +1.99.1 --edition 2024 --extern abi=libabi.rlib --extern rangemap=librangemap.rlib ranges.rs -o probe_ranges.exe
+.\probe_ranges.exe
+rustc +1.99.1 --edition 2024 --test --crate-name check_ranges --extern abi=libabi.rlib $src/rangemap/src/lib.rs -o check_ranges.exe
+.\check_ranges.exe
+```
+
+容量为零时，可写空查询返回 0 项。只读空查询仍在 L90 对末项做 unwrap，触发可被 catch_unwind 捕获的 panic。非空表的 [5,7) 查询返回相交块起点 3，与逐字节返回索引的直觉不同。
