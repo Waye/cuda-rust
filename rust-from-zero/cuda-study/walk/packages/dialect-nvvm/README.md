@@ -13,3 +13,10 @@
 ## 直接查定义
 
 [`register` L18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/lib.rs#L18-L25)
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/dialect-nvvm/tests/ops_test/allowlist.rs](1023-allowlist.rs.md)<br>NVVM 操作检查 · 新增指令为什么可能先把清单测红 | 80 | 5 | 1 |
+| [cuda-oxide/crates/dialect-nvvm/tests/ops_test/main.rs](1028-main.rs.md)<br>dialect-nvvm · 为什么库内测试显示零项 | 16 | 2 | 0 |

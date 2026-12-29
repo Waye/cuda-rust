@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 28 / 69 | 2,801 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 29 / 51 | 2,809 / 24,799 |
-| 51 个主要包各自的 Cargo.toml | 31 / 51 | 907 / 1,269 |
+| 仓库中全部 `lib.rs` | 34 / 69 | 3,657 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 36 / 51 | 4,066 / 24,799 |
+| 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 48 / 2,412 | 5,269 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 59 / 2,412 | 7,163 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **86 份文件、6,530 行、463 个连续区间**。这些文件含 181 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **120 份文件、8,905 行、632 个连续区间**。这些文件含 221 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -31,6 +31,12 @@
 1. 假设两个独立 crate 各自生成的 PTX 都正确，拼进一个进程却报重定义。沿 [mir-lower 的模块区分字段](packages/mir-lower/README.md) 反查生成全局变量时已知的身份。再对比[泛型内核名字](packages/cuda-host/362-type_id.rs.md)，解释为什么一个需要区分编译单元，另一个需要区分同一函数的不同实例。
 2. 想写一个不用 rustc 的前端，先看 [CodegenModule](packages/cuda-oxide-codegen/README.md) 的输入与目标限制，再看 [mir-importer](packages/mir-importer/README.md) 多承担了什么。只要需要直接拿 rustc 的内部函数实例，工具链版本问题就回来了。
 3. 从一条已降低的操作出发，问谁决定它能否被最终消费者接受。[NVVM 合法化](packages/nvvm-transforms/README.md)针对选中的输入方言和目标能力。[MLIR 映射](packages/cuda-oxide-mlir-export/README.md)有另一套消费端检查，CuTe 与 Native SIMT 应分开追。
+
+## CuTe、cuTile、Tile IR 如何分辨
+
+- **CuTe** 先做一道[偏移的手算](packages/cute-layout/README.md)，然后看 [Tensor 视图](packages/cute-rs/README.md) 如何把不满块的信息保留给 [CuTe 方言](packages/dialect-cute/README.md)。这条链里的静态布局与指令的值载体分开。
+- **cuTile** 从[模块入口](packages/cutile/README.md)和运行时注册走到 [Tile IR 构造与编码](packages/cutile-ir/README.md)。
+- **供 Tile 程序调用的 Rust 设备函数**还有专用的[导出描述](packages/oxide-tile-export/Cargo.md)和[回调接口](packages/oxide-tile-provider/README.md)。同一个仓库容纳这三组代码，不意味着它们的中间表示、工具或设备能力要求相同。
 
 
 ## 工作区
@@ -55,6 +61,19 @@
 | [cuda-core/src/lib.rs](packages/cuda-core/README.md)<br>cuda-core · 从导出面还原资源模型 | 56 | 6 | 0 |
 | [cuda-repr/Cargo.toml](packages/cuda-repr/Cargo.md)<br>cuda-repr · 把最低层的约束留在零依赖包 | 9 | 1 | 0 |
 | [cuda-repr/src/lib.rs](packages/cuda-repr/README.md)<br>cuda-repr · 位模式相同，为什么还不能互换引用 | 36 | 5 | 0 |
+
+## CuTe 预览
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/cute-rs-preview/cute-layout/Cargo.toml](packages/cute-layout/Cargo.md)<br>cute-layout · 让布局只有一份数学定义 | 10 | 2 | 0 |
+| [cuda-oxide/cute-rs-preview/cute-layout/src/lib.rs](packages/cute-layout/README.md)<br>cute-layout · 先数逻辑坐标，再找物理位置 | 212 | 14 | 0 |
+| [cuda-oxide/cute-rs-preview/cute-rs/Cargo.toml](packages/cute-rs/Cargo.md)<br>cute-rs · Tensor 视图和描述符编码分开 | 22 | 3 | 0 |
+| [cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs](packages/cute-rs/README.md)<br>cute-rs · 把 tile、事务和参与者分成不同类型 | 107 | 10 | 0 |
+| [cuda-oxide/cute-rs-preview/cutlass-primitives/Cargo.toml](packages/cutlass-primitives/Cargo.md)<br>cutlass-primitives · 指令包装的依赖边界 | 23 | 3 | 0 |
+| [cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs](packages/cutlass-primitives/README.md)<br>cutlass-primitives · 能编译的寄存器预算仍可能等不到 | 168 | 9 | 2 |
+| [cuda-oxide/cute-rs-preview/dialect-cute/Cargo.toml](packages/dialect-cute/Cargo.md)<br>dialect-cute · 保留语义，不把布局变成字符串 | 20 | 3 | 0 |
+| [cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs](packages/dialect-cute/README.md)<br>dialect-cute · 从注册清单恢复一条矩阵乘的数据流 | 179 | 12 | 1 |
 
 ## cuTile
 
@@ -81,15 +100,24 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/cuda-artifact-finalizer/Cargo.toml](packages/cuda-artifact-finalizer/Cargo.md)<br>cuda-artifact-finalizer · 让离线和线上使用相同的最终编译策略 | 20 | 3 | 0 |
+| [cuda-oxide/crates/cuda-target-spec/Cargo.toml](packages/cuda-target-spec/Cargo.md)<br>cuda-target-spec · 目标策略不依赖当前机器 | 14 | 2 | 0 |
+| [cuda-oxide/crates/cuda-toolkit-discovery/Cargo.toml](packages/cuda-toolkit-discovery/Cargo.md)<br>cuda-toolkit-discovery · 先发现路径，再加载工具 | 12 | 2 | 0 |
 | [cuda-oxide/crates/dialect-ptx/Cargo.toml](packages/dialect-ptx/Cargo.md)<br>dialect-ptx · 结构化操作从哪里来 | 17 | 2 | 0 |
 | [cuda-oxide/crates/dialect-ptx/src/lib.rs](packages/dialect-ptx/README.md)<br>dialect-ptx · 重新打印和原文保真有什么分别 | 43 | 4 | 1 |
 | [cuda-oxide/crates/fuzzer/Cargo.toml](packages/fuzzer/Cargo.md)<br>fuzzer · 差分测试的程序生成器在哪里 | 16 | 2 | 0 |
 | [cuda-oxide/crates/fuzzer/src/lib.rs](packages/fuzzer/README.md)<br>fuzzer · 用小型 trace 比较两个执行结果 | 26 | 2 | 0 |
+| [cuda-oxide/crates/libnvvm-sys/Cargo.toml](packages/libnvvm-sys/Cargo.md)<br>libnvvm-sys · 找到编译库不等于创建 CUDA Context | 15 | 2 | 0 |
+| [cuda-oxide/crates/nvjitlink-sys/Cargo.toml](packages/nvjitlink-sys/Cargo.md)<br>nvjitlink-sys · 把链接器做成按需使用的库 | 14 | 2 | 0 |
+| [cuda-oxide/crates/oxide-artifacts/Cargo.toml](packages/oxide-artifacts/Cargo.md)<br>oxide-artifacts · 谁需要解析对象文件 | 18 | 3 | 0 |
+| [cuda-oxide/crates/ptx-parse/Cargo.toml](packages/ptx-parse/Cargo.md)<br>ptx-parse · 原文与结构并存 | 13 | 2 | 0 |
+| [cuda-oxide/crates/ptx-schedule/Cargo.toml](packages/ptx-schedule/Cargo.md)<br>ptx-schedule · 保留可追踪的指令顺序改动 | 21 | 2 | 0 |
 
 ## 编译与中间表示
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/cargo-oxide/Cargo.toml](packages/cargo-oxide/Cargo.md)<br>cargo-oxide · 诊断命令能不能在缺少 Toolkit 时启动 | 33 | 3 | 0 |
 | [cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml](packages/cuda-oxide-codegen/Cargo.md)<br>cuda-oxide-codegen · 适合放在哪一层的编译逻辑 | 36 | 4 | 0 |
 | [cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs](packages/cuda-oxide-codegen/README.md)<br>cuda-oxide-codegen · 公共编译入口与内部钩子的区别 | 175 | 11 | 3 |
 | [cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml](packages/cuda-oxide-mlir-export/Cargo.md)<br>cuda-oxide-mlir-export · 谁决定输出的 MLIR 方言 | 24 | 3 | 0 |
@@ -104,6 +132,7 @@
 | [cuda-oxide/crates/iket-lower/src/lib.rs](packages/iket-lower/README.md)<br>iket-lower · 从事件名走到物理插桩之前 | 30 | 3 | 0 |
 | [cuda-oxide/crates/lean-exporter/Cargo.toml](packages/lean-exporter/Cargo.md)<br>lean-exporter · 给形式化模型一个窄入口 | 21 | 2 | 0 |
 | [cuda-oxide/crates/lean-exporter/src/lib.rs](packages/lean-exporter/README.md)<br>lean-exporter · 如何避免“证明的是另一个程序” | 210 | 12 | 6 |
+| [cuda-oxide/crates/llvm-export/Cargo.toml](packages/llvm-export/Cargo.md)<br>llvm-export · IR 类型和文本打印分层 | 26 | 3 | 0 |
 | [cuda-oxide/crates/mir-importer/Cargo.toml](packages/mir-importer/Cargo.md)<br>mir-importer · rustc 耦合实际到哪里结束 | 33 | 4 | 0 |
 | [cuda-oxide/crates/mir-importer/src/lib.rs](packages/mir-importer/README.md)<br>mir-importer · 为什么先制造内存操作再消除 | 118 | 8 | 0 |
 | [cuda-oxide/crates/mir-lower/Cargo.toml](packages/mir-lower/Cargo.md)<br>mir-lower · 降低阶段为什么不直接生成 LLVM 文本 | 26 | 3 | 0 |
@@ -122,6 +151,20 @@
 | [cuda-oxide/crates/cuda-device/src/lib.rs](packages/cuda-device/README.md)<br>cuda-device · 线程能用的语言和主机看见的契约 | 103 | 8 | 0 |
 | [cuda-oxide/crates/cuda-host/Cargo.toml](packages/cuda-host/Cargo.md)<br>cuda-host · 哪些能力要在主机侧显式打开 | 38 | 5 | 0 |
 | [cuda-oxide/crates/cuda-host/src/lib.rs](packages/cuda-host/README.md)<br>cuda-host · 带类型的调用还缺什么证明 | 187 | 13 | 0 |
+| [cuda-oxide/crates/cuda-intrinsics-gen/Cargo.toml](packages/cuda-intrinsics-gen/Cargo.md)<br>cuda-intrinsics-gen · 一套指令要同时改多少个地方 | 19 | 2 | 0 |
+| [cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs](packages/cuda-intrinsics-gen/README.md)<br>cuda-intrinsics-gen · 什么证据才足以加入一条指令 | 401 | 17 | 16 |
 | [cuda-oxide/crates/cuda-intrinsics/Cargo.toml](packages/cuda-intrinsics/Cargo.md)<br>cuda-intrinsics · 只发布生成声明 | 12 | 2 | 0 |
 | [cuda-oxide/crates/cuda-intrinsics/src/lib.rs](packages/cuda-intrinsics/README.md)<br>cuda-intrinsics · 函数体为何不负责运算 | 15 | 2 | 0 |
 | [cuda-oxide/crates/cuda-macros/Cargo.toml](packages/cuda-macros/Cargo.md)<br>cuda-macros · 特性合并为什么会影响另一个包 | 57 | 5 | 0 |
+| [cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml](packages/reserved-oxide-symbols/Cargo.md)<br>reserved-oxide-symbols · 把跨阶段的隐含名字写成规则 | 13 | 2 | 0 |
+
+## 跨模型互操作
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/oxide-tile-export/Cargo.toml](packages/oxide-tile-export/Cargo.md)<br>oxide-tile-export · 为设备函数建立中间契约 | 17 | 3 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/Cargo.toml](packages/oxide-tile-provider-sys/Cargo.md)<br>oxide-tile-provider-sys · 外部头文件怎样进入 Rust 构建 | 16 | 2 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs](packages/oxide-tile-provider-sys/README.md)<br>oxide-tile-provider-sys · 未知枚举值为什么不能直接塞进 Rust enum | 62 | 6 | 3 |
+| [cuda-oxide/crates/oxide-tile-provider/Cargo.toml](packages/oxide-tile-provider/Cargo.md)<br>oxide-tile-provider · 实际回答汇编器回调的层 | 20 | 3 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider/src/lib.rs](packages/oxide-tile-provider/README.md)<br>oxide-tile-provider · 什么时候才决定提供哪份设备代码 | 128 | 7 | 0 |
+| [cuda-oxide/crates/oxide-tilebc/Cargo.toml](packages/oxide-tilebc/Cargo.md)<br>oxide-tilebc · 窄用途的字节码写入器 | 16 | 2 | 0 |

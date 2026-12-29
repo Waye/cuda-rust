@@ -144,3 +144,58 @@ cargo test --locked --offline -p dialect-iket -p dialect-mir -p dialect-nvvm -p 
 | CuTe 库 | cute-layout 64、cute-rs 50、cutlass-primitives 4 |
 
 共 902 项通过，无失败和忽略。dialect-nvvm 的 `--lib` 实际运行 0 项，不代表它没有其他层次的用例。这次也没有把生成 MLIR 文本记成用 CUTLASS 编译成功。
+
+## 追查零项结果与编译反例
+
+还是在 `cuda-oxide` 运行。
+
+```powershell
+cargo test --locked --offline -p dialect-nvvm --test ops_test -- --test-threads=2
+cargo test --locked --offline -p cute-layout -p cute-rs -p cutlass-primitives --doc -- --test-threads=2
+```
+
+`dialect-nvvm` 的操作验证在独立的集成测试目标里，58 项全过，包含参数类型和返回宽度的正反例。文档测试分别为 1、6、30 项全过，包含 [寄存器预算](packages/cutlass-primitives/README.md) 的四段编译失败示例。合法立即数但缺 unsafe 与非法立即数是两类检查，均没有实际在设备上调整寄存器。
+
+## CLI、生成器、最终编译与 provider
+
+```powershell
+cargo tree --locked --offline -p cargo-oxide -e normal,build --prefix none
+cargo test --locked --offline -p cargo-oxide -p cuda-intrinsics-gen --bins -- --test-threads=2
+cargo run --locked --offline -p cuda-intrinsics-gen -- check
+$artifact = cargo pkgid --offline --locked --manifest-path crates/oxide-artifacts/Cargo.toml
+cargo test --locked --offline -p cuda-artifact-finalizer -p libnvvm-sys -p nvjitlink-sys -p $artifact -p oxide-tile-export -p oxide-tilebc -p ptx-parse -p ptx-schedule -p reserved-oxide-symbols -p fuzzer -p lean-exporter --lib -- --test-threads=2
+cargo test --locked --offline --no-fail-fast -p cuda-artifact-finalizer -p libnvvm-sys -p nvjitlink-sys --lib -- --ignored --test-threads=1
+cargo test --locked --offline --no-fail-fast -p oxide-tile-provider-sys -p oxide-tile-provider --lib -- --test-threads=2
+```
+
+- CLI 图中能找到 libnvvm-sys 和 nvjitlink-sys，没有 cuda-bindings、cuda-core 或 cuda-async。CLI 的 324 项与生成器的 341 项都通过。独立的 [check 模式](packages/cuda-intrinsics-gen/371-generate.rs.md) 返回 `generated intrinsic outputs are current`，涵盖漏登记输入、格式化后的预期输出和带标记的陈旧输出。
+- **同名同版本，两个来源。** 最初直接选 `-p oxide-artifacts` 时 Cargo 报 ambiguous。候选一个来自 crates.io，一个来自本地 path，均为 0.2.1。使用上面的 `cargo pkgid` 选择树内包后，这组 11 个包通过 183 项、默认忽略 13 项。lean-exporter 在该命令中有 0 个库内用例。没有改动依赖清单。
+- **这些被忽略的测试能在本机跑。** 单独启用上面 13 项后，finalizer 7 项、libNVVM 2 项、nvJitLink 4 项均通过。包含实际编译、坏输入诊断、内核缺失检测、资源报告和并发汇编，不能与此前标为忽略的 CUTLASS 项混为一组。
+- **文档与默认构建的差异。** 未设置 `TILEIR_LINKAGE_PROVIDER_INCLUDE_DIR`，实际走[复制现成绑定](packages/oxide-tile-provider-sys/1499-build.rs.md)的分支，provider-sys 3 项、provider 15 项全部通过。未读取外部私有头、未重新生成 ABI、未用仓库锁文件中提到的其他版本汇编器做加载实验。
+
+## Windows 上一处可复现的测试路径问题
+
+```powershell
+cargo test --locked --offline --no-fail-fast -p dialect-mir -p mir-transforms -p mir-lower -p llvm-export -p lean-exporter -p cuda-oxide-mlir-export --tests -- --test-threads=2
+```
+
+原样运行共 1,150 项通过、1 项失败、1 项忽略。这里面有 577 个库或二进制内部测试与前面的命令存在交集。单看 32 个集成测试目标，573 项通过、1 项失败、1 项忽略。Lean 导出集成用例通过 53 项。忽略项是需要指定 CUTLASS Python 环境的 proxy fence 验证。
+
+**复现单个失败**
+
+```powershell
+cargo test --locked --offline -p llvm-export --test export_test debug_info::llvm_as_verifies_the_placement_selected_for_its_major -- --exact --nocapture
+```
+
+[工具发现](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/debug_info.rs#L3120-L3180) 能找到 Rust 1.99.1 自带的 LLVM 23。真正报错的是 [run_llvm_as 的输出目标](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/debug_info.rs#L3213-L3227)。代码为 `-o /dev/null`，本机在第一个应接受的模块上返回 `no such file or directory`。
+
+**如何排除 IR 自身问题**
+
+用同一次 Cargo 构建产生的依赖、同一个 rustc 版本和工作目录，把测试目标原样编成一份，再在仓库外的临时测试副本中只改 L3221，编成另一份。两次都用 `--exact` 选择同一用例，并保留 stderr 断言。差异为
+
+```diff
+-        .arg("/dev/null")
++        .arg("-")
+```
+
+原版退出 101，复现同一失败。临时副本退出 0，1 通过、109 过滤，没有进入工具缺失的跳过分支。`Command::output()` 已经单独捕获 stdout 和 stderr，可以让前者接收 bitcode。用例仍需证明应接受的形式没有无效调试信息警告，另一形式出现指定的验证器拒绝消息。这个对照支持“输出路径导致本机失败”，未将原快照算作全绿。文件内其余四处也写了相同路径，是否触发还取决于各处找工具的逻辑。

@@ -1,0 +1,31 @@
+# oxide-tile-provider-sys · 未知枚举值为什么不能直接塞进 Rust enum
+
+[逐段目录](../../README.md) · [`cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs) · 62 行 · 6 段 · 3 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+## 按源码顺序
+
+**[L1–16](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L1-L16)**　Tile 汇编器加载共享对象，按固定符号拿到回调表，先询问哪些实现可用，再取设备代码。sys 只约定 ABI，回调行为另见 [运行层](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs#L1-L25)。
+
+**[L17–20](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L17-L20)**　头文件中的 C 枚举按整数 newtype 表示。即使对端发来本版本不知道的编号，Rust 也能先合法持有这个整数，再由运行层作为协议错误处理。
+
+**[L21–26](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L21-L26)**　放宽生成代码的命名等 lint，从 OUT_DIR 编入绑定。缺外部头文件时不能只用 lib.rs 推断已构建成功。
+
+**[L27–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L27-L36)**　`ABI_VERSION` 取生成绑定中的三段常量，`ENTRY_SYMBOL` 存无末尾 NUL 的 Rust 字符串。C 端查找名字与版本是不同的协商项。
+
+**[L37–54](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L37-L54)**　第一个测试钉住预发布 0.0.1。第二个按带 NUL 的 CStr 读生成值，再和 Rust 字符串比，防止两个地方定义的入口名字漂移。
+
+**[L55–62](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L55-L62)**　第三个测试抽查成功、未解析调用、LTO IR 输出和排名枚举的整数约定。这些断言不验证结构体所有偏移、对端编译器兼容性或真实加载。
+
+## 直接查定义
+
+[`tests::the_abi_version_is_the_pre_release_one` L42](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L42-L47) · [`tests::the_entry_symbol_matches_the_header` L50](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L50-L53) · [`tests::enums_are_newtypes_with_the_documented_values` L56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L56-L61)
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/oxide-tile-provider-sys/README.md](1498-README.md.md)<br>provider-sys 文档 · 读 README 后还要核对哪条路径 | 45 | 4 | 0 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/build.rs](1499-build.rs.md)<br>provider-sys 构建 · 只读 README 会多装什么 | 171 | 9 | 4 |
+| [cuda-oxide/crates/oxide-tile-provider-sys/upstream.lock](1502-upstream.lock.md)<br>upstream.lock · 版本、内容和验证环境是三种证据 | 15 | 2 | 0 |

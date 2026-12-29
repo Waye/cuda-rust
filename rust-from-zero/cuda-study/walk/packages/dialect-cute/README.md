@@ -1,0 +1,35 @@
+# dialect-cute · 从注册清单恢复一条矩阵乘的数据流
+
+[逐段目录](../../README.md) · [`cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs) · 179 行 · 12 段 · 1 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+## 按源码顺序
+
+**[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L1-L21)**　布局以共享库支撑的类型属性保存，构造时计算结果类型。验证器能在后端接手前对比 Tensor、搬运、管线与 MMA 假设。注释限定了已实现范围，不能依靠模块名推断覆盖了整个 CuTeDSL。
+
+**[L22–51](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L22-L51)**　属性、操作、类型、验证分开。旧的 copy_ops、gemv_ops、smem_mma_ops 等只是同一 ops 子模块的别名。统计实现时不要把兼容路径重复计数。
+
+**[L52–75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L52-L75)**　直接把 cute-layout 导出为 layout，Pliron 注册表以 cute 为命名空间。`register` 先处理写回属性与两个 SM100 子族。
+
+**[L76–83](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L76-L83)**　宏可自动登记部分项，仍显式注册保持入口一致。普通 copy、整除假设、全局到共享、ldmatrix、TMA 读写在此有各自语义操作。
+
+**[L84–91](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L84-L91)**　张量构造、分块、取分片、查尾块完整性、查基址以及读写，与 [10 个值的示例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L6-L17) 对得上。即使还没生成地址指令，也能表达“这是一块不完整的 tile”。
+
+**[L92–105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L92-L105)**　数值转换、广播、算术、归约、cast、bitcast、切片和拼接被区分。bitcast 保留位型，数值转换要表达另一种意图。
+
+**[L106–114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L106-L114)**　GEMV 按二维张量、带缩放视图、行、K 块、加载和 dot 组织。GEMM 的 TMA 路径分开表示全局视图、共享视图和实际搬运动作。
+
+**[L115–123](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L115-L123)**　epilogue 从共享覆盖、warp 切片、写片段、同步和分半，到 TMA 写回的获取、提交与收尾。实际线程何时能复用共享区需要整条协议共同决定。
+
+**[L124–138](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L124-L138)**　调度器单独表达初始化、是否有工作、当前 tile、取坐标和前进。管线又单独表示建立、槽位、推进、生产者申请、预期字节、消费者等待和归还。工作序号与缓冲槽序号可以不同。
+
+**[L139–146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L139-L146)**　MMA 操作记录共享张量、线程切片、累加片段、缩放、K 分片、A 加载、B 分区与 GEMM。这样后段可以检查多个操作之间的布局一致性。
+
+**[L147–170](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L147-L170)**　属性覆盖布局、地址空间、访问、格式、矩阵角色、对齐、管线角色、累加器、原子、写回计划等。验证时看这些结构化字段，不能只检查操作的文本名。
+
+**[L171–179](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L171-L179)**　独立类型包括张量视图、TMA 视图、缩放视图、片段、工作 tile、加载管线、共享张量和写回 tile。上面的注册顺序只列出词汇，实际执行顺序由具体 IR 的控制流与数据依赖给出。
+
+## 直接查定义
+
+[`register` L65](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L65-L179)

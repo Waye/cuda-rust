@@ -1,0 +1,27 @@
+# cute-rs · 把 tile、事务和参与者分成不同类型
+
+[逐段目录](../../README.md) · [`cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs) · 107 行 · 10 段 · 0 个 Rust 函数或声明
+
+同包　[Cargo.toml](Cargo.md)
+
+## 按源码顺序
+
+**[L1–18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L1-L18)**　10 个元素按 4 切，编号 2 的块基址 8、只剩 2 个元素，is_full 为假。创建视图和选分区不会自动读取四个值，尾块可据此选择逐元素路径。
+
+**[L19–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L19-L29)**　按 CuTeDSL 的习惯分出 layout、tensor、atom、numeric、arch、nvgpu、pipeline 和 utils。看运算时先找数据如何划分，再找硬件搬运、计算和同步。
+
+**[L30–47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L30-L47)**　库是 no_std，原生 f16 需要特性，启用 host 才显式引入 alloc。重导出静态布局避免设备侧和编译器各写一份坐标公式。
+
+**[L48–52](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L48-L52)**　协同搬运、分块复制、单线程切片和向量读写分别公开。`TiledCopy` 代表集体安排，`ThrCopy` 对应参与者的部分。不要从一个线程拿到的子视图推断整个 tile 已经搬完。
+
+**[L53–64](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L53-L64)**　坐标互转直接来自 cute-layout。设备布局标记包括行列主序、组合、步长、swizzle 与原子选择，数值标记同时区分单值和打包形式。
+
+**[L65–68](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L65-L68)**　角色 A/B 和矩阵方向由类型区分，TensorMap、TmaCopy 以及读入和写回 API 表达传输方向。这里还没有给执行完成的见证。
+
+**[L69–78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L69-L78)**　tcgen05 一组包含 collector 状态、共享或 TMEM 操作数、缩放块和 epilogue。warp 一组另有 MXF4、NVFP4 载体。根模块导出多个目标族，实际选择需看具体架构。
+
+**[L79–88](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L79-L88)**　SM120 专门暴露写回布局和物理偏移映射，另有 FragmentA/B/C 与 ldmatrix 的读取入口。计算时的寄存器分布和最终写回布局需要各自描述。
+
+**[L89–97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L89-L97)**　producer、consumer、pipeline state 和多种管线把传输或计算协议分开。Tensor、TensorMut、TensorSSA、RegisterTile 又把视图、写权限和值载体分开。
+
+**[L98–107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L98-L107)**　最后集中导出块缩放、持久化调度和 TMEM 分配。一个负责数据格式，一个决定接下来做哪个工作块，一个控制存储寿命。它们可以被不同计算内核重复组合。
