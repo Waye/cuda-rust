@@ -88,9 +88,9 @@ warp_index 只给每个 warp 的首个 lane 写入资格。编号还要容纳每
 
 **要留意的边界**　每块 48 线程时，首线程 32 和下一块的 48 若都按全局编号除以 32，会同时得到 1。
 
-**查源码**　[`__internal::warp_index` thread.rs L671](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L671-L689)
+**查源码**　[`__internal::warp_index` thread.rs L671](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L671-L689) · [`kernels::find_kernel_warp` lib.rs L765](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/lib.rs#L765-L844) · [`kernels::find_kernel_warp_typed` lib.rs L867](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/lib.rs#L867-L939) · [`kernels::find_tile_impl` lib.rs L532](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L532-L609)
 
-**相关记录**　[thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md)
+**相关记录**　[哈希表的键唯一性与线程分组实验](../walk/hashmap-lab.md) · [thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md) · [lib.rs 逐段笔记](../walk/others/hashmap_v2-2058.md) · [lib.rs 逐段笔记](../walk/others/hashmap_v3-2065.md)
 
 **类型关系**　[`ThreadIndex`](types.md#t408)
 
@@ -250,9 +250,9 @@ vecadd 在 get_mut 成功后才读 a[i] 和 b[i]。按一维一线程一项计�
 
 **要留意的边界**　若把输入读取提到判断前面，输出写保护仍在，多发的线程却可能越界读输入。带块屏障的算法还需另查控制流。
 
-**查源码**　[`kernels::vecadd` main.rs L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47) · [`DisjointSlice<'a, T, IndexSpace>::get_mut` disjoint.rs L487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500) · [`sync_threads` thread.rs L1146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L1146-L1149)
+**查源码**　[`kernels::vecadd` main.rs L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47) · [`DisjointSlice<'a, T, IndexSpace>::get_mut` disjoint.rs L487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500) · [`sync_threads` thread.rs L1146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L1146-L1149) · [`kernels::insert_kernel_dedup` lib.rs L298](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L298-L336) · [`GpuSwissMap::insert_bulk_dedup` lib.rs L1162](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L1162-L1188) · [`main` bench.rs L263](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/bin/bench.rs#L263-L614)
 
-**相关记录**　[disjoint.rs 逐段笔记](../walk/packages/cuda-device/223-disjoint.rs.md) · [thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md)
+**相关记录**　[哈希表的键唯一性与线程分组实验](../walk/hashmap-lab.md) · [disjoint.rs 逐段笔记](../walk/packages/cuda-device/223-disjoint.rs.md) · [thread.rs 逐段笔记](../walk/packages/cuda-device/278-thread.rs.md) · [lib.rs 逐段笔记](../walk/others/hashmap_v3-2065.md) · [bench.rs 逐段笔记](../walk/others/2064-bench.rs.md)
 
 **类型关系**　[`DisjointSlice`](types.md#t365)
 
@@ -284,4 +284,4 @@ vecadd 在 get_mut 成功后才读 a[i] 和 b[i]。按一维一线程一项计�
 
 **`cuda-macros`**　从一次 kernel 声明同时生成设备标记和主机接口，避免手工维护两份签名。宏只看到语法，还要靠编译期 trait 与运行时检查核实真实类型和值。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs) · [清单研读](../walk/packages/cuda-macros/Cargo.md) · [入口研读](../walk/packages/cuda-macros/README.md)
 
-**`reserved-oxide-symbols`**　集中维护编译器、宏与构建工具约定的保留符号。重命名一端会使入口发现或产物关联失败，因此把这项协议与实际编译逻辑分开。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs) · [清单研读](../walk/packages/reserved-oxide-symbols/Cargo.md)
+**`reserved-oxide-symbols`**　集中维护编译器、宏与构建工具约定的保留符号。重命名一端会使入口发现或产物关联失败，因此把这项协议与实际编译逻辑分开。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs) · [清单研读](../walk/packages/reserved-oxide-symbols/Cargo.md) · [入口研读](../walk/packages/reserved-oxide-symbols/README.md)

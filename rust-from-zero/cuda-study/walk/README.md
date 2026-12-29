@@ -6,13 +6,13 @@
 
 | 核对范围 | 读过并写成连续区间的文件 | 对应行数 |
 | --- | ---: | ---: |
-| 仓库中全部 `lib.rs` | 64 / 69 | 18,501 / 27,111 |
-| 51 个主要包的入口，含单独的三个 `main.rs` | 47 / 51 | 17,302 / 24,799 |
+| 仓库中全部 `lib.rs` | 69 / 69 | 27,111 / 27,111 |
+| 51 个主要包的入口，含单独的三个 `main.rs` | 51 / 51 | 24,799 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 198 / 2,412 | 73,355 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 210 / 2,412 | 86,789 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **270 份文件、75,698 行、2,797 个连续区间**。这些文件含 2,937 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **288 份文件、89,315 行、3,099 个连续区间**。这些文件含 3,346 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -47,6 +47,10 @@
 ## 一个写入失败，怎样排除测试工具本身的影响
 
 [字节到词法单元](packages/ptx-parse/1526-lexer.rs.md) → [语句和函数](packages/ptx-parse/README.md) → [控制流](packages/dialect-ptx/1037-cfg.rs.md) → [选点和改写](packages/ptx-schedule/README.md) → [基线和变体](packages/ptx-schedule/1531-campaign.rs.md)。先试着解释为什么一行两条指令可以被完整解析，插入延迟后仍然能完整解析，却只有一条在做原来的事。再看[两版 CUDA 的对照](schedule-lab.md)。
+
+## 从 GPU 哈希表反推并发协议
+
+先读 [v2 的两遍扫描](others/hashmap_v2-2058.md)，再读 [v3 的墓碑回收与分组](others/hashmap_v3-2065.md)。按[逐步回读](hashmap-lab.md)试着回答三个问题。两个成功的原子操作能否都插入了同一个键？对一个表依次执行两次删除，为什么都能成功？重复率相同，为什么换个排列就会改变 match_any 的效果？
 
 
 ## 工作区
@@ -124,6 +128,8 @@
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_abi/fake_cuda_intrinsics/src/lib.rs](others/cuda-intrinsics-1896.md)<br>指令负例 · 熟悉的编号出现在未知世代 | 14 | 2 | 1 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_unknown_id/fake_cuda_intrinsics/src/lib.rs](others/cuda-intrinsics-1907.md)<br>指令负例 · 已知世代里没有这个编号 | 14 | 2 | 1 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/extern_crate_closure/helper-lib/src/lib.rs](others/helper-lib-1961.md)<br>跨包闭包 · 设备收集不能假定每个 DefId 有名字 | 48 | 4 | 3 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/lib.rs](others/hashmap_v2-2058.md)<br>hashmap_v2 · 抢到一个槽，能否保证每个键只出现一次 | 1555 | 33 | 36 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs](others/hashmap_v3-2065.md)<br>hashmap_v3 · 先找完同键，还是先复用墓碑 | 1599 | 30 | 43 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/mathdx_ffi_test/libmathdx-sys/src/lib.rs](others/libmathdx-sys-2195.md)<br>libmathdx-sys · 如何在运行期得到另一份可链接 IR | 73 | 6 | 0 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/shared_memory_helper/helper-lib/src/lib.rs](others/shared-memory-helper-lib-2371.md)<br>跨包共享内存 · 只改变辅助函数的边界 | 57 | 5 | 1 |
 | [cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/lib.rs](others/qwen3_8b_cute-3291.md)<br>Qwen3 8B 预览 · 一份模型如何复用多个 CuTe 示例 | 116 | 6 | 0 |
@@ -160,6 +166,7 @@
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/cargo-oxide/Cargo.toml](packages/cargo-oxide/Cargo.md)<br>cargo-oxide · 诊断命令能不能在缺少 Toolkit 时启动 | 33 | 3 | 0 |
+| [cuda-oxide/crates/cargo-oxide/src/main.rs](packages/cargo-oxide/README.md)<br>cargo-oxide · 先决定构建模式，再决定设备产物 | 2041 | 42 | 39 |
 | [cuda-oxide/crates/cuda-oxide-codegen/Cargo.toml](packages/cuda-oxide-codegen/Cargo.md)<br>cuda-oxide-codegen · 适合放在哪一层的编译逻辑 | 36 | 4 | 0 |
 | [cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs](packages/cuda-oxide-codegen/README.md)<br>cuda-oxide-codegen · 公共编译入口与内部钩子的区别 | 175 | 11 | 3 |
 | [cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml](packages/cuda-oxide-mlir-export/Cargo.md)<br>cuda-oxide-mlir-export · 谁决定输出的 MLIR 方言 | 24 | 3 | 0 |
@@ -175,6 +182,7 @@
 | [cuda-oxide/crates/lean-exporter/Cargo.toml](packages/lean-exporter/Cargo.md)<br>lean-exporter · 给形式化模型一个窄入口 | 21 | 2 | 0 |
 | [cuda-oxide/crates/lean-exporter/src/lib.rs](packages/lean-exporter/README.md)<br>lean-exporter · 如何避免“证明的是另一个程序” | 210 | 12 | 6 |
 | [cuda-oxide/crates/llvm-export/Cargo.toml](packages/llvm-export/Cargo.md)<br>llvm-export · IR 类型和文本打印分层 | 26 | 3 | 0 |
+| [cuda-oxide/crates/llvm-export/src/lib.rs](packages/llvm-export/README.md)<br>llvm-export · 谁负责保住 Rust 的证明，谁负责写出 LLVM | 3233 | 60 | 161 |
 | [cuda-oxide/crates/mir-importer/Cargo.toml](packages/mir-importer/Cargo.md)<br>mir-importer · rustc 耦合实际到哪里结束 | 33 | 4 | 0 |
 | [cuda-oxide/crates/mir-importer/src/lib.rs](packages/mir-importer/README.md)<br>mir-importer · 为什么先制造内存操作再消除 | 118 | 8 | 0 |
 | [cuda-oxide/crates/mir-lower/Cargo.toml](packages/mir-lower/Cargo.md)<br>mir-lower · 降低阶段为什么不直接生成 LLVM 文本 | 26 | 3 | 0 |
@@ -209,6 +217,14 @@
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_fn_pointer/src/main.rs](others/1903-main.rs.md)<br>指令负例 · 生成的内建函数不能任意转成函数指针 | 24 | 3 | 2 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/error_generated_intrinsic_unknown_id/src/main.rs](others/1908-main.rs.md)<br>负例调用者 · v1 里没有 i9999 | 23 | 3 | 2 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/extern_crate_closure/src/main.rs](others/1962-main.rs.md)<br>跨包闭包的调用者 · 让两种闭包都在设备路径可达 | 83 | 5 | 3 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/Cargo.toml](others/2054-Cargo.toml.md)<br>hashmap_v2 · 同一张表，两套驱动 | 33 | 3 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/run-bench.sh](others/2056-run-bench.sh.md)<br>hashmap_v2 · 为何额外指定 bench | 13 | 2 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/bin/bench.rs](others/2057-bench.rs.md)<br>hashmap_v2 · 吞吐率数字究竟包括哪些操作 | 556 | 12 | 13 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/main.rs](others/2059-main.rs.md)<br>hashmap_v2 · 12 个硬件场景能证明到哪一步 | 493 | 8 | 1 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/Cargo.toml](others/2061-Cargo.toml.md)<br>hashmap_v3 · 核心算法归库，驱动分开 | 32 | 2 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/run-bench.sh](others/2063-run-bench.sh.md)<br>hashmap_v3 · 单独跑对比 | 13 | 1 | 0 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/bin/bench.rs](others/2064-bench.rs.md)<br>hashmap_v3 · 重复率相同，局部排列为什么会改写结论 | 672 | 13 | 13 |
+| [cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/main.rs](others/2066-main.rs.md)<br>hashmap_v3 · 15 个场景里还缺哪一种删除 | 613 | 9 | 1 |
 | [cuda-oxide/scripts/check-device-only-build.sh](others/4925-check-device-only-build.sh.md)<br>设备独立构建守卫 · 为什么清单和实际依赖图都要查 | 136 | 8 | 0 |
 | [rust-from-zero/module/Cargo.toml](others/5594-Cargo.toml.md)<br>pair-layout 的清单 · 隔离教学包 | 9 | 2 | 0 |
 | [rust-from-zero/module/src/main.rs](others/5597-main.rs.md)<br>四位布局示范 · 固定数据，改变每行宽度 | 12 | 2 | 1 |
@@ -229,12 +245,14 @@
 | [cuda-oxide/crates/cuda-macros/Cargo.toml](packages/cuda-macros/Cargo.md)<br>cuda-macros · 特性合并为什么会影响另一个包 | 57 | 5 | 0 |
 | [cuda-oxide/crates/cuda-macros/src/lib.rs](packages/cuda-macros/README.md)<br>cuda-macros · 内核、模块与三类检查的入口 | 1386 | 38 | 18 |
 | [cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml](packages/reserved-oxide-symbols/Cargo.md)<br>reserved-oxide-symbols · 把跨阶段的隐含名字写成规则 | 13 | 2 | 0 |
+| [cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs](packages/reserved-oxide-symbols/README.md)<br>reserved-oxide-symbols · 把字符串约定做成编译器接口 | 1137 | 29 | 47 |
 
 ## 跨模型互操作
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/oxide-tile-export/Cargo.toml](packages/oxide-tile-export/Cargo.md)<br>oxide-tile-export · 为设备函数建立中间契约 | 17 | 3 | 0 |
+| [cuda-oxide/crates/oxide-tile-export/src/lib.rs](packages/oxide-tile-export/README.md)<br>oxide-tile-export · cuTile 要调用 Rust 设备函数，双方怎样对齐 | 1086 | 33 | 40 |
 | [cuda-oxide/crates/oxide-tile-provider-sys/Cargo.toml](packages/oxide-tile-provider-sys/Cargo.md)<br>oxide-tile-provider-sys · 外部头文件怎样进入 Rust 构建 | 16 | 2 | 0 |
 | [cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs](packages/oxide-tile-provider-sys/README.md)<br>oxide-tile-provider-sys · 未知枚举值为什么不能直接塞进 Rust enum | 62 | 6 | 3 |
 | [cuda-oxide/crates/oxide-tile-provider/Cargo.toml](packages/oxide-tile-provider/Cargo.md)<br>oxide-tile-provider · 实际回答汇编器回调的层 | 20 | 3 | 0 |

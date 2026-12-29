@@ -2,6 +2,8 @@
 
 [逐段目录](../../README.md) · [`cuda-oxide/crates/cargo-oxide/Cargo.toml`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml) · 33 行 · 3 段 · 0 个 Rust 函数或声明
 
+同包　[main.rs](README.md)
+
 ## 按源码顺序
 
 **[L1–14](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml#L1-L14)**　这是 cargo 子命令，二进制目标明确指定 src/main.rs。把入口独立打包，让诊断环境与编译实际用户程序分开。

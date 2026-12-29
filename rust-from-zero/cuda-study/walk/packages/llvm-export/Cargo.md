@@ -2,6 +2,8 @@
 
 [逐段目录](../../README.md) · [`cuda-oxide/crates/llvm-export/Cargo.toml`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/Cargo.toml) · 26 行 · 3 段 · 0 个 Rust 函数或声明
 
+同包　[lib.rs](README.md)
+
 ## 按源码顺序
 
 **[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/Cargo.toml#L1-L10)**　既重导出 pliron-llvm，也负责打印文本。其他转换共享同一套内存类型，不用解析自己刚写出的字符串。

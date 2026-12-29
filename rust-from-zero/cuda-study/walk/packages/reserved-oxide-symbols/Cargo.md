@@ -2,6 +2,8 @@
 
 [逐段目录](../../README.md) · [`cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml) · 13 行 · 2 段 · 0 个 Rust 函数或声明
 
+同包　[lib.rs](README.md)
+
 ## 按源码顺序
 
 **[L1–11](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml#L1-L11)**　明确只做内部命名约定且禁止发布。宏生成、MIR 降低和 LLVM 导出可以共享一份规则，不必分别猜哪些用户标识符会撞到编译器内部名。

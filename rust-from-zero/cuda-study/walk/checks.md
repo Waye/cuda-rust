@@ -1242,3 +1242,18 @@ fn main() {
 ## 验证调度工具自己有没有改错
 
 [32 对受控写回、11 份项目输出与一处 Windows CLI 诊断差异](schedule-lab.md)给出单文件改写、结构复查、汇编、反汇编和逐项读回。库单测共 101 项通过，CLI 9 项通过、1 项失败。两套工具各取 71 份产物上卡对比。即使 memcheck 无错，行注释也可能让写回整条消失。
+
+## 命令入口与设备导出
+
+`cargo +1.99.1 test --offline --locked -p reserved-oxide-symbols -p oxide-tile-export -p oxide-tile-provider -p oxide-tilebc` 在 cuda-oxide 工作区完成。四个库分别通过 15、16、15、24 个单测，tilebc 的 disasm 集成通过 2 个。文档测试另通过 23 个，provider 的两段示意代码标为忽略。合计本条命令 95 个通过，2 个忽略。这里没有据此推断已在设备链接和执行跨语言调用。
+
+另在同一工作区用已生成的 `target/debug/cargo-oxide.exe` 运行[这些参数](packages/cargo-oxide/README.md)，仅给子进程设置环境，结果如下。
+
+- 直接传 `list --json` 与先传 `oxide` 再传 `list --json`，退出码、JSON 和 stderr 一致。
+- 把 `--materialize-cubin` 分别放到子命令前面与选项最后，9 组各测两次。list、lean-export、fuzz-schedule、inspect、emit-ltoir、tilelib 以及带 --emit-nvvm-ir 的 build、run、pipeline 都按预期返回 2，前后两种放法收到相同的冲突诊断。
+- `build vecadd` 后分别追加单独的 `--`、`--cargo-target-dir target/probe`、`--device-codegen-crate test`、`--device-cfg test`、`-- -p demo`。五组均失败退出 2。首尾两组诊断指出透传参数，中间三组分别点名触发它的标志。
+- 用内部 `__debug-policy` 观察 `CUDA_OXIDE_DEBUG`。没有设置返回 unset。`0` 和 `off` 返回 none，`1`、`line` 和带外侧空白的 `Line` 返回 line-tables，`2` 和 `full` 返回 full。空串、`lineinfo`、带空白的 `G` 和 `invalid` 都返回 unrecognized。CLI 上的 --lineinfo 由[调试选项](packages/cargo-oxide/184-passthrough.rs.md)转成 line，环境值和 CLI 标志的拼写要分别查。
+
+## 用控制字与载荷分别核对 GPU 哈希表
+
+[完整实验、原始样本与主机侧 Rust 源码](hashmap-lab.md)对应 14 项库测试、27 个原有 GPU 场景和独立的键唯一性、墓碑位置、warp 局部性实验。两个原始进程里 v2 协议 B 的跨组提交分别有 18/32、32/32 轮出现同键多槽。v3 有一个顺序即可复现的跨块提前回收问题，删掉值 99 后旧值 17 又能查到。两版各做了一次附加 memcheck，均无报错。另以同一版生成的 PTX 核对两种 warp 查找的调用指令，并记录原有基准各五个进程的吞吐中位数。

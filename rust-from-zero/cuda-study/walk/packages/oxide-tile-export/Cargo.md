@@ -2,6 +2,8 @@
 
 [逐段目录](../../README.md) · [`cuda-oxide/crates/oxide-tile-export/Cargo.toml`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/Cargo.toml) · 17 行 · 3 段 · 0 个 Rust 函数或声明
 
+同包　[lib.rs](README.md)
+
 ## 按源码顺序
 
 **[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-export/Cargo.toml#L1-L10)**　描述 Rust 设备函数如何导给 Tile 库。它是宏、编译后端和打包工具之间能共同理解的表示。

@@ -42,6 +42,8 @@ rustc 后端沿设备入口收集实例化后真正可达的函数。主机部�
 
 **查源码**　[`generate_simple_kernel` codegen.rs L323](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs#L323-L363) · [`kernel_symbol` lib.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L249-L251) · [`device_symbol` lib.rs L262](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L262-L264) · [`device_export_symbol` lib.rs L275](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs#L275-L277) · [`collect_device_functions` collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448)
 
+**相关记录**　[lib.rs 逐段笔记](../walk/packages/reserved-oxide-symbols/README.md)
+
 **类型关系**　[`CudaCodegenConfig`](types.md#t3134) · [`CudaCodegenBackend`](types.md#t3132) · [`DeviceCollector`](types.md#t3121) · [`CollectionResult`](types.md#t3116) · [`CollectedFunction`](types.md#t3113)
 
 对读 [C21 从同一签名生成两端](C.md#c21)。过程宏生成的入口身份供后端收集器识别。
@@ -252,7 +254,7 @@ lowering 从 MIR 结果类型确定元素步长。允许回绕的偏移要显式
 
 按学习主题归类，具体的本地路径依赖以各自的 Cargo.toml 为准。
 
-**`cargo-oxide`**　在 Cargo 外层协调工具链、后端、目标架构与构建指纹。将影响产物的选项传给编译器，避免构建缓存复用错误版本。它是编排入口，不执行用户算法。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml) · [main.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/main.rs) · [清单研读](../walk/packages/cargo-oxide/Cargo.md)
+**`cargo-oxide`**　在 Cargo 外层协调工具链、后端、目标架构与构建指纹。将影响产物的选项传给编译器，避免构建缓存复用错误版本。它是编排入口，不执行用户算法。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/Cargo.toml) · [main.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/main.rs) · [清单研读](../walk/packages/cargo-oxide/Cargo.md) · [入口研读](../walk/packages/cargo-oxide/README.md)
 
 **`rustc_codegen_cuda`**　接触 rustc 内部接口，收集单态化后的设备可达实例，再让宿主 LLVM 后端继续编译 CPU 代码并链接设备产物。独立工作区隔离固定 rustc-dev 版本带来的构建约束。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs) · [清单研读](../walk/packages/rustc_codegen_cuda/Cargo.md) · [入口研读](../walk/packages/rustc_codegen_cuda/README.md)
 
@@ -270,6 +272,6 @@ lowering 从 MIR 结果类型确定元素步长。允许回绕的偏移要显式
 
 **`nvvm-transforms`**　根据目标与 NVVM 能接受的规则调整 LLVM 层操作。同一段中间代码在某个后端合法，不保证下一个工具能接收。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/lib.rs) · [清单研读](../walk/packages/nvvm-transforms/Cargo.md) · [入口研读](../walk/packages/nvvm-transforms/README.md)
 
-**`llvm-export`**　把结构化 LLVM 方言输出成工具链消费的文本 IR。打印器负责语法和属性表示，语义变换由更早的阶段承担。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/lib.rs) · [清单研读](../walk/packages/llvm-export/Cargo.md)
+**`llvm-export`**　把结构化 LLVM 方言输出成工具链消费的文本 IR。打印器负责语法和属性表示，语义变换由更早的阶段承担。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/lib.rs) · [清单研读](../walk/packages/llvm-export/Cargo.md) · [入口研读](../walk/packages/llvm-export/README.md)
 
 **`cuda-oxide-mlir-export`**　按输出配置映射并打印 MLIR。不同消费者只接受各自的操作与属性集合，映射失败要在交付下游前暴露。 [Cargo.toml](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/Cargo.toml) · [lib.rs](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs) · [清单研读](../walk/packages/cuda-oxide-mlir-export/Cargo.md) · [入口研读](../walk/packages/cuda-oxide-mlir-export/README.md)

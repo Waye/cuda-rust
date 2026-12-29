@@ -1150,6 +1150,14 @@
                 <p>每块 48 线程时，首线程 32 和下一块的 48 若都按全局编号除以 32，会同时得到 1。</p>
                 <p>__internal::warp_index · thread.rs L671</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L671-L689</p>
+                <p>kernels::find_kernel_warp · lib.rs L765</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/lib.rs#L765-L844</p>
+                <p>kernels::find_kernel_warp_typed · lib.rs L867</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/lib.rs#L867-L939</p>
+                <p>kernels::find_tile_impl · lib.rs L532</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L532-L609</p>
+                <p>哈希表的键唯一性与线程分组实验</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/hashmap-lab.md</p>
                 <p>对读 逐单元核验完整覆盖。线程分组既可能重叠也可能漏项，需要按单元验证。</p>
               </body>
             </html>
@@ -1377,6 +1385,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500</p>
                 <p>sync_threads · thread.rs L1146</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L1146-L1149</p>
+                <p>kernels::insert_kernel_dedup · lib.rs L298</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L298-L336</p>
+                <p>GpuSwissMap::insert_bulk_dedup · lib.rs L1162</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L1162-L1188</p>
+                <p>main · bench.rs L263</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/bin/bench.rs#L263-L614</p>
+                <p>哈希表的键唯一性与线程分组实验</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/hashmap-lab.md</p>
                 <p>对读 分块只改变坐标层次。完整块和短尾分别处理是跨模型的共同问题。</p>
               </body>
             </html>
@@ -3112,6 +3128,16 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L690-L701</p>
                 <p>CUDATileFunctionCompiler&lt;'m&gt;::place_residual_check · placement.rs L331</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654</p>
+                <p>kernels::try_insert_kernel · lib.rs L345</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v2/src/lib.rs#L345-L436</p>
+                <p>insert_into_table_core · lib.rs L847</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L847-L967</p>
+                <p>try_reclaim_deleted · lib.rs L753</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L753-L807</p>
+                <p>GpuSwissMap::try_insert_bulk · lib.rs L1194</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/hashmap_v3/src/lib.rs#L1194-L1230</p>
+                <p>哈希表的键唯一性与线程分组实验</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/hashmap-lab.md</p>
                 <p>对读 证明只读再提取字段。同一项优化既要检查可成功情形，又要检查必须放弃的反例。</p>
                 <p>对读 按轴拆解边界条件。编译器生成的条件要用运行时拒绝测试闭环验证。</p>
                 <p>对读 安排剩余检查的位置。外提检查的效果应通过逐次检查版本对照。</p>
