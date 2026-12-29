@@ -112,7 +112,11 @@ launch_overhead 分别测每次同步、每次等待、批量提交后统一同�
 
 **要留意的边界**　批量更快可能源于减少等待。冒烟配置主要验证基准能运行，可靠的性能对比还需完整采样。
 
-**查源码**　[`launch_overhead` launch_overhead.rs L52](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L52-L218) · [`bench_config` launch_overhead.rs L220](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L220-L228)
+**查源码**　[`launch_overhead` launch_overhead.rs L52](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L52-L218) · [`bench_config` launch_overhead.rs L220](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L220-L228) · [`ab_bench::run` slot_table.rs L515](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L515-L625) · [`ab_bench::ab_reactor_variants` slot_table.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L629-L657)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [slot_table.rs 逐段笔记](../walk/packages/cuda-async/50-slot_table.rs.md)
+
+**类型关系**　[`SlotTable`](types.md#t86)
 
 对读 [A24 让主机借用覆盖复制](A.md#a24)。复制是否同步直接改变端到端计时。
 

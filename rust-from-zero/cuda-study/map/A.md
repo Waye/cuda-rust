@@ -126,7 +126,7 @@ DeviceBuffer 先查元素区间，再转到字节偏移。RawDeviceBuffer 累计
 
 **相关记录**　[device_buffer.rs 逐段笔记](../walk/packages/cuda-core/83-device_buffer.rs.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
 
-**类型关系**　[`DeviceBuffer`](types.md#t132) · [`RawDeviceBuffer`](types.md#t119) · [`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118)
+**类型关系**　[`DeviceBuffer`](types.md#t132) · [`RawDeviceBuffer`](types.md#t119) · [`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118) · [`BufferAccess`](types.md#t27)
 
 对读 [E22 偏移后重新计算对齐](E.md#e22)。两种切片都移动可见起点，一侧关心访问身份，另一侧还要重新评估对齐。
 
@@ -200,7 +200,7 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **相关记录**　[本轮实测与限制](../walk/checks.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
 
-**类型关系**　[`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118) · [`Accesses`](types.md#t116) · [`DeviceAllocation`](types.md#t114) · [`Access`](types.md#t115)
+**类型关系**　[`DeviceBufferView`](types.md#t133) · [`Allocation`](types.md#t118) · [`Accesses`](types.md#t116) · [`DeviceAllocation`](types.md#t114) · [`Access`](types.md#t115) · [`ReplayResource`](types.md#t26)
 
 对读 [B32 保留描述并合并权限](B.md#b32)。按分配合并访问让图重放也能复用跨流保护。
 
@@ -214,7 +214,7 @@ from_storage 核对字节数和对齐。更强的 cast_elem 还要求源没有�
 
 **查源码**　[`RawDeviceBuffer::acquire` allocation.rs L276](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L276-L288) · [`RawDeviceBuffer::acquire_on_stream` allocation.rs L294](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L294-L310) · [`Drop for AllocationLease::drop` allocation.rs L340](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L340-L349) · [`Drop for AccessLease::drop` submission.rs L40](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L40-L42)
 
-**相关记录**　[allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+**相关记录**　[allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md) · [submission.rs 逐段笔记](../walk/packages/cuda-async/51-submission.rs.md)
 
 **类型关系**　[`RawDeviceBuffer`](types.md#t119) · [`AllocationLease`](types.md#t120) · [`Accesses`](types.md#t116)
 

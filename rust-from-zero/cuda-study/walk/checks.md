@@ -450,3 +450,106 @@ fn main() -> Result<(), DriverError> {
 }
 
 ```
+
+## 异步执行的三个独立问题
+
+### 等待者消失后谁还活着
+
+在根工作区运行 [取消与保活](packages/cuda-async/55-drop_in_flight.rs.md) 的 4 项测试和 [设备完成与通知](packages/cuda-async/60-reactor_correctness.rs.md) 的 6 项测试。将短自旋预算设为 0，避免短任务直接通过内联查询。以下三个设置各跑一次，单独进程使一次性缓存能够重新读环境。
+
+```powershell
+$env:CUDA_ASYNC_SPIN_BUDGET_US = '0'
+foreach ($choice in @($null, 'spin', 'block')) {
+    $env:CUDA_ASYNC_HOST_SYNC = $choice
+    cargo +1.98.0 test --locked --offline --no-fail-fast -p cuda-async --test drop_in_flight --test reactor_correctness -- --test-threads=1
+    if ($LASTEXITCODE) { throw 'async test failed' }
+}
+```
+
+本机分别通过 4 + 6、4 + 6、4 + 6。共有 10 个不同测试用例。默认分支允许在注册失败后使用普通主机回调，成功输出无法证明每次都分配到了槽位。显式两种设置请求对应的主机回调策略。部分断言依靠[可控制的设备等待门](packages/cuda-async/61-gate.rs.md)，关闭期间丢弃 Future 仍保留设备资源，开门后才允许完成。另一些用例只检查读回的前 4096 字节，见对应笔记。
+
+### 一个槽如何在两个线程间交接
+
+以下代码块按独立 PowerShell 进程执行，第一条命令带 loom，后两条使用常规配置。
+
+```powershell
+$env:RUSTFLAGS = '--cfg loom'
+cargo +1.98.0 test --locked -p cuda-async --lib loom_single_slot_handoff -- --nocapture --test-threads=1
+$env:RUSTFLAGS = $null
+cargo +1.98.0 test --locked --offline -p cuda-async --lib device_operation::execute_once_wait_tests -- --ignored --test-threads=1
+cargo +1.98.0 test --locked --offline --no-fail-fast -p cuda-async --test concurrent_capture --test cuda_graph --test execute_once --test execution_lock -- --test-threads=1
+```
+
+- [单槽交接](packages/cuda-async/50-slot_table.rs.md) 的 loom 用例通过，构建提示 release 在本配置下未使用。模型含登记者、模拟设备写入及扫描者，不含 CUDA 驱动内存映射。没有在这里运行 Miri 或 TSan。
+- 争用时等待者收到生产者错误这项 GPU 用例通过。另四组分别通过 2、12、19、7 项。阻塞再次进入和建立跨流事件是两个不同问题，前者控制同线程嵌套执行，后者控制设备访问先后。
+
+### 减少唤醒是否能提升吞吐量
+
+[作者报告](packages/cuda-async/33-REACTOR_AB_REPORT.md.md) 的方法写了三次取最佳，和实现一致。[源码 L641–648](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L641-L648) 那一行注释却写成中位数。实际测试循环按吞吐量比较后保留最高的一轮。
+
+```powershell
+cargo +1.98.0 test --locked --offline -p cuda-async --release --lib ab_reactor_variants -- --nocapture --ignored --test-threads=1
+```
+
+本机原用例通过。按 AP、EP、AS、ES 顺序，饱和下输出 2.63、3.03、3.20、3.82，间歇下输出 2.76、3.61、3.36、2.80，单位为百万次登记每秒。这部分是 CPU 测试，标志由普通原子写入模拟。每次运行有 8 个登记者，每个发 15 万次。A 表示每次都通知扫描者，E 只在空转活时通知。P 允许空闲休眠，S 保持忙等。
+
+**另一次采样**　在独立目录复用原始 run，改为每种配置预热一轮，再轮换顺序采五轮并保存逐次结果。第 0 轮不入表。此处是不同的测量批次，不能把上一段最佳值当成本表的最大值。
+
+| 负载 | 策略 | 5 轮吞吐量（百万次每秒） | 中位数 | 最大值 | unpark 计数中位数 |
+| --- | --- | --- | ---: | ---: | ---: |
+| 饱和 | AP | 2.694、3.263、2.468、1.864、1.965 | 2.468 | 3.263 | 1,200,000 |
+| 饱和 | EP | 3.481、4.007、2.225、2.201、1.982 | 2.225 | 4.007 | 8,091 |
+| 饱和 | AS | 2.609、2.796、2.149、1.943、1.908 | 2.149 | 2.796 | 1,200,000 |
+| 饱和 | ES | 2.838、3.509、3.554、2.098、2.089 | 2.838 | 3.554 | 8,372 |
+| 间歇 | AP | 2.072、1.973、2.415、2.068、2.629 | 2.072 | 2.629 | 1,200,000 |
+| 间歇 | EP | 2.346、2.500、2.557、2.793、3.864 | 2.557 | 3.864 | 8,403 |
+| 间歇 | AS | 2.313、1.991、2.159、3.672、3.062 | 2.313 | 3.672 | 1,200,000 |
+| 间歇 | ES | 2.466、2.075、2.624、4.158、3.048 | 2.624 | 4.158 | 9,037 |
+
+
+饱和、允许休眠时，EP 的最大值高于 AP，中位数却略低。EP 的 unpark 调用次数明显少于 AP，两者之间的吞吐排序仍受调度和测量波动影响。这里的次数只统计工作线程，不能当作真实唤醒了多少次，更推不出 GPU 执行加速了多少。没有固定核心、控制功耗或采集置信区间，不据此宣布通用的最快策略。
+
+<details>
+<summary>复现第二批数据</summary>
+
+使用 Windows PowerShell，在与 `cuda-rust` 平级的新空目录中执行。复制的都是本地代码，改动仅在新目录的测试外层。每行 SAMPLE 包含饱和标志、轮次、配置、每秒次数、通知计数和扫描轮数。按饱和标志与配置分组，剔除第 0 轮，对五个观测量排序取中间的值。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path ../cuda-rust).Path
+$raw = Get-Content -Raw -Encoding utf8 "$root/cuda-async/src/slot_table.rs"
+$start = $raw.IndexOf('fn ab_reactor_variants()')
+if ($start -lt 0) { throw 'unexpected source' }
+$body = @'
+fn ab_reactor_variants() {
+    let cfg = [
+        (Unpark::Always, Idle::Park, "AP"),
+        (Unpark::EmptyWake, Idle::Park, "EP"),
+        (Unpark::Always, Idle::NeverSpin, "AS"),
+        (Unpark::EmptyWake, Idle::NeverSpin, "ES"),
+    ];
+    for saturated in [true, false] {
+        for round in 0..=5 {
+            for step in 0..4 {
+                let (u, i, name) = cfg[(step + round) % cfg.len()];
+                let r = run(u, i, saturated);
+                eprintln!("SAMPLE {saturated} {round} {name} {} {} {}",
+                    r.ops_per_sec, r.unparks, r.scan_passes);
+            }
+        }
+    }
+}
+}
+'@
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+[System.IO.File]::WriteAllText("$PWD/slot_table.rs", $raw.Substring(0,$start) + $body, $utf8)
+Copy-Item -LiteralPath "$root/cuda-async/src/loom_compat.rs" -Destination "$PWD/loom_compat.rs"
+[System.IO.File]::WriteAllText("$PWD/run.rs", "mod loom_compat; mod slot_table;", $utf8)
+rustc +1.98.0 --edition 2021 -O --test run.rs -o sample.exe
+if ($LASTEXITCODE) { throw 'build failed' }
+.\sample.exe ab_reactor_variants --ignored --nocapture --test-threads=1
+if ($LASTEXITCODE) { throw 'benchmark failed' }
+
+```
+
+</details>

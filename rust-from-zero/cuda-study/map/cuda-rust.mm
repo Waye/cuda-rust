@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000369">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000385">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -801,6 +801,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L569-L580</p>
                 <p>DeviceOp::sync_on · device_operation.rs L586</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L586-L595</p>
+                <p>tests::owners_outlive_recovered_or_projected_results · submission.rs L186</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L186-L195</p>
+                <p>tests::forgotten_submission_keeps_owners · submission.rs L198</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L198-L205</p>
                 <p>对读 分离提交与等待开销。同步返回点和批量等待的位置会改变测量边界。</p>
               </body>
             </html>
@@ -856,6 +860,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L106-L126</p>
                 <p>register · reactor.rs L232</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L232-L260</p>
+                <p>notification_path_completes_and_data_is_visible · reactor_correctness.rs L168</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L168-L183</p>
+                <p>spurious_wake_repolls_to_pending_then_completes · reactor_correctness.rs L191</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L191-L212</p>
+                <p>concurrent_submitters_share_one_reactor · reactor_correctness.rs L331</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L331-L376</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 有条件地回退入口。回调入口与等待策略共同决定通知路径。</p>
               </body>
             </html>
@@ -880,6 +892,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L82-L84</p>
                 <p>probe_stale_slots · reactor.rs L196</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L196-L211</p>
+                <p>tests::loom_single_slot_handoff · slot_table.rs L244</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L244-L288</p>
+                <p>tests::probing_scan_retires_dead_slots_and_keeps_live_ones · slot_table.rs L396</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L396-L438</p>
+                <p>completion_wakes_the_latest_registered_waker · reactor_correctness.rs L218</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L218-L253</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 槽号之外再跟踪相位。复用通知槽都要区分新旧任务，主机标志与设备屏障各有协议。</p>
               </body>
             </html>
@@ -898,6 +918,14 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252</p>
                 <p>Drop for Submission::drop · submission.rs L146</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178</p>
+                <p>dropping_in_flight_future_returns_promptly_and_retires_owners · drop_in_flight.rs L180</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L180-L231</p>
+                <p>dropping_unpolled_future_submits_nothing · drop_in_flight.rs L236</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L236-L248</p>
+                <p>delivered_result_is_owned_by_the_caller · drop_in_flight.rs L253</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L253-L266</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 用事件决定回收时间。取消等待留下的资源仍有回收路径。</p>
               </body>
             </html>
@@ -3007,6 +3035,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L52-L218</p>
                 <p>bench_config · launch_overhead.rs L220</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-benchmarks/benches/launch_overhead.rs#L220-L228</p>
+                <p>ab_bench::run · slot_table.rs L515</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L515-L625</p>
+                <p>ab_bench::ab_reactor_variants · slot_table.rs L629</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L629-L657</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 让主机借用覆盖复制。复制是否同步直接改变端到端计时。</p>
                 <p>对读 启动点和进程分层查找。启动点评估和查缓存也会占用主机提交时间。</p>
                 <p>对读 把 kHz 与 MHz 分清。性能比较要同时说明计量单位和计时边界。</p>
@@ -4666,7 +4700,7 @@
         </node>
       </node>
     </node>
-    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000367" POSITION="right">
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000383" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
@@ -4919,6 +4953,324 @@
                 <p>AllocationLease  →  托付完成  →  Event。记录流尾事件，把租约连同该事件交给独立的后台线程。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L352-L375</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L102-L107</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="B  任务、通知与图重放" ID="ID_cr000000000000000000000382" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#b" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>放下 Future 之后，设备为何还能继续？</p>
+              <p>从 DeviceFuture 向上找通知，向下找资源。最后两行说明如何把相同的协议复用到每一轮图重放。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="SlotTable  ·  发布载荷并回收槽位" ID="ID_cr000000000000000000000367" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t86">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SlotTable  ·  cuda-async</p>
+                <p>active 表示已有可见载荷，flags 表示设备已完成，n_armed 决定扫描线程能否休眠。先写载荷、加计数，最后以 Release 发布活跃位。</p>
+                <p>如果先公布活跃位，扫描者可能拿到未完成的载荷，甚至在登记加一以前减计数。空闲槽的分配和回收仍需互斥。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L45-L60</p>
+                <p>Reactor  →  持有表  →  SlotTable。table 的具体载荷是 Registration，完成标志后端是映射内存 CudaFlags。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L82-L87</p>
+                <p>SlotTable  →  收下载荷  →  Registration。在 Reactor 这一实例中，泛型 P 是 Registration，成员存进独占槽格。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L82-L87</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L45-L60</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Reactor  ·  集中接收设备完成标志" ID="ID_cr000000000000000000000368" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t79">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Reactor  ·  cuda-async</p>
+                <p>进程共享一份页锁定标志区和一个扫描者。正常路径读本地映射，停滞后才按不同流去重并探测故障。</p>
+                <p>每次注册都唤醒线程可能让多个 CPU 核竞争同一处状态。永不休眠也有成本，不能只比较吞吐峰值。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L82-L87</p>
+                <p>Reactor  →  持有表  →  SlotTable。table 的具体载荷是 Registration，完成标志后端是映射内存 CudaFlags。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L82-L87</p>
+                <p>Reactor  →  建登记项  →  Registration。登记函数领槽，排入设备写，再将唤醒状态与流封装交给表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L225-L258</p>
+                <p>DeviceFuture  →  尝试注册  →  Reactor。运行时未显式指定主机通知方式，且短查询未完成，才可能走这条路径。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L201-L237</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Registration  ·  一份未完成的通知" ID="ID_cr000000000000000000000369" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t78">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Registration  ·  cuda-async</p>
+                <p>一份载荷同时保留最新唤醒状态的共享入口与实际流。即使主机 Future 提前消失，扫描者仍可识别当时的流。</p>
+                <p>只记完成位会丢掉应该叫醒谁。只留任务地址又难以辨别流是否已出错、标志是否永远不会到达。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L77-L80</p>
+                <p>Reactor  →  建登记项  →  Registration。登记函数领槽，排入设备写，再将唤醒状态与流封装交给表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L225-L258</p>
+                <p>Registration  →  保留通知  →  StreamCallbackState。即使等待者发生变化，扫描线程访问的还是同一份共享回调状态。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L75-L80</p>
+                <p>SlotTable  →  收下载荷  →  Registration。在 Reactor 这一实例中，泛型 P 是 Registration，成员存进独占槽格。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L82-L87</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L45-L60</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceFutureState  ·  轮询的四种状态" ID="ID_cr000000000000000000000370" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t17">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceFutureState  ·  cuda-async</p>
+                <p>Failed 保存初始错误，Idle 尚可取走操作，Executing 等待通知，Complete 不允许再次交付。内联探测可能从 Idle 直接到终态。</p>
+                <p>Complete 同样用于返回错误之后。把状态名解释为设备工作成功，会在故障路径上提前释放资源。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L38-L52</p>
+                <p>DeviceFuture  →  跟踪  →  DeviceFutureState。state 决定是否还能消费操作、是否应当重新检查完成。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L140-L147</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceFuture  ·  一次执行与结果交付" ID="ID_cr000000000000000000000371" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t20">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceFuture  ·  cuda-async</p>
+                <p>操作、执行上下文、输出与错误分别用 Option 保存。首次轮询取走操作，后续检查完成。丢弃时输出可以消失，资源另由提交对象保活。</p>
+                <p>如果资源只能通过输出保活，组合器投影、取消或忘记 Future 都会使资源安全依赖调用者是否记得等待。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L140-L147</p>
+                <p>DeviceFuture  →  尝试注册  →  Reactor。运行时未显式指定主机通知方式，且短查询未完成，才可能走这条路径。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L201-L237</p>
+                <p>DeviceFuture  →  跟踪  →  DeviceFutureState。state 决定是否还能消费操作、是否应当重新检查完成。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L140-L147</p>
+                <p>DeviceFuture  →  共享  →  StreamCallbackState。首次需要时建立 Arc，等待者和通知方都持有它。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L140-L147</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L304-L309</p>
+                <p>DeviceFuture  →  保留环境  →  ExecutionContext。scheduled 接收既有的执行环境时，为自身建立独立提交。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L155-L169</p>
+                <p>DeviceFuture  →  消费操作  →  DeviceOp。Option 中的具体 DO 必须实现 DeviceOp，take 阻止第二次执行。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L140-L147</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L238-L252</p>
+                <p>DeviceOp  →  选择流  →  DeviceFuture。schedule 把操作和选好的流放入 Future。操作执行要等首次轮询。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L366-L376</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="StreamCallbackState  ·  区分唤醒与完成" ID="ID_cr000000000000000000000372" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t18">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>StreamCallbackState  ·  cuda-async</p>
+                <p>signal 先以 Release 置完成位，再 wake。纯 wake 允许轮询者去读故障。新 waker 注册后再用 Acquire 查一次，覆盖旧 waker 刚被唤醒的窗口。</p>
+                <p>漏掉复查可能失去唯一的通知。若把任何唤醒都当成成功，错误也会冒充完成。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L56-L59</p>
+                <p>Registration  →  保留通知  →  StreamCallbackState。即使等待者发生变化，扫描线程访问的还是同一份共享回调状态。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L75-L80</p>
+                <p>DeviceFuture  →  共享  →  StreamCallbackState。首次需要时建立 Arc，等待者和通知方都持有它。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L140-L147</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L304-L309</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="DeviceOp  ·  可组合的待执行工作" ID="ID_cr000000000000000000000373" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t29">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>DeviceOp  ·  cuda-async</p>
+                <p>execute 消费一次操作，承诺输出立刻可以正常析构，同时要求入队前独立登记资源。then 和 zip 在相同上下文内串接各项。</p>
+                <p>能拿到结果句柄只说明主机已构建它。组合器里的闭包在提交阶段执行，读取 GPU 尚未写完的内容需要另一份顺序证明。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L337-L596</p>
+                <p>DeviceOp  →  借用  →  ExecutionContext。execute 得到上下文的共享借用，在排队以前登记所有者。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L337-L365</p>
+                <p>GraphLaunch  →  实现  →  DeviceOp。GraphLaunch 是 DeviceOp，用户可以复用常规调度、组合和等待路径。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L396-L417</p>
+                <p>DeviceFuture  →  消费操作  →  DeviceOp。Option 中的具体 DO 必须实现 DeviceOp，take 阻止第二次执行。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L140-L147</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L238-L252</p>
+                <p>DeviceOp  →  选择流  →  DeviceFuture。schedule 把操作和选好的流放入 Future。操作执行要等首次轮询。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L366-L376</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ExecutionContext  ·  一次执行使用的环境" ID="ID_cr000000000000000000000374" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t28">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ExecutionContext  ·  cuda-async</p>
+                <p>把设备、流、可选池、录图标志和 Submission 集合在一起。复制上下文可共享一次提交，fresh_submission 则保留运行资源并重开登记。</p>
+                <p>若两个独立任务共享同一个可结束的提交，其中一个提前完成会撤销另一个仍需要的保活。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L126-L133</p>
+                <p>DeviceFuture  →  保留环境  →  ExecutionContext。scheduled 接收既有的执行环境时，为自身建立独立提交。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L155-L169</p>
+                <p>DeviceOp  →  借用  →  ExecutionContext。execute 得到上下文的共享借用，在排队以前登记所有者。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L337-L365</p>
+                <p>ExecutionContext  →  共同保活  →  Submission。普通 Clone 保留 Arc，fresh_submission 会新建提交对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L125-L147</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L206-L212</p>
+                <p>GraphExecHandle  →  保存环境  →  ExecutionContext。capture_ctx 保存捕获上下文，pending 暂存更新操作的上下文。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L85-L98</p>
+                <p>ExecutionContext  →  构造描述  →  BufferAccess。retain_buffer 先申请，再按录图标记决定是否还需保存描述。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L163-L176</p>
+                <p>Scope  →  录制环境  →  ExecutionContext。record 要求 GraphNode，实际调用同一上下文的 execute。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L564-L592</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Submission  ·  保留登记直到能回收" ID="ID_cr000000000000000000000375" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t96">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Submission  ·  cuda-async</p>
+                <p>把普通所有者和专用租约与输出分开。最后一个引用消失时，忙流经完成事件退休，空闲流直接释放，无法确认时保留资源。</p>
+                <p>事件记录失败时不能用“调用失败”推定此前什么都没入队。保留可能占住内存，过早释放却会失去访问保障。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L84-L88</p>
+                <p>ExecutionContext  →  共同保活  →  Submission。普通 Clone 保留 Arc，fresh_submission 会新建提交对象。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L125-L147</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L206-L212</p>
+                <p>Submission  →  录图记录  →  ReplayResource。录图期间收集各个重放描述，之后整组交给图实例。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L84-L88</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L119-L130</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="GraphLaunch  ·  延迟到真正选择的流" ID="ID_cr000000000000000000000376" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t2">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>GraphLaunch  ·  cuda-async</p>
+                <p>每次 launch 得到一个可单独调度的对象。执行时先查上下文，保留图和访问，再把图交给当前流。</p>
+                <p>捕获流和回放流不一定相同。若只按调用 update 与 launch 的宿主先后顺序推断结果，可能漏掉不同流的依赖。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L396-L398</p>
+                <p>GraphLaunch  →  实现  →  DeviceOp。GraphLaunch 是 DeviceOp，用户可以复用常规调度、组合和等待路径。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L396-L417</p>
+                <p>GraphLaunch  →  共享实例  →  GraphExecHandle。待执行启动只需持有执行句柄的 Arc，实际流到执行时才能确定。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L390-L398</p>
+                <p>CudaGraph  →  产生  →  GraphLaunch。得到待重放操作时只克隆句柄。此刻不会去驱动提交图。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L356-L382</p>
+                <p>GraphLaunch  →  重新申请  →  ReplayResource。逐个重取访问后才发 cuGraphLaunch。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L431</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="GraphExecHandle  ·  共享实例与捕获资源" ID="ID_cr000000000000000000000377" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t1">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>GraphExecHandle  ·  cuda-async</p>
+                <p>图实例和原始图一起保留。只写一次的捕获上下文和去重资源说明对应整张图，pending 则收集此轮未接走的更新上下文。</p>
+                <p>若只把裸执行句柄复制进延迟任务，先放下原图就可能让随后启动引用已经销毁的实例。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L85-L98</p>
+                <p>GraphLaunch  →  共享实例  →  GraphExecHandle。待执行启动只需持有执行句柄的 Arc，实际流到执行时才能确定。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L390-L398</p>
+                <p>GraphExecHandle  →  保存环境  →  ExecutionContext。capture_ctx 保存捕获上下文，pending 暂存更新操作的上下文。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L85-L98</p>
+                <p>GraphExecHandle  →  去重保存  →  ReplayResource。捕获结束后按存储身份保留描述，写覆盖读。后续启动不再重建整份记录表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L85-L98</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L142-L165</p>
+                <p>Scope  →  移交录制  →  GraphExecHandle。发生在 scope 的收尾。录制上下文由实例接管，跨过录制闭包的词法作用域。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L630-L637</p>
+                <p>CudaGraph  →  共享实例  →  GraphExecHandle。图和延迟启动都可以持有同一份执行句柄。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L71-L75</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ReplayResource  ·  每轮重新申请访问" ID="ID_cr000000000000000000000378" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t26">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ReplayResource  ·  cuda-async</p>
+                <p>replay_identity 给出存储身份和写意图，retain_for_launch 按本次执行上下文获得实际访问。对同一身份有一次写就按写合并。</p>
+                <p>存储在图寿命内仍有效，并不代表将来每次回放都有权写它。不同流上可能已经有新的使用者。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L102-L107</p>
+                <p>Submission  →  录图记录  →  ReplayResource。录图期间收集各个重放描述，之后整组交给图实例。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L84-L88</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L119-L130</p>
+                <p>GraphExecHandle  →  去重保存  →  ReplayResource。捕获结束后按存储身份保留描述，写覆盖读。后续启动不再重建整份记录表。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L85-L98</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L142-L165</p>
+                <p>BufferAccess  →  实现  →  ReplayResource。以分配 ID 描述身份，按写意图重新获得本次需要的租约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L109-L123</p>
+                <p>GraphLaunch  →  重新申请  →  ReplayResource。逐个重取访问后才发 cuGraphLaunch。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L431</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CudaGraph  ·  记录完成之后持有什么" ID="ID_cr000000000000000000000379" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t0">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CudaGraph  ·  cuda-async</p>
+                <p>CudaGraph 持有捕获流、共享执行句柄和一次可取的输出。上传完成后可以取形状和地址，再把输入更新与重放安排在同一流。</p>
+                <p>主机拿到输出结构时，设备还没执行记录下来的计算。对同一张图重复 take_output 也不会重新生成输出。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L71-L75</p>
+                <p>CudaGraph  →  产生  →  GraphLaunch。得到待重放操作时只克隆句柄。此刻不会去驱动提交图。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L356-L382</p>
+                <p>CudaGraph  →  创建作用域  →  Scope。CudaGraph::scope 在调用线程内建 Scope，调用者在闭包里逐个 record。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L624-L642</p>
+                <p>CudaGraph  →  共享实例  →  GraphExecHandle。图和延迟启动都可以持有同一份执行句柄。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L71-L75</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Scope  ·  只在本线程内录制" ID="ID_cr000000000000000000000380" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Scope  ·  cuda-async</p>
+                <p>Scope 持有标为录图的上下文，用 PhantomData&lt;*const ()&gt; 约束跨线程移动。record 每次消费一个 GraphNode，下一次可以重新借用缓冲。</p>
+                <p>普通 Rust 借用在每个节点结束后就能释放，录图结束之后的地址有效性仍依赖图保留登记和每次回放重新申请。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L564-L567</p>
+                <p>CudaGraph  →  创建作用域  →  Scope。CudaGraph::scope 在调用线程内建 Scope，调用者在闭包里逐个 record。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L624-L642</p>
+                <p>Scope  →  移交录制  →  GraphExecHandle。发生在 scope 的收尾。录制上下文由实例接管，跨过录制闭包的词法作用域。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L630-L637</p>
+                <p>Scope  →  录制环境  →  ExecutionContext。record 要求 GraphNode，实际调用同一上下文的 execute。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L564-L592</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="BufferAccess  ·  把字节范围变成访问描述" ID="ID_cr000000000000000000000381" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t27">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>BufferAccess  ·  cuda-async</p>
+                <p>保存原始视图与写意图。每次申请用执行流取得 allocation 的访问租约，去重时取同一分配的身份。</p>
+                <p>只保留某个切片起点，两个别名就可能被当成两项互不相干的资源。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L109-L112</p>
+                <p>BufferAccess  →  实现  →  ReplayResource。以分配 ID 描述身份，按写意图重新获得本次需要的租约。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L109-L123</p>
+                <p>ExecutionContext  →  构造描述  →  BufferAccess。retain_buffer 先申请，再按录图标记决定是否还需保存描述。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L163-L176</p>
               </body>
             </html>
           </richcontent>

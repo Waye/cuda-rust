@@ -26,6 +26,10 @@ schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。�
 
 **查源码**　[`DeviceOp::schedule` device_operation.rs L367](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376) · [`DeviceOp::sync` device_operation.rs L551](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554) · [`IntoFuture for AsyncKernelLaunch<'a>::into_future` launch.rs L777](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L777-L782)
 
+**相关记录**　[device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md)
+
+**类型关系**　[`DeviceFuture`](types.md#t20) · [`DeviceOp`](types.md#t29) · [`ExecutionContext`](types.md#t28)
+
 <a id="b12"></a>
 
 ### B12　按负载特性选策略
@@ -54,6 +58,10 @@ schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。�
 
 **查源码**　[`DeviceFuture<T, DO>::execute` device_future.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252) · [`Future for DeviceFuture<T, DO>::poll` device_future.rs L294](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454) · [`DeviceOp::execute` device_operation.rs L362](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L362-L365)
 
+**相关记录**　[device_future.rs 逐段笔记](../walk/packages/cuda-async/39-device_future.rs.md) · [device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md)
+
+**类型关系**　[`DeviceFutureState`](types.md#t17) · [`DeviceFuture`](types.md#t20) · [`DeviceOp`](types.md#t29)
+
 对读 [C24 稳定实参后再取地址](C.md#c24)。入队过程中先稳定主机参数，再把设备资源留到真正完成。
 
 <a id="b14"></a>
@@ -66,6 +74,10 @@ AndThen 的两次 execute 共享 ExecutionContext。闭包直接接到上游的�
 
 **查源码**　[`DeviceOp::then` device_operation.rs L387](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L387-L396) · [`DeviceOp for AndThen<I, DI, O, DO, F>::execute` device_operation.rs L1047](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L1047-L1054) · [`IntoFuture for AndThen<I, DI, O, DO, F>::into_future` device_operation.rs L1065](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L1065-L1074) · [`acquire_execution_lock` device_operation.rs L49](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L49-L64) · [`DeviceOp for AndThenUnchecked<I, DI, O, DO, F>::execute` device_operation.rs L1102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L1102-L1115)
 
+**相关记录**　[device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md)
+
+**类型关系**　[`DeviceOp`](types.md#t29)
+
 对读 [E13 从入口签名生成启动器](E.md#e13)。上游传给下游的是张量或缓冲句柄，数值可能还没有写好。
 
 <a id="b15"></a>
@@ -76,7 +88,11 @@ sync_on 保存提交结果后尝试同步，再按完成状态释放登记。asy
 
 **要留意的边界**　换用 unchecked 或调用方承担约束的接口时，外部代码要自行保留资源，尤其要处理部分入队后的报错。
 
-**查源码**　[`DeviceOp::sync` device_operation.rs L551](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554) · [`DeviceOp::async_on` device_operation.rs L569](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L569-L580) · [`DeviceOp::sync_on` device_operation.rs L586](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L586-L595)
+**查源码**　[`DeviceOp::sync` device_operation.rs L551](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554) · [`DeviceOp::async_on` device_operation.rs L569](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L569-L580) · [`DeviceOp::sync_on` device_operation.rs L586](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L586-L595) · [`tests::owners_outlive_recovered_or_projected_results` submission.rs L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L186-L195) · [`tests::forgotten_submission_keeps_owners` submission.rs L198](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L198-L205)
+
+**相关记录**　[device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md) · [submission.rs 逐段笔记](../walk/packages/cuda-async/51-submission.rs.md)
+
+**类型关系**　[`DeviceOp`](types.md#t29)
 
 对读 [H22 分离提交与等待开销](H.md#h22)。同步返回点和批量等待的位置会改变测量边界。
 
@@ -98,6 +114,10 @@ Future 管等待和结果，Submission 管已提交工作的在途资源。取�
 
 **查源码**　[`AsyncKernelLaunch<'a>::launch` launch.rs L571](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L571-L658) · [`AsyncKernelLaunchBuilder<'a>::retain_buffer` launch.rs L430](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L430-L432) · [`ExecutionContext::retain_buffer` device_operation.rs L165](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L165-L176) · [`ReplayResource for BufferAccess::retain_for_launch` device_operation.rs L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L114-L119) · [`DeviceOp for OwnedAsyncKernelLaunch<R>::execute` launch.rs L788](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L788-L792)
 
+**相关记录**　[device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md)
+
+**类型关系**　[`ExecutionContext`](types.md#t28) · [`Submission`](types.md#t96) · [`BufferAccess`](types.md#t27)
+
 对读 [A21 所有权落在分配对象](A.md#a21)。分配所有权要通过提交对象跨过异步边界。
 
 对读 [A33 先取得租约再提交](A.md#a33)。部分提交已经产生影响，启动前就要备好资源。
@@ -112,7 +132,11 @@ poll 先限时探测，再尝试设备写完成位或主机回调。槽位不足
 
 **要留意的边界**　短任务省掉通知开销，长任务避免一直占着 CPU。复查必不可少，否则可能错过恰好发生的完成。
 
-**查源码**　[`Future for DeviceFuture<T, DO>::poll` device_future.rs L294](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454) · [`DeviceFuture<T, DO>::register_callback` device_future.rs L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L191-L237) · [`probe_stream` device_future.rs L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L106-L126) · [`register` reactor.rs L232](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L232-L260)
+**查源码**　[`Future for DeviceFuture<T, DO>::poll` device_future.rs L294](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454) · [`DeviceFuture<T, DO>::register_callback` device_future.rs L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L191-L237) · [`probe_stream` device_future.rs L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L106-L126) · [`register` reactor.rs L232](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L232-L260) · [`notification_path_completes_and_data_is_visible` reactor_correctness.rs L168](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L168-L183) · [`spurious_wake_repolls_to_pending_then_completes` reactor_correctness.rs L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L191-L212) · [`concurrent_submitters_share_one_reactor` reactor_correctness.rs L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L331-L376)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [device_future.rs 逐段笔记](../walk/packages/cuda-async/39-device_future.rs.md) · [reactor.rs 逐段笔记](../walk/packages/cuda-async/48-reactor.rs.md) · [reactor_correctness.rs 逐段笔记](../walk/packages/cuda-async/60-reactor_correctness.rs.md)
+
+**类型关系**　[`SlotTable`](types.md#t86) · [`Reactor`](types.md#t79) · [`DeviceFutureState`](types.md#t17) · [`StreamCallbackState`](types.md#t18)
 
 对读 [A15 有条件地回退入口](A.md#a15)。回调入口与等待策略共同决定通知路径。
 
@@ -124,7 +148,11 @@ poll 先限时探测，再尝试设备写完成位或主机回调。槽位不足
 
 **要留意的边界**　驱动故障也能唤醒。若把每次 wake 当成成功，就可能交付尚未完成的结果。
 
-**查源码**　[`SlotTable<P, F>::reset_flag` slot_table.rs L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L104-L106) · [`SlotTable<P, F>::publish` slot_table.rs L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L118-L125) · [`SlotTable<P, F>::scan_inner` slot_table.rs L153](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L153-L205) · [`StreamCallbackState::signal` device_future.rs L72](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L72-L75) · [`StreamCallbackState::wake` device_future.rs L82](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L82-L84) · [`probe_stale_slots` reactor.rs L196](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L196-L211)
+**查源码**　[`SlotTable<P, F>::reset_flag` slot_table.rs L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L104-L106) · [`SlotTable<P, F>::publish` slot_table.rs L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L118-L125) · [`SlotTable<P, F>::scan_inner` slot_table.rs L153](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L153-L205) · [`StreamCallbackState::signal` device_future.rs L72](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L72-L75) · [`StreamCallbackState::wake` device_future.rs L82](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L82-L84) · [`probe_stale_slots` reactor.rs L196](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L196-L211) · [`tests::loom_single_slot_handoff` slot_table.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L244-L288) · [`tests::probing_scan_retires_dead_slots_and_keeps_live_ones` slot_table.rs L396](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L396-L438) · [`completion_wakes_the_latest_registered_waker` reactor_correctness.rs L218](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L218-L253)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [slot_table.rs 逐段笔记](../walk/packages/cuda-async/50-slot_table.rs.md) · [device_future.rs 逐段笔记](../walk/packages/cuda-async/39-device_future.rs.md) · [reactor.rs 逐段笔记](../walk/packages/cuda-async/48-reactor.rs.md) · [reactor_correctness.rs 逐段笔记](../walk/packages/cuda-async/60-reactor_correctness.rs.md)
+
+**类型关系**　[`SlotTable`](types.md#t86) · [`Reactor`](types.md#t79) · [`Registration`](types.md#t78) · [`StreamCallbackState`](types.md#t18)
 
 对读 [F31 槽号之外再跟踪相位](F.md#f31)。复用通知槽都要区分新旧任务，主机标志与设备屏障各有协议。
 
@@ -136,7 +164,11 @@ DeviceFuture 的 Drop 主动销毁尚未交付的结果。最后一份 Submissio
 
 **要留意的边界**　取消发生在首次轮询前和真正提交后，后果不同。已经入队的工作无法通过销毁等待者撤回。
 
-**查源码**　[`Drop for DeviceFuture<T, DO>::drop` device_future.rs L272](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L272-L274) · [`DeviceFuture<T, DO>::execute` device_future.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252) · [`Drop for Submission::drop` submission.rs L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178)
+**查源码**　[`Drop for DeviceFuture<T, DO>::drop` device_future.rs L272](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L272-L274) · [`DeviceFuture<T, DO>::execute` device_future.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252) · [`Drop for Submission::drop` submission.rs L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178) · [`dropping_in_flight_future_returns_promptly_and_retires_owners` drop_in_flight.rs L180](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L180-L231) · [`dropping_unpolled_future_submits_nothing` drop_in_flight.rs L236](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L236-L248) · [`delivered_result_is_owned_by_the_caller` drop_in_flight.rs L253](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L253-L266)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [device_future.rs 逐段笔记](../walk/packages/cuda-async/39-device_future.rs.md) · [submission.rs 逐段笔记](../walk/packages/cuda-async/51-submission.rs.md) · [drop_in_flight.rs 逐段笔记](../walk/packages/cuda-async/55-drop_in_flight.rs.md)
+
+**类型关系**　[`Registration`](types.md#t78) · [`DeviceFutureState`](types.md#t17) · [`DeviceFuture`](types.md#t20) · [`Submission`](types.md#t96)
 
 对读 [A34 用事件决定回收时间](A.md#a34)。取消等待留下的资源仍有回收路径。
 
@@ -150,9 +182,9 @@ DeviceFuture 的 Drop 主动销毁尚未交付的结果。最后一份 Submissio
 
 **查源码**　[`DeviceFuture<T, DO>::take_completed_result` device_future.rs L254](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L254-L262) · [`Drop for Submission::drop` submission.rs L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178) · [`retain_until_complete` completion.rs L84](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L84-L100) · [`enqueue` completion.rs L18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L18-L70)
 
-**相关记录**　[completion.rs 逐段笔记](../walk/packages/cuda-core/80-completion.rs.md)
+**相关记录**　[device_future.rs 逐段笔记](../walk/packages/cuda-async/39-device_future.rs.md) · [submission.rs 逐段笔记](../walk/packages/cuda-async/51-submission.rs.md) · [completion.rs 逐段笔记](../walk/packages/cuda-core/80-completion.rs.md)
 
-**类型关系**　[`AllocationLease`](types.md#t120) · [`Event`](types.md#t175)
+**类型关系**　[`AllocationLease`](types.md#t120) · [`Event`](types.md#t175) · [`DeviceFuture`](types.md#t20) · [`ExecutionContext`](types.md#t28) · [`Submission`](types.md#t96)
 
 对读 [A25 释放沿用原来的流](A.md#a25)。析构和设备完成分离后，释放需要独立的完成证据。
 
@@ -178,6 +210,10 @@ capture_on 在记录失败或可展开的 panic 后仍尝试结束捕获并清�
 
 **查源码**　[`capture_on` cuda_graph.rs L189](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L189-L235) · [`CudaGraph<T>::capture` cuda_graph.rs L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L261-L274)
 
+**相关记录**　[cuda_graph.rs 逐段笔记](../walk/packages/cuda-async/35-cuda_graph.rs.md)
+
+**类型关系**　[`GraphExecHandle`](types.md#t1) · [`CudaGraph`](types.md#t0) · [`Scope`](types.md#t3)
+
 对读 [H23 用同流事件包围图重放](H.md#h23)。捕获开销和重放开销属于不同时间区间。
 
 对读 [H25 按产品请求界定范围](H.md#h25)。测量请求时先决定是否把捕获、初始化等一次性准备算进去。
@@ -192,9 +228,9 @@ capture_on 在记录失败或可展开的 panic 后仍尝试结束捕获并清�
 
 **查源码**　[`GraphExecHandle::adopt_capture` cuda_graph.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165) · [`ExecutionContext::retain_buffer` device_operation.rs L165](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L165-L176) · [`RawDeviceBuffer::allocation_id` allocation.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L249-L251)
 
-**相关记录**　[allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
+**相关记录**　[cuda_graph.rs 逐段笔记](../walk/packages/cuda-async/35-cuda_graph.rs.md) · [device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md) · [allocation.rs 逐段笔记](../walk/packages/cuda-core/78-allocation.rs.md)
 
-**类型关系**　[`Access`](types.md#t115)
+**类型关系**　[`Access`](types.md#t115) · [`ExecutionContext`](types.md#t28) · [`GraphExecHandle`](types.md#t1) · [`ReplayResource`](types.md#t26) · [`Scope`](types.md#t3) · [`BufferAccess`](types.md#t27)
 
 对读 [A31 登记整块分配的读写](A.md#a31)。按分配合并访问让图重放也能复用跨流保护。
 
@@ -208,6 +244,10 @@ take_output 用 Option::take 交出一次捕获期产生的句柄。地址和形
 
 **查源码**　[`CudaGraph<T>::take_output` cuda_graph.rs L285](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L285-L287) · [`CudaGraph<T>::capture` cuda_graph.rs L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L261-L274)
 
+**相关记录**　[cuda_graph.rs 逐段笔记](../walk/packages/cuda-async/35-cuda_graph.rs.md)
+
+**类型关系**　[`CudaGraph`](types.md#t0)
+
 <a id="b34"></a>
 
 ### B34　更新输入也要排队
@@ -218,7 +258,9 @@ update 在图的流上排入输入更新，并把执行上下文纳入待处理�
 
 **查源码**　[`CudaGraph<T>::update` cuda_graph.rs L338](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L338-L354) · [`Stream::join` stream.rs L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/stream.rs#L46-L48)
 
-**相关记录**　[stream.rs 逐段笔记](../walk/packages/cuda-core/96-stream.rs.md)
+**相关记录**　[cuda_graph.rs 逐段笔记](../walk/packages/cuda-async/35-cuda_graph.rs.md) · [stream.rs 逐段笔记](../walk/packages/cuda-core/96-stream.rs.md)
+
+**类型关系**　[`GraphLaunch`](types.md#t2) · [`CudaGraph`](types.md#t0)
 
 对读 [A35 跨流依赖显式定向](A.md#a35)。图的更新流与执行流不同，必须明确谁在等谁。
 
@@ -232,7 +274,9 @@ GraphLaunch::execute 核验上下文，保留图句柄，逐个申请捕获资�
 
 **查源码**　[`DeviceOp for GraphLaunch::execute` cuda_graph.rs L403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433) · [`ReplayResource for BufferAccess::retain_for_launch` device_operation.rs L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L114-L119) · [`GraphExecHandle::adopt_capture` cuda_graph.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165)
 
-**类型关系**　[`Access`](types.md#t115)
+**相关记录**　[cuda_graph.rs 逐段笔记](../walk/packages/cuda-async/35-cuda_graph.rs.md) · [device_operation.rs 逐段笔记](../walk/packages/cuda-async/40-device_operation.rs.md)
+
+**类型关系**　[`Access`](types.md#t115) · [`GraphLaunch`](types.md#t2) · [`GraphExecHandle`](types.md#t1) · [`ReplayResource`](types.md#t26)
 
 对读 [E23 给分区规定覆盖权限](E.md#e23)。可写分区仍需在回放时重新申请当前流上的访问。
 
