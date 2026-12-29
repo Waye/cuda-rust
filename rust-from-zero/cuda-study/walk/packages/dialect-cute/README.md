@@ -33,3 +33,10 @@
 ## 直接查定义
 
 [`register` L65](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L65-L179)
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/layout.rs](3007-layout.rs.md)<br>dialect-cute · 布局如何穿过 IR 文本边界 | 124 | 5 | 5 |
+| [cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs](3016-mod.rs.md)<br>dialect-cute · 为什么四个 Rust 参数变成九个操作数 | 390 | 12 | 9 |

@@ -15,3 +15,13 @@
 **[L40–48](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L40-L48)**　互操作版本与渲染公开，CuTe 逐元素包可单独注册。注意力、GEMM、SM100 等组合入口限 crate 内可见，减少外部直接拼出不完整 profile 的机会。
 
 **[L49–58](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L49-L58)**　公开若干 NVVM 类别、内置包、primitives 源检查与完整 CuTe 配置。判断算子被哪个 profile 接受要读该配置实际选择的包，不能只看这里有同名导出。
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs](856-cooperative.rs.md)<br>cuda-oxide-mlir-export · 从九个操作数生成统一的部分读取 | 137 | 9 | 1 |
+| [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs](857-emit.rs.md)<br>cuda-oxide-mlir-export · 生成的地址怎样与静态证明一致 | 254 | 8 | 17 |
+| [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/mod.rs](858-mod.rs.md)<br>cuda-oxide-mlir-export · 复制翻译的模块边界 | 12 | 1 | 0 |
+| [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/registry.rs](859-registry.rs.md)<br>cuda-oxide-mlir-export · 为什么布局属性可以被丢弃 | 30 | 3 | 1 |
+| [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs](883-cooperative.rs.md)<br>cuda-oxide-mlir-export · 如何在 CPU 检验导出的指令地址 | 1111 | 30 | 23 |

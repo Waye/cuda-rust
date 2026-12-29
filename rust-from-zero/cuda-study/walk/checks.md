@@ -1045,3 +1045,192 @@ foreach ($round in 1,2) {
     if ($LASTEXITCODE) { throw 'sum' }
 }
 ```
+
+## CuTe 怎样把线程任务变成地址
+
+[打开类型关系图 F](../map/types.md#f) 后，在离线版进入“类型关系 → 线程分工与真实访存 → CooperativeCopyPlan”。下方的 144 种选择来自同一台 Windows 主机的两次 Rust 运行，逐行结果相同。这里没有执行 GPU 复制。
+
+### 为什么不相邻的格号可以连续
+
+在线程和值分别取 `(4,1):(1,0)` 和 `(1,4):(0,1)` 时，四个线程各负责一行。逻辑编号总是让第一根轴先变化。取第 0 个线程，保持四个值的次序不动，只改变存储解释。
+
+| 局部编号 | 逻辑格号 | 解码的行、列 | 线性布局的起始字节，4 B 元素 | 4×4 行主序的起始字节，4 B 元素 |
+| ---: | ---: | --- | ---: | ---: |
+| 0 | 0 | (0,0) | 0 | 0 |
+| 1 | 4 | (0,1) | 16 | 4 |
+| 2 | 8 | (0,2) | 32 | 8 |
+| 3 | 12 | (0,3) | 48 | 12 |
+
+线性解释到组内第 4 号字节就断了，预期偏移 4，实际 16。换成行主序，区间从 0 到 15，刚好一次搬完。反过来给第 0 个线程连续格号 0、1、2、3，两列结果会互换。这是两层映射的组合性质。
+
+实验对照四种 TV、六种字节图、两种元素宽度、三种复制宽度。所有组合都给出 16 B 的基址对齐承诺。[逐线程检查](packages/cute-layout/2743-thread_value.rs.md)按顺序返回第一个错误。计数以每次调用的返回值为准，一种配置可能违反多项要求。
+
+| 观察到的返回 | 2 B 元素 | 4 B 元素 | 怎样复现 |
+| --- | ---: | ---: | --- |
+| 通过 | 16 | 31 | 按列跳号，行主序存储，每组取四个元素 |
+| DuplicateCell | 18 | 18 | T0V1 与 T1V0 都领取格子 1 |
+| AtomDoesNotDivide | 18 | 0 | 2 B 元素每线程四个，若每组要 16 B，人数再多也补不够本线程的八个值 |
+| AtomStartMisaligned | 3 | 9 | 线性地址整体加 4 B，改成 8 B 一组 |
+| AtomNotContiguous | 17 | 14 | 保持按列跳号，存储改成线性，8 B 一组 |
+
+- 其中 47 组通过单边检查。另对上表首行的两种元素宽度调用[完整协作复制验证](packages/cute-layout/2738-cooperative.rs.md)，逐一比较计划给出的全部 16 个格号及两端字节图。两个计划的最低共享容量均为 16 个元素，分别占 32 与 64 B。计划由 4 个逻辑线程组成，未将其当成完整 warp 来启动。
+- 另一个好反例是顺号、4 B 元素、字节单位的 S〈1,3,3〉。固定偏移为 0 时，全部 64 B 的重排源位为 0。偏移改成 64 后，第一线程的四个元素起点为 72、76、64、68。按 8 B 分成两组通过，16 B 一组最先报起点 72 未对齐。仅测偏移 0 会错过这一差异。
+- [静态标记与动态树](packages/cute-layout/2734-static_layout.rs.md)另用 2×3 的六个位置核对。行主序偏移均为 0、3、1、4、2、5，加入元素版 S〈1,0,2〉后均为 0、3、1、5、2、4。手构两棵空元组树有 rank 0、checked_size 为 Some(1)、逻辑 0 映到 Some(0)，而 `():()` 文本解析失败。有效性取决于构造入口。
+
+### 主机计划、MLIR 和设备执行的边界
+
+在 `cuda-oxide` 下重新跑以下子集，13 项通过。它们包含在前述 93 项 MLIR 导出测试中。
+
+```powershell
+cargo test --locked --offline -p cuda-oxide-mlir-export --lib cute::cooperative_tests -- --test-threads=2
+```
+
+[这些测试](packages/cuda-oxide-mlir-export/883-cooperative.rs.md)以 `sm_120a` 配置生成 MLIR，解释实际发出的计算，截取每条复制的两个地址与有效字节数来核对。包括两字节整数存储、超大块号、行尾补零和 `ldmatrix` 的窗口与 lane 排列。当前[这条导出路径](packages/cuda-oxide-mlir-export/856-cooperative.rs.md)只接受 f16 或其他两字节载体，8、32、64 位整数的拒绝用例也通过了。上面的 4 B 布局实验只证明主机验证器对相应组合的判断。仓库固定的 [CUTLASS 编译器构建路线](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cuda-oxide-book/cute/build-with-cutlass.md)依赖 Linux 环境。本轮 Windows 验证没有用它编译运行 CuTe 设备内核。
+
+### 独立复现
+
+与 `cuda-rust` 并列建立一个小目录。保存下方清单和两个程序，用 Rust 1.99.1 执行以下命令。`--offline` 需要本机已有依赖。
+
+```powershell
+cargo +1.99.1 run --offline --quiet --bin layout_probe
+cargo +1.99.1 run --offline --quiet --bin bounds
+```
+
+<details><summary>展开 Cargo.toml、src/main.rs、src/bin/bounds.rs</summary>
+
+```toml
+[workspace]
+[package]
+name = "layout_probe"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+cute-layout = {path="../../cuda-rust/cuda-oxide/cute-rs-preview/cute-layout"}
+```
+
+```rust
+use cute_layout::{
+    ComposedLayout,
+    IntTuple::{Leaf, Tuple},
+    Layout, OffsetUnit, Swizzle, validate_per_thread_atom_contiguity as check,
+    validate_tv_exact_coverage as cover,
+};
+fn main() {
+    let tvs = [
+        "(4,4):(4,1)",
+        "(4,4):(1,4)",
+        "(4,(2,2)):(2,(1,8))",
+        "(4,4):(1,1)",
+    ];
+    let mem = [
+        (Swizzle::IDENTITY, 0),
+        (Swizzle::IDENTITY, 4),
+        (Swizzle::new(1, 3, 3), 0),
+        (Swizzle::new(1, 3, 3), 64),
+        (Swizzle::new(1, 4, 3), 128),
+        (Swizzle::IDENTITY, 0),
+    ];
+    for size in [2i64, 4] {
+        println!("SIZE {size}");
+        let tile: Layout = "(4,4):(4,1)".parse().unwrap();
+        let plan = cute_layout::validate_cooperative_copy_plan(
+            (size * 4) as u32,
+            &"(4,1):(1,0)".parse().unwrap(),
+            &"(1,4):(0,1)".parse().unwrap(),
+            &tile,
+            &ComposedLayout::from_layout(tile.clone(), OffsetUnit::Elements),
+            size,
+        )
+        .unwrap();
+        println!(
+            "COPY {} {} {} {}",
+            plan.thread_count,
+            plan.values_per_thread,
+            plan.tile_elements,
+            plan.minimum_smem_capacity
+        );
+        for (i, s) in tvs.iter().enumerate() {
+            let tv = s.parse::<Layout>().unwrap();
+            let owned = cover(&tv, 4, 4, 16);
+            let cells: Vec<_> = (0..4)
+                .flat_map(|t| (0..4).map(move |v| Tuple(vec![Leaf(t), Leaf(v)])))
+                .map(|p| tv.checked_call(&p).unwrap())
+                .collect();
+            println!("PLAN {i} {cells:?} {owned:?}");
+            for (j, (sw, off)) in mem.iter().enumerate() {
+                let layout = if j == 5 {
+                    format!("(4,4):({},{size})", 4 * size)
+                } else {
+                    format!("16:{size}")
+                };
+                let m = ComposedLayout::new(*sw, *off, layout.parse().unwrap(), OffsetUnit::Bytes)
+                    .unwrap();
+                let offsets: Vec<_> = cells
+                    .iter()
+                    .map(|&c| m.checked_call(&Leaf(c)).unwrap())
+                    .collect();
+                if i == 1 && j == 5 {
+                    for (n, (&c, &b)) in cells.iter().zip(&offsets).enumerate() {
+                        let coord = Tuple(vec![Leaf((n / 4) as i64), Leaf((n % 4) as i64)]);
+                        assert_eq!(plan.tv_layout.checked_call(&coord), Some(c));
+                        assert_eq!(plan.smem_byte_layout.checked_call(&Leaf(c)), Some(b));
+                        assert_eq!(plan.gmem_byte_layout.checked_call(&Leaf(c)), Some(b));
+                    }
+                }
+                println!("ADDR {i} {j} {offsets:?}");
+                for bytes in [4, 8, 16] {
+                    let result = check(&tv, 4, 4, bytes, size, &m, 16);
+                    println!("CHECK {i} {j} {bytes} {result:?}");
+                }
+            }
+        }
+    }
+}
+```
+
+```rust
+use cute_layout::markers::{ComposedLayout as Comp, RowMajor, Swizzle as S};
+use cute_layout::static_layout::{StaticLayout, crd2idx_2d, idx2crd_2d, max_offset_2d};
+use cute_layout::{
+    ComposedLayout,
+    IntTuple::{Leaf, Tuple},
+    Layout, OffsetUnit, Swizzle, idx2crd,
+};
+
+type M = RowMajor<2, 3>;
+type N = Comp<S<1, 0, 2>, 0, M>;
+
+fn main() {
+    let r = "(2,3):(3,1)".parse::<Layout>().unwrap();
+    let mem =
+        ComposedLayout::new(Swizzle::new(1, 0, 2), 0, r.clone(), OffsetUnit::Elements).unwrap();
+    println!(
+        "shape stride size={} affine_max={} swizzle_max={} two_d_max={}",
+        M::SIZE,
+        M::MAX_OFFSET,
+        N::MAX_OFFSET,
+        max_offset_2d::<N>()
+    );
+    for i in 0..M::SIZE {
+        let coord = idx2crd(i as i64, &r.shape);
+        let p = r.checked_call(&coord).unwrap() as usize;
+        let v = mem.checked_call(&coord).unwrap() as usize;
+        let t = coord.flatten();
+        assert_eq!(M::crd2idx(i), p);
+        assert_eq!(idx2crd_2d::<M>(p), (t[0] as usize, t[1] as usize));
+        assert_eq!(N::crd2idx(i), v);
+        assert_eq!(crd2idx_2d::<N>(t[0] as usize, t[1] as usize), v);
+        println!("POINT {i} {} {} {p} {v}", t[0], t[1]);
+    }
+    let nil = Layout::new(Tuple(vec![]), Tuple(vec![]));
+    println!(
+        "empty rank={} size={:?} offset={:?} parse={:?}",
+        nil.rank(),
+        nil.checked_size(),
+        nil.checked_call(&Leaf(0)),
+        "():()".parse::<Layout>()
+    );
+}
+```
+
+</details>

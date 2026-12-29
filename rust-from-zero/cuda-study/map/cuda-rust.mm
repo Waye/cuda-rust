@@ -1,5 +1,5 @@
 <map version="1.0.1">
-  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000433">
+  <node TEXT="CUDA Rust · 系统设计" ID="ID_cr000000000000000000000449">
     <richcontent TYPE="NOTE">
       <html>
         <head />
@@ -2314,6 +2314,10 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L250-L258</p>
                 <p>validate_per_thread_atom_contiguity · thread_value.rs L261</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344</p>
+                <p>Emitter&lt;'a, 'ctx&gt;::composed · emit.rs L214</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L214-L227</p>
+                <p>Emitter&lt;'a, 'ctx&gt;::swizzle · emit.rs L229</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L229-L253</p>
                 <p>对读 偏移后重新计算对齐。偏移的单位和基准点一起决定后续对齐判断。</p>
               </body>
             </html>
@@ -2360,6 +2364,12 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L75-L152</p>
                 <p>validate_tv_layout · thread_value.rs L161</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L161-L181</p>
+                <p>validate_physical_smem_map · cooperative.rs L216</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L216-L269</p>
+                <p>tests::memory_arguments · cooperative.rs L265</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L265-L340</p>
+                <p>tests::attention_copy_matches_thread_layout_and_zero_fills_edge_bytes · cooperative.rs L472</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L472-L529</p>
                 <p>对读 为不完整的 warp 留位置。线程分组既可能重叠也可能漏项，需要按单元验证。</p>
               </body>
             </html>
@@ -2376,6 +2386,16 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L197-L223</p>
                 <p>validate_per_thread_atom_contiguity · thread_value.rs L261</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344</p>
+                <p>validate_cooperative_copy_plan · cooperative.rs L320</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L320-L490</p>
+                <p>plan_uniform_cp_async_source · predication.rs L261</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L261-L333</p>
+                <p>OperationTranslation for CopyTranslation::translate · cooperative.rs L33</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L33-L136</p>
+                <p>tests::attention_copy_rejects_other_integer_storage_widths · cooperative.rs L438</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L438-L468</p>
+                <p>本轮实测与限制</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
                 <p>对读 偏移后重新计算对齐。真实起点对齐会影响是否可以做宽复制。</p>
               </body>
             </html>
@@ -2394,8 +2414,18 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L184-L192</p>
                 <p>ThrCopy&lt;Atom, ThreadLayout, ValueLayout, TileLayout&gt;::copy · tiled.rs L244</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L264</p>
+                <p>copy_g2s · cooperative.rs L469</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L469-L483</p>
+                <p>decode_cooperative_config · static_config.rs L486</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L486-L532</p>
+                <p>emit_copy_g2s · emit.rs L299</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L299-L427</p>
+                <p>Verify for CuteCopyG2SOp::verify · mod.rs L135</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L135-L265</p>
                 <p>verify_tensor_story · tensor.rs L83</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tensor.rs#L83-L131</p>
+                <p>finish_async_copies · cooperative.rs L41</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L41-L49</p>
                 <p>对读 分清胖指针与地址空间。高层布局角色在部分编译阶段可以有更紧凑的运行时表示。</p>
               </body>
             </html>
@@ -4806,7 +4836,7 @@
         </node>
       </node>
     </node>
-    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000431" POSITION="right">
+    <node TEXT="从类型反推架构" ID="ID_cr000000000000000000000447" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
@@ -6431,6 +6461,376 @@
                 <p>KernelCompileJob  →  准备完成  →  PreparedKernel。成功后得到一个未必已装入 GPU 的结果。测试在独立工作线程的两次上下文查询都得到空。</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L79-L118</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L161-L183</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="F  线程分工与真实访存" ID="ID_cr000000000000000000000446" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#f" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>线程拿到的四个格子都不相邻，为什么仍能一次搬完？</p>
+              <p>先从左上沿线程任务走到中间的验证计划。底部两行解释地址，右边追到实际导出的指令。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="TiledCopy  ·  把全块分工写进类型" ID="ID_cr000000000000000000000431" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3191">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TiledCopy  ·  cute-rs</p>
+                <p>指令宽度、线程布局、值布局和源块布局都进入泛型。计划值不占运行时空间。目的布局留给调用时的共享张量。</p>
+                <p>new 没有创建一张经过验证的表。只有实际组合确定并进入编译器后，才有足够信息检查两侧物理地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L160-L163</p>
+                <p>TiledCopy  →  选择线程  →  ThrCopy。计划被借用，给出的线程号存在返回值里。测试分别检查零大小、u32 大小和编号原样保留。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L160-L192</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L216-L221</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L384-L410</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="GlobalCopyTensor  ·  给源存储标出元素和角色" ID="ID_cr000000000000000000000432" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3189">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>GlobalCopyTensor  ·  cute-rs</p>
+                <p>一个存储单元可装多个逻辑值。用独立的 Element、T 表达编码和底层位容器，再给 A 和 B 分配不同的 Role。</p>
+                <p>角色只在带标签的接口上能帮忙。直接使用下方的底层载体，调用者仍要核对数据含义。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L45-L50</p>
+                <p>GlobalCopyTensor  →  保存矩阵  →  GmemMatrix。carrier 是一份 GmemMatrix，源端的 PhantomData 令逻辑元素和角色参与静态类型检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L45-L60</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L67-L77</p>
+                <p>GlobalCopyTensor  →  匹配角色  →  SharedTensor。同一个 copy 签名要求输入输出共享 Element、T 和 Role。全局行距和共享布局仍可各自表达。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L255</p>
+                <p>ThrCopy  →  读取  →  GlobalCopyTensor。源视图按共享引用传入，复制调用只借出其 GmemMatrix。目标则需要可写借用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="GmemMatrix  ·  列数与行距各管一件事" ID="ID_cr000000000000000000000433" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3186">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>GmemMatrix  ·  cute-rs</p>
+                <p>逻辑列数决定到哪里必须停止读取，物理行距决定下一行的起点。布局类型还能把行距的整除承诺交给编译器。</p>
+                <p>最后一行即使有额外分配，也不能把 padding 读作矩阵内容。实际传入的行距必须满足类型承诺。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L68-L77</p>
+                <p>GlobalCopyTensor  →  保存矩阵  →  GmemMatrix。carrier 是一份 GmemMatrix，源端的 PhantomData 令逻辑元素和角色参与静态类型检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L45-L60</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L67-L77</p>
+                <p>CuteCopyG2SOp  →  展开源端  →  GmemMatrix。base、rows、cols、leading_dim 是四个单独的值。后端无需追踪构造函数才能计算地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L350-L361</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L395-L407</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L37-L53</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ThrCopy  ·  选定一个线程的任务" ID="ID_cr000000000000000000000434" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3192">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ThrCopy  ·  cute-rs</p>
+                <p>get_slice 留下一个 u32。copy 用同一组逻辑元素、存储类型与角色约束源和目的，再向下交出四个参数。</p>
+                <p>get_slice 原样记下编号。两个线程误传同一编号时，编译器对理想分工的静态证明仍可通过。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L216-L221</p>
+                <p>TiledCopy  →  选择线程  →  ThrCopy。计划被借用，给出的线程号存在返回值里。测试分别检查零大小、u32 大小和编号原样保留。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L160-L192</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L216-L221</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L384-L410</p>
+                <p>ThrCopy  →  写入  →  SharedTensor。从目的视图借出可写的 SmemTile，向下传本线程编号。源和目的都不会被复制成额外的中间张量。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263</p>
+                <p>ThrCopy  →  导入操作  →  CuteCopyG2SOp。依次经过 copy_g2s 的具名编译入口与 emit_copy_g2s。后者形成一个有九个操作数的方言操作，没有在这一站算完设备地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L257-L262</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L467-L483</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L311-L331</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L395-L418</p>
+                <p>ThrCopy  →  读取  →  GlobalCopyTensor。源视图按共享引用传入，复制调用只借出其 GmemMatrix。目标则需要可写借用。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="SharedTensor  ·  给既有共享区加上布局" ID="ID_cr000000000000000000000435" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3190">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SharedTensor  ·  cute-rs</p>
+                <p>把地址、容量和布局与逻辑元素及角色组合。编译器可以从 shared_tensor_overlay 识别这份视图的来源。</p>
+                <p>封装不会申请共享空间。重用同一段区域前，要等前一次写入和消费都结束，且没有冲突的别名。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L84-L89</p>
+                <p>GlobalCopyTensor  →  匹配角色  →  SharedTensor。同一个 copy 签名要求输入输出共享 Element、T 和 Role。全局行距和共享布局仍可各自表达。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L255</p>
+                <p>ThrCopy  →  写入  →  SharedTensor。从目的视图借出可写的 SmemTile，向下传本线程编号。源和目的都不会被复制成额外的中间张量。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263</p>
+                <p>SharedTensor  →  保存视图  →  SmemTile。覆盖构造入口把 base 和 capacity 放在同一个 SmemTile。导入时也将这两个值从同一操作的结果取回。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L84-L89</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L131-L143</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/smem_mma/emit.rs#L525-L557</p>
+                <p>SharedTensor  →  给出目标图  →  CooperativeCopyPlan。共享布局由目的的泛型实参提供。解码明确标为元素单位，和其他静态参数一起交给验证器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L460-L481</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L492-L519</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="SmemTile  ·  有多少位置可以用" ID="ID_cr000000000000000000000436" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3187">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SmemTile  ·  cute-rs</p>
+                <p>基址和按元素算的容量进入运行时，布局只占类型位置。可以从环形缓冲区的槽号与布局计算当前片段，也能借出一行逐项规约。</p>
+                <p>复制该描述会指向同一块共享内存。容量必须足以容纳布局里的固定偏移、空洞和重排后的最后一个字节。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L92-L99</p>
+                <p>SharedTensor  →  保存视图  →  SmemTile。覆盖构造入口把 base 和 capacity 放在同一个 SmemTile。导入时也将这两个值从同一操作的结果取回。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L84-L89</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L131-L143</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/smem_mma/emit.rs#L525-L557</p>
+                <p>SmemTile  →  提供目标址  →  CopyTranslation。共享指针和容量分别位于第 6 与 7 号操作数。导出使用前者建指针，代码没有依据第 7 项插入运行时边界检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L375-L407</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L64-L66</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L102-L103</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CuteCopyG2SOp  ·  固定四个实参的展开方式" ID="ID_cr000000000000000000000437" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3529">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CuteCopyG2SOp  ·  dialect-cute</p>
+                <p>导入时展开为九个运行时操作数，另外七个属性保留静态条件。后端无需从 Rust 结构体在内存中的字节排列猜回原意。</p>
+                <p>这里只检查传入容量的类型，没有生成容量足够的运行时断言。commit、wait 和屏障也在操作外。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L68</p>
+                <p>ThrCopy  →  导入操作  →  CuteCopyG2SOp。依次经过 copy_g2s 的具名编译入口与 emit_copy_g2s。后者形成一个有九个操作数的方言操作，没有在这一站算完设备地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L257-L262</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L467-L483</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L311-L331</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L395-L418</p>
+                <p>CuteCopyG2SOp  →  复核计划  →  CooperativeCopyPlan。方言先检查宽度与间距承诺，再使用共享验证器。验证结果是本次计算的局部值，操作里保留的是可重建它的属性。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L177-L211</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L320-L342</p>
+                <p>CuteCopyG2SOp  →  展开源端  →  GmemMatrix。base、rows、cols、leading_dim 是四个单独的值。后端无需追踪构造函数才能计算地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L350-L361</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L395-L407</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L37-L53</p>
+                <p>CuteCopyG2SOp  →  共享属性  →  ComposedLayout。目标图通过 CuteComposedLayoutAttr 存在操作的属性表，文本表示中保留单位与重排。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L54-L68</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L92-L100</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/layout.rs#L29-L47</p>
+                <p>CopyTranslation  →  读取并翻译  →  CuteCopyG2SOp。注册表把此操作映射到 CopyTranslation。整数 8、32、64 位都在这一条路径上报错。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/registry.rs#L19-L29</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L40-L53</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L436-L468</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CooperativeCopyPlan  ·  一份分工，两份字节图" ID="ID_cr000000000000000000000438" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3171">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CooperativeCopyPlan  ·  cute-layout</p>
+                <p>线程和值决定逻辑格子。源和目的再独立求物理字节。计划还要查源组不跨行、共享区各字节只有一个写者，最后给出最低容量。</p>
+                <p>下方可以切换 144 组实测。面板主要检验一个给定字节图上的复制。行主序与按列跳号相配的两组另做了完整计划核对。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L21-L44</p>
+                <p>SharedTensor  →  给出目标图  →  CooperativeCopyPlan。共享布局由目的的泛型实参提供。解码明确标为元素单位，和其他静态参数一起交给验证器。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L460-L481</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L492-L519</p>
+                <p>CuteCopyG2SOp  →  复核计划  →  CooperativeCopyPlan。方言先检查宽度与间距承诺，再使用共享验证器。验证结果是本次计算的局部值，操作里保留的是可重建它的属性。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L177-L211</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L320-L342</p>
+                <p>CopyTranslation  →  重新求图  →  CooperativeCopyPlan。重新核对源操作并取得计划。线程模式生成动态索引，值模式在导出时求值。最后用共享字节图求目的地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L40-L63</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L72-L75</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L94-L103</p>
+                <p>CooperativeCopyPlan  →  保存分工  →  Layout。tv_layout 是普通 Layout。从线程号与局部序号得到格号，同一格号会进入两种不同的存储布局。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L19-L36</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L389-L414</p>
+                <p>CooperativeCopyPlan  →  双边字节图  →  ComposedLayout。源图按行主序，目标图按约定重排。两份都以字节检查，只有目标还要求全部字节写者不冲突。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L25-L30</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L436-L478</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="CopyTranslation  ·  把边缘读取变成字节数" ID="ID_cr000000000000000000000439" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t1176">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CopyTranslation  ·  cuda-oxide-mlir-export</p>
+                <p>每个 atom 仍然发出固定宽度的操作。实际能读几个字节由运行时边界决定。越界选安全源基址，零字节读取仍会填满目标。</p>
+                <p>该翻译路径只接受 f16 或其他两字节载体。即使 4 B 元素在主机验证通过，也不能由此宣称导出器支持它。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L31</p>
+                <p>CopyTranslation  →  重新求图  →  CooperativeCopyPlan。重新核对源操作并取得计划。线程模式生成动态索引，值模式在导出时求值。最后用共享字节图求目的地址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L40-L63</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L72-L75</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L94-L103</p>
+                <p>SmemTile  →  提供目标址  →  CopyTranslation。共享指针和容量分别位于第 6 与 7 号操作数。导出使用前者建指针，代码没有依据第 7 项插入运行时边界检查。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L375-L407</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L64-L66</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L102-L103</p>
+                <p>CopyTranslation  →  组装指令  →  Emitter。Emitter 保存源位置和操作列表。翻译器用它生成地址、运行时有效读取量与实际的 NVVM 操作。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L64-L73</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L110-L135</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L38-L59</p>
+                <p>CopyTranslation  →  读取并翻译  →  CuteCopyG2SOp。注册表把此操作映射到 CopyTranslation。整数 8、32、64 位都在这一条路径上报错。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/registry.rs#L19-L29</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L40-L53</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L436-L468</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="IntTuple  ·  保留坐标的层次" ID="ID_cr000000000000000000000440" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3170">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>IntTuple  ·  cute-layout</p>
+                <p>叶子是一项整数，分支按序组织子坐标。形状与步长可以复用同一棵树的结构。顶层模式数和全部叶子数可能不同。</p>
+                <p>flatten 去掉括号后无法知道原先哪些轴属于同一块。需要区分块内和块间的下游必须保留层次。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/tuple.rs#L28-L33</p>
+                <p>Layout  →  两棵树  →  IntTuple。形状给出每层范围，步长给出每层增加一个坐标时的位移。两者需要结构对应。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L614-L646</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/tuple.rs#L28-L34</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Layout  ·  分开编号、坐标与地址" ID="ID_cr000000000000000000000441" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3149">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Layout  ·  cute-layout</p>
+                <p>这是带两棵整数树的布局值。格号按最左轴先变拆成坐标，步幅才决定具体偏移。按行放的 2×3 矩阵中，格号 1 对应偏移 3。</p>
+                <p>格子互不重复和地址物理连续是两项检查。先试下方的按列跳号，再把内存布局从线性改成行主序。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L614-L626</p>
+                <p>CooperativeCopyPlan  →  保存分工  →  Layout。tv_layout 是普通 Layout。从线程号与局部序号得到格号，同一格号会进入两种不同的存储布局。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L19-L36</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L389-L414</p>
+                <p>Layout  →  两棵树  →  IntTuple。形状给出每层范围，步长给出每层增加一个坐标时的位移。两者需要结构对应。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L614-L646</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/tuple.rs#L28-L34</p>
+                <p>Emitter  →  展开索引  →  Layout。生成余数、商、乘与加，复现布局求址。最后一位直接使用剩余的商。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L170-L197</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77</p>
+                <p>ComposedLayout  →  外层图  →  Layout。先找普通布局的结果，在局部相对空间加入增量。整个过程没有用到绝对基址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L278-L301</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Emitter  ·  把布局变成动态地址运算" ID="ID_cr000000000000000000000442" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t1177">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Emitter  ·  cuda-oxide-mlir-export</p>
+                <p>从线程号提取各位，加权求和。共享地址在局部偏移上加入常量，再重排，最后以字节作为 GEP 索引单位。</p>
+                <p>源指针的 GEP 按元素计，目的按字节计。顺序或尺度一错，计算可能依旧类型正确，却读写了别的位置。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L39-L46</p>
+                <p>CopyTranslation  →  组装指令  →  Emitter。Emitter 保存源位置和操作列表。翻译器用它生成地址、运行时有效读取量与实际的 NVVM 操作。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L64-L73</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L110-L135</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L38-L59</p>
+                <p>Emitter  →  展开索引  →  Layout。生成余数、商、乘与加，复现布局求址。最后一位直接使用剩余的商。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L170-L197</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77</p>
+                <p>Emitter  →  生成异或  →  Swizzle。按同一套源位掩码生成按位与，随后向指定方向移动，最后和原偏移异或。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L228-L253</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L182-L229</p>
+                <p>Emitter  →  复现次序  →  ComposedLayout。实际发出的算术由测试解释器执行，取到的目标地址、源地址与有效字节数再与独立预期比较。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L198-L227</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L470-L529</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="OffsetUnit  ·  给位移标一个单位" ID="ID_cr000000000000000000000443" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3143">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>OffsetUnit  ·  cute-layout</p>
+                <p>Elements 与 Bytes 区分偏移量的解释方式。转成字节要放大普通步长和固定位移，并移动重排所使用的位域。</p>
+                <p>一格 4 B 时，保持低两位元素编号不变相当于保持低四位字节编号。不能只改地址而让掩码保持原状。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L89-L97</p>
+                <p>ComposedLayout  →  记录单位  →  OffsetUnit。已有字节单位时可直接克隆。从元素转换时，还要按元素宽度调整步长、偏移和位域。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L89-L101</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L335-L365</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="ComposedLayout  ·  组合映射要按顺序做" ID="ID_cr000000000000000000000444" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3145">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>ComposedLayout  ·  cute-layout</p>
+                <p>先用外层布局求相对位置，加固定偏移和元素内字节增量，最后执行内层重排。这张图本身不带设备基址。</p>
+                <p>若先重排元素首地址，再假定其余字节都连续，就无法发现重排把一组字节拆开的情况。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157</p>
+                <p>ComposedLayout  →  外层图  →  Layout。先找普通布局的结果，在局部相对空间加入增量。整个过程没有用到绝对基址。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L278-L301</p>
+                <p>ComposedLayout  →  记录单位  →  OffsetUnit。已有字节单位时可直接克隆。从元素转换时，还要按元素宽度调整步长、偏移和位域。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L89-L101</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L335-L365</p>
+                <p>ComposedLayout  →  内层重排  →  Swizzle。组合后以 Swizzle 改变相对位置。检查逐字节连续性时，增量在重排之前就要加入。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L278-L301</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L223-L249</p>
+                <p>CuteCopyG2SOp  →  共享属性  →  ComposedLayout。目标图通过 CuteComposedLayoutAttr 存在操作的属性表，文本表示中保留单位与重排。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L54-L68</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L92-L100</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/layout.rs#L29-L47</p>
+                <p>CooperativeCopyPlan  →  双边字节图  →  ComposedLayout。源图按行主序，目标图按约定重排。两份都以字节检查，只有目标还要求全部字节写者不冲突。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L25-L30</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L436-L478</p>
+                <p>Emitter  →  复现次序  →  ComposedLayout。实际发出的算术由测试解释器执行，取到的目标地址、源地址与有效字节数再与独立预期比较。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L198-L227</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L470-L529</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="Swizzle  ·  低位保留多少是有意义的" ID="ID_cr000000000000000000000445" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/types.md#t3169">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Swizzle  ·  cute-layout</p>
+                <p>S〈B,M,S〉让一组源位移动后参与异或。以字节为单位时，M 指出低多少位不会变化。不同位置的重排效果可能不同。</p>
+                <p>比较相同的 S〈1,3,3〉加 0 和加 64。前者在样本中看不到变化，后者把 64 映成 72，宽 16 的组会失去对齐。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L90-L104</p>
+                <p>ComposedLayout  →  内层重排  →  Swizzle。组合后以 Swizzle 改变相对位置。检查逐字节连续性时，增量在重排之前就要加入。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L278-L301</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L223-L249</p>
+                <p>Emitter  →  生成异或  →  Swizzle。按同一套源位掩码生成按位与，随后向指定方向移动，最后和原偏移异或。</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L228-L253</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L182-L229</p>
               </body>
             </html>
           </richcontent>

@@ -26,6 +26,10 @@ crd2idx 把各维坐标乘步长后求和。扁平编号先按最左维变化最
 
 **查源码**　[`crd2idx` layout.rs L47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77) · [`idx2crd` layout.rs L86](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L86-L101) · [`Layout::call` layout.rs L688](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L688-L690) · [`Layout::checked_call` layout.rs L703](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L703-L705)
 
+**相关记录**　[layout.rs 逐段笔记](../walk/packages/cute-layout/2729-layout.rs.md)
+
+**类型关系**　[`IntTuple`](types.md#t3170) · [`Layout`](types.md#t3149) · [`Emitter`](types.md#t1177)
+
 对读 [E21 从步长算可达跨度](E.md#e21)。逻辑位置转成偏移后才能判断外部存储需要多大。
 
 <a id="f12"></a>
@@ -37,6 +41,10 @@ crd2idx 把各维坐标乘步长后求和。扁平编号先按最左维变化最
 **要留意的边界**　只给 4 个存储槽会漏掉最后两个地址。使用外部布局还需验证维度为正且乘积可表示。
 
 **查源码**　[`Layout::size` layout.rs L659](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L659-L661) · [`Layout::checked_size` layout.rs L672](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L672-L674) · [`Layout::cosize` layout.rs L775](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L775-L781)
+
+**相关记录**　[layout.rs 逐段笔记](../walk/packages/cute-layout/2729-layout.rs.md)
+
+**类型关系**　[`SmemTile`](types.md#t3187) · [`Layout`](types.md#t3149) · [`OffsetUnit`](types.md#t3143)
 
 对读 [E21 从步长算可达跨度](E.md#e21)。逻辑计数与物理跨度的区别同时出现在 Tensor 与 Layout。
 
@@ -50,6 +58,10 @@ composition 把第二个布局的输出交给第一个。coalesce 在相邻步�
 
 **查源码**　[`composition` mapping.rs L130](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L130-L159) · [`coalesce` mapping.rs L73](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L73-L88) · [`right_inverse` mapping.rs L402](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L402-L440) · [`left_inverse` mapping.rs L477](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/mapping.rs#L477-L481)
 
+**相关记录**　[mapping.rs 逐段笔记](../walk/packages/cute-layout/2719-mapping.rs.md)
+
+**类型关系**　[`Layout`](types.md#t3149) · [`ComposedLayout`](types.md#t3145)
+
 对读 [E21 从步长算可达跨度](E.md#e21)。复合布局同样需要追踪实际可达偏移。
 
 <a id="f14"></a>
@@ -62,6 +74,10 @@ zipped_divide 把块内与块间坐标分别成组。local_tile 等价于先分�
 
 **查源码**　[`logical_divide` tiling.rs L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L46-L49) · [`zipped_divide` tiling.rs L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L102-L128) · [`Tensor<'a, T, Contiguous1D, T>::local_tile` mod.rs L983](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L983-L988) · [`Tensor<'a, T, Zipped1D<TILE>, T>::slice` mod.rs L998](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L998-L1000) · [`tests::local_tile_equals_zipped_divide_then_slice` mod.rs L1472](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L1472-L1503) · [`Tensor<'a, T, Tile1D<TILE>, T>::is_full` mod.rs L1015](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/tensor/mod.rs#L1015-L1017)
 
+**相关记录**　[tiling.rs 逐段笔记](../walk/packages/cute-layout/2727-tiling.rs.md)
+
+**类型关系**　[`IntTuple`](types.md#t3170) · [`Layout`](types.md#t3149)
+
 对读 [C34 让尾部线程安全退出](C.md#c34)。完整块和短尾分别处理是跨模型的共同问题。
 
 <a id="f15"></a>
@@ -72,7 +88,11 @@ Swizzle 对块内偏移做位域变换。满足源和目标位域分离时，两
 
 **要留意的边界**　先加绝对基址会引入基址位。把元素偏移与字节偏移混用，也可能得到完全不同的地址。
 
-**查源码**　[`Swizzle::apply` swizzle.rs L230](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L230-L242) · [`Swizzle::is_involution` swizzle.rs L250](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L250-L258) · [`validate_per_thread_atom_contiguity` thread_value.rs L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344)
+**查源码**　[`Swizzle::apply` swizzle.rs L230](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L230-L242) · [`Swizzle::is_involution` swizzle.rs L250](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L250-L258) · [`validate_per_thread_atom_contiguity` thread_value.rs L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344) · [`Emitter<'a, 'ctx>::composed` emit.rs L214](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L214-L227) · [`Emitter<'a, 'ctx>::swizzle` emit.rs L229](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L229-L253)
+
+**相关记录**　[swizzle.rs 逐段笔记](../walk/packages/cute-layout/2735-swizzle.rs.md) · [thread_value.rs 逐段笔记](../walk/packages/cute-layout/2743-thread_value.rs.md) · [emit.rs 逐段笔记](../walk/packages/cuda-oxide-mlir-export/857-emit.rs.md)
+
+**类型关系**　[`Emitter`](types.md#t1177) · [`OffsetUnit`](types.md#t3143) · [`ComposedLayout`](types.md#t3145) · [`Swizzle`](types.md#t3169)
 
 对读 [E22 偏移后重新计算对齐](E.md#e22)。偏移的单位和基准点一起决定后续对齐判断。
 
@@ -94,6 +114,10 @@ make_layout_tv 先描述单元归谁，再用右逆和重塑改为从线程查�
 
 **查源码**　[`make_layout_tv` thread_value.rs L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79) · [`blocked_product` tiling.rs L250](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L250-L252) · [`raked_product` tiling.rs L275](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L275-L277) · [`tile_to_shape` tiling.rs L289](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L289-L341)
 
+**相关记录**　[thread_value.rs 逐段笔记](../walk/packages/cute-layout/2726-thread_value.rs.md) · [tiling.rs 逐段笔记](../walk/packages/cute-layout/2727-tiling.rs.md)
+
+**类型关系**　[`TiledCopy`](types.md#t3191) · [`ThrCopy`](types.md#t3192) · [`CooperativeCopyPlan`](types.md#t3171) · [`Layout`](types.md#t3149)
+
 <a id="f22"></a>
 
 ### F22　逐单元核验完整覆盖
@@ -102,7 +126,11 @@ make_layout_tv 先描述单元归谁，再用右逆和重塑改为从线程查�
 
 **要留意的边界**　只比工作量总和，重复和遗漏会抵消。枚举检查增加验证成本，换来更明确的失败位置。
 
-**查源码**　[`validate_tv_exact_coverage` thread_value.rs L75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L75-L152) · [`validate_tv_layout` thread_value.rs L161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L161-L181)
+**查源码**　[`validate_tv_exact_coverage` thread_value.rs L75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L75-L152) · [`validate_tv_layout` thread_value.rs L161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L161-L181) · [`validate_physical_smem_map` cooperative.rs L216](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L216-L269) · [`tests::memory_arguments` cooperative.rs L265](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L265-L340) · [`tests::attention_copy_matches_thread_layout_and_zero_fills_edge_bytes` cooperative.rs L472](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L472-L529)
+
+**相关记录**　[thread_value.rs 逐段笔记](../walk/packages/cute-layout/2743-thread_value.rs.md) · [cooperative.rs 逐段笔记](../walk/packages/cute-layout/2738-cooperative.rs.md) · [cooperative.rs 逐段笔记](../walk/packages/cuda-oxide-mlir-export/883-cooperative.rs.md)
+
+**类型关系**　[`CooperativeCopyPlan`](types.md#t3171)
 
 对读 [C15 为不完整的 warp 留位置](C.md#c15)。线程分组既可能重叠也可能漏项，需要按单元验证。
 
@@ -114,7 +142,11 @@ make_layout_tv 先描述单元归谁，再用右逆和重塑改为从线程查�
 
 **要留意的边界**　逻辑上每项恰好一次的交错映射，也可能无法由一次宽复制完成。
 
-**查源码**　[`validate_atom_compatibility` thread_value.rs L197](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L197-L223) · [`validate_per_thread_atom_contiguity` thread_value.rs L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344)
+**查源码**　[`validate_atom_compatibility` thread_value.rs L197](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L197-L223) · [`validate_per_thread_atom_contiguity` thread_value.rs L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344) · [`validate_cooperative_copy_plan` cooperative.rs L320](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L320-L490) · [`plan_uniform_cp_async_source` predication.rs L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L261-L333) · [`OperationTranslation for CopyTranslation::translate` cooperative.rs L33](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L33-L136) · [`tests::attention_copy_rejects_other_integer_storage_widths` cooperative.rs L438](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L438-L468)
+
+**相关记录**　[本轮实测与限制](../walk/checks.md) · [thread_value.rs 逐段笔记](../walk/packages/cute-layout/2743-thread_value.rs.md) · [cooperative.rs 逐段笔记](../walk/packages/cute-layout/2738-cooperative.rs.md) · [predication.rs 逐段笔记](../walk/packages/cute-layout/2733-predication.rs.md) · [cooperative.rs 逐段笔记](../walk/packages/cuda-oxide-mlir-export/856-cooperative.rs.md) · [cooperative.rs 逐段笔记](../walk/packages/cuda-oxide-mlir-export/883-cooperative.rs.md)
+
+**类型关系**　[`GmemMatrix`](types.md#t3186) · [`CuteCopyG2SOp`](types.md#t3529) · [`CooperativeCopyPlan`](types.md#t3171) · [`CopyTranslation`](types.md#t1176) · [`Emitter`](types.md#t1177) · [`OffsetUnit`](types.md#t3143) · [`ComposedLayout`](types.md#t3145) · [`Swizzle`](types.md#t3169)
 
 对读 [E22 偏移后重新计算对齐](E.md#e22)。真实起点对齐会影响是否可以做宽复制。
 
@@ -126,7 +158,11 @@ TiledCopy 用类型参数携带指令单元和多个布局，运行时 get_slice
 
 **要留意的边界**　类型能说明数据角色，真实参与线程、行距、地址对齐和异步等待仍依赖执行现场。
 
-**查源码**　[`TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new` tiled.rs L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175) · [`TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::get_slice` tiled.rs L184](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L184-L192) · [`ThrCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::copy` tiled.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L264) · [`verify_tensor_story` tensor.rs L83](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tensor.rs#L83-L131)
+**查源码**　[`TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new` tiled.rs L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175) · [`TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::get_slice` tiled.rs L184](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L184-L192) · [`ThrCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::copy` tiled.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L264) · [`copy_g2s` cooperative.rs L469](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L469-L483) · [`decode_cooperative_config` static_config.rs L486](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L486-L532) · [`emit_copy_g2s` emit.rs L299](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L299-L427) · [`Verify for CuteCopyG2SOp::verify` mod.rs L135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L135-L265) · [`verify_tensor_story` tensor.rs L83](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tensor.rs#L83-L131) · [`finish_async_copies` cooperative.rs L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L41-L49)
+
+**相关记录**　[tiled.rs 逐段笔记](../walk/packages/cute-rs/2752-tiled.rs.md) · [cooperative.rs 逐段笔记](../walk/packages/cute-rs/2750-cooperative.rs.md) · [mod.rs 逐段笔记](../walk/packages/dialect-cute/3016-mod.rs.md)
+
+**类型关系**　[`TiledCopy`](types.md#t3191) · [`GlobalCopyTensor`](types.md#t3189) · [`GmemMatrix`](types.md#t3186) · [`ThrCopy`](types.md#t3192) · [`SharedTensor`](types.md#t3190) · [`SmemTile`](types.md#t3187) · [`CuteCopyG2SOp`](types.md#t3529) · [`CooperativeCopyPlan`](types.md#t3171) · [`CopyTranslation`](types.md#t1176)
 
 对读 [D31 分清胖指针与地址空间](D.md#d31)。高层布局角色在部分编译阶段可以有更紧凑的运行时表示。
 
@@ -160,6 +196,8 @@ TiledCopy 用类型参数携带指令单元和多个布局，运行时 get_slice
 
 **查源码**　[`kernels::blockscale_gemm` main.rs L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/blockscale_gemm_cute/src/main.rs#L186-L386) · [`PipelineState<Producer, STAGES>::new` mod.rs L64](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L64-L66) · [`PipelineState<Consumer, STAGES>::new` mod.rs L80](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L80-L82) · [`PipelineState<Role, STAGES>::advance` mod.rs L112](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L112-L114) · [`tests::slot_wrap_flips_phase_once_per_ring` mod.rs L591](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L591-L598) · [`emit_pipeline_state_advance` sm120.rs L541](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/pipeline/sm120.rs#L541-L613)
 
+**类型关系**　[`SmemTile`](types.md#t3187)
+
 对读 [B23 唤醒与完成分开发布](B.md#b23)。复用通知槽都要区分新旧任务，主机标志与设备屏障各有协议。
 
 <a id="f32"></a>
@@ -184,6 +222,8 @@ TiledCopy 用类型参数携带指令单元和多个布局，运行时 get_slice
 
 **查源码**　[`PipelineTmaAsync<STAGES, CONSUMER_WARPS, TX_BYTES>::consumer_wait` mod.rs L333](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L333-L335) · [`Mxf4TiledMma<SharedLayout>::get_slice` tiled.rs L56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs#L56-L58) · [`Mxf4TiledMma<SharedLayout>::load_a_128` tiled.rs L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs#L150-L157) · [`Mxf4TiledMma<SharedLayout>::load_scale_atom_128` tiled.rs L304](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs#L304-L312) · [`Mxf4AccumulatorTile2x8::gemm` fragments.rs L255](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/fragments.rs#L255-L263) · [`require_mma_lane` mma.rs L131](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mma.rs#L131-L142)
 
+**类型关系**　[`GlobalCopyTensor`](types.md#t3189)
+
 对读 [H24 量化前先选误差度量](H.md#h24)。低精度矩阵运算应配合看缩放片段与误差量纲。
 
 <a id="f34"></a>
@@ -196,6 +236,8 @@ TiledCopy 用类型参数携带指令单元和多个布局，运行时 get_slice
 
 **查源码**　[`PipelineTmaAsync<STAGES, CONSUMER_WARPS, TX_BYTES>::consumer_release` mod.rs L350](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L350-L352) · [`PipelineTmaAsync<STAGES, CONSUMER_WARPS, TX_BYTES>::producer_tail` mod.rs L367](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L367-L369) · [`kernels::blockscale_gemm` main.rs L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/blockscale_gemm_cute/src/main.rs#L186-L386)
 
+**类型关系**　[`SharedTensor`](types.md#t3190)
+
 对读 [B25 忙时转交完成事件](B.md#b25)。消费未结束之前禁止复用存储，这一原则跨越两种时间尺度。
 
 <a id="f35"></a>
@@ -207,6 +249,8 @@ CuTe 验证器追踪游标角色、基址与容量的共同来源，并以控制
 **要留意的边界**　两个同类型覆盖视图仍不能互换基址和容量。验证器能查静态来源，无法替调用者确认真实指针范围和动态参与。
 
 **查源码**　[`verify_cute_semantics` mod.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344) · [`require_producer_pipeline_order` pipeline.rs L293](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L293-L312) · [`verify_pipeline_story` pipeline.rs L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623) · [`require_smem_overlay_pair` mma.rs L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mma.rs#L145-L173) · [`rejects_pipeline_lifecycle_state_from_the_wrong_role_root` tests.rs L667](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tests.rs#L667-L695) · [`rejects_mma_base_and_capacity_from_unrelated_same_typed_overlays` tests.rs L764](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tests.rs#L764-L793)
+
+**类型关系**　[`SharedTensor`](types.md#t3190) · [`CuteCopyG2SOp`](types.md#t3529) · [`CopyTranslation`](types.md#t1176)
 
 对读 [D33 禁止凭空造强引用](D.md#d33)。相同底层类型未必能证明值来自正确的对象。
 

@@ -10,9 +10,9 @@
 | 51 个主要包的入口，含单独的三个 `main.rs` | 41 / 51 | 9,566 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 137 / 2,412 | 43,627 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 172 / 2,412 | 53,285 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **207 份文件、45,766 行、1,847 个连续区间**。这些文件含 1,761 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **242 份文件、55,424 行、2,173 个连续区间**。这些文件含 2,065 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -37,6 +37,12 @@
 - **CuTe** 先做一道[偏移的手算](packages/cute-layout/README.md)，然后看 [Tensor 视图](packages/cute-rs/README.md) 如何把不满块的信息保留给 [CuTe 方言](packages/dialect-cute/README.md)。这条链里的静态布局与指令的值载体分开。
 - **cuTile** 从[模块入口](packages/cutile/README.md)和运行时注册走到 [Tile IR 构造与编码](packages/cutile-ir/README.md)。
 - **供 Tile 程序调用的 Rust 设备函数**还有专用的[导出描述](packages/oxide-tile-export/Cargo.md)和[回调接口](packages/oxide-tile-provider/README.md)。同一个仓库容纳这三组代码，不意味着它们的中间表示、工具或设备能力要求相同。
+
+## 从四个格子反查一条复制指令
+
+- 给第 0 个线程格子 0、4、8、12。先用[逻辑格号](packages/cute-layout/2729-layout.rs.md)解码，再问[分工如何构造](packages/cute-layout/2726-thread_value.rs.md)。这四格在 4×4 的行主序里刚好是一整行。现在试试[交换内存布局](../map/types.md#f)，观察同一分工如何失去向量化条件。
+- [TiledCopy](packages/cute-rs/2752-tiled.rs.md) 自身占零字节。为什么[编译器操作](packages/dialect-cute/3016-mod.rs.md)反而要九个参数？沿[源与目的载体](packages/cute-rs/2750-cooperative.rs.md)区分“类型里已知”和“启动后才知道”。
+- 对照[完整验证器](packages/cute-layout/2738-cooperative.rs.md)、[边缘参考模型](packages/cute-layout/2733-predication.rs.md)、[实际导出](packages/cuda-oxide-mlir-export/856-cooperative.rs.md)与[标量解释器测试](packages/cuda-oxide-mlir-export/883-cooperative.rs.md)，回答“如果一个线程整组都在边界外，它还写共享区吗”。
 
 
 ## 工作区

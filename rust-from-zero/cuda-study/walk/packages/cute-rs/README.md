@@ -25,3 +25,10 @@
 **[L89–97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L89-L97)**　producer、consumer、pipeline state 和多种管线把传输或计算协议分开。Tensor、TensorMut、TensorSSA、RegisterTile 又把视图、写权限和值载体分开。
 
 **[L98–107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L98-L107)**　最后集中导出块缩放、持久化调度和 TMEM 分配。一个负责数据格式，一个决定接下来做哪个工作块，一个控制存储寿命。它们可以被不同计算内核重复组合。
+
+## 同包的实现与测试
+
+| 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs](2750-cooperative.rs.md)<br>cute-rs · 什么需要带到设备，什么必须留给调用者 | 513 | 17 | 18 |
+| [cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs](2752-tiled.rs.md)<br>cute-rs · 零字节计划怎样选出每个线程的任务 | 412 | 14 | 16 |

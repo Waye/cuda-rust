@@ -2,7 +2,7 @@
 
 [系统导图](README.md) · [三条编译路径](system.md) · [逐段笔记](../walk/README.md) · [实验](../walk/checks.md)
 
-共 5 组、72 个关键类型、114 条关系。每条关系都给出可核对的行号。实线表示字段中保存的对象、句柄、集合或可选值。虚线表示申请、转换或其他使用。图中绘出 84 条主要关系，其余列在相应类型下。图是精选关系，未画出的边不能推断为不存在。
+共 6 组、87 个关键类型、138 条关系。每条关系都给出可核对的行号。实线表示字段中保存的对象、句柄、集合或可选值。虚线表示申请、转换或其他使用。图中绘出 102 条主要关系，其余列在相应类型下。图是精选关系，未画出的边不能推断为不存在。
 
 先挑一张图。看字段时问它把哪项约束留到了下一层，再看共享、失效或失败时由谁负责。读原文时使用固定快照。图中涉及的性能取舍按设计动机理解，具体速度要看对应的实测。
 
@@ -13,6 +13,7 @@
 | [C 从内核签名到一次安全写入](#c) | 谁证明线程足够，谁证明它可以写？ | 15 | 23 |
 | [D 编译器怎样交接一份内核](#d) | 两个 CollectedFunction 同名，跨过接口时多带了什么？ | 15 | 20 |
 | [E 张量、特化与启动检查](#e) | 同样大小的输入会编译三次，大小不同的输入却能共用一个键？ | 15 | 26 |
+| [F 线程分工与真实访存](#f) | 线程拿到的四个格子都不相邻，为什么仍能一次搬完？ | 15 | 24 |
 
 <a id="a"></a>
 
@@ -1226,3 +1227,256 @@ cuda-async 定义已加载模块、函数和校验器的组合，cuTile 持有�
 - 使用 · 准备完成 → [`PreparedKernel`](types.md#t4534)。成功后得到一个未必已装入 GPU 的结果。测试在独立工作线程的两次上下文查询都得到空。 [preparation.rs L79–118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L79-L118) · [pipeline_preparation.rs L161–183](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L161-L183)
 
 **设计决策**　[E15 独立编译出 IR 与启动规则](E.md#e15) · [E32 启动点和进程分层查找](E.md#e32) · [E34 持久化按实际输入复用](E.md#e34)
+
+<a id="f"></a>
+
+## F　线程分工与真实访存
+
+**线程拿到的四个格子都不相邻，为什么仍能一次搬完？**　先从左上沿线程任务走到中间的验证计划。底部两行解释地址，右边追到实际导出的指令。
+
+[![线程分工与真实访存](types-F.svg)](types-F.svg)
+
+[`TiledCopy`](types.md#t3191) · [`GlobalCopyTensor`](types.md#t3189) · [`GmemMatrix`](types.md#t3186) · [`ThrCopy`](types.md#t3192) · [`SharedTensor`](types.md#t3190) · [`SmemTile`](types.md#t3187) · [`CuteCopyG2SOp`](types.md#t3529) · [`CooperativeCopyPlan`](types.md#t3171) · [`CopyTranslation`](types.md#t1176) · [`IntTuple`](types.md#t3170) · [`Layout`](types.md#t3149) · [`Emitter`](types.md#t1177) · [`OffsetUnit`](types.md#t3143) · [`ComposedLayout`](types.md#t3145) · [`Swizzle`](types.md#t3169)
+
+<a id="t3191"></a>
+
+### `TiledCopy`　把全块分工写进类型
+
+`cute-rs` · [tiled.rs L160–163](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L160-L163) · [文件研读](../walk/packages/cute-rs/2752-tiled.rs.md) · [回到本图](#f)
+
+指令宽度、线程布局、值布局和源块布局都进入泛型。计划值不占运行时空间。目的布局留给调用时的共享张量。
+
+**取舍**　new 没有创建一张经过验证的表。只有实际组合确定并进入编译器后，才有足够信息检查两侧物理地址。
+
+- 使用 · 选择线程 → [`ThrCopy`](types.md#t3192)。计划被借用，给出的线程号存在返回值里。测试分别检查零大小、u32 大小和编号原样保留。 [tiled.rs L160–192](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L160-L192) · [tiled.rs L216–221](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L216-L221) · [tiled.rs L384–410](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L384-L410)
+
+**设计决策**　[F21 构造线程和值的布局](F.md#f21) · [F24 把计划写进类型](F.md#f24)
+
+<a id="t3189"></a>
+
+### `GlobalCopyTensor`　给源存储标出元素和角色
+
+`cute-rs` · [tiled.rs L45–50](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L45-L50) · [文件研读](../walk/packages/cute-rs/2752-tiled.rs.md) · [回到本图](#f)
+
+一个存储单元可装多个逻辑值。用独立的 Element、T 表达编码和底层位容器，再给 A 和 B 分配不同的 Role。
+
+**取舍**　角色只在带标签的接口上能帮忙。直接使用下方的底层载体，调用者仍要核对数据含义。
+
+- 字段 · 保存矩阵 → [`GmemMatrix`](types.md#t3186)。carrier 是一份 GmemMatrix，源端的 PhantomData 令逻辑元素和角色参与静态类型检查。 [tiled.rs L45–60](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L45-L60) · [cooperative.rs L67–77](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L67-L77)
+- 使用 · 匹配角色 → [`SharedTensor`](types.md#t3190)。同一个 copy 签名要求输入输出共享 Element、T 和 Role。全局行距和共享布局仍可各自表达。 [tiled.rs L244–255](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L255)
+
+**从这里可以追过来**　[`ThrCopy`](types.md#t3192)
+
+**设计决策**　[F24 把计划写进类型](F.md#f24) · [F33 等数据就绪再执行 MMA](F.md#f33)
+
+<a id="t3186"></a>
+
+### `GmemMatrix`　列数与行距各管一件事
+
+`cute-rs` · [cooperative.rs L68–77](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L68-L77) · [文件研读](../walk/packages/cute-rs/2750-cooperative.rs.md) · [回到本图](#f)
+
+逻辑列数决定到哪里必须停止读取，物理行距决定下一行的起点。布局类型还能把行距的整除承诺交给编译器。
+
+**取舍**　最后一行即使有额外分配，也不能把 padding 读作矩阵内容。实际传入的行距必须满足类型承诺。
+
+**从这里可以追过来**　[`GlobalCopyTensor`](types.md#t3189) · [`CuteCopyG2SOp`](types.md#t3529)
+
+**设计决策**　[F23 按实际字节验证复制单元](F.md#f23) · [F24 把计划写进类型](F.md#f24)
+
+<a id="t3192"></a>
+
+### `ThrCopy`　选定一个线程的任务
+
+`cute-rs` · [tiled.rs L216–221](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L216-L221) · [文件研读](../walk/packages/cute-rs/2752-tiled.rs.md) · [回到本图](#f)
+
+get_slice 留下一个 u32。copy 用同一组逻辑元素、存储类型与角色约束源和目的，再向下交出四个参数。
+
+**取舍**　get_slice 原样记下编号。两个线程误传同一编号时，编译器对理想分工的静态证明仍可通过。
+
+- 使用 · 写入 → [`SharedTensor`](types.md#t3190)。从目的视图借出可写的 SmemTile，向下传本线程编号。源和目的都不会被复制成额外的中间张量。 [tiled.rs L244–263](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263)
+- 使用 · 导入操作 → [`CuteCopyG2SOp`](types.md#t3529)。依次经过 copy_g2s 的具名编译入口与 emit_copy_g2s。后者形成一个有九个操作数的方言操作，没有在这一站算完设备地址。 [tiled.rs L257–262](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L257-L262) · [cooperative.rs L467–483](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L467-L483) · [emit.rs L311–331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L311-L331) · [emit.rs L395–418](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L395-L418)
+- 使用 · 读取 → [`GlobalCopyTensor`](types.md#t3189)（补充）。源视图按共享引用传入，复制调用只借出其 GmemMatrix。目标则需要可写借用。 [tiled.rs L244–263](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263)
+
+**从这里可以追过来**　[`TiledCopy`](types.md#t3191)
+
+**设计决策**　[F21 构造线程和值的布局](F.md#f21) · [F24 把计划写进类型](F.md#f24)
+
+<a id="t3190"></a>
+
+### `SharedTensor`　给既有共享区加上布局
+
+`cute-rs` · [tiled.rs L84–89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L84-L89) · [文件研读](../walk/packages/cute-rs/2752-tiled.rs.md) · [回到本图](#f)
+
+把地址、容量和布局与逻辑元素及角色组合。编译器可以从 shared_tensor_overlay 识别这份视图的来源。
+
+**取舍**　封装不会申请共享空间。重用同一段区域前，要等前一次写入和消费都结束，且没有冲突的别名。
+
+- 字段 · 保存视图 → [`SmemTile`](types.md#t3187)。覆盖构造入口把 base 和 capacity 放在同一个 SmemTile。导入时也将这两个值从同一操作的结果取回。 [tiled.rs L84–89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L84-L89) · [tiled.rs L131–143](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L131-L143) · [emit.rs L525–557](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/smem_mma/emit.rs#L525-L557)
+- 使用 · 给出目标图 → [`CooperativeCopyPlan`](types.md#t3171)。共享布局由目的的泛型实参提供。解码明确标为元素单位，和其他静态参数一起交给验证器。 [tiled.rs L244–263](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L263) · [static_config.rs L460–481](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L460-L481) · [static_config.rs L492–519](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L492-L519)
+
+**从这里可以追过来**　[`GlobalCopyTensor`](types.md#t3189) · [`ThrCopy`](types.md#t3192)
+
+**设计决策**　[F24 把计划写进类型](F.md#f24) · [F34 最后一次读完才能释放](F.md#f34) · [F35 跨操作核对来源和顺序](F.md#f35)
+
+<a id="t3187"></a>
+
+### `SmemTile`　有多少位置可以用
+
+`cute-rs` · [cooperative.rs L92–99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L92-L99) · [文件研读](../walk/packages/cute-rs/2750-cooperative.rs.md) · [回到本图](#f)
+
+基址和按元素算的容量进入运行时，布局只占类型位置。可以从环形缓冲区的槽号与布局计算当前片段，也能借出一行逐项规约。
+
+**取舍**　复制该描述会指向同一块共享内存。容量必须足以容纳布局里的固定偏移、空洞和重排后的最后一个字节。
+
+- 使用 · 提供目标址 → [`CopyTranslation`](types.md#t1176)。共享指针和容量分别位于第 6 与 7 号操作数。导出使用前者建指针，代码没有依据第 7 项插入运行时边界检查。 [emit.rs L375–407](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L375-L407) · [cooperative.rs L64–66](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L64-L66) · [cooperative.rs L102–103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L102-L103)
+
+**从这里可以追过来**　[`SharedTensor`](types.md#t3190)
+
+**设计决策**　[F12 区分 size 与 cosize](F.md#f12) · [F24 把计划写进类型](F.md#f24) · [F31 槽号之外再跟踪相位](F.md#f31)
+
+<a id="t3529"></a>
+
+### `CuteCopyG2SOp`　固定四个实参的展开方式
+
+`dialect-cute` · [mod.rs L68–68](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L68) · [文件研读](../walk/packages/dialect-cute/3016-mod.rs.md) · [回到本图](#f)
+
+导入时展开为九个运行时操作数，另外七个属性保留静态条件。后端无需从 Rust 结构体在内存中的字节排列猜回原意。
+
+**取舍**　这里只检查传入容量的类型，没有生成容量足够的运行时断言。commit、wait 和屏障也在操作外。
+
+- 使用 · 复核计划 → [`CooperativeCopyPlan`](types.md#t3171)。方言先检查宽度与间距承诺，再使用共享验证器。验证结果是本次计算的局部值，操作里保留的是可重建它的属性。 [mod.rs L177–211](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L177-L211) · [cooperative.rs L320–342](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L320-L342)
+- 使用 · 展开源端 → [`GmemMatrix`](types.md#t3186)（补充）。base、rows、cols、leading_dim 是四个单独的值。后端无需追踪构造函数才能计算地址。 [emit.rs L350–361](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L350-L361) · [emit.rs L395–407](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L395-L407) · [mod.rs L37–53](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L37-L53)
+- 使用 · 共享属性 → [`ComposedLayout`](types.md#t3145)（补充）。目标图通过 CuteComposedLayoutAttr 存在操作的属性表，文本表示中保留单位与重排。 [mod.rs L54–68](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L54-L68) · [mod.rs L92–100](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L92-L100) · [layout.rs L29–47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/layout.rs#L29-L47)
+
+**从这里可以追过来**　[`ThrCopy`](types.md#t3192) · [`CopyTranslation`](types.md#t1176)
+
+**设计决策**　[F23 按实际字节验证复制单元](F.md#f23) · [F24 把计划写进类型](F.md#f24) · [F35 跨操作核对来源和顺序](F.md#f35)
+
+<a id="t3171"></a>
+
+### `CooperativeCopyPlan`　一份分工，两份字节图
+
+`cute-layout` · [cooperative.rs L21–44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L21-L44) · [文件研读](../walk/packages/cute-layout/2738-cooperative.rs.md) · [回到本图](#f)
+
+线程和值决定逻辑格子。源和目的再独立求物理字节。计划还要查源组不跨行、共享区各字节只有一个写者，最后给出最低容量。
+
+**取舍**　下方可以切换 144 组实测。面板主要检验一个给定字节图上的复制。行主序与按列跳号相配的两组另做了完整计划核对。
+
+- 字段 · 保存分工 → [`Layout`](types.md#t3149)。tv_layout 是普通 Layout。从线程号与局部序号得到格号，同一格号会进入两种不同的存储布局。 [cooperative.rs L19–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L19-L36) · [cooperative.rs L389–414](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L389-L414)
+- 字段 · 双边字节图 → [`ComposedLayout`](types.md#t3145)（补充）。源图按行主序，目标图按约定重排。两份都以字节检查，只有目标还要求全部字节写者不冲突。 [cooperative.rs L25–30](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L25-L30) · [cooperative.rs L436–478](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L436-L478)
+
+**从这里可以追过来**　[`SharedTensor`](types.md#t3190) · [`CuteCopyG2SOp`](types.md#t3529) · [`CopyTranslation`](types.md#t1176)
+
+**设计决策**　[F21 构造线程和值的布局](F.md#f21) · [F22 逐单元核验完整覆盖](F.md#f22) · [F23 按实际字节验证复制单元](F.md#f23) · [F24 把计划写进类型](F.md#f24)
+
+<a id="t1176"></a>
+
+### `CopyTranslation`　把边缘读取变成字节数
+
+`cuda-oxide-mlir-export` · [cooperative.rs L31–31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L31) · [文件研读](../walk/packages/cuda-oxide-mlir-export/856-cooperative.rs.md) · [回到本图](#f)
+
+每个 atom 仍然发出固定宽度的操作。实际能读几个字节由运行时边界决定。越界选安全源基址，零字节读取仍会填满目标。
+
+**取舍**　该翻译路径只接受 f16 或其他两字节载体。即使 4 B 元素在主机验证通过，也不能由此宣称导出器支持它。
+
+- 使用 · 重新求图 → [`CooperativeCopyPlan`](types.md#t3171)。重新核对源操作并取得计划。线程模式生成动态索引，值模式在导出时求值。最后用共享字节图求目的地址。 [cooperative.rs L40–63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L40-L63) · [cooperative.rs L72–75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L72-L75) · [cooperative.rs L94–103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L94-L103)
+- 使用 · 组装指令 → [`Emitter`](types.md#t1177)。Emitter 保存源位置和操作列表。翻译器用它生成地址、运行时有效读取量与实际的 NVVM 操作。 [cooperative.rs L64–73](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L64-L73) · [cooperative.rs L110–135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L110-L135) · [emit.rs L38–59](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L38-L59)
+- 使用 · 读取并翻译 → [`CuteCopyG2SOp`](types.md#t3529)（补充）。注册表把此操作映射到 CopyTranslation。整数 8、32、64 位都在这一条路径上报错。 [registry.rs L19–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/registry.rs#L19-L29) · [cooperative.rs L40–53](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L40-L53) · [cooperative.rs L436–468](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L436-L468)
+
+**从这里可以追过来**　[`SmemTile`](types.md#t3187)
+
+**设计决策**　[F23 按实际字节验证复制单元](F.md#f23) · [F24 把计划写进类型](F.md#f24) · [F35 跨操作核对来源和顺序](F.md#f35)
+
+<a id="t3170"></a>
+
+### `IntTuple`　保留坐标的层次
+
+`cute-layout` · [tuple.rs L28–33](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/tuple.rs#L28-L33) · [文件研读](../walk/packages/cute-layout/2737-tuple.rs.md) · [回到本图](#f)
+
+叶子是一项整数，分支按序组织子坐标。形状与步长可以复用同一棵树的结构。顶层模式数和全部叶子数可能不同。
+
+**取舍**　flatten 去掉括号后无法知道原先哪些轴属于同一块。需要区分块内和块间的下游必须保留层次。
+
+**从这里可以追过来**　[`Layout`](types.md#t3149)
+
+**设计决策**　[F11 形状解码，步长寻址](F.md#f11) · [F14 分块只改变坐标层次](F.md#f14)
+
+<a id="t3149"></a>
+
+### `Layout`　分开编号、坐标与地址
+
+`cute-layout` · [layout.rs L614–626](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L614-L626) · [文件研读](../walk/packages/cute-layout/2729-layout.rs.md) · [回到本图](#f)
+
+这是带两棵整数树的布局值。格号按最左轴先变拆成坐标，步幅才决定具体偏移。按行放的 2×3 矩阵中，格号 1 对应偏移 3。
+
+**取舍**　格子互不重复和地址物理连续是两项检查。先试下方的按列跳号，再把内存布局从线性改成行主序。
+
+- 字段 · 两棵树 → [`IntTuple`](types.md#t3170)。形状给出每层范围，步长给出每层增加一个坐标时的位移。两者需要结构对应。 [layout.rs L614–646](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L614-L646) · [tuple.rs L28–34](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/tuple.rs#L28-L34)
+
+**从这里可以追过来**　[`CooperativeCopyPlan`](types.md#t3171) · [`Emitter`](types.md#t1177) · [`ComposedLayout`](types.md#t3145)
+
+**设计决策**　[F11 形状解码，步长寻址](F.md#f11) · [F12 区分 size 与 cosize](F.md#f12) · [F13 用组合串联两次映射](F.md#f13) · [F14 分块只改变坐标层次](F.md#f14) · [F21 构造线程和值的布局](F.md#f21)
+
+<a id="t1177"></a>
+
+### `Emitter`　把布局变成动态地址运算
+
+`cuda-oxide-mlir-export` · [emit.rs L39–46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L39-L46) · [文件研读](../walk/packages/cuda-oxide-mlir-export/857-emit.rs.md) · [回到本图](#f)
+
+从线程号提取各位，加权求和。共享地址在局部偏移上加入常量，再重排，最后以字节作为 GEP 索引单位。
+
+**取舍**　源指针的 GEP 按元素计，目的按字节计。顺序或尺度一错，计算可能依旧类型正确，却读写了别的位置。
+
+- 使用 · 展开索引 → [`Layout`](types.md#t3149)。生成余数、商、乘与加，复现布局求址。最后一位直接使用剩余的商。 [emit.rs L170–197](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L170-L197) · [layout.rs L47–77](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77)
+- 使用 · 生成异或 → [`Swizzle`](types.md#t3169)。按同一套源位掩码生成按位与，随后向指定方向移动，最后和原偏移异或。 [emit.rs L228–253](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L228-L253) · [swizzle.rs L182–229](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L182-L229)
+- 使用 · 复现次序 → [`ComposedLayout`](types.md#t3145)（补充）。实际发出的算术由测试解释器执行，取到的目标地址、源地址与有效字节数再与独立预期比较。 [emit.rs L198–227](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/emit.rs#L198-L227) · [cooperative.rs L470–529](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L470-L529)
+
+**从这里可以追过来**　[`CopyTranslation`](types.md#t1176)
+
+**设计决策**　[F11 形状解码，步长寻址](F.md#f11) · [F15 重排使用相对偏移](F.md#f15) · [F23 按实际字节验证复制单元](F.md#f23)
+
+<a id="t3143"></a>
+
+### `OffsetUnit`　给位移标一个单位
+
+`cute-layout` · [composed.rs L89–97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L89-L97) · [文件研读](../walk/packages/cute-layout/2728-composed.rs.md) · [回到本图](#f)
+
+Elements 与 Bytes 区分偏移量的解释方式。转成字节要放大普通步长和固定位移，并移动重排所使用的位域。
+
+**取舍**　一格 4 B 时，保持低两位元素编号不变相当于保持低四位字节编号。不能只改地址而让掩码保持原状。
+
+**从这里可以追过来**　[`ComposedLayout`](types.md#t3145)
+
+**设计决策**　[F12 区分 size 与 cosize](F.md#f12) · [F15 重排使用相对偏移](F.md#f15) · [F23 按实际字节验证复制单元](F.md#f23)
+
+<a id="t3145"></a>
+
+### `ComposedLayout`　组合映射要按顺序做
+
+`cute-layout` · [composed.rs L147–157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157) · [文件研读](../walk/packages/cute-layout/2728-composed.rs.md) · [回到本图](#f)
+
+先用外层布局求相对位置，加固定偏移和元素内字节增量，最后执行内层重排。这张图本身不带设备基址。
+
+**取舍**　若先重排元素首地址，再假定其余字节都连续，就无法发现重排把一组字节拆开的情况。
+
+- 字段 · 外层图 → [`Layout`](types.md#t3149)。先找普通布局的结果，在局部相对空间加入增量。整个过程没有用到绝对基址。 [composed.rs L147–157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157) · [composed.rs L278–301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L278-L301)
+- 字段 · 记录单位 → [`OffsetUnit`](types.md#t3143)。已有字节单位时可直接克隆。从元素转换时，还要按元素宽度调整步长、偏移和位域。 [composed.rs L89–101](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L89-L101) · [composed.rs L147–157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157) · [composed.rs L335–365](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L335-L365)
+- 字段 · 内层重排 → [`Swizzle`](types.md#t3169)。组合后以 Swizzle 改变相对位置。检查逐字节连续性时，增量在重排之前就要加入。 [composed.rs L147–157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L147-L157) · [composed.rs L278–301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/composed.rs#L278-L301) · [swizzle.rs L223–249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L223-L249)
+
+**从这里可以追过来**　[`CuteCopyG2SOp`](types.md#t3529) · [`CooperativeCopyPlan`](types.md#t3171) · [`Emitter`](types.md#t1177)
+
+**设计决策**　[F13 用组合串联两次映射](F.md#f13) · [F15 重排使用相对偏移](F.md#f15) · [F23 按实际字节验证复制单元](F.md#f23)
+
+<a id="t3169"></a>
+
+### `Swizzle`　低位保留多少是有意义的
+
+`cute-layout` · [swizzle.rs L90–104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L90-L104) · [文件研读](../walk/packages/cute-layout/2735-swizzle.rs.md) · [回到本图](#f)
+
+S〈B,M,S〉让一组源位移动后参与异或。以字节为单位时，M 指出低多少位不会变化。不同位置的重排效果可能不同。
+
+**取舍**　比较相同的 S〈1,3,3〉加 0 和加 64。前者在样本中看不到变化，后者把 64 映成 72，宽 16 的组会失去对齐。
+
+**从这里可以追过来**　[`ComposedLayout`](types.md#t3145) · [`Emitter`](types.md#t1177)
+
+**设计决策**　[F15 重排使用相对偏移](F.md#f15) · [F23 按实际字节验证复制单元](F.md#f23)
