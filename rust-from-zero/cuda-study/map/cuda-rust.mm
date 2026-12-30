@@ -14188,6 +14188,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="10  共享内存转置该补一列还是换地址？" ID="ID_decide10" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-10" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>把全局读写保持连续，在共享内存里把行换成列。补列靠步长把各行错开，异或靠地址计算分散各行。进入矩阵指令后，还得让搬运方和使用方描述同一份物理布局。</p>
+              <p>让 32 个线程读同一列的 32 个不同字。（按 4 字节一格计算 bank）</p>
+              <p>原布局 → 1 个 bank，最多 32 个请求。行步长 32 个字，取模后全部去同一处。32 个不同的字不能当成同地址广播。32 × 32 矩阵用 4096 字节。</p>
+              <p>异或三位 → 8 个 bank，各 4 个请求。只把行号的低三位混入列号，同一列有八个落点。长窗口共 72 对观测，67 对快于原布局。</p>
+              <p>异或五位 → 32 个 bank，各 1 个请求。把五个行位混入列号。每行仍有 32 个字，物理空间可保持 4096 字节。长窗口有 68 对快于原布局。</p>
+              <p>补一列 → 32 个 bank，各 1 个请求。把行步长改成 33，存储开销增加 128 字节。长窗口有 71 对快于原布局，和五位异或之间没有稳定的速度排序。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="推算冲突  ·  swizzle.rs" ID="ID_decide10f276" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-device/276-swizzle.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>保留作为来源的那组位，两次异或就会抵消。在 32 列的单字矩阵里，低五位是列号，接下来五位是行号。</p>
+                <p>cuda-oxide/crates/cuda-device/src/swizzle.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/swizzle.rs#L90-L114</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对齐读写布局  ·  main.rs" ID="ID_decide10f2471" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/2471-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>转置交换逻辑坐标，重排把一个逻辑坐标送到物理槽位。生产者与消费者必须使用同一套映射。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/examples/swizzle_smem/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/swizzle_smem/src/main.rs#L36-L49</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="读懂描述符  ·  tcgen05.rs" ID="ID_decide10f277" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-device/277-tcgen05.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>矩阵读取通过描述符得到地址、两种跨度和重排模式。编码使用压缩字段，必须先保证地址和步长可表示。</p>
+                <p>cuda-oxide/crates/cuda-device/src/tcgen05.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/tcgen05.rs#L1028-L1041</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="联查搬运和计算  ·  main.rs" ID="ID_decide10f2031" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/2031-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先让主机张量图描述新的复制盒，再调整共享内存上的矩阵读取。减少提交次数与减少搬运字节数要分开统计。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/examples/gemm_sol/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/gemm_sol/src/main.rs#L375-L401</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分数据和尺度  ·  smem_mma/mod.rs" ID="ID_decide10f1195" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1195-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>识别一份共享张量时同时看元素语义、实际存储、布局和角色。数据和尺度都送给同一矩阵操作，却各有自己的地址计算。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/smem_mma/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/smem_mma/mod.rs#L116-L130</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

@@ -18,13 +18,17 @@
 
 [09 · 访存顺序](../../../map/decisions.md#step-09)　[计算地址跨度](209-access.rs.md) → [验证向量视图](281-vector.rs.md)
 
+[10 · 共享内存](../../../map/decisions.md#step-10)　[推算冲突](276-swizzle.rs.md) → [读懂描述符](277-tcgen05.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（4 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [access.rs](209-access.rs.md) | 选读 129 / 609 行 | 5 | 28 |
 | [vector.rs](281-vector.rs.md) | 选读 54 / 510 行 | 3 | 13 |
+| [swizzle.rs](276-swizzle.rs.md) | 选读 81 / 316 行 | 4 | 15 |
+| [tcgen05.rs](277-tcgen05.rs.md) | 选读 78 / 1,758 行 | 4 | 70 |
 
 </details>
 

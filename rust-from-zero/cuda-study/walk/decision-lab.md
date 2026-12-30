@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10)
 
 <a id="case-01"></a>
 
@@ -759,3 +759,188 @@ define void @copy(ptr noalias %out, ptr noalias readonly %in, i32 %mask) {
 </details>
 
 [回到源码路径](../map/decisions.md#step-09) · [回到实验目录](#top)
+
+<a id="case-10"></a>
+
+## 10　同一份转置内核，四种物理布局
+
+每块 1024 个线程按行写入共享内存，在全块屏障后按列取出，再连续写回。两端均使用 `r × pitch + (c XOR (r AND mask))`，读取时交换逻辑行列。固定分配 1056 个 32 位字，保证同一份机器码能跑四种配置。各模式均从全零目标开始，按 CPU 的转置下标核对 2,097,152 个非零元素。四种布局的全局读写顺序完全相同。
+
+下表保留启动程序的顺序。每行的四个数都是同流 CUDA 事件测得的单次转置微秒数中位数。每次启动程序先预热，再做 24 轮，四种布局轮换测量次序。前四次每个计时窗口含 12 次启动，观察到逆转后追加三次长窗口。程序的首个命令行参数可改为 `64` 复验长窗口。
+
+| 每窗口启动数 | 原布局 | XOR 三位 | XOR 五位 | 补一列 |
+| --- | ---: | ---: | ---: | ---: |
+| 12 | 45.399 | 27.085 | 25.967 | 26.037 |
+| 12 | 101.275 | 43.548 | 65.543 | 43.908 |
+| 12 | 53.692 | 27.484 | 91.515 | 43.319 |
+| 12 | 139.791 | 36.652 | 26.429 | 34.292 |
+| 64 | 100.255 | 63.800 | 62.738 | 61.219 |
+| 64 | 105.128 | 63.529 | 58.580 | 64.488 |
+| 64 | 100.788 | 63.947 | 62.354 | 61.507 |
+
+长窗口 72 对里，后三种分别有 67、68、71 对快于原布局。短窗口第三次的五位 XOR 中位数却慢于原布局。用长窗口降低个别停顿的权重，仍不能控制频率、后台负载或主机提交间隔。这里没有单独测 bank 冲突计数，也没有测试减小静态分配对驻留数的影响。**可复用的判断是先排除列访问集中，再按容量和计算指令实测两种修正方案。** SM100 的 TMA 和矩阵描述符另作源码对照，本实验在 SM120 上运行普通标量转置。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `banks.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 banks.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\banks-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\banks-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+fn main() -> Result<()> {
+    const N: usize = 1 << 21;
+    let repeat = std::env::args()
+        .nth(1)
+        .unwrap_or("12".into())
+        .parse::<usize>()?;
+    assert!((1..=128).contains(&repeat));
+    const MODES: [u32; 4] = [0, 7, 31, 32];
+    let f = Finalizer::discover()?;
+    let ctx = cuda_core::Context::new(0)?;
+    let s = ctx.new_stream()?;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let ir = r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @copy], section "llvm.metadata"
+declare i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+declare i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()
+@stage = internal addrspace(3) global [1056 x i32] undef, align 16
+declare void @llvm.nvvm.barrier0()
+define void @copy(ptr noalias %out, ptr noalias readonly %in, i32 %mask) {
+  %tid = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+  %block = call i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()
+  %base = shl i32 %block, 10
+  %i = add i32 %base, %tid
+  %r = lshr i32 %tid, 5
+  %c = and i32 %tid, 31
+  %pad = lshr i32 %mask, 5
+  %bits = and i32 %mask, 31
+  %pitch = add i32 32, %pad
+  %wr = mul i32 %r, %pitch
+  %wx = and i32 %r, %bits
+  %wc = xor i32 %c, %wx
+  %w = add i32 %wr, %wc
+  %a = getelementptr [1056 x i32], ptr addrspace(3) @stage, i32 0, i32 %w
+  %src = getelementptr i32, ptr %in, i32 %i
+  %v = load i32, ptr %src, align 4
+  store i32 %v, ptr addrspace(3) %a, align 4
+  call void @llvm.nvvm.barrier0()
+  %rr = mul i32 %c, %pitch
+  %rx = and i32 %c, %bits
+  %rc = xor i32 %r, %rx
+  %read = add i32 %rr, %rc
+  %b = getelementptr [1056 x i32], ptr addrspace(3) @stage, i32 0, i32 %read
+  %z = load i32, ptr addrspace(3) %b, align 4
+  %dst = getelementptr i32, ptr %out, i32 %i
+  store i32 %z, ptr %dst, align 4
+  ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @copy, !"kernel", i32 1}
+"#;
+    let a = f
+        .compiler()
+        .compile_nvvm_ir_to_ltoir("copy.ll", ir.as_bytes(), &opts)?;
+    let img = f.link_ltoir(
+        &[NamedInput::new("copy.ltoir", &a)],
+        &opts,
+        FinalizerOutput::Cubin,
+        &["copy"],
+    )?;
+    let module = ctx.load_module_from_image(&img)?;
+    let fun = module.load_function("copy")?;
+    let values = (1..=N as u32).collect::<Vec<_>>();
+    let input = cuda_core::DeviceBuffer::from_host(&s, &values)?;
+    let output = cuda_core::DeviceBuffer::<u32>::zeroed(&s, N)?;
+    let check_result = |out: Vec<u32>| {
+        for (i, v) in out.iter().enumerate() {
+            let j = (i & !1023) + ((i & 31) << 5) + ((i >> 5) & 31);
+            assert_eq!(*v, values[j]);
+        }
+    };
+    let run = |mut mode: u32, dest: &cuda_core::DeviceBuffer<u32>| -> Result<()> {
+        let mut x = input.cu_deviceptr();
+        let mut y = dest.cu_deviceptr();
+        let mut args = [
+            std::ptr::from_mut(&mut y).cast(),
+            std::ptr::from_mut(&mut x).cast(),
+            std::ptr::from_mut(&mut mode).cast(),
+        ];
+        // SAFETY: Inputs and outputs are separate N-word allocations. Each block handles 1024 words.
+        // The four modes use pitch 32 or 33, a bijective column XOR and a full-block barrier.
+        assert!(MODES.contains(&mode));
+        unsafe {
+            cuda_core::launch_kernel_on_stream(
+                &fun,
+                ((N / 1024) as u32, 1, 1),
+                (1024, 1, 1),
+                0,
+                &s,
+                &mut args,
+            )?;
+        }
+        Ok(())
+    };
+    for mode in MODES {
+        let check = cuda_core::DeviceBuffer::<u32>::zeroed(&s, N)?;
+        run(mode, &check)?;
+        s.synchronize()?;
+        check_result(check.to_host_vec(&s)?);
+    }
+    for _ in 0..10 {
+        for m in MODES {
+            run(m, &output)?;
+        }
+    }
+    s.synchronize()?;
+    let start = ctx.new_event_with_flags(Some(0))?;
+    let stop = ctx.new_event_with_flags(Some(0))?;
+    let mut obs = [[0_f32; 24]; 4];
+    let orders = [[0, 1, 3, 2], [1, 2, 0, 3], [2, 3, 1, 0], [3, 0, 2, 1]];
+    for trial in 0..24 {
+        for k in orders[trial % 4] {
+            start.record(&s)?;
+            for _ in 0..repeat {
+                run(MODES[k], &output)?;
+            }
+            stop.record(&s)?;
+            obs[k][trial] = start.elapsed_ms(&stop)? * 1000.0 / repeat as f32;
+        }
+    }
+    check_result(output.to_host_vec(&s)?);
+    for (mode, mut row) in MODES.into_iter().zip(obs) {
+        let faster = (0..24).filter(|&j| row[j] < obs[0][j]).count();
+        row.sort_by(f32::total_cmp);
+        let med = (row[11] + row[12]) / 2.0;
+        println!(
+            "mode {mode} us: {:.3} [{:.3}, {:.3}], {:.1} GB/s, faster {faster}/24",
+            med,
+            row[5],
+            row[18],
+            (N * 8) as f32 / (med * 1000.0)
+        );
+    }
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-10) · [回到实验目录](#top)

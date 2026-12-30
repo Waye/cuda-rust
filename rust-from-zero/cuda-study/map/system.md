@@ -14,7 +14,7 @@
 
 **cuda-device · cuda-macros**　一维 vecadd 把逻辑项交给单个线程。作用域化的 ThreadIndex 限制取得可写引用的方式，主机仍须满足网格覆盖和长度条件。
 
-决策实验　[09 访存顺序](decisions.md#step-09)
+决策实验　[09 访存顺序](decisions.md#step-09) · [10 共享内存](decisions.md#step-10)
 
 查源码　[kernels::vecadd · main.rs L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L41-L47) · [__internal::index_1d · thread.rs L648](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/thread.rs#L648-L658) · [DisjointSlice<'a, T, IndexSpace>::get_mut · disjoint.rs L487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500)
 
@@ -104,6 +104,8 @@
 
 优化专题　[13 常驻调度](optimization.md#step-13) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15)
 
+决策实验　[10 共享内存](decisions.md#step-10)
+
 查源码　[crd2idx · layout.rs L47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77) · [make_layout_tv · thread_value.rs L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79) · [TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new · tiled.rs L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175)
 
 关联决策　[形状解码，步长寻址](F.md#f11) · [构造线程和值的布局](F.md#f21) · [把计划写进类型](F.md#f24)
@@ -132,7 +134,7 @@
 
 优化专题　[01 两圈屏障](optimization.md#step-01) · [02 缩放值配对](optimization.md#step-02) · [03 张量内存寿命](optimization.md#step-03) · [13 常驻调度](optimization.md#step-13) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15)
 
-决策实验　[01 线程块形状](decisions.md#step-01)
+决策实验　[01 线程块形状](decisions.md#step-01) · [10 共享内存](decisions.md#step-10)
 
 查源码　[verify_cute_semantics · mod.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344) · [verify_pipeline_story · pipeline.rs L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623) · [MlirConsumerProfile for CutlassFullCuteMlir22::translate_module · profile.rs L193](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L193-L204) · [emit_mxf4_mma · sm120.rs L1098](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs#L1098-L1206)
 

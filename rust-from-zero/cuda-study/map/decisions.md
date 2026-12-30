@@ -21,6 +21,7 @@
 | [07 · 增量构建](#step-07) | 先选能与当前依赖一起使用的后端，再区分后端文件是否变过、设备生成选项是否变过。产物旁的来源记录另回答交付的是哪一份文件。几个判断的输入和失效范围不同。 | [D11](D.md#d11) · [G22](G.md#g22) · [H21](H.md#h21) |
 | [08 · 乘加舍入](#step-08) | 先问源代码有没有点名这一次乘加只舍入一次，再看普通表达式能否合并。控制融合与清零次正规数是两件事。相同的两个输入即使都接近 1，抵消后也能看出差别。 | [H13](H.md#h13) · [H24](H.md#h24) · [G24](G.md#g24) |
 | [09 · 访存顺序](#step-09) | 单线程能否用宽访存看类型、地址与长度。一个 warp 的线程一起触及多少行看各自的地址。用同一内核交换方阵行列的部分位，可以只改变后一个条件。 | [F23](F.md#f23) · [H23](H.md#h23) · [H13](H.md#h13) |
+| [10 · 共享内存](#step-10) | 把全局读写保持连续，在共享内存里把行换成列。补列靠步长把各行错开，异或靠地址计算分散各行。进入矩阵指令后，还得让搬运方和使用方描述同一份物理布局。 | [F15](F.md#f15) · [F23](F.md#f23) · [F33](F.md#f33) |
 
 <a id="step-01"></a>
 
@@ -337,3 +338,37 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-09)
 
 [交互推演](index.html#decide/9) · [架构 S1](system.md#s1) · [架构 S4](system.md#s4) · [架构 R4](system.md#r4) · [F23](F.md#f23) · [H23](H.md#h23) · [H13](H.md#h13) · [回到总图](#top)
+
+<a id="step-10"></a>
+
+## 10　共享内存转置该补一列还是换地址？
+
+把全局读写保持连续，在共享内存里把行换成列。补列靠步长把各行错开，异或靠地址计算分散各行。进入矩阵指令后，还得让搬运方和使用方描述同一份物理布局。
+
+[推算冲突](../walk/packages/cuda-device/276-swizzle.rs.md) → [对齐读写布局](../walk/others/2471-main.rs.md) → [读懂描述符](../walk/packages/cuda-device/277-tcgen05.rs.md) → [联查搬运和计算](../walk/others/2031-main.rs.md) → [区分数据和尺度](../walk/packages/mir-importer/1195-mod.rs.md)
+
+**让 32 个线程读同一列的 32 个不同字。**　取第 0 列，每个线程读一个 32 位字。格内为 bank 编号。布局需要的空间按完整行分配，实测内核统一预留 4224 字节，排除分配变化的影响。
+
+| 按 4 字节一格计算 bank | 结果 | 为什么 |
+| --- | --- | --- |
+| 原布局 | 1 个 bank，最多 32 个请求 | 行步长 32 个字，取模后全部去同一处。32 个不同的字不能当成同地址广播。32 × 32 矩阵用 4096 字节。 |
+| 异或三位 | 8 个 bank，各 4 个请求 | 只把行号的低三位混入列号，同一列有八个落点。长窗口共 72 对观测，67 对快于原布局。 |
+| 异或五位 | 32 个 bank，各 1 个请求 | 把五个行位混入列号。每行仍有 32 个字，物理空间可保持 4096 字节。长窗口有 68 对快于原布局。 |
+| 补一列 | 32 个 bank，各 1 个请求 | 把行步长改成 33，存储开销增加 128 字节。长窗口有 71 对快于原布局，和五位异或之间没有稳定的速度排序。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+注意两套同名参数。[CuTe](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs#L201-L241)的第三项是移动距离，正移时源位起点为基位加距离。[标量版本](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/swizzle.rs#L90-L114)的第三项直接给源位起点。CuTe 的 `(2,3,3)` 对应这里的 `<2,3,6>`，照抄成 `<2,3,3>` 会撞到位段重叠检查。矩阵指令的 128B 模式又是另一个描述符字段。
+
+本批新计 11 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-device --lib -- --test-threads=1 swizzle::tests smem_descriptor`。通过 9 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-importer --lib -- --test-threads=1 canonical_data_placement fixed_scale_placement`。通过 2 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-10)
+
+[交互推演](index.html#decide/10) · [架构 S1](system.md#s1) · [架构 U1](system.md#u1) · [架构 U3](system.md#u3) · [F15](F.md#f15) · [F23](F.md#f23) · [F33](F.md#f33) · [回到总图](#top)
