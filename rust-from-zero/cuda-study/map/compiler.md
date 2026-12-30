@@ -11,6 +11,7 @@
 | 入口 | 关键判断 | 对照 |
 | --- | --- | --- |
 | [01 · 分支选择](#step-01) | 先按目标缩小候选边，再核对每个实例的控制流。保留所有块号，只填充可达块。 | [D21](D.md#d21) · [D15](D.md#d15) |
+| [02 · 切片与别名](#step-02) | 先按 Rust 源参数证明引用属性。切片拆开后，只有数据指针能继承这些保证，长度只是整数。 | [D31](D.md#d31) · [C25](C.md#c25) · [D33](D.md#d33) |
 
 <a id="step-01"></a>
 
@@ -36,3 +37,31 @@
 </details>
 
 [交互推演](index.html#trace/1) · [所属层次](system.md#s2) · [D21](D.md#d21) · [D15](D.md#d15) · [回到总图](#top)
+
+<a id="step-02"></a>
+
+## 02　切片拆成两个参数，谁能带上引用保证
+
+先按 Rust 源参数证明引用属性。切片拆开后，只有数据指针能继承这些保证，长度只是整数。
+
+[对齐源参数](../walk/packages/mir-importer/1175-body.rs.md) → [查证引用](../walk/packages/mir-importer/1199-facts.rs.md) → [分开记录](../walk/packages/dialect-mir/945-attributes.rs.md) → [校验标记](../walk/packages/dialect-mir/958-function.rs.md) → [拆分参数](../walk/packages/mir-lower/1430-func_abi.rs.md) → [写出属性](../walk/packages/llvm-export/1144-function.rs.md)
+
+**同样用指针传递，能告诉 LLVM 什么**　对照 [rustc 的优化与未优化用例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/facts.rs#L1151-L1202)。下表前三行取优化级别 3。字节数为零表示没有可解引用的下限保证。
+
+| 测试 | 结果 | 为什么 |
+| --- | --- | --- |
+| 共享标量 | 4 字节 | `&f32` 有非空、4 字节对齐、noalias 和 4 字节可解引用保证。共享引用也可能带有 noalias。 |
+| 共享切片 | 长度可为零 | `&[f32]` 的数据指针非空、按 4 字节对齐，带 noalias。长度未知，不能据此读第一个元素。 |
+| 内部可变 | 只保证非空与对齐 | `&UnsafeCell<f32>` 在这组用例中不带 noalias，也没有可解引用字节数保证。 |
+| 关闭优化 | 保留较少属性 | 同一组用例在优化级别 0 有 12 个引用仍保留对齐信息，均未给出 noalias 或正的可解引用字节数。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 执行 `cargo test --offline --locked -j 1 -p 包名 --lib -- --test-threads=1 过滤词`。`mir-importer` 用 `reference_param_validity_` 通过 2 项。`mir-lower` 用 `reference_param_validity_maps_only_to_physical_pointer_components grid_constants_share_mapping_with_reference_validity_after_slice_and_zst` 通过 2 项。后者核对切片和零大小参数打乱编号后的映射。
+
+另跑 `cargo test --offline --locked -j 1 -p llvm-export --test export_test -- --test-threads=1 reference_validity`，5 项通过。它们分别验证文本拼写、属性独立性和非法标记，未测设备端的内存访问性能。
+
+</details>
+
+[交互推演](index.html#trace/2) · [所属层次](system.md#s3) · [D31](D.md#d31) · [C25](C.md#c25) · [D33](D.md#d33) · [回到总图](#top)

@@ -8,6 +8,20 @@ MIR 方言同时描述操作、类型和副作用。后续优化能否删除或�
 
 **接着读**　[导入](../mir-importer/README.md) → [优化](../mir-transforms/README.md) → [降低](../mir-lower/README.md)
 
+## 编译追踪
+
+[02 · 切片与别名](../../../map/compiler.md#step-02)　[分开记录](945-attributes.rs.md) → [校验标记](958-function.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [attributes.rs](945-attributes.rs.md) | 选读 27 / 241 行 | 1 | 11 |
+| [ops/function.rs](958-function.rs.md) | 选读 87 / 405 行 | 2 | 14 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（3 段）</summary>
 

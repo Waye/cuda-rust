@@ -8,6 +8,19 @@
 
 **接着读**　[参数边界](1442-lowering.rs.md) → [动态共享内存](1413-extern_shared.rs.md) → [目标约束](../nvvm-transforms/README.md)
 
+## 编译追踪
+
+[02 · 切片与别名](../../../map/compiler.md#step-02)　[拆分参数](1430-func_abi.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [convert/types/func_abi.rs](1430-func_abi.rs.md) | 选读 99 / 1,055 行 | 2 | 24 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（28 段）</summary>
 

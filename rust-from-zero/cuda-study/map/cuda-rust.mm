@@ -11223,6 +11223,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="02  切片拆成两个参数，谁能带上引用保证" ID="ID_trace02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-02" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先按 Rust 源参数证明引用属性。切片拆开后，只有数据指针能继承这些保证，长度只是整数。</p>
+              <p>同样用指针传递，能告诉 LLVM 什么（测试）</p>
+              <p>共享标量 → 4 字节。&amp;f32 有非空、4 字节对齐、noalias 和 4 字节可解引用保证。共享引用也可能带有 noalias。</p>
+              <p>共享切片 → 长度可为零。&amp;[f32] 的数据指针非空、按 4 字节对齐，带 noalias。长度未知，不能据此读第一个元素。</p>
+              <p>内部可变 → 只保证非空与对齐。&amp;UnsafeCell&lt;f32&gt; 在这组用例中不带 noalias，也没有可解引用字节数保证。</p>
+              <p>关闭优化 → 保留较少属性。同一组用例在优化级别 0 有 12 个引用仍保留对齐信息，均未给出 noalias 或正的可解引用字节数。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="对齐源参数  ·  translator/body.rs" ID="ID_trace02f1175" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1175-body.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>只在 Rust ABI 的内核上查这组事实。外部 ABI 即使写了引用类型，也不会经这个入口获得相同保证。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/body.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/body.rs#L2449-L2468</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查证引用  ·  translator/facts.rs" ID="ID_trace02f1199" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1199-facts.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>类型说明这个参数是引用。对齐看布局，别名和可解引用字节数另查 ABI。把指针一律标成只读会影响易失读取。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/facts.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/facts.rs#L486-L545</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分开记录  ·  attributes.rs" ID="ID_trace02f945" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/945-attributes.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>属性存在即表示非空。其余三项可以独立表达，避免后续代码把未知长度当成至少有一个元素。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/attributes.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/attributes.rs#L79-L105</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="校验标记  ·  ops/function.rs" ID="ID_trace02f958" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/958-function.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>属性键按源参数编号。验证器会再次核对函数、编号、类型和对齐，防止改写后的 IR 继续携带失效保证。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/ops/function.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/function.rs#L125-L154</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆分参数  ·  types/func_abi.rs" ID="ID_trace02f1430" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1430-func_abi.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>零大小值可以不占槽，普通切片占两个槽。传递引用属性时必须重用实际布局，把标记移到对应区间的第一个指针上。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/types/func_abi.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/func_abi.rs#L471-L524</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="写出属性  ·  export/function.rs" ID="ID_trace02f1144" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/llvm-export/1144-function.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导出时只消费已验证的属性。与网格常量共用同一个物理参数时，对齐统一交给网格常量的输出逻辑。</p>
+                <p>cuda-oxide/crates/llvm-export/src/export/function.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/function.rs#L138-L158</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

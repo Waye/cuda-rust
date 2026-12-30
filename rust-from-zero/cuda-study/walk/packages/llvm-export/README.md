@@ -6,6 +6,19 @@
 
 指针非空、对齐、可解引用范围和独占性分别需要依据。导出器只应把上游已经证明的事实写进 LLVM 属性。　[L211–238](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/lib.rs#L211-L238)
 
+## 编译追踪
+
+[02 · 切片与别名](../../../map/compiler.md#step-02)　[写出属性](1144-function.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [export/function.rs](1144-function.rs.md) | 选读 74 / 1,629 行 | 3 | 19 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（60 段）</summary>
 
