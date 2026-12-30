@@ -14896,6 +14896,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="18  同样多的路由，为什么要多算几组？" ID="ID_decide18" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-18" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>MoE 让一个词元交给多个专家。每个专家的最后一组都要单独补齐。先算真实组数，再看网格分工、组内有效行和还原结果的索引。给模型多分配专家并不保证测试会用到它们。</p>
+              <p>固定 256 个词元，每个选 4 个专家，每组 16 行。（192 个可用专家，1024 条路由）</p>
+              <p>只选 4 个 → 64 组，100% 有效。每个专家正好 256 行。示例按 4 取模，切到大配置仍只选前四个。预分配 244 组，实际只用 64 组。</p>
+              <p>轮转 192 个 → 192 组，33.3% 有效。其中 64 个专家各 6 行，128 个各 5 行。每个都只需一组，组尾的空位却无法交给另一个专家填。</p>
+              <p>固定一位 → 207 组，30.9% 有效。所有词元的第一个位置都交给同一专家，占满 16 组。其他三位在余下 191 个专家间轮转，每个占一组。</p>
+              <p>刚好越界一行 → 244 组，26.2% 有效。让 52 个专家各拿 17 行，另 140 个各拿 1 行。前者每个都要第二组，达到当前预分配上界。每个词元的四个专家仍互不重复。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="推算分组上限  ·  examples/nvfp4_moe.rs" ID="ID_decide18f5231" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5231-nvfp4_moe.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>令 R 为路由数，E 为专家数，T 为组宽。先让 F 个专家各拿一行，F 取 E 和 R 的较小者。再多开一组至少多花 T 行，所以上限是 F + floor((R − F) / T)。</p>
+                <p>cutile-rs/cutile-examples/examples/nvfp4_moe.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/examples/nvfp4_moe.rs#L55-L84</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="跟踪路由去向  ·  tileir/nvfp4_moe.rs" ID="ID_decide18f5321" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-kernels/5321-nvfp4_moe.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>两两比较按输入次序定名次，原子计数只要求名次互异。两者都要把每条路由指向自己的有效行，合并阶段才能按原槽位找回输出。</p>
+                <p>cutile-rs/cutile-kernels/tileir/nvfp4_moe.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/tileir/nvfp4_moe.rs#L120-L153</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆开编号和地址  ·  moe_192e.rs" ID="ID_decide18f4729" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/4729-moe_192e.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>位置编码给行号留八位。分组容量、编码基数、实际存储行距可以是三个不同的数，读写必须对上。</p>
+                <p>cuda-oxide/models/nemotron3_moe/src/moe_192e.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/models/nemotron3_moe/src/moe_192e.rs#L425-L441</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对固定组宽  ·  moe_192e.rs" ID="ID_decide18f3281" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3281-moe_192e.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这条独立路由内核固定按 128 行分组，主机另按批量选择预分配上限。要追到参数的使用位置才能比较。</p>
+                <p>cuda-oxide/cute-rs-preview/models/nemotron3_moe_cute/src/moe_192e.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/nemotron3_moe_cute/src/moe_192e.rs#L336-L351</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="划清测试范围  ·  tests/smoke.rs" ID="ID_decide18f5303" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5303-smoke.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>烟测覆盖目标和字节码的组合，设备实验另外检查数值、行号与真实容量。</p>
+                <p>cutile-rs/cutile-kernels/tests/smoke.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/tests/smoke.rs#L119-L145</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

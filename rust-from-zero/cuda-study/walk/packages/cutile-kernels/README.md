@@ -10,12 +10,15 @@
 
 [12 · 注意力合并](../../../map/decisions.md#step-12)　[保存对数权重](5308-attention_scheduled.rs.md)
 
+[18 · 专家分组](../../../map/decisions.md#step-18)　[跟踪路由去向](5321-nvfp4_moe.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（2 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [tileir/attention_scheduled.rs](5308-attention_scheduled.rs.md) | 选读 143 / 1,654 行 | 6 | 8 |
+| [tileir/nvfp4_moe.rs](5321-nvfp4_moe.rs.md) | 选读 258 / 1,332 行 | 9 | 6 |
 
 </details>
 

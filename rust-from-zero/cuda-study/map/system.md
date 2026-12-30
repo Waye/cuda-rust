@@ -120,7 +120,7 @@
 
 优化专题　[04 识别真实定义](optimization.md#step-04)
 
-决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15) · [16 点积导出](decisions.md#step-16)
+决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15) · [16 点积导出](decisions.md#step-16) · [18 专家分组](decisions.md#step-18)
 
 查源码　[canonical_def_path · identity.rs L136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L136-L144) · [classify_cute_call · identity.rs L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L150-L161) · [try_translate_cute_call · dispatch.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L81-L851)
 
@@ -182,7 +182,7 @@
 
 **cutile · cutile-macro**　把每块计算交给张量分区表达。宏既生成 Rust 可调用的启动器，也保存模块构造方式，使得到具体参数之后还可以重新解释 DSL。
 
-决策实验　[03 张量与指针](decisions.md#step-03) · [12 注意力合并](decisions.md#step-12)
+决策实验　[03 张量与指针](decisions.md#step-03) · [12 注意力合并](decisions.md#step-12) · [18 专家分组](decisions.md#step-18)
 
 查源码　[module_inner · _module.rs L353](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L353-L444) · [generate_kernel_launcher · kernel_launcher_generator.rs L502](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344) · [IntoPartition for Tensor<T>::partition · tensor.rs L1789](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1789-L1799)
 
@@ -244,7 +244,7 @@
 
 **cutile · 校验器与实参**　选中已编译函数后仍要检查当前输入。Exact 和 AtMost 对覆盖范围有不同含义。校验器能随编译结果复用，判断结论必须针对本次启动重算。
 
-决策实验　[03 张量与指针](decisions.md#step-03)
+决策实验　[03 张量与指针](decisions.md#step-03) · [18 专家分组](decisions.md#step-18)
 
 查源码　[load_kernel_binary · tile_kernel.rs L928](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L1034) · [infer_launch_grid · tile_kernel.rs L1430](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1430-L1459) · [validate_launch_checks · tile_kernel.rs L1346](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356)
 
@@ -300,7 +300,7 @@
 
 **启动前检查 · 运行后核对**　主机检查当前参数与网格，设备运行后还要核对结果。内核没有越界，也可能少写了最后一项。
 
-决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [09 访存顺序](decisions.md#step-09) · [11 缓存发布](decisions.md#step-11) · [12 注意力合并](decisions.md#step-12) · [15 量化尺度](decisions.md#step-15)
+决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [09 访存顺序](decisions.md#step-09) · [11 缓存发布](decisions.md#step-11) · [12 注意力合并](decisions.md#step-12) · [15 量化尺度](decisions.md#step-15) · [18 专家分组](decisions.md#step-18)
 
 查源码　[proved_obligation_descriptions · codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [placement_is_outcome_refining · differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665) · [5070 实机结果](https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md) · [Predicate::eval · predicate.rs L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L375-L384) · [CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom · goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282)
 

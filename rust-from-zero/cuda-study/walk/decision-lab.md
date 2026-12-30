@@ -4,9 +4,9 @@
 
 [决策实验](../map/decisions.md) · [笔记目录](README.md) · [逐批测试](checks.md#decisions)
 
-设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
+设备实验使用 Windows 和 RTX 5070 Laptop GPU。主机工具包为 CUDA 13.0。cuTile 另用 tileiras 13.5.79，环境设置见[第 03 题](#case-03)。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17) · [18 专家分组](#case-18)
 
 <a id="case-01"></a>
 
@@ -1682,3 +1682,343 @@ define void @lookup(ptr %out) {
 </details>
 
 [回到源码路径](../map/decisions.md#step-17) · [回到实验目录](#top)
+
+<a id="case-18"></a>
+
+## 18　固定词元数，改变每个专家拿到的行数
+
+**先复核原例。** 在 [cuTile 环境](#case-03)用默认小配置，H 与 I 都为 1024，共 8 个专家，每个词元走 4 条路由。先批量 4，再批量 8，刚好分别落在两两比较、直方图两侧。直接启动和图重放的 4 次检查都通过，程序显示最大绝对误差 0.000000。每次都在计时关闭时核对。
+
+```powershell
+cargo run --offline --locked -j 1 -p cutile-examples --example nvfp4_moe -- --shape small --batch 4 --check-only
+cargo run --offline --locked -j 1 -p cutile-examples --example nvfp4_moe -- --shape small --batch 8 --check-only
+```
+
+**再单独测路由。** 专家数设为 192，每组固定 16 行。只分配路由表，跳过完整模型的权重。CPU 按专家逐个分桶，GPU 使用原内核，逐条比对词元、目标专家、有效行范围和槽位唯一性。直方图另核对每个计数、前缀和末端。原子更新可以打乱同一专家内部的顺序，因此只有两两比较路径额外校验原序名次。
+
+| 输入 | 实际组数 / 预留 | 有效行 / 实际组容量 |
+| --- | ---: | ---: |
+| 4 个词元，两两比较 | 4 / 16 | 16 / 64 |
+| 同一输入，强制用直方图 | 4 / 16 | 16 / 64 |
+| 5 个词元，直方图 | 4 / 20 | 20 / 64 |
+| 256 个词元，只选前四个 | 64 / 244 | 1024 / 1024 |
+| 同批量，轮转 192 个 | 192 / 244 | 1024 / 3072 |
+| 同批量，固定第一位，其他三位轮转 | 207 / 244 | 1024 / 3312 |
+| 同批量，52 个各 17 行，140 个各 1 行 | 244 / 244 | 1024 / 3904 |
+
+七次合计 4148 条路由。最后一组构造先按专家把编号写成一维序列，再让词元 t 取下标 `t + 256 × slot`。这样既达到预留上界，又不会让同一个词元重复选专家。5 个词元的输入也从独立程序调用，原例的命令行只接受二次幂批量。
+
+<details>
+<summary>在 cutile-rs 下复验路由元数据</summary>
+
+沿用第 03 题环境，主机使用 CUDA 13.0，汇编器为 13.5.79。把下方 Rust 程序另存为临时目录里的 `route_probe.rs`，运行以下 PowerShell 命令。
+
+```powershell
+cargo build --offline --locked -j 1 -p cutile -p cutile-kernels
+if ($LASTEXITCODE) { throw "cargo build failed" }
+rustc --edition=2024 "$env:TEMP\route_probe.rs" -L dependency=target/debug/deps --extern cutile=target/debug/libcutile.rlib --extern cutile_kernels=target/debug/libcutile_kernels.rlib -L "native=$env:CUDA_TOOLKIT_PATH\lib\x64" -o "$env:TEMP\route_probe-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\route_probe-$PID.exe"
+if ($LASTEXITCODE) { throw "route check failed" }
+```
+
+```rust
+use cutile::api;
+use cutile::cuda_core::Context;
+use cutile::prelude::*;
+use cutile_kernels::tileir::nvfp4_moe::{
+    routing_group_histogram_kernel, routing_group_pairwise_kernel,
+};
+use std::sync::Arc;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let ctx = Context::new(0)?;
+    let stream = ctx.new_stream()?;
+    let s = &stream;
+    const E: usize = 192;
+    const T: usize = 16;
+    let mut checked = 0;
+    for (n, kind, pair) in [
+        (4usize, 0, true),
+        (4, 0, false),
+        (5, 0, false),
+        (256, 0, false),
+        (256, 1, false),
+        (256, 2, false),
+        (256, 3, false),
+    ] {
+        let r = 4 * n;
+        let filled = E.min(r);
+        let cap = filled + (r - filled) / T;
+        let ids: Vec<i32> = (0..r)
+            .map(|i| {
+                let (t, k) = (i / 4, i % 4);
+                let e = match kind {
+                    0 => (t + k) % 4,
+                    1 => i % E,
+                    2 => {
+                        if k == 0 {
+                            0
+                        } else {
+                            1 + (3 * t + k - 1) % (E - 1)
+                        }
+                    }
+                    _ => {
+                        let j = t + k * n;
+                        if j < 52 * 17 {
+                            j / 17
+                        } else {
+                            52 + j - 52 * 17
+                        }
+                    }
+                };
+                e as i32
+            })
+            .collect();
+        assert!(r <= 1024 && (!pair || r <= 16));
+        for v in ids.chunks_exact(4) {
+            for (k, &e) in v.iter().enumerate() {
+                assert!((0..E as i32).contains(&e) && !v[..k].contains(&e));
+            }
+        }
+        let mut counts = vec![0usize; E];
+        for &e in &ids {
+            counts[e as usize] += 1;
+        }
+        let mut exps = vec![];
+        let mut limits = vec![];
+        let mut off = vec![];
+        for (e, &c) in counts.iter().enumerate() {
+            off.push((exps.len() * T) as i32);
+            for start in (0..c).step_by(T) {
+                exps.push(e as i32);
+                limits.push((c - start).min(T) as i32);
+            }
+        }
+        let g = exps.len();
+        assert!(g <= cap);
+        off.push((g * T) as i32);
+        let ids_dev: Arc<Tensor<i32>> = api::copy_host_vec_to_device(&Arc::new(ids.clone()))
+            .reshape(&[n, 4])
+            .sync_on(s)?
+            .into();
+        macro_rules! alloc{($($dim:expr),*)=>{{let z:Arc<Tensor<i32>>=api::full(-1i32,&[$($dim),*]).sync_on(s)?.into(); z}}}
+        let rows = alloc!(cap, T);
+        let experts = alloc!(cap);
+        let lens = alloc!(cap);
+        let map = alloc!(n, 4);
+        let cnt = alloc!(E);
+        let offsets = alloc!(E + 1);
+        let groups = alloc!(1);
+        // SAFETY: one block, four valid distinct experts per token, 16-row tiles,
+        // checked route bounds, distinct output buffers sized for the worst grouping.
+        if pair {
+            let op = unsafe {
+                routing_group_pairwise_kernel(
+                    rows.clone(),
+                    experts.clone(),
+                    lens.clone(),
+                    map.clone(),
+                    groups.clone(),
+                    ids_dev,
+                    4,
+                    r as i32,
+                    16,
+                    4,
+                )
+            }
+            .grid((1, 1, 1));
+            let _ = op.sync_on(s)?;
+        } else {
+            let op = unsafe {
+                routing_group_histogram_kernel(
+                    rows.clone(),
+                    experts.clone(),
+                    lens.clone(),
+                    map.clone(),
+                    cnt.clone(),
+                    offsets.clone(),
+                    groups.clone(),
+                    ids_dev,
+                    4,
+                    E as i32,
+                    r as i32,
+                    16,
+                    4,
+                )
+            }
+            .generics(vec!["1024".into(), "256".into()])
+            .grid((1, 1, 1));
+            let _ = op.sync_on(s)?;
+        }
+        macro_rules! host {
+            ($v:ident) => {
+                $v.clone().to_host_vec().sync_on(s)?
+            };
+        }
+        assert_eq!(host!(groups)[0], g as i32);
+        assert_eq!(host!(experts)[..g], exps);
+        assert_eq!(host!(lens)[..g], limits);
+        if !pair {
+            assert_eq!(
+                host!(cnt),
+                counts.iter().map(|&c| c as i32).collect::<Vec<_>>()
+            );
+            assert_eq!(host!(offsets), off);
+        }
+        let p = host!(map);
+        let got = host!(rows);
+        let mut used = vec![false; g * T];
+        let mut ranks = vec![0; E];
+        for (i, &e) in ids.iter().enumerate() {
+            let j = p[i] as usize;
+            assert!(j < g * T && !used[j] && j % T < (limits[j / T] as usize));
+            used[j] = true;
+            assert_eq!(exps[j / T], e);
+            assert_eq!(got[j], (i / 4) as i32);
+            if pair {
+                assert_eq!(p[i], off[e as usize] + ranks[e as usize]);
+                ranks[e as usize] += 1;
+            }
+        }
+        assert_eq!(used.iter().filter(|&&v| v).count(), r);
+        checked += r;
+        println!(
+            "n={n} kind={kind} pair={pair} active={} groups={g}/{cap}, valid={r}/{}",
+            counts.iter().filter(|&&c| c != 0).count(),
+            g * T
+        );
+    }
+    assert_eq!(checked, 4148);
+    Ok(())
+}
+```
+
+</details>
+
+**最后比较整段图。** 固定小配置、批量 64、每词元四位、每组 16 行。每次重放有 256 条路由，预留 23 组。给第 5 至 8 个专家沿用示例已有的单位系数，在临时主机程序同步扩展参考答案。每个条件分别核对直接启动、首次重放和计时后的输出，9 次最大绝对误差均显示为 0.000000。三个条件的设备内核代码相同。
+
+| 分布 | 各活跃专家的行数 | 实际组数 | 单次重放耗时中位数 | 轮次范围 |
+| --- | --- | ---: | ---: | ---: |
+| A　原例 | 4 个各 64 | 16 | 1758 μs | 852 至 1996 μs |
+| B　均分 | 8 个各 32 | 16 | 1737 μs | 830 至 1915 μs |
+| C　移 7 行 | 7 个各 33，另 1 个 25 | 23 | 2564 μs | 1521 至 2674 μs |
+
+B 与 C 只差每个专家的分配边界。前七个专家各多一行，都要多开一组，最后一个从 32 减到 25 仍需两组。18 轮里有 17 轮 C 更慢，逐轮 C/B 的中位数是 1.42，接近组数比 23/16，但只凭这个结果不能认定两者成正比。各条件分别分配缓冲区、录制图。路由争用、访存和时钟状态都可能改变。这里使用调试构建和合成数据，未测 B200 的 CuTe 内核或真实模型吞吐。
+
+<details>
+<summary>18 轮原始记录与复验脚本</summary>
+
+轮换三种条件的六种顺序，每种顺序重复三次。单元格为同一流预热 20 次后，用 CUDA 事件包住 100 次重放所得的平均微秒数。第 5 轮的比值小于 1。先看同轮比值，再比较中位数可以保留这类波动信息。
+
+| 轮次 | A | B | C | C/B |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 893.299 | 830.229 | 2040.329 | 2.458 |
+| 2 | 1847.616 | 1914.987 | 2622.515 | 1.369 |
+| 3 | 1751.684 | 1819.574 | 2622.613 | 1.441 |
+| 4 | 1549.384 | 1715.927 | 2552.040 | 1.487 |
+| 5 | 851.722 | 1535.245 | 1521.270 | 0.991 |
+| 6 | 1764.192 | 1349.754 | 2674.442 | 1.981 |
+| 7 | 1996.447 | 1838.500 | 2550.844 | 1.387 |
+| 8 | 1918.116 | 1757.148 | 2565.891 | 1.460 |
+| 9 | 1865.538 | 1469.915 | 2577.705 | 1.754 |
+| 10 | 1649.221 | 1841.607 | 2561.279 | 1.391 |
+| 11 | 1672.188 | 886.611 | 2308.837 | 2.604 |
+| 12 | 1603.701 | 843.590 | 2226.519 | 2.639 |
+| 13 | 1787.654 | 1871.059 | 2572.893 | 1.375 |
+| 14 | 1897.330 | 1883.770 | 2636.022 | 1.399 |
+| 15 | 1386.001 | 1695.108 | 2560.168 | 1.510 |
+| 16 | 1858.336 | 1857.670 | 2580.120 | 1.389 |
+| 17 | 1859.447 | 1873.229 | 2609.163 | 1.393 |
+| 18 | 854.398 | 1605.728 | 1858.510 | 1.157 |
+
+在 `cutile-rs` 下用 Python 3 运行以下脚本。它从固定快照提取示例，在临时目录替换主机侧输入、参考函数和采样循环，复用原来的设备图和事件计时函数。复验时以新测量为准。
+
+```python
+import os, subprocess as sp, tempfile
+from pathlib import Path
+from statistics import median
+
+# Run inside cutile-rs. Keep the fixture and benchmark machinery at the snapshot.
+rev = 'b6464743ab49bf4fc058e22fd180bc52c0556fcd'
+path = 'cutile-rs/cutile-examples/examples/nvfp4_moe.rs'
+src = sp.check_output(['git','show',rev+':'+path]).decode()
+src = src[:src.index('fn main() ->')]
+start, end = src.index('fn expert_id('),src.index('fn routing_weight(')
+src = src[:start]+r'''
+use std::sync::atomic::{AtomicUsize,Ordering};
+static KIND: AtomicUsize=AtomicUsize::new(0);
+fn expert_id(t:usize,k:usize)->usize{
+    match KIND.load(Ordering::Relaxed) {
+        0 => (t+k)%4,
+        1 => (t+64*k)/32,
+        _ => ((t+64*k)/33).min(7),
+    }
+}
+'''+src[end:]
+for old,new in [('TIMING_WARMUPS: usize = 50','TIMING_WARMUPS: usize = 20'),
+                ('TIMING_REPLAYS: usize = 1000','TIMING_REPLAYS: usize = 100'),
+                ('hidden * UP_FACTORS[expert]','hidden * UP_FACTORS.get(expert).copied().unwrap_or(1.0)'),
+                ('activated * DOWN_FACTORS[expert]','activated * DOWN_FACTORS.get(expert).copied().unwrap_or(1.0)')]:
+    assert src.count(old)==1
+    src=src.replace(old,new)
+src += r'''
+fn main()->Result<(),Box<dyn std::error::Error>>{
+    let ctx=Context::new(0)?;
+    let stream=ctx.new_stream()?;
+    let cfg=Config::parse(&[])?.unwrap();
+    let mut resources=Vec::new();
+    for k in 0..3{
+        KIND.store(k,Ordering::Relaxed);
+        let v=allocate_tensors(64,&cfg,&stream)?;
+        assert_eq!(v.schedule.tile_n,16);
+        run_pipeline(LaunchTarget::Stream(&stream),&v)?;
+        check_output(&v,&stream)?;
+        let graph=CudaGraph::scope(&stream,|scope|run_pipeline(LaunchTarget::Graph(scope),&v))?;
+        graph.launch().sync_on(&stream)?;
+        check_output(&v,&stream)?;
+        let g=v.num_groups.clone().to_host_vec().sync_on(&stream)?[0];
+        assert_eq!(g,[16,16,23][k]);
+        println!("kind {k} groups {g}");
+        resources.push((graph,v));
+    }
+    for r in 0..18{
+        let order=[[0,1,2],[2,1,0],[1,2,0],[0,2,1],[2,0,1],[1,0,2]][r%6];
+        for k in order{
+            let us=time_graph(&resources[k].0,&stream)?;
+            println!("event,{r},{k},{us:.6}");
+        }
+    }
+    for (k,(_,v)) in resources.iter().enumerate(){
+        KIND.store(k,Ordering::Relaxed);
+        check_output(v,&stream)?;
+    }
+    Ok(())
+}
+'''
+libs=['cutile','cutile-examples','cutile-kernels','cuda-core','cuda-async']
+sp.run(['cargo','build','--offline','--locked','-j','1','--lib',*[s for p in libs for s in ['-p',p]]],check=True)
+with tempfile.TemporaryDirectory() as folder:
+    f=Path(folder)/'compare.rs'
+    exe=f.with_suffix('.exe')
+    f.write_text(src,'utf-8')
+    names=[p.replace('-','_') for p in libs]
+    flags=[s for p in names for s in ['--extern',f'{p}=target/debug/lib{p}.rlib']]
+    native=Path(os.environ['CUDA_TOOLKIT_PATH'])/'lib'/'x64'
+    sp.run(['rustc','--edition=2024','-Adead_code',str(f),'-L','dependency=target/debug/deps',
+            *flags,'-L','native='+str(native),'-o',str(exe)],check=True)
+    result=sp.check_output([str(exe)],text=True)
+print(result)
+a=[[None]*3 for _ in range(18)]
+for line in result.splitlines():
+    if line.startswith('event,'):
+        _,i,k,t=line.split(',')
+        a[int(i)][int(k)]=float(t)
+assert all(t and t>0 for row in a for t in row)
+for k,y in enumerate(zip(*a)):
+    print('kind, min, median, max',k,min(y),median(y),max(y))
+print('median of C/B, C>B count',median(c/b for _,b,c in a),sum(c>b for _,b,c in a))
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-18) · [回到实验目录](#top)
