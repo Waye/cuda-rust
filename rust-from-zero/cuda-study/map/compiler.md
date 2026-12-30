@@ -14,6 +14,7 @@
 | [02 · 切片与别名](#step-02) | 先按 Rust 源参数证明引用属性。切片拆开后，只有数据指针能继承这些保证，长度只是整数。 | [D31](D.md#d31) · [C25](C.md#c25) · [D33](D.md#d33) |
 | [03 · 消除局部槽](#step-03) | 先证明读写可以用值替代，再决定合流时如何传值。仍需要地址的局部变量还可以另行调整分配位置。 | [D23](D.md#d23) · [D22](D.md#d22) · [D24](D.md#d24) · [D25](D.md#d25) |
 | [04 · 指针偏移](#step-04) | 元素类型决定一步有多大，源操作决定能否声称计算始终在界内。这两项信息要分别保留到 LLVM。 | [D34](D.md#d34) · [D32](D.md#d32) · [D33](D.md#d33) |
+| [05 · 后端选择](#step-05) | 先问谁负责解析外部符号，再选内建函数的调用约定。PTX 和 NVVM IR 都会经过 LLVM 表示，交给下一层的产物不同。 | [G15](G.md#g15) · [G14](G.md#g14) · [D35](D.md#d35) · [G24](G.md#g24) |
 
 <a id="step-01"></a>
 
@@ -121,3 +122,33 @@
 </details>
 
 [交互推演](index.html#trace/4) · [所属层次](system.md#s3) · [D34](D.md#d34) · [D32](D.md#d32) · [D33](D.md#d33) · [回到总图](#top)
+
+<a id="step-05"></a>
+
+## 05　同一个 sin 调用为什么有时交付 PTX，有时交付 NVVM IR
+
+先问谁负责解析外部符号，再选内建函数的调用约定。PTX 和 NVVM IR 都会经过 LLVM 表示，交给下一层的产物不同。
+
+[决定产物](../walk/packages/cuda-oxide-codegen/820-pipeline.rs.md) → [选目标方言](../walk/packages/cuda-oxide-codegen/728-export.rs.md) → [适配 NVVM](../walk/packages/nvvm-transforms/1489-legalize.rs.md) → [导出 LLVM](../walk/packages/llvm-export/1149-module.rs.md) → [链接并复核](../walk/packages/cuda-oxide-codegen/822-ptx.rs.md)
+
+**能在本次编译中解决数学库调用吗**　以 [sin 的两个对照测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1822-L1863)为起点。前两项允许外部链接且未强制指定 NVVM IR。第三项要求单独可加载的 PTX，已允许使用数学库。
+
+| 推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 工具齐全 | PTX | 既有 libdevice 位码，也有与 llc 匹配的 llvm-link。在 LLVM 层按需链接，再走 NVPTX 后端。 |
+| 不能预链接 | NVVM IR | 仍需数学库，调用方又能做后续链接。提前选择 libNVVM 的调用约定，返回 IR，由下游完成设备构建。 |
+| 只收 PTX | 缺工具就报错 | 若同样缺链接条件，无法把外部符号留给调用方。即便工具退出成功，最后也要检查 PTX 中残留的数学库声明。 |
+| 只有舍入 | 默认仍走 PTX | 只用这组舍入占位调用、未强制 NVVM 时可以直接用 LLVM 内建操作。显式选择 NVVM IR 才改变这组调用对数学库的依赖。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 按 `cargo test --offline --locked -j 1 -p 包名 --lib -- --test-threads=1 过滤词` 复核。`cuda-oxide-codegen` 的 `typed_libdevice_ rounding_only_module_ float_rem_module_is_predicted_as_strict_libdevice_use explicit_nvvm_and_standalone_ptx_choose_distinct_intrinsic_abis libdevice_availability_ automatic_nvvm_target_ compatible_explicit_nvvm_target_ explicit_nvvm_target_ unresolved_libdevice_ptx_declarations_` 通过 14 项。
+
+`nvvm-transforms` 的 `pointer_return_legalization_rejects_an_address_taken_function_before_mutation invalid_float_atomic_add_leaves_the_complete_module_unchanged common_nvvm_bit_legalizer_leaves_modern_operations_untouched invalid_bswap_i8_is_rejected_without_mutating_the_module legacy_f64_atomic_add_rejects_pre_pascal_target_before_mutation legacy_f32_atomic_add_accepts_pre_pascal_target` 通过 6 项。
+
+`-p llvm-export --test export_test` 的 `device_extern_rejects_same_name_declaration_shape_without_a_call modern_device_extern_emits_signext_zeroext_for_small_integer_params modern_device_extern_signext_return_type` 通过 3 项。测试覆盖选择逻辑、合法化和导出，未用真实工具链分别编译这四个场景。
+
+</details>
+
+[交互推演](index.html#trace/5) · [所属层次](system.md#s4) · [G15](G.md#g15) · [G14](G.md#g14) · [D35](D.md#d35) · [G24](G.md#g24) · [回到总图](#top)

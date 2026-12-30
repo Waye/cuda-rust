@@ -12,13 +12,16 @@
 
 [04 · 指针偏移](../../../map/compiler.md#step-04)　[核对 LLVM](1151-ops.rs.md)
 
+[05 · 后端选择](../../../map/compiler.md#step-05)　[导出 LLVM](1149-module.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（3 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [export/function.rs](1144-function.rs.md) | 选读 74 / 1,629 行 | 3 | 19 |
 | [export/ops.rs](1151-ops.rs.md) | 选读 91 / 2,341 行 | 3 | 56 |
+| [export/module.rs](1149-module.rs.md) | 选读 141 / 923 行 | 3 | 15 |
 
 </details>
 

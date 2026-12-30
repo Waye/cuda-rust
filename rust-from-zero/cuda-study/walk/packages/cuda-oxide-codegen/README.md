@@ -12,12 +12,17 @@
 
 [03 · 消除局部槽](../../../map/compiler.md#step-03)　[选择优化时机](821-prep.rs.md)
 
+[05 · 后端选择](../../../map/compiler.md#step-05)　[决定产物](820-pipeline.rs.md) → [选目标方言](728-export.rs.md) → [链接并复核](822-ptx.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（4 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [prep.rs](821-prep.rs.md) | 选读 99 / 1,039 行 | 3 | 22 |
+| [pipeline.rs](820-pipeline.rs.md) | 选读 316 / 2,234 行 | 7 | 62 |
+| [export.rs](728-export.rs.md) | 选读 90 / 998 行 | 2 | 44 |
+| [ptx.rs](822-ptx.rs.md) | 选读 190 / 2,114 行 | 4 | 50 |
 
 </details>
 

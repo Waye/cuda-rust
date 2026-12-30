@@ -8,6 +8,19 @@
 
 **接着读**　[LLVM 属性](../llvm-export/README.md)
 
+## 编译追踪
+
+[05 · 后端选择](../../../map/compiler.md#step-05)　[适配 NVVM](1489-legalize.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [legalize.rs](1489-legalize.rs.md) | 选读 234 / 4,401 行 | 4 | 126 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（4 段）</summary>
 

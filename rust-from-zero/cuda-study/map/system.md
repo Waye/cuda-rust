@@ -54,6 +54,8 @@
 
 **PTX / cubin / NVVM IR / LTOIR**　设备产物可以停在多个阶段。是否仍有外部引用、工具支持哪种 IR、希望把工作留到什么时候，都会影响下一步的选择。
 
+编译追踪　[05 后端选择](compiler.md#step-05)
+
 查源码　[compile_translated_module · pipeline.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816) · [materialize_artifact_for_embedding · lib.rs L1213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264) · [validate_collection · materialize.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191) · [build_artifact_blob · lib.rs L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531)
 
 关联决策　[联合检查架构和 PTX](G.md#g14) · [留下尚待解析的引用](G.md#g21) · [用普通对象携带设备包](G.md#g22)

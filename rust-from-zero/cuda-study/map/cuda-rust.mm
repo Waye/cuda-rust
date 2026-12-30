@@ -11470,6 +11470,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="05  同一个 sin 调用为什么有时交付 PTX，有时交付 NVVM IR" ID="ID_trace05" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-05" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先问谁负责解析外部符号，再选内建函数的调用约定。PTX 和 NVVM IR 都会经过 LLVM 表示，交给下一层的产物不同。</p>
+              <p>能在本次编译中解决数学库调用吗（推演）</p>
+              <p>工具齐全 → PTX。既有 libdevice 位码，也有与 llc 匹配的 llvm-link。在 LLVM 层按需链接，再走 NVPTX 后端。</p>
+              <p>不能预链接 → NVVM IR。仍需数学库，调用方又能做后续链接。提前选择 libNVVM 的调用约定，返回 IR，由下游完成设备构建。</p>
+              <p>只收 PTX → 缺工具就报错。若同样缺链接条件，无法把外部符号留给调用方。即便工具退出成功，最后也要检查 PTX 中残留的数学库声明。</p>
+              <p>只有舍入 → 默认仍走 PTX。只用这组舍入占位调用、未强制 NVVM 时可以直接用 LLVM 内建操作。显式选择 NVVM IR 才改变这组调用对数学库的依赖。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="决定产物  ·  pipeline.rs" ID="ID_trace05f820" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/820-pipeline.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同一内建函数在 llc 和 libNVVM 下可能要用不同签名。先基于有类型的 MIR 做选择，降级后再用实际出现的数学库符号检查预测。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L494-L554</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="选目标方言  ·  export.rs" ID="ID_trace05f728" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/728-export.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>显式目标必须能承载模块。自动选择才会参考本机 GPU，提示不兼容就退到满足功能要求的架构。因此编译成功仍有可能无法在本机运行。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/export.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/export.rs#L114-L158</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="适配 NVVM  ·  legalize.rs" ID="ID_trace05f1489" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/nvvm-transforms/1489-legalize.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>公共入口先统一特殊地址空间的指针返回，再按方言分流。旧方言需要更多替换，现代方言仍有位操作宽度限制。</p>
+                <p>cuda-oxide/crates/nvvm-transforms/src/legalize.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/legalize.rs#L50-L87</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="导出 LLVM  ·  export/module.rs" ID="ID_trace05f1149" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/llvm-export/1149-module.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>写文本前先登记模块符号、调试作用域与外部声明。交付内容还包括公共符号清单，供后面的工具决定应保留哪些定义。</p>
+                <p>cuda-oxide/crates/llvm-export/src/export/module.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L612</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="链接并复核  ·  ptx.rs" ID="ID_trace05f822" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/822-ptx.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>最早的 IR 留下源操作的需求，链接与优化又可能引入新操作。保留两次扫描的并集，才能检查交给 llc 的最终输入。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/ptx.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/ptx.rs#L21-L94</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>
