@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03)
 
 <a id="case-01"></a>
 
@@ -142,3 +142,52 @@ assert max(eligible,key=eligible.get) == "D"
 </details>
 
 [回到源码路径](../map/decisions.md#step-02) · [回到实验目录](#top)
+
+<a id="case-03"></a>
+
+## 03　同一个四元素加法，对照入口、字节码和 GPU 回读
+
+**复验环境**　原安装的 CUDA 13.0 提供主机绑定所需的头文件和库。编译 Tile IR 时，单独使用已解压的 Windows x64 工具包，`tileiras --version` 报 13.5.79。测试运行在设备 0，RTX 5070 Laptop GPU。三个用例均选 32 个 f32，按每片 4 个元素分为 8 片。
+
+| 运行的用例 | 在 Tile IR 入口数出的参数 | 算术与结果检查 |
+| --- | --- | --- |
+| [张量](../walk/others/5388-add_basic.rs.md) | 输出 5、输入各 3，共 11 | 对应位置的两个 1 相加，逐项核对接近 2。 |
+| [直接传指针](../walk/others/5389-add_ptr.rs.md) | 三个指针和一个公用长度，共 4 | 输入为序号和 1，逐项用读回的两份输入核对求和结果。 |
+| [借用张量](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/add_refs.rs#L17-L55) | 同样是 11 | 在同一流上两次使用原来的张量，两次都读回并核对接近 2。 |
+
+**从哪里数**　在 `my_module` 的 `ir` 段找 `entry @add_entry` 和 `entry @add_ptr_entry`，在 `bytecode` 段再核对解码签名。两种形式都能看到四元素 f32 片的 `addf`。张量版按 5 + 3 + 3 展开，其中输出带有分区维度和分区步长。该次特化的视图步长已经是常量 1，入口中仍有相应的参数位置。这些数描述 Tile IR 入口，不能据此推算发射后的寄存器数、设备内存事务数或执行时间。
+
+**先排除准备阶段**　最先失败的文件经 `tileirdisasm` 反汇编，入口是 `full_entry`，对应初始化。保持字节码、`--gpu-name sm_120 --opt-level 0 --device-debug` 和汇编器不变，单独改变子进程的环境得到下表。这个对照只能说明本机工具链对环境敏感，不能推出所有版本查找组件的优先级。
+
+| `CUDA_PATH` | `CUDA_HOME` | `CUDA_TOOLKIT_PATH` | 汇编进程退出码 |
+| --- | --- | --- | ---: |
+| 13.0 | 未设置 | 未设置 | 5 |
+| 13.5 | 未设置 | 未设置 | 0 |
+| 13.5 | 13.0 | 13.5 | 5 |
+| 13.5 | 13.5 | 13.0 | 0 |
+
+命令路径正确且能解码，仍可能在生成 cubin 时失败。把三个变量全指到本机那份精简包又会在构建主机绑定时缺 `curand.h`。因此分开指定编译主机绑定和运行汇编器所需的目录。该次验证没有重装工具链。
+
+<details>
+<summary>复验步骤 · 在 cutile-rs 工作区用新的 PowerShell 进程执行</summary>
+
+`CUDA_PATH` 初始值为带完整头文件的 CUDA 13.0，`LIBCLANG_PATH` 指向有 `libclang.dll` 的目录。把 `$tools` 换成本机 13.5 工具目录，其中需有汇编器和配套的 NVVM。Cargo 依赖已在本机缓存。命令仅在该进程里改环境。检查默认统计时可去掉 `--nocapture`。
+
+```powershell
+$tools = 'D:\PC Playground\cuda-rust-review\redist-13.5.1'
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:CUDA_HOME = $tools
+$env:CUDA_PATH = $tools
+$env:CUTILE_TILEIRAS_PATH = "$tools\bin\tileiras.exe"
+$env:PATH = "$tools\bin;$tools\bin\x64;$tools\nvvm\bin\x64;$tools\nvvm\bin;$env:PATH"
+$env:CUTILE_DUMP = 'ir,bytecode'
+$env:CUTILE_SETUP_DIAGNOSTICS = '1'
+$env:RUST_MIN_STACK = '8388608'
+cargo test --offline --locked -j 1 -p cutile --test gpu -- --test-threads=1 --nocapture smoke_add_basic smoke_add_ptr smoke_add_refs
+```
+
+这里运行的是仓库测试，不修改内核。首次失败时从错误报告找到保留的 `.bc`，再用同目录下的 `tileirdisasm.exe 文件.bc` 确定失败的是哪个入口。成功时以运行命令的退出码和各项结果断言为准。
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-03) · [回到实验目录](#top)

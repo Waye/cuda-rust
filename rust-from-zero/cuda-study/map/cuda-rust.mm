@@ -13615,6 +13615,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="03  同样做加法，入口为什么从 11 项变成 4 项？" ID="ID_decide03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-03" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>传张量时，生成器要为视图和分区准备维度与步长。直接传指针时，调用方把三组形状约束收紧成同一个长度、同一条连续步长。运算相同，负责保证条件的人变了。</p>
+              <p>32 个元素，分成 8 片，每片 4 个。（实机入口对照）</p>
+              <p>传入三个张量 → 5 + 3 + 3 = 11 项。可写项有地址、维度、步长、分区维度、分区步长。只读项各有前三项。特化时视图步长可成为常数，签名仍保留相应位置。</p>
+              <p>借用三个张量 → 仍为 11 项。主机调用者保留原来的对象，用同一流连续提交两次并分别核对输出。借用影响主机端复用方式，在这组输入下没改变 Tile IR 形参。</p>
+              <p>三个指针加统一长度 → 3 + 1 = 4 项。内核内部从同一长度和固定步长 1 重建三个视图。主机必须保证三段存储都有效、布局相符、写入不冲突。这个版本没有展示任意步长的能力。</p>
+              <p>初始化时报错 → 先查 full_entry。第一次失败时，反汇编显示入口是初始化，尚未到目标加法。按模块分开后再检查汇编器与工具目录是否一致，不能先改加法逻辑。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="设定问题  ·  gpu/add_basic.rs" ID="ID_decide03f5388" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5388-add_basic.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>输出每片四个值。长度 32 恰好需要 8 个块，每块从两个输入的同一片读入，计算后写入自己的片。</p>
+                <p>cutile-rs/cutile/tests/gpu/add_basic.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/add_basic.rs#L13-L26</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="找初始化  ·  api.rs" ID="ID_decide03f5338" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile/5338-api.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>张量构造也是设备操作。要分析第一份生成的字节码，先确认函数名，避免拿填充内核解释加法。</p>
+                <p>cutile-rs/cutile/src/api.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/api.rs#L507-L530</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="展开形参  ·  kernel_entry_generator.rs" ID="ID_decide03f5188" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5188-kernel_entry_generator.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>对秩 r 的张量，入口先准备 1 + 2r 项。可写参数另有 2r 项分区信息。这里的公式针对该生成器的张量分支，不适用于普通标量或其他编程模型。</p>
+                <p>cutile-rs/cutile-compiler/src/kernel_entry_generator.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/kernel_entry_generator.rs#L177-L202</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="构建视图  ·  _tileir.rs" ID="ID_decide03f5337" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile/5337-_tileir.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>视图把地址、范围、布局和内存顺序带到编译器。构造后仍然依赖底层存储的生命周期。这里标注的是编译器识别的操作。</p>
+                <p>cutile-rs/cutile/src/_tileir.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/_tileir.rs#L1352-L1372</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="选择加法  ·  compiler/compile_binary_op.rs" ID="ID_decide03f5164" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5164-compile_binary_op.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>二元表达式先根据运算类别决定怎样求值。普通浮点加沿用操作数的 Tile IR 类型，片宽来自输入，与入口的参数个数无关。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/compile_binary_op.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_binary_op.rs#L76-L109</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="手动重建  ·  gpu/add_ptr.rs" ID="ID_decide03f5389" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5389-add_ptr.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这个例子把三份一维张量约束成相同长度、步长 1。改变布局后必须重新审视这些前提。</p>
+                <p>cutile-rs/cutile/tests/gpu/add_ptr.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/add_ptr.rs#L22-L41</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分开证据  ·  dump.rs" ID="ID_decide03f5181" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5181-dump.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按函数过滤和按模块过滤是两条路径。看一份日志时，先辨别它来自哪一层。</p>
+                <p>cutile-rs/cutile-compiler/src/dump.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/dump.rs#L6-L20</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

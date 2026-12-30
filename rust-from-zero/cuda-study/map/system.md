@@ -172,6 +172,8 @@
 
 **cutile · cutile-macro**　把每块计算交给张量分区表达。宏既生成 Rust 可调用的启动器，也保存模块构造方式，使得到具体参数之后还可以重新解释 DSL。
 
+决策实验　[03 张量与指针](decisions.md#step-03)
+
 查源码　[module_inner · _module.rs L353](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/_module.rs#L353-L444) · [generate_kernel_launcher · kernel_launcher_generator.rs L502](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L502-L1344) · [IntoPartition for Tensor<T>::partition · tensor.rs L1789](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1789-L1799)
 
 关联决策　[宏从一份模块分出两路](E.md#e11) · [从入口签名生成启动器](E.md#e13) · [给分区规定覆盖权限](E.md#e23)
@@ -200,6 +202,8 @@
 
 优化专题　[10 移动边界检查](optimization.md#step-10) · [11 嵌套分派](optimization.md#step-11) · [12 字节码验证](optimization.md#step-12)
 
+决策实验　[03 张量与指针](decisions.md#step-03)
+
 查源码　[KernelCompiler<F>::compile_resolved · compile_api.rs L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L277-L332) · [CUDATileFunctionCompiler<'m>::compile_check_partition_access · mod.rs L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250) · [CUDATileFunctionCompiler<'m>::place_residual_check · placement.rs L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654)
 
 关联决策　[独立编译出 IR 与启动规则](E.md#e15) · [用视图边界约束网格](E.md#e24) · [安排剩余检查的位置](E.md#e25)
@@ -216,7 +220,7 @@
 
 优化专题　[12 字节码验证](optimization.md#step-12)
 
-决策实验　[02 调优复测](decisions.md#step-02)
+决策实验　[02 调优复测](decisions.md#step-02) · [03 张量与指针](decisions.md#step-03)
 
 查源码　[serialize_tile_ir_bytecode_for_version · cuda_tile_runtime_utils.rs L595](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633) · [compile_bytecode_cached_at_controlled · cuda_tile_runtime_utils.rs L1013](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112) · [link · tile_library.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347)
 
@@ -229,6 +233,8 @@
 ### T5　加载函数，复核本次网格
 
 **cutile · 校验器与实参**　选中已编译函数后仍要检查当前输入。Exact 和 AtMost 对覆盖范围有不同含义。校验器能随编译结果复用，判断结论必须针对本次启动重算。
+
+决策实验　[03 张量与指针](decisions.md#step-03)
 
 查源码　[load_kernel_binary · tile_kernel.rs L928](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L928-L1034) · [infer_launch_grid · tile_kernel.rs L1430](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1430-L1459) · [validate_launch_checks · tile_kernel.rs L1346](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356)
 

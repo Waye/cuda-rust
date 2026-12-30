@@ -12,8 +12,10 @@
 
 [02 · 调优复测](../../../map/decisions.md#step-02)　[区分接口](5350-tune.rs.md) → [分开准备](5351-pipeline.rs.md) → [决定下一项](5352-bayesian.rs.md) → [控制误差](5354-gp.rs.md) → [确认替换](5357-confirmation.rs.md)
 
+[03 · 张量与指针](../../../map/decisions.md#step-03)　[找初始化](5338-api.rs.md) → [构建视图](5337-_tileir.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（7 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -22,6 +24,8 @@
 | [tune/pipeline/bayesian.rs](5352-bayesian.rs.md) | 选读 100 / 373 行 | 4 | 8 |
 | [tune/pipeline/bayesian/gp.rs](5354-gp.rs.md) | 选读 99 / 146 行 | 4 | 5 |
 | [tune/pipeline/confirmation.rs](5357-confirmation.rs.md) | 选读 182 / 978 行 | 5 | 28 |
+| [api.rs](5338-api.rs.md) | 选读 59 / 1,066 行 | 3 | 43 |
+| [_tileir.rs](5337-_tileir.rs.md) | 选读 54 / 1,936 行 | 2 | 124 |
 
 </details>
 

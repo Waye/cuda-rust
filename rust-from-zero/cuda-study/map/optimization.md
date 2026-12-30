@@ -345,6 +345,8 @@ cuTile 用源码所在模块解析函数，用表达式编号保存选定的方�
 
 另运行 `cargo test --offline --locked -j 1 -p cutile-compiler --test compiler2_e2e -- --test-threads=1 --nocapture bytecode_roundtrip`。三组共 69 项通过，重复查看输出不重计。对照[空内核构造](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/tests/compiler2_e2e.rs#L19-L40)与[加法内核断言](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/tests/compiler2_e2e.rs#L492-L500)。本机 CUDA Toolkit 13.0 没有 tileiras，未验证外部汇编器可接受这些字节。
 
+**后续实测**　[cuTile 加法的三个入口](../walk/decision-lab.md#case-03)另用配套的 tileiras 13.5.79 完成汇编与设备回读。该对照使用实际加法调用生成的字节码，保留上面那组独立单元测试的原始范围。
+
 </details>
 
 [交互推演](index.html#opt/12) · [架构 T4](system.md#t4) · [架构 T3](system.md#t3) · [E33](E.md#e33) · [E15](E.md#e15) · [G35](G.md#g35) · [回到总图](#top)

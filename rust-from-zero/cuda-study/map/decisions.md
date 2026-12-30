@@ -14,6 +14,7 @@
 | --- | --- | --- |
 | [01 · 线程块形状](#step-01) | 只限制线程总数时可以。指定三轴形状后，即使乘积没有变，驱动也会拒绝。两者同时出现时，导入器先查矛盾，导出器再保留更强的约束。 | [C32](C.md#c32) · [D35](D.md#d35) · [G24](G.md#g24) |
 | [02 · 调优复测](#step-02) | 搜索器决定接下来测谁，初筛决定谁能参加复测，最终替换还要和现用配置成对比较。分开看这三处，才能解释初筛记录与实际选择为何不同。 | [H24](H.md#h24) · [H21](H.md#h21) · [E31](E.md#e31) |
+| [03 · 张量与指针](#step-03) | 传张量时，生成器要为视图和分区准备维度与步长。直接传指针时，调用方把三组形状约束收紧成同一个长度、同一条连续步长。运算相同，负责保证条件的人变了。 | [E13](E.md#e13) · [E33](E.md#e33) · [E35](E.md#e35) · [A11](A.md#a11) |
 
 <a id="step-01"></a>
 
@@ -84,3 +85,41 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-02)
 
 [交互推演](index.html#decide/2) · [架构 T2](system.md#t2) · [架构 T4](system.md#t4) · [架构 R4](system.md#r4) · [H24](H.md#h24) · [H21](H.md#h21) · [E31](E.md#e31) · [回到总图](#top)
+
+<a id="step-03"></a>
+
+## 03　同样做加法，入口为什么从 11 项变成 4 项？
+
+传张量时，生成器要为视图和分区准备维度与步长。直接传指针时，调用方把三组形状约束收紧成同一个长度、同一条连续步长。运算相同，负责保证条件的人变了。
+
+[设定问题](../walk/others/5388-add_basic.rs.md) → [找初始化](../walk/packages/cutile/5338-api.rs.md) → [展开形参](../walk/packages/cutile-compiler/5188-kernel_entry_generator.rs.md) → [构建视图](../walk/packages/cutile/5337-_tileir.rs.md) → [选择加法](../walk/packages/cutile-compiler/5164-compile_binary_op.rs.md) → [手动重建](../walk/others/5389-add_ptr.rs.md) → [分开证据](../walk/packages/cutile-compiler/5181-dump.rs.md)
+
+**32 个元素，分成 8 片，每片 4 个。**　分别看生成的入口、解码后的签名和 GPU 输出。输入初始化也会生成内核，先按模块名区分。
+
+| 实机入口对照 | 结果 | 为什么 |
+| --- | --- | --- |
+| 传入三个张量 | 5 + 3 + 3 = 11 项 | 可写项有地址、维度、步长、分区维度、分区步长。只读项各有前三项。特化时视图步长可成为常数，签名仍保留相应位置。 |
+| 借用三个张量 | 仍为 11 项 | 主机调用者保留原来的对象，用同一流连续提交两次并分别核对输出。借用影响主机端复用方式，在这组输入下没改变 Tile IR 形参。 |
+| 三个指针加统一长度 | 3 + 1 = 4 项 | 内核内部从同一长度和固定步长 1 重建三个视图。主机必须保证三段存储都有效、布局相符、写入不冲突。这个版本没有展示任意步长的能力。 |
+| 初始化时报错 | 先查 full_entry | 第一次失败时，反汇编显示入口是初始化，尚未到目标加法。按模块分开后再检查汇编器与工具目录是否一致，不能先改加法逻辑。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在[工具目录与结果对照](../walk/decision-lab.md#case-03)所列环境中运行下列命令，主机绑定使用原有头文件，外部汇编单独选择配套工具。[借用用例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/add_refs.rs#L32-L55)的输入相同，另有指针版用 0 到 31 作输入。三者都核对了结果，没有在相同输入分布下比较用时。
+
+早先[第 12 个优化问题](optimization.md#step-12)只核对编码、解码与断言。这里补上三个实际调用的汇编和执行，不能推广成所有 IR 版本和操作都已通过外部工具。
+
+本批新计 20 项通过。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile --test gpu -- --test-threads=1 smoke_add_basic smoke_add_ptr smoke_add_refs`。通过 3 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile-compiler --lib -- --test-threads=1 dump::tests:: jit_env::tests::`。通过 12 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile --lib -- --test-threads=1 accepts_valid_shapes_and_i32_boundary rejects_zero_dimensions rejects_usize_product_overflow rejects_flattened_length_above_i32_max invalid_shapes_do_not_panic`。通过 5 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-03)
+
+[交互推演](index.html#decide/3) · [架构 T1](system.md#t1) · [架构 T3](system.md#t3) · [架构 T4](system.md#t4) · [架构 T5](system.md#t5) · [E13](E.md#e13) · [E33](E.md#e33) · [E35](E.md#e35) · [A11](A.md#a11) · [回到总图](#top)

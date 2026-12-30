@@ -34,6 +34,21 @@
 
 </details>
 
+## 决策实验
+
+[03 · 张量与指针](../../../map/decisions.md#step-03)　[展开形参](5188-kernel_entry_generator.rs.md) → [选择加法](5164-compile_binary_op.rs.md) → [分开证据](5181-dump.rs.md)
+
+<details>
+<summary>文件与研读范围（3 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [kernel_entry_generator.rs](5188-kernel_entry_generator.rs.md) | 选读 107 / 916 行 | 4 | 25 |
+| [compiler/compile_binary_op.rs](5164-compile_binary_op.rs.md) | 选读 111 / 699 行 | 4 | 6 |
+| [dump.rs](5181-dump.rs.md) | 选读 54 / 255 行 | 3 | 14 |
+
+</details>
+
 ## 编译追踪
 
 [08 · cuTile 缓存](../../../map/compiler.md#step-08)　[生成读取操作](5166-compile_cuda_tile_op.rs.md) → [完成模块](5156-_function.rs.md) → [核对缓存键](5186-jit_cache.rs.md) → [命中与恢复](5180-cuda_tile_runtime_utils.rs.md)
