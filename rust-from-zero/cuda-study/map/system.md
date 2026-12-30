@@ -26,6 +26,8 @@
 
 **rustc_codegen_cuda · mir-importer**　过程宏标识入口，rustc 后端收集实例化后可达的设备函数。宏产生的主机接口与设备实现共用签名，代码生成在此分流。
 
+编译追踪　[01 分支选择](compiler.md#step-01)
+
 查源码　[CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [collect_device_functions · collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448) · [run_pipeline · pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750)
 
 关联决策　[让宿主与设备共用前端](D.md#d11) · [从符号建立可达根](D.md#d12) · [跨过 rustc 依赖边界](D.md#d15)

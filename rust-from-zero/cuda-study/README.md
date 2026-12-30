@@ -2,7 +2,7 @@
 
 从 `c[i] = a[i] + b[i]` 追一次内核调用。**先看谁生成设备代码，再看谁传参，最后看 GPU 跑完前谁持有显存。**
 
-[架构全景](map/system.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
+[架构全景](map/system.md) · [编译追踪](map/compiler.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
 
 | 先弄懂这四件事 | 关键判断 | 看哪里 |
 | --- | --- | --- |
@@ -23,7 +23,7 @@
 
 ## 按文件继续读
 
-[重点与完整索引](walk/README.md) 收录 359 份逐段笔记。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
+[重点与完整索引](walk/README.md) 收录 360 份逐段笔记。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
 
 <details>
 <summary>更多实验、包依赖与原始讲义</summary>

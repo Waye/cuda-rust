@@ -8,6 +8,23 @@
 
 **接着读**　[降低](../mir-lower/README.md) → [重建实参](../mir-lower/1442-lowering.rs.md) → [导出](../llvm-export/README.md)
 
+## 编译追踪
+
+[01 · 分支选择](../../../map/compiler.md#step-01)　[收下实例](1172-pipeline.rs.md) → [核对身份](1199-facts.rs.md) → [筛选可达块](1175-body.rs.md) → [填充基本块](1174-block.rs.md) → [生成跳转或陷阱](1320-mod.rs.md)
+
+<details>
+<summary>文件与研读范围（5 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [pipeline.rs](1172-pipeline.rs.md) | 选读 169 / 2,033 行 | 5 | 34 |
+| [translator/facts.rs](1199-facts.rs.md) | 选读 87 / 1,350 行 | 3 | 35 |
+| [translator/body.rs](1175-body.rs.md) | 选读 359 / 4,461 行 | 8 | 64 |
+| [translator/block.rs](1174-block.rs.md) | 全文 131 / 131 行 | 6 | 1 |
+| [translator/terminator/mod.rs](1320-mod.rs.md) | 选读 196 / 3,727 行 | 6 | 38 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（8 段）</summary>
 

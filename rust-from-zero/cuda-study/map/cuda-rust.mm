@@ -11140,5 +11140,89 @@
         <node TEXT="scalar_type · describe.rs L220" ID="ID_cr000000000000000000000770" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/describe.rs#L220-L231" />
       </node>
     </node>
+    <node TEXT="编译追踪" ID="ID_traceoverview" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md" FOLDED="true">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>先选一个问题，打开备注对照条件。沿子节点查对应的源码和笔记。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="01  谁决定设备端走哪条分支" ID="ID_trace01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-01" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先按目标缩小候选边，再核对每个实例的控制流。保留所有块号，只填充可达块。</p>
+              <p>整数归约走哪一边（推演）</p>
+              <p>sm_75 → 保留慢路。显式下限 75，选择假分支。例子以异或洗牌逐级合并，距离依次为 16、8、4、2、1。</p>
+              <p>sm_80 → 保留快路。显式下限 80，选中真分支。后继只剩一个时直接跳转，不再用临时布尔值判一次。</p>
+              <p>被改写 → 保留原边。若下一块对同一局部变量再次赋值，导入器不做这次缩减。仍有多条边时按原判别式翻译。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="收下实例  ·  pipeline.rs" ID="ID_trace01f1172" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1172-pipeline.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>run_pipeline 在取函数体之外，还接收收集器为这个具体实例留下的边表。整批函数共用一个模块，导入每个函数后先验证，再统一交给代码生成器。</p>
+                <p>cuda-oxide/crates/mir-importer/src/pipeline.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L67-L105</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对身份  ·  translator/facts.rs" ID="ID_trace01f1199" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1199-facts.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>只有本轮确实会生成定义的实例，才可作为某些无返回调用的直接目标。同名泛型函数的其他特化不能替它作证。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/facts.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/facts.rs#L63-L94</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="筛选可达块  ·  translator/body.rs" ID="ID_trace01f1175" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1175-body.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>收集器提供这个实例允许走的边。导入器还能缩小特定目标分支，并排除仅在栈展开时进入的清理块。原块号保留，内容按逆后序生成。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/body.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/body.rs#L522-L587</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="填充基本块  ·  translator/block.rs" ID="ID_trace01f1174" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1174-block.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>可达的 panic 块仍要让 GPU 停下。模式匹配成功时，翻译器跳过消息构造，生成带标记的陷阱和终结指令。普通无返回调用还要另查函数身份。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/block.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/block.rs#L1-L22</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="生成跳转或陷阱  ·  terminator/mod.rs" ID="ID_trace01f1320" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1320-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>不能。已发射的发散函数在停止前仍可能写内存。还要区分确定不会进入的块、会在运行时触发的 panic、没有正常返回的普通调用。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/terminator/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/mod.rs#L161-L175</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
   </node>
 </map>
