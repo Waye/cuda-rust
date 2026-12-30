@@ -8,6 +8,24 @@
 
 **接着读**　[编译器](../cutile-compiler/README.md) → [离线生成](../cutile-compiler/5153-compile_api.rs.md)
 
+## 优化专题
+
+[12 · 字节码验证](../../../map/optimization.md#step-12)　[查值编号](5264-module.rs.md) → [对照版本](5270-requirements.rs.md) → [验操作数](5272-verify_target.rs.md) → [辨线格式](5255-opcode.rs.md) → [查实际字节](5254-op_writer.rs.md) → [识别占位值](5250-decoder.rs.md)
+
+<details>
+<summary>文件与研读范围（6 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [ir/module.rs](5264-module.rs.md) | 选读 116 / 486 行 | 4 | 26 |
+| [requirements.rs](5270-requirements.rs.md) | 选读 62 / 340 行 | 4 | 5 |
+| [verify_target.rs](5272-verify_target.rs.md) | 选读 26 / 842 行 | 2 | 9 |
+| [bytecode/opcode.rs](5255-opcode.rs.md) | 选读 54 / 388 行 | 2 | 5 |
+| [bytecode/op_writer.rs](5254-op_writer.rs.md) | 选读 86 / 1,594 行 | 4 | 36 |
+| [bytecode/decoder.rs](5250-decoder.rs.md) | 选读 94 / 1,040 行 | 4 | 33 |
+
+</details>
+
 ## 编译追踪
 
 [08 · cuTile 缓存](../../../map/compiler.md#step-08)　[协商版本](5271-toolchain.rs.md) → [检查能力](5257-capabilities.rs.md) → [写字节码](5256-writer.rs.md)

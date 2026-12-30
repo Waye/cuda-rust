@@ -23,6 +23,7 @@
 | [09 · 目标架构交集](#step-09) | 会。第 8 题引入的 64 位地址匹配要求至少 SM 70 和 PTX 6.0。编译器要把生成指令与模块原有特性一起检查，遇到只支持特定型号的指令还得求共同目标。 | [G15](G.md#g15) · [G11](G.md#g11) · [G14](G.md#g14) |
 | [10 · 移动边界检查](#step-10) | 先证明访问合法，再尝试放到启动时检查。仍要在设备执行的检查，只有在不会改变哪些访问受检查时才能移出循环。空循环、条件分支和整数回绕都会影响判断。 | [E25](E.md#e25) · [H12](H.md#h12) · [E24](E.md#e24) |
 | [11 · 嵌套分派](#step-11) | cuTile 用源码所在模块解析函数，用表达式编号保存选定的方法。改写嵌套调用时先替换外层，再访问新节点的参数，否则刚改好的内层会被旧副本覆盖。 | [E14](E.md#e14) · [E12](E.md#e12) · [E15](E.md#e15) |
+| [12 · 字节码验证](#step-12) | 解码器能显示名称、签名和区段，但没有重建函数体。要验证编译结果，还要分别查值的可见性、目标能力和每个操作的字节布局。 | [E33](E.md#e33) · [E15](E.md#e15) · [G35](G.md#g35) |
 
 <a id="step-01"></a>
 
@@ -313,3 +314,31 @@ cuTile 用源码所在模块解析函数，用表达式编号保存选定的方�
 </details>
 
 [交互推演](index.html#opt/11) · [架构 T3](system.md#t3) · [E14](E.md#e14) · [E12](E.md#e12) · [E15](E.md#e15) · [回到总图](#top)
+
+<a id="step-12"></a>
+
+## 12　能解码就能确定 Tile IR 正确吗？
+
+解码器能显示名称、签名和区段，但没有重建函数体。要验证编译结果，还要分别查值的可见性、目标能力和每个操作的字节布局。
+
+[查值编号](../walk/packages/cutile-ir/5264-module.rs.md) → [对照版本](../walk/packages/cutile-ir/5270-requirements.rs.md) → [验操作数](../walk/packages/cutile-ir/5272-verify_target.rs.md) → [辨线格式](../walk/packages/cutile-ir/5255-opcode.rs.md) → [查实际字节](../walk/packages/cutile-ir/5254-op_writer.rs.md) → [识别占位值](../walk/packages/cutile-ir/5250-decoder.rs.md)
+
+**同一个模块通过了哪一层检查？**　空内核和加法内核来自 compiler2_e2e，后两项对照写入器测试。这里的版本号指 Tile IR 字节码格式。
+
+| 解码实测与字节断言 | 结果 | 为什么 |
+| --- | --- | --- |
+| 空内核 | 3 字节，体内只有一条 return | 输出显示约 3 个操作。当前计数函数直接返回函数体长度，不能拿它做指令统计。 |
+| 加法内核 | 87 字节，操作数目未知 | 输出显示约 87 个操作。往返测试只断言内核名和视图类型出现，无法据此判断逐条操作是否等价。 |
+| 带令牌的打印 | 参数个数仍为 1 | 一项显示值加一个顺序令牌。写入器设置标志位，将令牌单独写在带长度的实参组之后。 |
+| 13.4 写预览调用 | 拒绝写入 | preview$call 从 13.5 才支持。即使操作数全都满足类型要求，旧格式仍无法承载这条指令。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cutile-rs` 下运行 `cargo test --offline --locked -j 1 -p cutile-ir --test bytecode_13_4 --test bytecode_13_5 --test bytecode_version --test dominance --test requirements --test decode_rejection -- --test-threads=1` 以及 `cargo test --offline --locked -j 1 -p cutile-ir --lib -- --test-threads=1 bytecode::op_writer::tests:: bytecode::decoder::tests::`。
+
+另运行 `cargo test --offline --locked -j 1 -p cutile-compiler --test compiler2_e2e -- --test-threads=1 --nocapture bytecode_roundtrip`。三组共 69 项通过，重复查看输出不重计。对照[空内核构造](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/tests/compiler2_e2e.rs#L19-L40)与[加法内核断言](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/tests/compiler2_e2e.rs#L492-L500)。本机 CUDA Toolkit 13.0 没有 tileiras，未验证外部汇编器可接受这些字节。
+
+</details>
+
+[交互推演](index.html#opt/12) · [架构 T4](system.md#t4) · [架构 T3](system.md#t3) · [E33](E.md#e33) · [E15](E.md#e15) · [G35](G.md#g35) · [回到总图](#top)

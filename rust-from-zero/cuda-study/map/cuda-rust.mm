@@ -12810,6 +12810,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="12  能解码就能确定 Tile IR 正确吗？" ID="ID_opt12" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-12" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>解码器能显示名称、签名和区段，但没有重建函数体。要验证编译结果，还要分别查值的可见性、目标能力和每个操作的字节布局。</p>
+              <p>同一个模块通过了哪一层检查？（解码实测与字节断言）</p>
+              <p>空内核 → 3 字节，体内只有一条 return。输出显示约 3 个操作。当前计数函数直接返回函数体长度，不能拿它做指令统计。</p>
+              <p>加法内核 → 87 字节，操作数目未知。输出显示约 87 个操作。往返测试只断言内核名和视图类型出现，无法据此判断逐条操作是否等价。</p>
+              <p>带令牌的打印 → 参数个数仍为 1。一项显示值加一个顺序令牌。写入器设置标志位，将令牌单独写在带长度的实参组之后。</p>
+              <p>13.4 写预览调用 → 拒绝写入。preview$call 从 13.5 才支持。即使操作数全都满足类型要求，旧格式仍无法承载这条指令。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="查值编号  ·  ir/module.rs" ID="ID_opt12f5264" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5264-module.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>前者检查操作数在这个位置能否被使用。后者另查读写两端分配值编号时是否会同步前进。函数体作用域正确也可能写错结果数。</p>
+                <p>cutile-rs/cutile-ir/src/ir/module.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/ir/module.rs#L217-L245</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对照版本  ·  requirements.rs" ID="ID_opt12f5270" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5270-requirements.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每项特性分别定义最早格式和硬件限制。版本号通过后，还要按该特性要求比较硬件。</p>
+                <p>cutile-rs/cutile-ir/src/requirements.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/requirements.rs#L34-L65</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验操作数  ·  verify_target.rs" ID="ID_opt12f5272" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5272-verify_target.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>令牌表达顺序依赖。支持某个操作码的格式仍可能收到不合法的令牌数量、类型或分组。</p>
+                <p>cutile-rs/cutile-ir/src/verify_target.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/verify_target.rs#L569-L580</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="辨线格式  ·  bytecode/opcode.rs" ID="ID_opt12f5255" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5255-opcode.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>操作码表一边定义预览操作和版本要求，一边区分固定结果数量与需要在字节流中说明数量的操作。</p>
+                <p>cutile-rs/cutile-ir/src/bytecode/opcode.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/opcode.rs#L248-L263</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查实际字节  ·  bytecode/op_writer.rs" ID="ID_opt12f5254" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5254-op_writer.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>令牌的存在由标志位声明，实际编号跟在实参组之后。误把它计入实参数会改变读端理解的操作边界。</p>
+                <p>cutile-rs/cutile-ir/src/bytecode/op_writer.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/op_writer.rs#L37-L49</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="识别占位值  ·  bytecode/decoder.rs" ID="ID_opt12f5250" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5250-decoder.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在这个快照里，操作数估算直接返回函数体的字节长度。一次编码变短就会让数字变小，即使实际操作数目不变。</p>
+                <p>cutile-rs/cutile-ir/src/bytecode/decoder.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/decoder.rs#L6-L12</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

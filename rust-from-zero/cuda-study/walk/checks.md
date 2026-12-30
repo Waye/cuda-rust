@@ -21,7 +21,8 @@
 | [09 目标架构交集](../map/optimization.md#step-09) | 7 | 618 | 19 | 54 |
 | [10 移动边界检查](../map/optimization.md#step-10) | 5 | 697 | 21 | 36 |
 | [11 嵌套分派](../map/optimization.md#step-11) | 7 | 627 | 22 | 35 |
-| 合计（文件去重） | 70 | 6,285 | 215 | 364 |
+| [12 字节码验证](../map/optimization.md#step-12) | 6 | 438 | 20 | 69 |
+| 合计（文件去重） | 76 | 6,723 | 235 | 433 |
 
 <a id="compiler-trace"></a>
 
