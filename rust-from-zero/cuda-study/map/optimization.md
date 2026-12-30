@@ -4,7 +4,7 @@
 
 [系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#opt) · [完整矢量图](optimization.svg) · [分批计数与复验](../walk/checks.md#optimization)
 
-**从一个问题入手**　从[同一个槽的两圈屏障](#step-01)看异步复制。 每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
+**从一个问题入手**　从[同一个槽的两圈屏障](#step-01)看异步复制。再看[缩放值怎样配对](#step-02)和[张量内存何时可回收](#step-03)。 每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
 
 [![优化条件与关键源码](optimization.svg)](optimization.svg)
 
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | [01 · 两圈屏障](#step-01) | 生产者承诺这个槽要接收的总字节数。消费者按 warp 归还空槽。两圈屏障各自计数。 | [F32](F.md#f32) · [F31](F.md#f31) · [F34](F.md#f34) · [F35](F.md#f35) |
 | [02 · 缩放值配对](#step-02) | 一个 warp 负责 2×8 个输出单元。A 的两组缩放值按行复用，B 的八组按列复用。B 每次只加载相邻两片，直到最后一对用完才能覆盖共享内存。 | [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) |
+| [03 · 张量内存寿命](#step-03) | 分配许可、累加槽和整块张量内存各有归还时间。SM100 的双 CTA 路径在分配后立即交还许可，读完后才归还累加槽，最终释放列之前还要等两边会合。 | [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) |
 
 <a id="step-01"></a>
 
@@ -64,3 +65,29 @@
 </details>
 
 [交互推演](index.html#opt/2) · [所属层次](system.md#u3) · [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) · [回到总图](#top)
+
+<a id="step-03"></a>
+
+## 03　交还分配许可就能回收 TMEM 吗？
+
+分配许可、累加槽和整块张量内存各有归还时间。SM100 的双 CTA 路径在分配后立即交还许可，读完后才归还累加槽，最终释放列之前还要等两边会合。
+
+[看分配者](../walk/packages/cute-rs/2792-tmem_allocator.rs.md) → [分清单位](../walk/packages/dialect-cute/3045-plans.rs.md) → [核生命周期](../walk/packages/dialect-cute/3047-verify.rs.md) → [拆开许可](../walk/packages/cuda-oxide-mlir-export/879-sm100.rs.md) → [归还累加槽](../walk/packages/cuda-oxide-mlir-export/874-sm100.rs.md) → [改单项](../walk/packages/dialect-cute/3046-tests.rs.md)
+
+**保持双 CTA 的 FP16 乘加计划，只改一项会怎样？**　算例采用 M256、N192+160、K64，计划指定 512 列。前两项是 CTM 生命周期单测，后两项对照导出器和调用约定。
+
+| 单测与推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 分配 256 列 | 容量检查失败 | 256 是允许的分配粒度，但这份乘加计划要求 512。已知的字面量会与计划直接比较。 |
+| 省略交还许可 | 生命周期检查失败 | 换成 CTM 操作后必须能找到 group 2 的许可交还。补上最终释放仍不够。 |
+| 只让代表执行围栏 | 其他 lane 的读取失去排序保证 | 每个 lane 都要先执行 fence，再选一位代表向远端屏障报到。 |
+| 两边完成读写 | 会合后可释放 | 两边各自完成异步操作，再由 warp 0 的 32 个 lane 在对端屏障报到，最后归还整块 TMEM。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下执行 `cargo test --offline --locked -j 1 -p dialect-cute --lib -- --test-threads=1 ops::sm100::tests` 和 `cargo test --offline --locked -j 1 -p cuda-oxide-mlir-export --lib -- --test-threads=1 cute::sm100::tests`。共 16 项通过。后者检查导出的操作顺序。没有在双 CTA 设备上测量运行时同步。
+
+</details>
+
+[交互推演](index.html#opt/3) · [所属层次](system.md#u3) · [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) · [回到总图](#top)

@@ -14,14 +14,18 @@
 
 [02 · 缩放值配对](../../../map/optimization.md#step-02)　[展开乘加](871-sm120.rs.md)
 
+[03 · 张量内存寿命](../../../map/optimization.md#step-03)　[拆开许可](879-sm100.rs.md) → [归还累加槽](874-sm100.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cute/pipeline/sm120.rs](875-sm120.rs.md) | 选读 112 / 627 行 | 3 | 14 |
 | [cute/copy/tma.rs](861-tma.rs.md) | 选读 55 / 207 行 | 2 | 5 |
 | [cute/mma/sm120.rs](871-sm120.rs.md) | 选读 125 / 1,254 行 | 4 | 15 |
+| [cute/sm100.rs](879-sm100.rs.md) | 选读 57 / 836 行 | 3 | 10 |
+| [cute/pipeline/sm100.rs](874-sm100.rs.md) | 选读 41 / 95 行 | 3 | 1 |
 
 </details>
 

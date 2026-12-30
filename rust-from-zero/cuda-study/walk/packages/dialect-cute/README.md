@@ -14,8 +14,10 @@
 
 [02 · 缩放值配对](../../../map/optimization.md#step-02)　[查形状](3028-gemm.rs.md) → [查同源](3064-mma.rs.md)
 
+[03 · 张量内存寿命](../../../map/optimization.md#step-03)　[分清单位](3045-plans.rs.md) → [核生命周期](3047-verify.rs.md) → [改单项](3046-tests.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（8 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -24,6 +26,9 @@
 | [verify/tests.rs](3070-tests.rs.md) | 选读 96 / 958 行 | 2 | 30 |
 | [ops/mma/gemm.rs](3028-gemm.rs.md) | 选读 63 / 246 行 | 3 | 10 |
 | [verify/mma.rs](3064-mma.rs.md) | 选读 105 / 803 行 | 3 | 14 |
+| [ops/sm100/plans.rs](3045-plans.rs.md) | 选读 68 / 347 行 | 3 | 9 |
+| [ops/sm100/verify.rs](3047-verify.rs.md) | 选读 114 / 199 行 | 4 | 3 |
+| [ops/sm100/tests.rs](3046-tests.rs.md) | 选读 83 / 395 行 | 3 | 19 |
 
 </details>
 

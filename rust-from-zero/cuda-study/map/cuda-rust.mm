@@ -12003,6 +12003,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="03  交还分配许可就能回收 TMEM 吗？" ID="ID_opt03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-03" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>分配许可、累加槽和整块张量内存各有归还时间。SM100 的双 CTA 路径在分配后立即交还许可，读完后才归还累加槽，最终释放列之前还要等两边会合。</p>
+              <p>保持双 CTA 的 FP16 乘加计划，只改一项会怎样？（单测与推演）</p>
+              <p>分配 256 列 → 容量检查失败。256 是允许的分配粒度，但这份乘加计划要求 512。已知的字面量会与计划直接比较。</p>
+              <p>省略交还许可 → 生命周期检查失败。换成 CTM 操作后必须能找到 group 2 的许可交还。补上最终释放仍不够。</p>
+              <p>只让代表执行围栏 → 其他 lane 的读取失去排序保证。每个 lane 都要先执行 fence，再选一位代表向远端屏障报到。</p>
+              <p>两边完成读写 → 会合后可释放。两边各自完成异步操作，再由 warp 0 的 32 个 lane 在对端屏障报到，最后归还整块 TMEM。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="看分配者  ·  utils/tmem_allocator.rs" ID="ID_opt03f2792" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2792-tmem_allocator.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>分配时每个 CTA 的分配 warp 都要参加。释放时还要保证异步运算结束，并和另一个 CTA 会合。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/utils/tmem_allocator.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/tmem_allocator.rs#L121-L145</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分清单位  ·  sm100/plans.rs" ID="ID_opt03f3045" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3045-plans.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>512 列约束输出的张量内存容量，77,824 字节是给定形状下两个 CTA 共同搬运的输入总量。两者由不同字段决定。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/plans.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/plans.rs#L18-L43</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核生命周期  ·  sm100/verify.rs" ID="ID_opt03f3047" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3047-verify.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>函数级检查能确认所需操作存在、静态计划一致。动态相位、线程选择和指针关系仍靠调用前提保证。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/verify.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/verify.rs#L22-L46</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆开许可  ·  cute/sm100.rs" ID="ID_opt03f879" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/879-sm100.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同一个分配标记会导出两条操作。紧接分配而来的许可交还没有地址参数，释放则明确带回 TMEM 指针和列数。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/sm100.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/sm100.rs#L214-L229</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="归还累加槽  ·  pipeline/sm100.rs" ID="ID_opt03f874" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/874-sm100.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个 lane 先为自己的 TMEM 读取建立顺序，再由一名代表通知生产者可以复用累加器。这里的到达次数与最终回收屏障的 32 次不同。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/pipeline/sm100.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/pipeline/sm100.rs#L38-L46</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="改单项  ·  sm100/tests.rs" ID="ID_opt03f3046" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3046-tests.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>保持乘加形状不动，分别删除最终释放、许可交还和累加槽归还。三种错误都能得到对应诊断。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/tests.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/tests.rs#L113-L137</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>
