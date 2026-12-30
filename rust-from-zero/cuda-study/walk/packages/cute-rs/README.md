@@ -12,13 +12,19 @@
 
 [01 · 两圈屏障](../../../map/optimization.md#step-01)　[算字节](2759-mod.rs.md) → [报总量](2779-mod.rs.md)
 
+[02 · 缩放值配对](../../../map/optimization.md#step-02)　[辨布局](2785-layouts.rs.md) → [取十个字](2771-__compiler.rs.md) → [延后取 B](2773-fragments.rs.md) → [验边界](2775-tests.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（6 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [nvgpu/cpasync/mod.rs](2759-mod.rs.md) | 选读 61 / 326 行 | 2 | 10 |
 | [pipeline/mod.rs](2779-mod.rs.md) | 选读 34 / 829 行 | 2 | 56 |
+| [utils/blockscaled/layouts.rs](2785-layouts.rs.md) | 选读 41 / 229 行 | 2 | 11 |
+| [nvgpu/warp/block_scaled/__compiler.rs](2771-__compiler.rs.md) | 选读 68 / 233 行 | 3 | 9 |
+| [nvgpu/warp/block_scaled/fragments.rs](2773-fragments.rs.md) | 选读 74 / 311 行 | 2 | 6 |
+| [nvgpu/warp/block_scaled/tests.rs](2775-tests.rs.md) | 选读 85 / 133 行 | 3 | 3 |
 
 </details>
 

@@ -12,13 +12,16 @@
 
 [01 · 两圈屏障](../../../map/optimization.md#step-01)　[分两圈](875-sm120.rs.md) → [发起复制](861-tma.rs.md)
 
+[02 · 缩放值配对](../../../map/optimization.md#step-02)　[展开乘加](871-sm120.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（3 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cute/pipeline/sm120.rs](875-sm120.rs.md) | 选读 112 / 627 行 | 3 | 14 |
 | [cute/copy/tma.rs](861-tma.rs.md) | 选读 55 / 207 行 | 2 | 5 |
+| [cute/mma/sm120.rs](871-sm120.rs.md) | 选读 125 / 1,254 行 | 4 | 15 |
 
 </details>
 

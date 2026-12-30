@@ -11,6 +11,7 @@
 | 入口 | 关键判断 | 对照 |
 | --- | --- | --- |
 | [01 · 两圈屏障](#step-01) | 生产者承诺这个槽要接收的总字节数。消费者按 warp 归还空槽。两圈屏障各自计数。 | [F32](F.md#f32) · [F31](F.md#f31) · [F34](F.md#f34) · [F35](F.md#f35) |
+| [02 · 缩放值配对](#step-02) | 一个 warp 负责 2×8 个输出单元。A 的两组缩放值按行复用，B 的八组按列复用。B 每次只加载相邻两片，直到最后一对用完才能覆盖共享内存。 | [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) |
 
 <a id="step-01"></a>
 
@@ -37,3 +38,29 @@
 </details>
 
 [交互推演](index.html#opt/1) · [所属层次](system.md#u3) · [F32](F.md#f32) · [F31](F.md#f31) · [F34](F.md#f34) · [F35](F.md#f35) · [回到总图](#top)
+
+<a id="step-02"></a>
+
+## 02　十个缩放字怎样服务十六个乘加单元？
+
+一个 warp 负责 2×8 个输出单元。A 的两组缩放值按行复用，B 的八组按列复用。B 每次只加载相邻两片，直到最后一对用完才能覆盖共享内存。
+
+[辨布局](../walk/packages/cute-rs/2785-layouts.rs.md) → [取十个字](../walk/packages/cute-rs/2771-__compiler.rs.md) → [延后取 B](../walk/packages/cute-rs/2773-fragments.rs.md) → [查形状](../walk/packages/dialect-cute/3028-gemm.rs.md) → [查同源](../walk/packages/dialect-cute/3064-mma.rs.md) → [展开乘加](../walk/packages/cuda-oxide-mlir-export/871-sm120.rs.md) → [验边界](../walk/packages/cute-rs/2775-tests.rs.md)
+
+**固定一个 K64 步，改变行号或输入来源会怎样？**　前两项是同一个缩放块里的 u32 下标，最后两项分别核对单个操作和跨操作来源。
+
+| 推演与单测 | 结果 | 为什么 |
+| --- | --- | --- |
+| 逻辑行 64 | 物理字 2 | 行号除以 32 得 2 余 0。余数乘 4 再加商，所以第 64 行紧跟在第 32 行之后。 |
+| 逻辑行 8 | 物理字 32 | 行号除以 32 得 0 余 8。把行号直接当物理下标会读错值，仍可能在界内。 |
+| 提前展开 B | 局部验证拒绝 | 传入已经取好的寄存器片段会丢失共享视图与后续分对加载所需的信息。 |
+| 拼接两个分区 | 跨操作验证拒绝 | 即使标量类型都吻合，B 的地址、容量、warp N 和 K 半段也必须追到同一次分区。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下运行 `cargo test --offline --locked -j 1 -p cute-rs --lib -- --test-threads=1 block_scaled::tests` 和 `cargo test --offline --locked -j 1 -p dialect-cute --lib -- --test-threads=1 ops::mma::tests verify::tests::rejects_mma_`。共 10 项通过。另用整数算式枚举 128 行核对两种偏移表达式，遍历 32×4×2 种 lane 与 warp 坐标核对取值范围。枚举未计入测试数。未测量最终寄存器占用。
+
+</details>
+
+[交互推演](index.html#opt/2) · [所属层次](system.md#u3) · [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) · [回到总图](#top)

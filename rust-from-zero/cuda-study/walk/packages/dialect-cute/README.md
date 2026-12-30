@@ -12,14 +12,18 @@
 
 [01 · 两圈屏障](../../../map/optimization.md#step-01)　[查来源](3071-tma.rs.md) → [核总量](3066-pipeline.rs.md) → [读反例](3070-tests.rs.md)
 
+[02 · 缩放值配对](../../../map/optimization.md#step-02)　[查形状](3028-gemm.rs.md) → [查同源](3064-mma.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [verify/tma.rs](3071-tma.rs.md) | 选读 47 / 137 行 | 2 | 3 |
 | [verify/pipeline.rs](3066-pipeline.rs.md) | 选读 67 / 623 行 | 3 | 9 |
 | [verify/tests.rs](3070-tests.rs.md) | 选读 96 / 958 行 | 2 | 30 |
+| [ops/mma/gemm.rs](3028-gemm.rs.md) | 选读 63 / 246 行 | 3 | 10 |
+| [verify/mma.rs](3064-mma.rs.md) | 选读 105 / 803 行 | 3 | 14 |
 
 </details>
 

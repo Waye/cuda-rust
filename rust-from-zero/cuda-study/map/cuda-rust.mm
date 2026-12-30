@@ -11904,6 +11904,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="02  十个缩放字怎样服务十六个乘加单元？" ID="ID_opt02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-02" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>一个 warp 负责 2×8 个输出单元。A 的两组缩放值按行复用，B 的八组按列复用。B 每次只加载相邻两片，直到最后一对用完才能覆盖共享内存。</p>
+              <p>固定一个 K64 步，改变行号或输入来源会怎样？（推演与单测）</p>
+              <p>逻辑行 64 → 物理字 2。行号除以 32 得 2 余 0。余数乘 4 再加商，所以第 64 行紧跟在第 32 行之后。</p>
+              <p>逻辑行 8 → 物理字 32。行号除以 32 得 0 余 8。把行号直接当物理下标会读错值，仍可能在界内。</p>
+              <p>提前展开 B → 局部验证拒绝。传入已经取好的寄存器片段会丢失共享视图与后续分对加载所需的信息。</p>
+              <p>拼接两个分区 → 跨操作验证拒绝。即使标量类型都吻合，B 的地址、容量、warp N 和 K 半段也必须追到同一次分区。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="辨布局  ·  blockscaled/layouts.rs" ID="ID_opt02f2785" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2785-layouts.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>128 个逻辑行各打包四个缩放字节。TMA 搬运这 512 字节时保留其原有顺序，取数时要按物理布局查找。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/layouts.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/layouts.rs#L119-L141</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="取十个字  ·  block_scaled/__compiler.rs" ID="ID_opt02f2771" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2771-__compiler.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每四个 lane 共用一个 q。A 用 lane 奇偶选择上下八行，B 依据 q 和 warp 的 N 位置取八个字。各字的 K 半段要一起选。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/__compiler.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/__compiler.rs#L103-L116</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="延后取 B  ·  block_scaled/fragments.rs" ID="ID_opt02f2773" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2773-fragments.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>B 参数只保留地址、容量和两个分区坐标。真实加载延后至使用各对片段时，这让同时存活的临时值更少，也延长了共享数据的必要寿命。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/fragments.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/fragments.rs#L180-L220</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查形状  ·  mma/gemm.rs" ID="ID_opt02f3028" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3028-gemm.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这个操作有八个输入。计划决定 A、缩放和累加器的形状，B 则明确保留 N 方向的共享视图及其四个运行时字段。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/mma/gemm.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/mma/gemm.rs#L92-L112</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查同源  ·  verify/mma.rs" ID="ID_opt02f3064" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3064-mma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同类型的坐标可以指向不同的 warp 或 K 半段。验证器把每个值追到生成它的操作，再比较它们的来源。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mma.rs#L176-L194</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="展开乘加  ·  mma/sm120.rs" ID="ID_opt02f871" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/871-sm120.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导出时沿 B 的四对片段循环。单元 (m,n) 总是配第 m 个 A 缩放值和第 2+n 个 B 缩放值，更新连续四个 f32。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs#L904-L935</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验边界  ·  block_scaled/tests.rs" ID="ID_opt02f2775" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2775-tests.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>测试把 A、B 的标记和物理字下标写进内容。读回的值既能指明来自哪个输入，又能指明落在哪个字。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tests.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tests.rs#L14-L24</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>
