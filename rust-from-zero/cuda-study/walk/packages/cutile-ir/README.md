@@ -8,6 +8,21 @@
 
 **接着读**　[编译器](../cutile-compiler/README.md) → [离线生成](../cutile-compiler/5153-compile_api.rs.md)
 
+## 编译追踪
+
+[08 · cuTile 缓存](../../../map/compiler.md#step-08)　[协商版本](5271-toolchain.rs.md) → [检查能力](5257-capabilities.rs.md) → [写字节码](5256-writer.rs.md)
+
+<details>
+<summary>文件与研读范围（3 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [toolchain.rs](5271-toolchain.rs.md) | 选读 128 / 633 行 | 2 | 21 |
+| [capabilities.rs](5257-capabilities.rs.md) | 选读 100 / 364 行 | 3 | 11 |
+| [bytecode/writer.rs](5256-writer.rs.md) | 选读 111 / 1,655 行 | 3 | 49 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（4 段）</summary>
 

@@ -182,6 +182,8 @@
 
 **Tile IR 字节码 → tileiras → cubin**　协商目标与格式并验证编号。按实际字节码和链接输入查可选的持久缓存，需要时调用 tileiras。外部 Tile 库只在确有外部调用时介入。
 
+编译追踪　[08 cuTile 缓存](compiler.md#step-08)
+
 查源码　[serialize_tile_ir_bytecode_for_version · cuda_tile_runtime_utils.rs L595](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633) · [compile_bytecode_cached_at_controlled · cuda_tile_runtime_utils.rs L1013](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112) · [link · tile_library.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347)
 
 关联决策　[序列化前协商能力](E.md#e33) · [持久化按实际输入复用](E.md#e34) · [把跨语言边界收紧](G.md#g35)

@@ -2,6 +2,221 @@
 
 以下是在学习分支快照代码上、Windows MSVC、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0 的补充验证。测试按 Cargo 测试入口计数，不与[上版清单](../atlas/tests.md)相加。配置要求与[实验环境](../lab/experiment.md)一致。脚本没有修改工具链默认值。
 
+<a id="compiler-trace"></a>
+
+## 编译追踪核对记录
+
+沿[八个问题](../map/compiler.md)逐批核对快照 `b6464743`。前七批在 `cuda-oxide` 使用 Rust 1.99.1，最后一批在 `cutile-rs` 使用 Rust 1.98.0。构建与测试各开一个任务。下面只计这轮实际通过的测试，命令与过滤词收在每个问题下方。
+
+| 重点 | 涉及文件 | 新读行 | 新读段 | 通过测试 |
+| --- | ---: | ---: | ---: | ---: |
+| [01 分支选择](../map/compiler.md#step-01) | 5 | 942 | 28 | 5 |
+| [02 切片与别名](../map/compiler.md#step-02) | 6 | 485 | 13 | 9 |
+| [03 消除局部槽](../map/compiler.md#step-03) | 5 | 700 | 19 | 22 |
+| [04 指针偏移](../map/compiler.md#step-04) | 6 | 438 | 14 | 7 |
+| [05 后端选择](../map/compiler.md#step-05) | 5 | 971 | 20 | 23 |
+| [06 泛型入口](../map/compiler.md#step-06) | 5 | 955 | 21 | 16 |
+| [07 主机传参](../map/compiler.md#step-07) | 5 | 760 | 17 | 15 |
+| [08 cuTile 缓存](../map/compiler.md#step-08) | 7 | 932 | 23 | 21 |
+| **去重合计** | **41** | **6,183** | **155** | **118** |
+
+`body.rs`、`facts.rs` 和 `memory.rs` 各有两批选读，区间互不重复。以上 41 个文件中只有 2 个覆盖全文，其他 39 个只读了相关片段。没有运行整仓测试或用这些结果推算 GPU 吞吐量。
+
+### 在 Windows 上观察磁盘缓存命中
+
+本机安装的 CUDA 13.0 缺少 cuTile 所需的 `tileiras`。这里让测试程序兼任模拟汇编器。父进程调用仓库的序列化和磁盘缓存接口。子进程解码 143 字节的最小内核，累计调用次数，写入带序号的测试数据。全程不装载模拟镜像。这个实验在上表 118 项之外单列。
+
+首次、重复、改选项、截短原条目、复用修复结果和手动调用恢复函数后，累计汇编次数分别是 **1、1、2、3、3、4**。命中省去汇编。恢复时即使原键曾经命中，也绕开缓存读。实际设备驱动会不会拒绝某个 cubin 不在这个实验范围内。
+
+<details>
+<summary>展开 PowerShell 复验程序</summary>
+
+在仓库的 `cutile-rs` 目录使用 PowerShell 7。需已缓存 Cargo 依赖，按本机安装位置配置 `CUDA_TOOLKIT_PATH`、`LIBCLANG_PATH` 和所需的 libffi 路径。以下程序只在新建的临时目录里读写实验缓存，最后打印该目录。测试不会接触默认 JIT 缓存。
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $lab = Join-Path ([IO.Path]::GetTempPath()) ("cutile-l2-" + [guid]::NewGuid().ToString("N"))
+    [void][IO.Directory]::CreateDirectory($lab)
+    $oldFolder = $env:CUTILE_PROBE_FOLDER
+    $oldPath = $env:PATH
+    try {
+        $env:CUTILE_PROBE_FOLDER = $lab
+        $toolkit = $env:CUDA_TOOLKIT_PATH
+        if (!$toolkit) { $toolkit = $env:CUDA_PATH }
+        if ($env:LIBFFI_BIN_DIR) { $env:PATH += ";" + $env:LIBFFI_BIN_DIR }
+        $libs = @{}
+        cargo build --offline --locked -j 1 -p cutile-compiler --lib --message-format=json-render-diagnostics |
+            ForEach-Object {
+                $a = $_ | ConvertFrom-Json
+                if ($a.reason -eq 'compiler-artifact' -and $a.target.name -in 'cutile_compiler','cutile_ir') {
+                    $libs[$a.target.name] = $a.filenames | Where-Object { $_ -like '*.rlib' } | Select-Object -First 1
+                }
+            }
+        if ($LASTEXITCODE -ne 0 -or !$libs.cutile_compiler -or !$libs.cutile_ir) {
+            throw "Failed to build the two libraries"
+        }
+        $source = @'
+use cutile_compiler::{
+    cuda_tile_runtime_utils::{self as rt, Stage2Source, TileirasOptions, ToolkitCapabilities},
+    jit_cache::{self, FileSystemJitStore, JitStore},
+};
+use cutile_ir::{
+    builder::{OpBuilder, append_op, build_single_block_region},
+    bytecode::{BytecodeVersion as V, Opcode},
+    capabilities::TargetCapabilities,
+    ir::*,
+    toolchain::negotiate_bytecode_version,
+};
+use std::{env, fs, path::PathBuf, sync::Arc};
+
+fn sample(v: V) -> Vec<u8> {
+    let mut module = Module::new("cache_probe");
+    let (region, block, _) = build_single_block_region(&mut module, &[]);
+    let (return_op, _) = OpBuilder::new(Opcode::Return, Location::Unknown).build(&mut module);
+    append_op(&mut module, block, return_op);
+    let (entry, _) = OpBuilder::new(Opcode::Entry, Location::Unknown)
+        .attr("sym_name", Attribute::String("probe".into()))
+        .attr(
+            "function_type",
+            Attribute::Type(Type::Func(FuncType {
+                inputs: vec![],
+                results: vec![],
+            })),
+        )
+        .region(region)
+        .build(&mut module);
+    module.functions.push(entry);
+    let (bc, _) = rt::serialize_tile_ir_bytecode_for_version(&module, v).unwrap();
+    assert!(cutile_ir::decode_bytecode(&bc).unwrap().contains("probe"));
+    bc
+}
+
+fn main() {
+    let base = PathBuf::from(env::var_os("CUTILE_PROBE_FOLDER").unwrap());
+    let counter = base.join("launches");
+    let count = || -> usize {
+        fs::read_to_string(&counter)
+            .unwrap_or_default()
+            .parse()
+            .unwrap_or(0)
+    };
+    let args = env::args().skip(1).collect::<Vec<_>>();
+    if !args.is_empty() {
+        if args[0] == "--version" {
+            println!("simulated assembler v1");
+            return;
+        }
+        if args[0] == "--list-versions" {
+            println!("13.2\n13.3");
+            return;
+        }
+        let k = args.iter().position(|a| a == "-o").unwrap();
+        let bytes = fs::read(&args[k + 2]).unwrap();
+        assert!(
+            cutile_ir::decode_bytecode(&bytes)
+                .unwrap()
+                .contains("probe")
+        );
+        let n = count() + 1;
+        fs::write(&counter, n.to_string()).unwrap();
+        fs::write(&args[k + 1], format!("test-payload-{n}")).unwrap();
+        return;
+    }
+    let exe = env::current_exe().unwrap();
+    let negotiated = negotiate_bytecode_version(&exe, None).unwrap();
+    assert_eq!(negotiated, V::V13_3);
+    assert!(negotiate_bytecode_version(&exe, Some("13.4".as_ref())).is_err());
+    let caps = ToolkitCapabilities {
+        tileiras: exe,
+        tileiras_version: "simulated assembler v1",
+        target: TargetCapabilities::new(negotiated, "sm_90"),
+        driver_version: 0,
+    };
+    let store = Arc::new(FileSystemJitStore::new(base.join("store")).unwrap());
+    jit_cache::enable(store.clone());
+    let bc = sample(negotiated);
+    let opts = TileirasOptions::default();
+    let request =
+        |o: &TileirasOptions| rt::compile_bytecode_cached_with_toolkit(&bc, o, &caps).unwrap();
+    let (first, src) = request(&opts);
+    assert!(matches!(src, Stage2Source::Tileiras));
+    assert_eq!(count(), 1);
+    println!(
+        "13.3 negotiated, 13.4 override rejected, real bytecode {} bytes, cold calls {}",
+        bc.len(),
+        count()
+    );
+    let (second, src) = request(&opts);
+    let Stage2Source::DiskCache { key, .. } = src else {
+        panic!("expected a hit")
+    };
+    assert_eq!(first, second);
+    assert_eq!(count(), 1);
+    println!("warm calls {}", count());
+    let other = TileirasOptions {
+        sanitize_memcheck: true,
+        ..opts.clone()
+    };
+    assert!(matches!(request(&other).1, Stage2Source::Tileiras));
+    assert_eq!(count(), 2);
+    println!("changed flag calls {}", count());
+    store.delete(&key).unwrap();
+    store.put(&key, b"short").unwrap();
+    let (replaced, src) = request(&opts);
+    assert!(matches!(src, Stage2Source::Tileiras));
+    assert_eq!(count(), 3);
+    assert_ne!(first, replaced);
+    println!("truncated entry calls {}", count());
+    let (roundtrip, src) = request(&opts);
+    assert_eq!(roundtrip, replaced);
+    assert_eq!(count(), 3);
+    println!("repaired hit calls {}", count());
+    let Stage2Source::DiskCache {
+        store: received,
+        key: hitkey,
+    } = src
+    else {
+        panic!("expected a repaired hit")
+    };
+    assert_eq!(key, hitkey);
+    let retry = rt::recompile_after_disk_rejection_with_toolkit(
+        received.as_ref(),
+        &hitkey,
+        &bc,
+        &opts,
+        &caps,
+    )
+    .unwrap();
+    assert_ne!(retry, roundtrip);
+    assert_eq!(count(), 4);
+    assert!(store.get(&key).unwrap().is_none());
+    println!("forced recovery calls {}, old entry absent", count());
+    jit_cache::disable();
+}
+'@
+        $probe = Join-Path $lab "probe.rs"
+        $exe = Join-Path $lab "probe.exe"
+        [IO.File]::WriteAllText($probe, $source, [Text.UTF8Encoding]::new($false))
+        $deps = Split-Path -Parent $libs.cutile_ir
+        $flags = @('--edition','2024','-C','debuginfo=0','-C','codegen-units=1',
+            '--extern',"cutile_compiler=$($libs.cutile_compiler)",'--extern',"cutile_ir=$($libs.cutile_ir)",
+            '-L',"dependency=$deps",'-L',"native=$toolkit\lib\x64")
+        if ($env:LIBFFI_LIB_DIR) { $flags += @('-L',"native=$env:LIBFFI_LIB_DIR") }
+        rustc @flags -o $exe $probe
+        if ($LASTEXITCODE -ne 0) { throw "Failed to build probe" }
+        & $exe
+        if ($LASTEXITCODE -ne 0) { throw "Probe failed" }
+    } finally {
+        $env:PATH = $oldPath
+        $env:CUTILE_PROBE_FOLDER = $oldFolder
+        Write-Output "Test directory $lab"
+    }
+}
+```
+
+</details>
+
 ## 主机入口与派生
 
 在仓库根目录使用根工作区固定的 Rust 1.98.0。

@@ -11695,6 +11695,106 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="08  cuTile 磁盘命中省了哪一步" ID="ID_trace08" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-08" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>磁盘缓存用实际字节码和汇编条件找 cubin，只省去本次汇编。启动点或进程缓存命中得更早。本次网格与实参仍须满足编译时留下的条件。</p>
+              <p>连续请求，汇编器一共运行几次（模拟实测）</p>
+              <p>首次请求 → 1 次。模拟汇编器声明接受 13.2 和 13.3，自动选 13.3，显式 13.4 被拒绝。最小入口生成 143 字节，首次请求调用一次汇编子进程。</p>
+              <p>相同输入 → 仍为 1 次。加载磁盘条目并验证，得到与前一次相同的字节。这个命中没有再运行汇编子进程。</p>
+              <p>改变选项 → 2 次。只打开 sanitize_memcheck，保持字节码和目标不变，编译输入已经改变，另起一次汇编。</p>
+              <p>截短原条目 → 3 次。恢复原选项，故意给原键放一个不完整的测试条目。检查失败后重编译并回填。再次请求命中，仍为 3 次。</p>
+              <p>主动重试 → 4 次。直接调用拒绝后的恢复函数，旧条目被移除，绕开缓存再编译。实际驱动拒绝的条件只按源码核对，这里没向 GPU 装载模拟字节。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="协商版本  ·  toolchain.rs" ID="ID_trace08f5271" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5271-toolchain.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>写入器支持的格式和汇编器能读取的格式都有限。优先取两边支持的最新公共版本，显式指定的版本不允许悄悄降级。</p>
+                <p>cutile-rs/cutile-ir/src/toolchain.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/toolchain.rs#L48-L108</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="生成读取操作  ·  compiler/compile_cuda_tile_op.rs" ID="ID_trace08f5166" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5166-compile_cuda_tile_op.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>load_strided_view_tko 最终生成通用的 LoadViewTko。步长视图的类型和参与运算的令牌都要保留，光看操作名无法判断所需版本。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/compile_cuda_tile_op.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_cuda_tile_op.rs#L670-L696</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="完成模块  ·  compiler/_function.rs" ID="ID_trace08f5156" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5156-_function.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>编译过程会积累要在启动时检查的条件。调用端必须等编译完成再取得校验器，同时保存 IR 与校验结果。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/_function.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_function.rs#L1008-L1041</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查能力  ·  capabilities.rs" ID="ID_trace08f5257" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5257-capabilities.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>操作码、类型、属性和目标架构都有约束。通用读取只要接收了步长视图，就要满足该视图的最低格式要求。</p>
+                <p>cutile-rs/cutile-ir/src/capabilities.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/capabilities.rs#L105-L139</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="写字节码  ·  bytecode/writer.rs" ID="ID_trace08f5256" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-ir/5256-writer.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先决定基本版本，再由模块实际使用的操作决定是否写预览标记。预扫描让后面的各个区段可以通过编号相互引用。</p>
+                <p>cutile-rs/cutile-ir/src/bytecode/writer.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/writer.rs#L44-L76</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对缓存键  ·  jit_cache.rs" ID="ID_trace08f5186" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5186-jit_cache.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>键回答是否有对应编译请求，条目检查回答磁盘上的内容能否交给下一步。两者都通过也不保证驱动接受该镜像。</p>
+                <p>cutile-rs/cutile-compiler/src/jit_cache.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_cache.rs#L598-L634</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="命中与恢复  ·  cuda_tile_runtime_utils.rs" ID="ID_trace08f5180" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5180-cuda_tile_runtime_utils.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>读缓存时就发现坏条目，正常重编译后可回填。已交给驱动再被拒绝，则从原存储移除该键，直接调用汇编器，防止取回同一份结果。</p>
+                <p>cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

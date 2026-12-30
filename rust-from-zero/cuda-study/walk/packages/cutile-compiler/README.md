@@ -8,6 +8,22 @@
 
 **接着读**　[选择特化](5199-specialization.rs.md) → [编译](5153-compile_api.rs.md) → [加载与校验](../cutile/5347-tile_kernel.rs.md)
 
+## 编译追踪
+
+[08 · cuTile 缓存](../../../map/compiler.md#step-08)　[生成读取操作](5166-compile_cuda_tile_op.rs.md) → [完成模块](5156-_function.rs.md) → [核对缓存键](5186-jit_cache.rs.md) → [命中与恢复](5180-cuda_tile_runtime_utils.rs.md)
+
+<details>
+<summary>文件与研读范围（4 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [compiler/compile_cuda_tile_op.rs](5166-compile_cuda_tile_op.rs.md) | 选读 150 / 4,808 行 | 4 | 46 |
+| [compiler/_function.rs](5156-_function.rs.md) | 选读 49 / 1,504 行 | 2 | 42 |
+| [jit_cache.rs](5186-jit_cache.rs.md) | 选读 145 / 1,222 行 | 4 | 57 |
+| [cuda_tile_runtime_utils.rs](5180-cuda_tile_runtime_utils.rs.md) | 选读 249 / 2,435 行 | 5 | 101 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（5 段）</summary>
 

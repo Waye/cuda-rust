@@ -2,9 +2,9 @@
 
 # 从 Rust 函数追到设备代码
 
-[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#trace) · [完整矢量图](compiler.svg)
+[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#trace) · [完整矢量图](compiler.svg) · [分批计数与复验](../walk/checks.md#compiler-trace)
 
-读每一层时先问，下一步会丢失什么信息，现在需要留下什么证据。图中各行按问题组织，可以跳读。每行从左到右是代码之间的依赖关系。
+**只看主线**　先看[为什么只收部分分支](#step-01)，再把[编译器拆分切片](#step-02)与[主机打包切片](#step-07)对起来，最后看[交付 PTX 还是 NVVM IR](#step-05)。研究 cuTile 可直接跳到[磁盘缓存](#step-08)。图中箭头表示建议阅读顺序。
 
 [![编译器关键判断与源码](compiler.svg)](compiler.svg)
 
@@ -17,6 +17,7 @@
 | [05 · 后端选择](#step-05) | 先问谁负责解析外部符号，再选内建函数的调用约定。PTX 和 NVVM IR 都会经过 LLVM 表示，交给下一层的产物不同。 | [G15](G.md#g15) · [G14](G.md#g14) · [D35](D.md#d35) · [G24](G.md#g24) |
 | [06 · 泛型入口](#step-06) | 主机和后端分别从同一个具体函数项算入口名。收集顺序、去重和运行时查找各有各的依据。 | [D13](D.md#d13) · [D12](D.md#d12) · [D14](D.md#d14) · [D15](D.md#d15) |
 | [07 · 主机传参](#step-07) | 装载解决从哪份设备包找函数。启动还要按签名准备每个物理参数，尤其是空切片的地址和零大小值的位置。 | [C22](C.md#c22) · [C23](C.md#c23) · [C25](C.md#c25) · [G23](G.md#g23) |
+| [08 · cuTile 缓存](#step-08) | 磁盘缓存用实际字节码和汇编条件找 cubin，只省去本次汇编。启动点或进程缓存命中得更早。本次网格与实参仍须满足编译时留下的条件。 | [E34](E.md#e34) · [E31](E.md#e31) · [E32](E.md#e32) · [E33](E.md#e33) · [E35](E.md#e35) |
 
 <a id="step-01"></a>
 
@@ -210,3 +211,34 @@
 </details>
 
 [交互推演](index.html#trace/7) · [所属层次](system.md#s5) · [C22](C.md#c22) · [C23](C.md#c23) · [C25](C.md#c25) · [G23](G.md#g23) · [回到总图](#top)
+
+<a id="step-08"></a>
+
+## 08　cuTile 磁盘命中省了哪一步
+
+磁盘缓存用实际字节码和汇编条件找 cubin，只省去本次汇编。启动点或进程缓存命中得更早。本次网格与实参仍须满足编译时留下的条件。
+
+[协商版本](../walk/packages/cutile-ir/5271-toolchain.rs.md) → [生成读取操作](../walk/packages/cutile-compiler/5166-compile_cuda_tile_op.rs.md) → [完成模块](../walk/packages/cutile-compiler/5156-_function.rs.md) → [检查能力](../walk/packages/cutile-ir/5257-capabilities.rs.md) → [写字节码](../walk/packages/cutile-ir/5256-writer.rs.md) → [核对缓存键](../walk/packages/cutile-compiler/5186-jit_cache.rs.md) → [命中与恢复](../walk/packages/cutile-compiler/5180-cuda_tile_runtime_utils.rs.md)
+
+**连续请求，汇编器一共运行几次**　Windows 上用真实的 Tile IR 写入器、磁盘存储和编译分派，汇编子进程只解码输入、计数并写测试字节。直接从第二阶段调用，排除进程内的函数缓存。按下面的顺序读累计次数。
+
+| 模拟实测 | 结果 | 为什么 |
+| --- | --- | --- |
+| 首次请求 | 1 次 | 模拟汇编器声明接受 13.2 和 13.3，自动选 13.3，显式 13.4 被拒绝。最小入口生成 143 字节，首次请求调用一次汇编子进程。 |
+| 相同输入 | 仍为 1 次 | 加载磁盘条目并验证，得到与前一次相同的字节。这个命中没有再运行汇编子进程。 |
+| 改变选项 | 2 次 | 只打开 sanitize_memcheck，保持字节码和目标不变，编译输入已经改变，另起一次汇编。 |
+| 截短原条目 | 3 次 | 恢复原选项，故意给原键放一个不完整的测试条目。检查失败后重编译并回填。再次请求命中，仍为 3 次。 |
+| 主动重试 | 4 次 | 直接调用拒绝后的恢复函数，旧条目被移除，绕开缓存再编译。实际驱动拒绝的条件只按源码核对，这里没向 GPU 装载模拟字节。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cutile-rs` 用 Rust 1.98.0，执行 `cargo test --offline --locked -j 1 -p cutile-ir --lib -- --test-threads=1 probe_module_is_representative_and_valid parses_bytecode_version_override probe_reports_an_unlaunchable_tileiras_as_an_error`，通过 3 项。换用 `--test bytecode_version` 和 `current_version_roundtrip reject_unsupported_version worker_warps_hint_` 通过 4 项。`--test requirements` 的 `all_registry_entries_require_both_version_and_architecture writer_versions_come_from_the_registry` 与 `--test bytecode_13_4` 的 `arch_and_version_are_conjunctive_not_numeric_generation_shortcuts all_five_new_ops_roundtrip_and_reject_older_wire_versions` 各通过 2 项。
+
+`-p cutile-compiler --lib` 的 `jit_cache::tests::entry_ jit_cache::tests::key_ jit_cache::tests::tile_libraries_are_key_material_only_when_linked jit_cache::tests::l2_key_preimage_is_pinned_to_the_schema` 通过 10 项。上述 21 项独立于模拟实验。
+
+本机 CUDA 13.0 没有 cuTile 要求的汇编器。对照仓库的 [Unix 缓存测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L2102-L2147)，在临时目录用 `FileSystemJitStore` 与 `compile_bytecode_cached_with_toolkit` 做了上表的 Windows 实验。测试入口只有 return，目标参数为 sm_90。子进程调用次数只统计带字节码的编译，不含查询版本。没有生成真实 cubin。[复验程序](../walk/checks.md#compiler-trace)可在 Windows 重现这组计数。
+
+</details>
+
+[交互推演](index.html#trace/8) · [所属层次](system.md#t4) · [E34](E.md#e34) · [E31](E.md#e31) · [E32](E.md#e32) · [E33](E.md#e33) · [E35](E.md#e35) · [回到总图](#top)
