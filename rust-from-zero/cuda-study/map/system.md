@@ -30,7 +30,7 @@
 
 优化专题　[16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17)
 
-决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04)
+决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04) · [07 增量构建](decisions.md#step-07)
 
 查源码　[CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [collect_device_functions · collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448) · [run_pipeline · pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750)
 
@@ -66,7 +66,7 @@
 
 优化专题　[07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [09 目标架构交集](optimization.md#step-09) · [18 跨模块链接](optimization.md#step-18)
 
-决策实验　[05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06)
+决策实验　[05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07)
 
 查源码　[compile_translated_module · pipeline.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816) · [materialize_artifact_for_embedding · lib.rs L1213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264) · [validate_collection · materialize.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191) · [build_artifact_blob · lib.rs L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531)
 
@@ -288,7 +288,7 @@
 
 **启动前检查 · 运行后核对**　主机检查当前参数与网格，设备运行后还要核对结果。内核没有越界，也可能少写了最后一项。
 
-决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06)
+决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07)
 
 查源码　[proved_obligation_descriptions · codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [placement_is_outcome_refining · differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665) · [5070 实机结果](https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md) · [Predicate::eval · predicate.rs L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L375-L384) · [CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom · goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282)
 

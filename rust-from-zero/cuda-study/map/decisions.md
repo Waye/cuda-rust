@@ -18,6 +18,7 @@
 | [04 · 字段与填充](#step-04) | 声明编号用来指明要读哪个字段，LLVM 槽号用来从值里取，字节偏移用来从内存里找。编译器得分别保存这三种信息，才能处理重排、填充和零大小类型。 | [D22](D.md#d22) · [D25](D.md#d25) · [D31](D.md#d31) |
 | [05 · 共享指针宽度](#step-05) | 在短共享指针模式下，直接存放共享地址会缩小某些紧凑结构。编译器在允许的位置用通用指针保存字段，在值的边界换回共享地址。是否能改写，还取决于局部地址会被谁使用。 | [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) |
 | [06 · 局部数组代价](#step-06) | 先看 MIR 能否把读取改为直接取值，再看优化后的 LLVM 是否还留有可识别的栈槽，最后查询已装载内核。数组的源代码大小、寄存器数和每线程局部帧是三个不同的量。 | [D23](D.md#d23) · [D24](D.md#d24) · [H13](H.md#h13) |
+| [07 · 增量构建](#step-07) | 先选能与当前依赖一起使用的后端，再区分后端文件是否变过、设备生成选项是否变过。产物旁的来源记录另回答交付的是哪一份文件。几个判断的输入和失效范围不同。 | [D11](D.md#d11) · [G22](G.md#g22) · [H21](H.md#h21) |
 
 <a id="step-01"></a>
 
@@ -234,3 +235,33 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-06)
 
 [交互推演](index.html#decide/6) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [架构 R4](system.md#r4) · [D23](D.md#d23) · [D24](D.md#d24) · [H13](H.md#h13) · [回到总图](#top)
+
+<a id="step-07"></a>
+
+## 07　源码没动，为什么还要重编设备代码？
+
+先选能与当前依赖一起使用的后端，再区分后端文件是否变过、设备生成选项是否变过。产物旁的来源记录另回答交付的是哪一份文件。几个判断的输入和失效范围不同。
+
+[确定依赖来源](../walk/packages/cargo-oxide/168-backend_source.rs.md) → [判断可复用](../walk/packages/cargo-oxide/167-backend.rs.md) → [汇总有效配置](../walk/packages/cargo-oxide/176-fingerprint.rs.md) → [区分失效范围](../walk/packages/cargo-oxide/172-codegen_env.rs.md) → [追溯产物](../walk/packages/cargo-oxide/166-artifact_identity.rs.md)
+
+**固定 Rust 内核文本，每次只换一个条件。**　假定命令、清单和其余环境都相同。对照仓库的元数据、命令构造与临时文件测试，不能据此预测每次实际构建会耗时多少。
+
+| Cargo 与设备编译 | 结果 | 为什么 |
+| --- | --- | --- |
+| 后端同路径替换 | 全局编译参数变化 | 测试替换内容后恢复原来的修改时间，长度也相同。编码后的 rustflags 仍改变，设备配置的环境指纹保持原值。 |
+| 只改目标架构 | 设备编译标识变化 | 目标进入设备策略记录。使用相应宏的包将它登记成环境依赖，不需要为每种设备配置重新安装一次后端。 |
+| 两套 Git 依赖 | 先停止选择后端 | 元数据出现多个来源时无法选出唯一匹配的后端。不能取遍历到的第一项或假设较新的版本可混用。 |
+| 只换特性顺序 | 规范化后的特性列相同 | 比较产物旁的记录时，逗号分隔的特性会去空白、排序和去重。这里仅说该列相同，仍要单独查目标、来源与产物内容。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[同路径替换测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tests.rs#L3837-L3895)隔离了文件路径、长度与时间戳，检查 rustflags 和设备环境的变化范围。[过程宏记录](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/common.rs#L15-L22)将设备配置、镜像生成模式和工具来源写入使用者的依赖信息。这里沿用现有宏笔记，只补从驱动命令到交付文件的一段。
+
+本批新计 27 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cargo-oxide --bin cargo-oxide -- --test-threads=1 backend_source::tests::git_ backend_source::tests::several_crates backend_source::tests::crates_from_two_commits backend_source::tests::path_dependency backend_source::tests::registry_dependency lock_discipline_flags_are_taken fingerprint_command_resolves stale_when_toolchain fresh_when_toolchain missing_toolchain_fingerprint toolchain_staleness repeated_identical_toolchain stale_when_cache_was_built_from_another fresh_when_cache_matches passthrough_fingerprint_tracks_output passthrough_fingerprint_tracks_the_managed passthrough_fingerprint_tracks_explicit global_backend_identity_tracks passthrough_fingerprint_separates artifact_identity::tests::`。通过 27 项。
+
+</details>
+
+[交互推演](index.html#decide/7) · [架构 S2](system.md#s2) · [架构 S4](system.md#s4) · [架构 R4](system.md#r4) · [D11](D.md#d11) · [G22](G.md#g22) · [H21](H.md#h21) · [回到总图](#top)

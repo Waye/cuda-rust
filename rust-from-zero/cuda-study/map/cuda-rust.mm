@@ -13951,6 +13951,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="07  源码没动，为什么还要重编设备代码？" ID="ID_decide07" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-07" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先选能与当前依赖一起使用的后端，再区分后端文件是否变过、设备生成选项是否变过。产物旁的来源记录另回答交付的是哪一份文件。几个判断的输入和失效范围不同。</p>
+              <p>固定 Rust 内核文本，每次只换一个条件。（Cargo 与设备编译）</p>
+              <p>后端同路径替换 → 全局编译参数变化。测试替换内容后恢复原来的修改时间，长度也相同。编码后的 rustflags 仍改变，设备配置的环境指纹保持原值。</p>
+              <p>只改目标架构 → 设备编译标识变化。目标进入设备策略记录。使用相应宏的包将它登记成环境依赖，不需要为每种设备配置重新安装一次后端。</p>
+              <p>两套 Git 依赖 → 先停止选择后端。元数据出现多个来源时无法选出唯一匹配的后端。不能取遍历到的第一项或假设较新的版本可混用。</p>
+              <p>只换特性顺序 → 规范化后的特性列相同。比较产物旁的记录时，逗号分隔的特性会去空白、排序和去重。这里仅说该列相同，仍要单独查目标、来源与产物内容。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="确定依赖来源  ·  backend_source.rs" ID="ID_decide07f168" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/168-backend_source.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>取 Cargo 实际解析的包，再据清单位置和 Git 提交还原源码目录。包在清单里写的是分支名还是版本号，不能单独回答实际选中的来源。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/backend_source.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/backend_source.rs#L154-L186</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="判断可复用  ·  backend.rs" ID="ID_decide07f167" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/167-backend.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>能确认不匹配和缺乏信息是两种情况。工具链记录缺失时继续比较其他依据，已知要求 Git 提交时则必须能对上记录。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/backend.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/backend.rs#L416-L443</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="汇总有效配置  ·  commands/fingerprint.rs" ID="ID_decide07f176" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/176-fingerprint.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>编译器实际收到的选项才影响这条路径。先把不同来源收敛为最终配置，再按确定顺序记录，避免环境遍历次序制造无效差异。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/commands/fingerprint.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/fingerprint.rs#L46-L80</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分失效范围  ·  commands/codegen_env.rs" ID="ID_decide07f172" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/172-codegen_env.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>后端是 rustc 实际加载的程序，设备策略只与产生相关设备代码的包有关。两者若都做成全局参数，会扩大普通主机依赖的重编范围。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/commands/codegen_env.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/codegen_env.rs#L415-L428</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="追溯产物  ·  artifact_identity.rs" ID="ID_decide07f166" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/166-artifact_identity.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>版式中分列实际输出、规范化特性、目标和所选输入。可以追问哪些源码随产物变化，不能用它代替一整份构建环境记录。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/artifact_identity.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/artifact_identity.rs#L31-L57</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>
