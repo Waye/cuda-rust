@@ -12,8 +12,10 @@
 
 [04 · 识别真实定义](../../../map/optimization.md#step-04)　[还原定义](1183-identity.rs.md) → [改别名](1184-definition_tests.rs.md) → [查注册表](1189-registry.rs.md) → [决定分派](1179-dispatch.rs.md) → [解出对齐](1196-static_config.rs.md) → [建立视图](1180-emit.rs.md)
 
+[07 · 异步累加器](../../../map/optimization.md#step-07)　[导入指针](1319-wgmma.rs.md)
+
 <details>
-<summary>文件与研读范围（6 份）</summary>
+<summary>文件与研读范围（7 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -23,6 +25,7 @@
 | [translator/cute/dispatch.rs](1179-dispatch.rs.md) | 选读 104 / 851 行 | 3 | 2 |
 | [translator/cute/static_config.rs](1196-static_config.rs.md) | 选读 56 / 818 行 | 2 | 27 |
 | [translator/cute/emit.rs](1180-emit.rs.md) | 选读 133 / 2,308 行 | 4 | 36 |
+| [translator/terminator/intrinsics/wgmma.rs](1319-wgmma.rs.md) | 选读 82 / 483 行 | 3 | 10 |
 
 </details>
 

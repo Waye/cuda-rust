@@ -16,6 +16,7 @@
 | [04 · 识别真实定义](#step-04) | 导入器用 rustc 记录的定义路径识别调用。命中表项后还要核对泛型与布局，生成的临时视图只能在允许的 CuTe 操作之间传递。 | [F24](F.md#f24) · [G13](G.md#g13) · [F35](F.md#f35) |
 | [05 · 按值传描述符](#step-05) | TMA 描述符在设备函数中按只读引用使用，启动时按值传入。CUTLASS 路径把大小与对齐写进 MLIR，再从 cubin 的参数记录反查实际布局。 | [G25](G.md#g25) · [C21](C.md#c21) · [G24](G.md#g24) |
 | [06 · 循环展开](#step-06) | 自动展开优先处理能让小型局部数组下标全部变成常量的循环。循环外的一次动态访问也能让这个收益落空。显式要求展开时，编译器仍要核对回绕和代码增长。 | [D23](D.md#d23) · [D21](D.md#d21) · [D24](D.md#d24) |
+| [07 · 异步累加器](#step-07) | 部分等待只给下一次轮转腾出累加槽。原生 BF16 路径把整段异步操作合成一个值操作，最后等到零个未完成组，普通代码才可以读结果。 | [D35](D.md#d35) · [F34](F.md#f34) · [G14](G.md#g14) |
 
 <a id="step-01"></a>
 
@@ -172,3 +173,29 @@ TMA 描述符在设备函数中按只读引用使用，启动时按值传入。C
 </details>
 
 [交互推演](index.html#opt/6) · [架构 S3](system.md#s3) · [D23](D.md#d23) · [D21](D.md#d21) · [D24](D.md#d24) · [回到总图](#top)
+
+<a id="step-07"></a>
+
+## 07　WGMMA 等到只剩一组就能读结果吗？
+
+部分等待只给下一次轮转腾出累加槽。原生 BF16 路径把整段异步操作合成一个值操作，最后等到零个未完成组，普通代码才可以读结果。
+
+[划时间段](../walk/packages/cuda-device/284-wgmma.rs.md) → [导入指针](../walk/packages/mir-importer/1319-wgmma.rs.md) → [证明轮转](../walk/packages/mir-lower/1446-wgmma_deferred_accumulator.rs.md) → [验值接口](../walk/packages/dialect-nvvm/1022-wgmma.rs.md) → [核指令顺序](../walk/packages/mir-lower/1389-wgmma.rs.md)
+
+**两槽 A、B 依次提交四组，等待深度设为 1，会发出哪些指令？**　这里讨论直线的 m64n64k16 BF16 路径。槽名代表两份独立的累加存储。每组只有一次 MMA。
+
+| 模板与拒绝测试 | 结果 | 为什么 |
+| --- | --- | --- |
+| A B A B | 三次部分等待，一次排空 | 第 2、3、4 次提交后各等到最多剩一组。最后再等到零组。输出有 64 个 f32，每槽 32 个。 |
+| A A | 拒绝重复的槽 | 第一轮必须建立两个独立的存储身份。换一个指向同一对象的引用也无法提供第二个槽。 |
+| 漏掉最终等待 | 拒绝发布结果 | 最后一次部分等待后仍允许一组未结束，普通读写还不能观察累加器。 |
+| 深度改成 2 | 两槽不足 | 这个实现要求 N+1 个独立槽。改用三个槽后，还要把首次部分等待移到第三次提交之后。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下运行 `cargo test --offline --locked -j 1 -p mir-lower --lib -- --test-threads=1 wgmma` 及 `cargo test --offline --locked -j 1 -p mir-lower --test lowering_test -- --test-threads=1 wgmma_lowering:: wgmma_rejections::`。共 56 项通过。参见[漏等与提前复用](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/tests/lowering_test/wgmma_rejections.rs#L452-L505)。单测覆盖 MIR 变换和内联汇编模板，未在 Hopper 上运行。
+
+</details>
+
+[交互推演](index.html#opt/7) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [D35](D.md#d35) · [F34](F.md#f34) · [G14](G.md#g14) · [回到总图](#top)

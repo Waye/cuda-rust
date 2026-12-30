@@ -42,7 +42,7 @@
 
 编译追踪　[02 切片与别名](compiler.md#step-02) · [04 指针偏移](compiler.md#step-04)
 
-优化专题　[06 循环展开](optimization.md#step-06)
+优化专题　[06 循环展开](optimization.md#step-06) · [07 异步累加器](optimization.md#step-07)
 
 查源码　[prepare_mir_module · prep.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298) · [lower_mir_to_llvm_with_options · lib.rs L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [export_module_with_externs_impl · module.rs L570](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752)
 
@@ -57,6 +57,8 @@
 **PTX / cubin / NVVM IR / LTOIR**　设备产物可以停在多个阶段。是否仍有外部引用、工具支持哪种 IR、希望把工作留到什么时候，都会影响下一步的选择。
 
 编译追踪　[05 后端选择](compiler.md#step-05)
+
+优化专题　[07 异步累加器](optimization.md#step-07)
 
 查源码　[compile_translated_module · pipeline.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816) · [materialize_artifact_for_embedding · lib.rs L1213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264) · [validate_collection · materialize.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191) · [build_artifact_blob · lib.rs L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531)
 

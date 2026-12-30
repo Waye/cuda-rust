@@ -12375,6 +12375,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="07  WGMMA 等到只剩一组就能读结果吗？" ID="ID_opt07" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-07" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>部分等待只给下一次轮转腾出累加槽。原生 BF16 路径把整段异步操作合成一个值操作，最后等到零个未完成组，普通代码才可以读结果。</p>
+              <p>两槽 A、B 依次提交四组，等待深度设为 1，会发出哪些指令？（模板与拒绝测试）</p>
+              <p>A B A B → 三次部分等待，一次排空。第 2、3、4 次提交后各等到最多剩一组。最后再等到零组。输出有 64 个 f32，每槽 32 个。</p>
+              <p>A A → 拒绝重复的槽。第一轮必须建立两个独立的存储身份。换一个指向同一对象的引用也无法提供第二个槽。</p>
+              <p>漏掉最终等待 → 拒绝发布结果。最后一次部分等待后仍允许一组未结束，普通读写还不能观察累加器。</p>
+              <p>深度改成 2 → 两槽不足。这个实现要求 N+1 个独立槽。改用三个槽后，还要把首次部分等待移到第三次提交之后。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="划时间段  ·  wgmma.rs" ID="ID_opt07f284" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-device/284-wgmma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一次异步调用返回时，设备仍可能修改累加值。普通读写须等到整个区域最后的零深度等待返回。</p>
+                <p>cuda-oxide/crates/cuda-device/src/wgmma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/wgmma.rs#L92-L106</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="导入指针  ·  intrinsics/wgmma.rs" ID="ID_opt07f1319" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1319-wgmma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导入器先保存一次调用的累加地址和两个描述符。要确定哪些写回可以合并，还要看到后面的提交与等待。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/wgmma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/wgmma.rs#L140-L180</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="证明轮转  ·  wgmma_deferred_accumulator.rs" ID="ID_opt07f1446" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1446-wgmma_deferred_accumulator.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先按提交分组核对等待位置，再验证每组实际用了哪个存储槽。这两步都通过，才用一条融合操作替换原序列。</p>
+                <p>cuda-oxide/crates/mir-lower/src/wgmma_deferred_accumulator.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/wgmma_deferred_accumulator.rs#L1849-L1904</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验值接口  ·  ops/wgmma.rs" ID="ID_opt07f1022" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-nvvm/1022-wgmma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>NVVM 方言把槽数、结果数和描述符对数关联起来。即使上游生成了错误的扁平列表，这里也能按数量和类型检查。</p>
+                <p>cuda-oxide/crates/dialect-nvvm/src/ops/wgmma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/ops/wgmma.rs#L1416-L1441</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核指令顺序  ·  intrinsics/wgmma.rs" ID="ID_opt07f1389" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1389-wgmma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同一段内联汇编持有累加输入和输出。它先生成节流用的部分等待，收尾再排空，因而外部代码无法插到两者之间取结果。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/intrinsics/wgmma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/intrinsics/wgmma.rs#L90-L117</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

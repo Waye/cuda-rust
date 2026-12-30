@@ -8,6 +8,19 @@ NVVM 方言把设备专用操作保存在 IR 中，供后端映射到 GPU intrin
 
 **接着读**　[合法化](../nvvm-transforms/README.md)
 
+## 优化专题
+
+[07 · 异步累加器](../../../map/optimization.md#step-07)　[验值接口](1022-wgmma.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [ops/wgmma.rs](1022-wgmma.rs.md) | 选读 68 / 1,507 行 | 3 | 49 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（2 段）</summary>
 

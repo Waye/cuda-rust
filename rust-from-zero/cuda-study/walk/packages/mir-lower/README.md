@@ -8,6 +8,20 @@
 
 **接着读**　[参数边界](1442-lowering.rs.md) → [动态共享内存](1413-extern_shared.rs.md) → [目标约束](../nvvm-transforms/README.md)
 
+## 优化专题
+
+[07 · 异步累加器](../../../map/optimization.md#step-07)　[证明轮转](1446-wgmma_deferred_accumulator.rs.md) → [核指令顺序](1389-wgmma.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [wgmma_deferred_accumulator.rs](1446-wgmma_deferred_accumulator.rs.md) | 选读 193 / 2,570 行 | 4 | 57 |
+| [convert/intrinsics/wgmma.rs](1389-wgmma.rs.md) | 选读 104 / 1,178 行 | 4 | 43 |
+
+</details>
+
 ## 编译追踪
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[拆分参数](1430-func_abi.rs.md)
