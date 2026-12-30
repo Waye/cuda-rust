@@ -12,13 +12,18 @@
 
 [06 · 泛型入口](../../../map/compiler.md#step-06)　[判定特化](491-mod.rs.md) → [保留函数项](490-codegen.rs.md)
 
+[07 · 主机传参](../../../map/compiler.md#step-07)　[选择设备包](487-mod.rs.md) → [绑定入口](486-launchers.rs.md) → [对照启动宏](493-launch.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [kernel/mod.rs](491-mod.rs.md) | 选读 57 / 296 行 | 2 | 6 |
 | [kernel/codegen.rs](490-codegen.rs.md) | 选读 135 / 718 行 | 4 | 11 |
+| [cuda_module/mod.rs](487-mod.rs.md) | 选读 148 / 1,097 行 | 3 | 20 |
+| [cuda_module/launchers.rs](486-launchers.rs.md) | 选读 158 / 1,741 行 | 3 | 39 |
+| [launch.rs](493-launch.rs.md) | 选读 147 / 746 行 | 3 | 11 |
 
 </details>
 

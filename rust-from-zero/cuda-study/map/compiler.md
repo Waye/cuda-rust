@@ -16,6 +16,7 @@
 | [04 · 指针偏移](#step-04) | 元素类型决定一步有多大，源操作决定能否声称计算始终在界内。这两项信息要分别保留到 LLVM。 | [D34](D.md#d34) · [D32](D.md#d32) · [D33](D.md#d33) |
 | [05 · 后端选择](#step-05) | 先问谁负责解析外部符号，再选内建函数的调用约定。PTX 和 NVVM IR 都会经过 LLVM 表示，交给下一层的产物不同。 | [G15](G.md#g15) · [G14](G.md#g14) · [D35](D.md#d35) · [G24](G.md#g24) |
 | [06 · 泛型入口](#step-06) | 主机和后端分别从同一个具体函数项算入口名。收集顺序、去重和运行时查找各有各的依据。 | [D13](D.md#d13) · [D12](D.md#d12) · [D14](D.md#d14) · [D15](D.md#d15) |
+| [07 · 主机传参](#step-07) | 装载解决从哪份设备包找函数。启动还要按签名准备每个物理参数，尤其是空切片的地址和零大小值的位置。 | [C22](C.md#c22) · [C23](C.md#c23) · [C25](C.md#c25) · [G23](G.md#g23) |
 
 <a id="step-01"></a>
 
@@ -181,3 +182,31 @@
 </details>
 
 [交互推演](index.html#trace/6) · [所属层次](system.md#s2) · [D13](D.md#d13) · [D12](D.md#d12) · [D14](D.md#d14) · [D15](D.md#d15) · [回到总图](#top)
+
+<a id="step-07"></a>
+
+## 07　模块已经装载，切片还要做什么才能交给内核
+
+装载解决从哪份设备包找函数。启动还要按签名准备每个物理参数，尤其是空切片的地址和零大小值的位置。
+
+[选择设备包](../walk/packages/cuda-macros/487-mod.rs.md) → [定位所属映像](../walk/packages/cuda-host/354-mapped_image.rs.md) → [绑定入口](../walk/packages/cuda-macros/486-launchers.rs.md) → [组织参数](../walk/packages/cuda-host/357-launch.rs.md) → [对照启动宏](../walk/packages/cuda-macros/493-launch.rs.md)
+
+**空切片和空闭包各占几个参数位置**　看 `#[cuda_module]` 生成的同步方法。假设依次传入无捕获的零大小闭包、一个空的 u32 切片和一个 u32 标量。对照[设备端的参数展开](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/func_abi.rs#L525-L569)。
+
+| 推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 空闭包 | 不占位置 | 闭包没有需要传递的字节，主机和设备都跳过这个值。后面切片的数据指针排在第一位。 |
+| 空切片 | 仍占两位 | 第一个参数保存按 u32 对齐的非空占位地址，第二个保存 0 个元素。全包最后仍有第三个参数放标量。占位地址不能用来取元素。 |
+| 零大小元素 | 仍占两位 | 把切片换成 8 个零大小元素。字节数仍为零，指针使用占位值，但长度仍为 8。元素数与分配字节数不能混用。 |
+| 动态行宽 | 切片部分占三位 | 换成携带运行时行宽的设备视图，指针和元素数之后还要写入 u32 行宽，最后的标量顺延到第四位。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 Windows 上复用 `cuda-oxide` 的两个单元测试程序并串行执行。可以用 `cargo test --offline --locked -j 1 -p 包名 --lib -- --test-threads=1 过滤词` 复核。`cuda-host` 的 `test_kernel_slice_device_ptr_ test_push_kernel_device_slice_records_pointer_and_len test_push_kernel_scalar_records_argument_address test_push_kernel_scalar_accepts_copy_closure` 通过 10 项。
+
+`cuda-macros` 的 `cfg_gated_generic_uses_the_same_gate_for_marker_and_loader non_generic_cuda_module_loads_from_the_binary_that_maps_its_anchor nested_generic_marker_inherits_every_ancestor_cfg disjoint_slice_packet_shape_is_bound_to_the_resolved_type grid_constant_uses_one_by_value_host_argument` 通过 5 项。检查的是宏产物与参数值，未在 Linux 或 Android 运行映像定位，也没有把上面的示例发给 GPU。
+
+</details>
+
+[交互推演](index.html#trace/7) · [所属层次](system.md#s5) · [C22](C.md#c22) · [C23](C.md#c23) · [C25](C.md#c25) · [G23](G.md#g23) · [回到总图](#top)

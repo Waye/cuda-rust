@@ -11620,6 +11620,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="07  模块已经装载，切片还要做什么才能交给内核" ID="ID_trace07" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-07" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>装载解决从哪份设备包找函数。启动还要按签名准备每个物理参数，尤其是空切片的地址和零大小值的位置。</p>
+              <p>空切片和空闭包各占几个参数位置（推演）</p>
+              <p>空闭包 → 不占位置。闭包没有需要传递的字节，主机和设备都跳过这个值。后面切片的数据指针排在第一位。</p>
+              <p>空切片 → 仍占两位。第一个参数保存按 u32 对齐的非空占位地址，第二个保存 0 个元素。全包最后仍有第三个参数放标量。占位地址不能用来取元素。</p>
+              <p>零大小元素 → 仍占两位。把切片换成 8 个零大小元素。字节数仍为零，指针使用占位值，但长度仍为 8。元素数与分配字节数不能混用。</p>
+              <p>动态行宽 → 切片部分占三位。换成携带运行时行宽的设备视图，指针和元素数之后还要写入 u32 行宽，最后的标量顺延到第四位。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="选择设备包  ·  cuda_module/mod.rs" ID="ID_trace07f487" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/487-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>要看最终生效的内核。后端读到的合并标记与运行时选加载器的条件一致，避免一侧只产出单包，另一侧却强制合并。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/cuda_module/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/mod.rs#L120-L160</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="定位所属映像  ·  embedded/mapped_image.rs" ID="ID_trace07f354" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-host/354-mapped_image.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Linux 和 Android 的非泛型路径以锚点所在映像为准。加载插件后即使切换工作目录，仍能按原映像定位设备包。</p>
+                <p>cuda-oxide/crates/cuda-host/src/embedded/mapped_image.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded/mapped_image.rs#L28-L83</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="绑定入口  ·  cuda_module/launchers.rs" ID="ID_trace07f486" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/486-launchers.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>宏生成的方法从签名确定如何封送参数。非泛型函数在装载时取得，泛型函数则按本次特化在当前模块的缓存里查找。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="组织参数  ·  launch.rs" ID="ID_trace07f357" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-host/357-launch.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>零大小标量会被省略，切片的两个物理参数仍需保留。即使分配为零字节，类型化入口仍向设备提供一个非空且满足元素对齐的指针值。</p>
+                <p>cuda-oxide/crates/cuda-host/src/launch.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L199-L215</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对照启动宏  ·  launch.rs" ID="ID_trace07f493" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/493-launch.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>直接启动宏根据实参写法选择编码。这里的切片分支直接读取设备地址和长度，调用点没有经过类型化模块方法的 kernel_slice_device_ptr。仅凭两个槽的形状无法推出相同的地址保证。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/launch.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/launch.rs#L42-L72</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

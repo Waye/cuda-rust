@@ -68,6 +68,8 @@
 
 **cuda-host · 指针与长度**　从映像取得嵌入包，按格式决定直接交给驱动还是继续处理。启动方法再按具体签名组装参数。模块定位正确仍须单独保证参数布局正确。
 
+编译追踪　[07 主机传参](compiler.md#step-07)
+
 查源码　[load_bundle · embedded.rs L600](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666) · [push_kernel_device_slice · launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308) · [cuda_module_launch_call · launchers.rs L1464](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1464-L1639)
 
 关联决策　[先定位包再分派格式](G.md#g23) · [每片传地址和元素数](C.md#c22) · [先记槽号，提交前再取地址](C.md#c24)
