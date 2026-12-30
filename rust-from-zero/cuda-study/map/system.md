@@ -50,7 +50,7 @@
 
 优化专题　[06 循环展开](optimization.md#step-06) · [07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17) · [18 跨模块链接](optimization.md#step-18)
 
-决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04) · [05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06) · [08 乘加舍入](decisions.md#step-08) · [16 点积导出](decisions.md#step-16) · [17 指针重定位](decisions.md#step-17) · [19 异步补零](decisions.md#step-19)
+决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04) · [05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06) · [08 乘加舍入](decisions.md#step-08) · [16 点积导出](decisions.md#step-16) · [17 指针重定位](decisions.md#step-17) · [19 异步补零](decisions.md#step-19) · [20 片段顺序](decisions.md#step-20)
 
 查源码　[prepare_mir_module · prep.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298) · [lower_mir_to_llvm_with_options · lib.rs L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [export_module_with_externs_impl · module.rs L570](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752)
 
@@ -104,7 +104,7 @@
 
 优化专题　[13 常驻调度](optimization.md#step-13) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15)
 
-决策实验　[10 共享内存](decisions.md#step-10) · [15 量化尺度](decisions.md#step-15)
+决策实验　[10 共享内存](decisions.md#step-10) · [15 量化尺度](decisions.md#step-15) · [20 片段顺序](decisions.md#step-20)
 
 查源码　[crd2idx · layout.rs L47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77) · [make_layout_tv · thread_value.rs L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79) · [TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new · tiled.rs L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175)
 
@@ -120,7 +120,7 @@
 
 优化专题　[04 识别真实定义](optimization.md#step-04)
 
-决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15) · [16 点积导出](decisions.md#step-16) · [18 专家分组](decisions.md#step-18) · [19 异步补零](decisions.md#step-19)
+决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15) · [16 点积导出](decisions.md#step-16) · [18 专家分组](decisions.md#step-18) · [19 异步补零](decisions.md#step-19) · [20 片段顺序](decisions.md#step-20)
 
 查源码　[canonical_def_path · identity.rs L136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L136-L144) · [classify_cute_call · identity.rs L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L150-L161) · [try_translate_cute_call · dispatch.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L81-L851)
 
@@ -152,7 +152,7 @@
 
 优化专题　[05 按值传描述符](optimization.md#step-05) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15) · [17 保留断言](optimization.md#step-17)
 
-决策实验　[08 乘加舍入](decisions.md#step-08) · [16 点积导出](decisions.md#step-16)
+决策实验　[08 乘加舍入](decisions.md#step-08) · [16 点积导出](decisions.md#step-16) · [20 片段顺序](decisions.md#step-20)
 
 查源码　[validate_cutlass_compile_policy · pipeline.rs L845](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L845-L873) · [render_live_cutlass_mlir · pipeline.rs L1038](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1038-L1086) · [compile_to_cubin · cutlass_backend.rs L163](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L163-L232) · [official_spec_for · cutlass_toolchain.rs L89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L98)
 

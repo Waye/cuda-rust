@@ -31,6 +31,7 @@
 | [17 · 指针重定位](#step-17) | 看一张静态指针表从 Rust 走到设备。槽里记录相对目标的字节偏移，目标身份由重定位另行保存。只比较初始字节会让不同权重表读到同一块数据。 | [D34](D.md#d34) · [D31](D.md#d31) · [H13](H.md#h13) |
 | [18 · 专家分组](#step-18) | MoE 让一个词元交给多个专家。每个专家的最后一组都要单独补齐。先算真实组数，再看网格分工、组内有效行和还原结果的索引。给模型多分配专家并不保证测试会用到它们。 | [F25](F.md#f25) · [H23](H.md#h23) · [F22](F.md#f22) |
 | [19 · 异步补零](#step-19) | 经典 cp.async 把目标写入宽度和有效源字节数分开。沿一条补零操作看生成器如何限定组合，导入器如何区分运行时值和立即数，两条后端又怎样表达相同的地址空间要求。 | [G11](G.md#g11) · [G14](G.md#g14) · [D31](D.md#d31) · [F32](F.md#f32) |
+| [20 · 片段顺序](#step-20) | 注意力里，K 和 V 都能从 16×16 窗口装成四个寄存器。关键是每八个线程提供哪个子矩阵的地址、加载时是否转置，以及接下来怎么算一对 B 片段。只数寄存器会漏掉中间两个的次序。 | [F23](F.md#f23) · [F15](F.md#f15) · [G32](G.md#g32) · [H13](H.md#h13) |
 
 <a id="step-01"></a>
 
@@ -695,3 +696,43 @@ MoE 让一个词元交给多个专家。每个专家的最后一组都要单独�
 [实测数据和复验程序](../walk/decision-lab.md#case-19)
 
 [交互推演](index.html#decide/19) · [架构 S2](system.md#s2) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [架构 U2](system.md#u2) · [G11](G.md#g11) · [G14](G.md#g14) · [D31](D.md#d31) · [F32](F.md#f32) · [回到总图](#top)
+
+<a id="step-20"></a>
+
+## 20　K 和 V 的四个寄存器能直接互换吗？
+
+注意力里，K 和 V 都能从 16×16 窗口装成四个寄存器。关键是每八个线程提供哪个子矩阵的地址、加载时是否转置，以及接下来怎么算一对 B 片段。只数寄存器会漏掉中间两个的次序。
+
+[理解片段含义](../walk/packages/cute-rs/2778-mod.rs.md) → [标记矩阵角色](../walk/packages/dialect-cute/3004-copy.rs.md) → [审查加载约束](../walk/packages/dialect-cute/3029-ldmatrix.rs.md) → [检查错误输入](../walk/packages/dialect-cute/3050-tests.rs.md) → [核算线程地址](../walk/packages/cuda-oxide-mlir-export/867-ldmatrix.rs.md) → [对照底层接口](../walk/packages/cuda-device/285-wmma.rs.md) → [分辨降低路径](../walk/others/1458-matrix_memory.rs.md)
+
+**用行列编号填满一块 64×64 的共享矩阵。**　每个编号等于行号乘 64 加列号再加 1。实验要得到的顺序是左上、右上、左下、右下。格子显示每个 32 位字中从低到高的两项。后三种正确组合按同一份逻辑矩阵比对。
+
+| 窗口 0，线程 0，各寄存器中的两个编号 | 结果 | 为什么 |
+| --- | --- | --- |
+| 直接当 B | 第 2、3 个字互换 | 普通 A 加载先取左下，再取右上。把它原样当成一对 B 片段会让相邻的两个字来自不同的输出列组。 |
+| 加载后重排 | 先取 1、2，再取 9、10 | 普通 A 加载后按下标 0、2、1、3 重排。第一对字覆盖左上与右上，第二对覆盖左下与右下。 |
+| 改供址顺序 | 直接得到相邻的 B 字对 | K 主序路径把提供第二组行地址的线程引向右上。每组仍是八个线程，使用不转置的四矩阵加载。 |
+| 转置源再读 | 读回原逻辑矩阵的 B 字对 | 把源数据先按转置坐标存好，交换窗口坐标，再做转置加载。这个对照验证普通 B 对的读法，不要求生产内核额外转置一遍 V。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[预填充内核](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/kernel.rs#L243-L261)分别对 K 和 V 选不同入口。[导出测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L1067-L1110)验证地址等价。独立 PTX 程序再检查每线程实际得到的四个寄存器。三种正确路线各核对 2048 个字，省略重排时错了 1024 个。这里只验证读数，不推算性能。
+
+`cute-layout` 的 `ldmatrix` 名称过滤没有选中单测。实际跑到的布局对照来自 `cuda-oxide-mlir-export`，经典加载的另一条后端路径由 `mir-lower` 单独验证。
+
+本批新计 20 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p dialect-cute --lib -- --test-threads=1 matrix_load k_major_b_pair`。通过 2 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-oxide-mlir-export --lib -- --test-threads=1 attention_matrix_ attention_k_major_b_pair`。通过 8 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cute-layout --lib -- --test-threads=1 ldmatrix`。通过 0 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-lower --test lowering_test -- --test-threads=1 ldmatrix`。通过 10 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-20)
+
+[交互推演](index.html#decide/20) · [架构 U1](system.md#u1) · [架构 U2](system.md#u2) · [架构 U4](system.md#u4) · [架构 S3](system.md#s3) · [F23](F.md#f23) · [F15](F.md#f15) · [G32](G.md#g32) · [H13](H.md#h13) · [回到总图](#top)

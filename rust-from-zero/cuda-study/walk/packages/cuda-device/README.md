@@ -20,8 +20,10 @@
 
 [10 · 共享内存](../../../map/decisions.md#step-10)　[推算冲突](276-swizzle.rs.md) → [读懂描述符](277-tcgen05.rs.md)
 
+[20 · 片段顺序](../../../map/decisions.md#step-20)　[对照底层接口](285-wmma.rs.md)
+
 <details>
-<summary>文件与研读范围（4 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -29,6 +31,7 @@
 | [vector.rs](281-vector.rs.md) | 选读 54 / 510 行 | 3 | 13 |
 | [swizzle.rs](276-swizzle.rs.md) | 选读 81 / 316 行 | 4 | 15 |
 | [tcgen05.rs](277-tcgen05.rs.md) | 选读 78 / 1,758 行 | 4 | 70 |
+| [wmma.rs](285-wmma.rs.md) | 选读 53 / 491 行 | 3 | 17 |
 
 </details>
 

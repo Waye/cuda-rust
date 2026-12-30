@@ -15070,6 +15070,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="20  K 和 V 的四个寄存器能直接互换吗？" ID="ID_decide20" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-20" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>注意力里，K 和 V 都能从 16×16 窗口装成四个寄存器。关键是每八个线程提供哪个子矩阵的地址、加载时是否转置，以及接下来怎么算一对 B 片段。只数寄存器会漏掉中间两个的次序。</p>
+              <p>用行列编号填满一块 64×64 的共享矩阵。（窗口 0，线程 0，各寄存器中的两个编号）</p>
+              <p>直接当 B → 第 2、3 个字互换。普通 A 加载先取左下，再取右上。把它原样当成一对 B 片段会让相邻的两个字来自不同的输出列组。</p>
+              <p>加载后重排 → 先取 1、2，再取 9、10。普通 A 加载后按下标 0、2、1、3 重排。第一对字覆盖左上与右上，第二对覆盖左下与右下。</p>
+              <p>改供址顺序 → 直接得到相邻的 B 字对。K 主序路径把提供第二组行地址的线程引向右上。每组仍是八个线程，使用不转置的四矩阵加载。</p>
+              <p>转置源再读 → 读回原逻辑矩阵的 B 字对。把源数据先按转置坐标存好，交换窗口坐标，再做转置加载。这个对照验证普通 B 对的读法，不要求生产内核额外转置一遍 V。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="理解片段含义  ·  warp/mod.rs" ID="ID_decide20f2778" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2778-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一条 16×8 矩阵乘所用的 B 片段占两个字。把两个片段放进同一个数组时，邻接关系属于接口的一部分。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/mod.rs#L56-L80</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="标记矩阵角色  ·  attributes/copy.rs" ID="ID_decide20f3004" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3004-copy.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>中间表示显式记录使用者的角色。A 和两种 B 对都返回四个字，只有普通 B 对要求在加载时转置。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/copy.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/copy.rs#L19-L24</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="审查加载约束  ·  mma/ldmatrix.rs" ID="ID_decide20f3029" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3029-ldmatrix.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>验证器检查布局、类型和槽位。具体是哪一个窗口、当前线程的物理编号和同伴是否都执行仍取决于调用点。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/mma/ldmatrix.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/mma/ldmatrix.rs#L58-L78</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查错误输入  ·  ops/tests.rs" ID="ID_decide20f3050" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3050-tests.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用同一组合法输入作基准，每次只改变一个类型条件。通过这些测试只能确认静态拒绝路径。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/tests.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/tests.rs#L37-L75</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核算线程地址  ·  mma/ldmatrix.rs" ID="ID_decide20f867" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/867-ldmatrix.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每八个线程给一块 8×8 子矩阵提供行地址。交换选行半区和列半区的计算次序即可，读取底层仍是四矩阵指令。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/ldmatrix.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/ldmatrix.rs#L30-L69</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对照底层接口  ·  wmma.rs" ID="ID_decide20f285" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-device/285-wmma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>底层接口显式区分普通与转置读取。这里拿它作为指令语义的对照，CuTe 导出路径直接构造 MLIR 操作。</p>
+                <p>cuda-oxide/crates/cuda-device/src/wmma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/wmma.rs#L104-L121</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分辨降低路径  ·  lowering_test/matrix_memory.rs" ID="ID_decide20f1458" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/1458-matrix_memory.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这里单独对照经典 NVVM 方言的两种降低方式。与 CuTe 导出共用设备指令语义，进入后端的中间表示不同。</p>
+                <p>cuda-oxide/crates/mir-lower/tests/lowering_test/matrix_memory.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/tests/lowering_test/matrix_memory.rs#L755-L783</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

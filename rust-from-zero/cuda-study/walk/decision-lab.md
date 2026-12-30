@@ -6,7 +6,7 @@
 
 设备实验使用 Windows 和 RTX 5070 Laptop GPU。主机工具包为 CUDA 13.0。cuTile 另用 tileiras 13.5.79，环境设置见[第 03 题](#case-03)。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17) · [18 专家分组](#case-18) · [19 异步补零](#case-19)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17) · [18 专家分组](#case-18) · [19 异步补零](#case-19) · [20 片段顺序](#case-20)
 
 <a id="case-01"></a>
 
@@ -2158,3 +2158,169 @@ done:
 </details>
 
 [回到源码路径](../map/decisions.md#step-19) · [回到实验目录](#top)
+
+<a id="case-20"></a>
+
+## 20　从行地址核对到每个寄存器
+
+给 64×64 的每个元素写入唯一编号 `row × 64 + column + 1`，用 b16 搬运原始位。按[导出验证的布局](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs#L1080-L1105)处理相对字节偏移 `x`，物理偏移是 `x ^ ((x & 0x380) >> 3)`。再做一份逻辑转置的输入。16 个线程块分别处理一个 16×16 窗口，每块恰好一个完整 warp。
+
+以左上窗口的线程 0 为例，下表是设备写回的十六进制 32 位字。低十六位是每对中的第一项。
+
+| 读法 | 字 0 | 字 1 | 字 2 | 字 3 |
+| --- | --- | --- | --- | --- |
+| 原始 A 布局读取，未重排 | 00020001 | 02020201 | 000a0009 | 020a0209 |
+| 同一次读取，交换中间两项 | 00020001 | 000a0009 | 02020201 | 020a0209 |
+| K 主序，换子矩阵供址顺序 | 00020001 | 000a0009 | 02020201 | 020a0209 |
+| 逻辑转置的输入，交换窗口坐标并用 trans | 00020001 | 000a0009 | 02020201 | 020a0209 |
+
+**独立期望怎么算。** 在每个窗口里，结果字 `j` 的行是 `8 × (j / 2) + lane / 4`，起始列是 `8 × (j % 2) + 2 × (lane % 4)`，整数除法向下取整。连续两列合成一字。与[八线程一组的供址公式](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/ldmatrix.rs#L204-L225)对比，接收字的位置由四线程一组决定。不能把发出行地址和接收数据混成一个编号。
+
+三条正确路线各自对照独立期望，均通过 2048 个字。直接 K 主序结果还覆盖 4096 个逻辑元素各一次。保留原始 A 顺序与目标对照则有 1024 个字不匹配。真实内核的 K 与 V 数据可以完全不同。这里只为检验寄存器排列，才生成逻辑转置副本。
+
+<details>
+<summary>展开直接加载 PTX 的 SM120 实验</summary>
+
+在 `cuda-oxide` 下使用 CUDA 13.0 主机环境和工作区工具链。将 Rust 代码另存为临时目录的 `matrix_words.rs`。程序用驱动从 PTX 创建模块，**没有经过 CUTLASS 编译**。CuTe 前端与导出地址的测试另见[第 20 题](../map/decisions.md#step-20)。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "cargo build failed" }
+rustc --edition=2021 "$env:TEMP\matrix_words.rs" -L dependency=target/debug/deps --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\matrix_words-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\matrix_words-$PID.exe"
+if ($LASTEXITCODE) { throw "register comparison failed" }
+```
+
+```rust
+use cuda_core::{launch_kernel_on_stream, Context, DeviceBuffer};
+fn code(r: usize, c: usize) -> u16 {
+    (64 * r + c + 1) as u16
+}
+fn addr(r: usize, c: usize) -> usize {
+    let x = 2 * (r * 64 + c);
+    x ^ ((x & 0x380) >> 3)
+}
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let ptx = r#"
+.version 8.8
+.target sm_120
+.address_size 64
+.visible .entry gather(.param .u64 src,.param .u64 offsets,.param .u64 dst){
+ .reg .b32 %r<32>;
+ .reg .b64 %d<12>;
+ .reg .pred %p;
+ .shared .align 16 .b8 buf[16384];
+ ld.param.u64 %d0,[src];
+ ld.param.u64 %d1,[offsets];
+ ld.param.u64 %d2,[dst];
+ mov.u32 %r0,%tid.x;
+ mov.u32 %r1,%ctaid.x;
+ mov.u32 %r2,buf;
+ mul.lo.u32 %r3,%r0,4;
+FILL:
+ cvt.u64.u32 %d3,%r3;
+ add.u64 %d4,%d0,%d3;
+ add.u32 %r4,%r2,%r3;
+ ld.global.u32 %r5,[%d4];
+ st.shared.u32 [%r4],%r5;
+ add.u32 %r3,%r3,128;
+ setp.lt.u32 %p,%r3,16384;
+ @%p bra FILL;
+ bar.sync 0;
+ mad.lo.u32 %r6,%r1,32,%r0;
+ mul.wide.u32 %d5,%r6,12;
+ add.u64 %d6,%d1,%d5;
+ ld.global.u32 %r7,[%d6];
+ ld.global.u32 %r8,[%d6+4];
+ ld.global.u32 %r9,[%d6+8];
+ add.u32 %r7,%r2,%r7;
+ add.u32 %r8,%r2,%r8;
+ add.u32 %r9,%r2,%r9;
+ ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%r10,%r11,%r12,%r13},[%r7];
+ ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%r14,%r15,%r16,%r17},[%r8];
+ ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%r18,%r19,%r20,%r21},[%r9];
+ mul.wide.u32 %d7,%r6,48;
+ add.u64 %d8,%d2,%d7;
+ st.global.v4.u32 [%d8],{%r10,%r11,%r12,%r13};
+ st.global.v4.u32 [%d8+16],{%r14,%r15,%r16,%r17};
+ st.global.v4.u32 [%d8+32],{%r18,%r19,%r20,%r21};
+ ret;
+}"#;
+    let mut words = vec![0u16; 8192];
+    let mut offsets = vec![];
+    for r in 0..64 {
+        for c in 0..64 {
+            words[addr(r, c) / 2] = code(r, c);
+            words[4096 + addr(c, r) / 2] = code(r, c);
+        }
+    }
+    for w in 0..16 {
+        let (r, c) = (16 * (w / 4), 16 * (w % 4));
+        for l in 0..32 {
+            let a = addr(r + l % 16, c + l / 16 * 8);
+            let b = addr(r + l % 8 + l / 16 * 8, c + l / 8 % 2 * 8);
+            let t = 8192 + addr(c + l % 16, r + l / 16 * 8);
+            for x in [a, b, t] {
+                assert!(x % 16 == 0 && x + 16 <= 16384);
+                offsets.push(x as u32);
+            }
+        }
+    }
+    let ctx = Context::new(0)?;
+    let s = ctx.new_stream()?;
+    let module = ctx.load_module_from_ptx_src(ptx)?;
+    let fun = module.load_function("gather")?;
+    let src = DeviceBuffer::from_host(&s, &words)?;
+    let off = DeviceBuffer::from_host(&s, &offsets)?;
+    let dst = DeviceBuffer::from_host(&s, &[u32::MAX; 16 * 32 * 12])?;
+    let mut a = src.cu_deviceptr();
+    let mut b = off.cu_deviceptr();
+    let mut c = dst.cu_deviceptr();
+    let mut args = [
+        std::ptr::from_mut(&mut a).cast(),
+        std::ptr::from_mut(&mut b).cast(),
+        std::ptr::from_mut(&mut c).cast(),
+    ];
+    // SAFETY: One full warp per window, distinct output slices, all addresses checked.
+    unsafe {
+        launch_kernel_on_stream(&fun, (16, 1, 1), (32, 1, 1), 0, &s, &mut args)?;
+    }
+    s.synchronize()?;
+    let result = dst.to_host_vec(&s)?;
+    let mut wrong = 0;
+    let mut covered = vec![0u16; 4096];
+    for w in 0..16 {
+        for l in 0..32 {
+            let start = (w * 32 + l) * 12;
+            let z = &result[start..start + 12];
+            for j in 0..4 {
+                let r = 16 * (w / 4) + j / 2 * 8 + l / 4;
+                let c = 16 * (w % 4) + j % 2 * 8 + l % 4 * 2;
+                let expected = code(r, c) as u32 | ((code(r, c + 1) as u32) << 16);
+                assert_eq!(z[[0, 2, 1, 3][j]], expected);
+                assert_eq!(z[4 + j], expected);
+                assert_eq!(z[8 + j], expected);
+                if z[j] != expected {
+                    wrong += 1;
+                }
+                for v in [z[j + 4] & 65535, z[j + 4] >> 16] {
+                    covered[v as usize - 1] += 1;
+                }
+            }
+            if w == 0 && l == 0 {
+                println!("first lane {z:08x?}");
+            }
+        }
+    }
+    assert!(covered.iter().all(|&x| x == 1));
+    assert_eq!(wrong, 1024);
+    println!("3 x 2048 registers OK; skipped permutation mismatches: {wrong}");
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-20) · [回到实验目录](#top)

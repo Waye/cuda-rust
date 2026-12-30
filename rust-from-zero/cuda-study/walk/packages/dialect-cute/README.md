@@ -26,13 +26,18 @@
 
 [16 · 点积导出](../../../map/decisions.md#step-16)　[验证局部承诺](3025-mod.rs.md) → [跨操作验来源](3062-gemv.rs.md)
 
+[20 · 片段顺序](../../../map/decisions.md#step-20)　[标记矩阵角色](3004-copy.rs.md) → [审查加载约束](3029-ldmatrix.rs.md) → [检查错误输入](3050-tests.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [ops/gemv/mod.rs](3025-mod.rs.md) | 选读 114 / 818 行 | 4 | 35 |
 | [verify/gemv.rs](3062-gemv.rs.md) | 选读 80 / 212 行 | 4 | 5 |
+| [attributes/copy.rs](3004-copy.rs.md) | 选读 27 / 45 行 | 2 | 0 |
+| [ops/mma/ldmatrix.rs](3029-ldmatrix.rs.md) | 选读 105 / 172 行 | 4 | 3 |
+| [ops/tests.rs](3050-tests.rs.md) | 选读 89 / 789 行 | 3 | 22 |
 
 </details>
 

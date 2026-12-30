@@ -26,14 +26,17 @@
 
 [15 · 量化尺度](../../../map/decisions.md#step-15)　[分开两种布局](2788-tensor.rs.md) → [算出两路地址](2783-__compiler.rs.md) → [验证片段边界](2784-gemv.rs.md)
 
+[20 · 片段顺序](../../../map/decisions.md#step-20)　[理解片段含义](2778-mod.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（4 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [utils/blockscaled/tensor.rs](2788-tensor.rs.md) | 选读 75 / 272 行 | 3 | 14 |
 | [utils/blockscaled/__compiler.rs](2783-__compiler.rs.md) | 选读 78 / 194 行 | 4 | 10 |
 | [utils/blockscaled/gemv.rs](2784-gemv.rs.md) | 选读 61 / 233 行 | 3 | 8 |
+| [nvgpu/warp/mod.rs](2778-mod.rs.md) | 选读 83 / 214 行 | 4 | 7 |
 
 </details>
 

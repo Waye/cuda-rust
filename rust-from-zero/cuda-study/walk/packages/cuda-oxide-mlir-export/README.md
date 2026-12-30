@@ -34,14 +34,17 @@
 
 [16 · 点积导出](../../../map/decisions.md#step-16)　[核对乘法来源](881-gemv.rs.md)
 
+[20 · 片段顺序](../../../map/decisions.md#step-20)　[核算线程地址](867-ldmatrix.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（4 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [mir/core.rs](893-core.rs.md) | 选读 74 / 2,057 行 | 3 | 53 |
 | [nvvm/numeric.rs](901-numeric.rs.md) | 选读 30 / 705 行 | 2 | 16 |
 | [cute/tensor/gemv.rs](881-gemv.rs.md) | 选读 178 / 1,316 行 | 6 | 39 |
+| [cute/mma/ldmatrix.rs](867-ldmatrix.rs.md) | 选读 203 / 290 行 | 6 | 3 |
 
 </details>
 
