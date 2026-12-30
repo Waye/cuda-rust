@@ -6,13 +6,14 @@
 
 [独立实验与复验代码](../walk/decision-lab.md) · [基础编译追踪](compiler.md) · [上一轮优化专题](optimization.md)
 
-**从一个问题入手**　先看[线程块形状](#step-01)。每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
+**从一个问题入手**　先看[线程块形状](#step-01)。比较访存和调度时看[调优复测](#step-02)。每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
 
 [![决策与关键源码](decisions.svg)](decisions.svg)
 
 | 入口 | 关键判断 | 对照 |
 | --- | --- | --- |
 | [01 · 线程块形状](#step-01) | 只限制线程总数时可以。指定三轴形状后，即使乘积没有变，驱动也会拒绝。两者同时出现时，导入器先查矛盾，导出器再保留更强的约束。 | [C32](C.md#c32) · [D35](D.md#d35) · [G24](G.md#g24) |
+| [02 · 调优复测](#step-02) | 搜索器决定接下来测谁，初筛决定谁能参加复测，最终替换还要和现用配置成对比较。分开看这三处，才能解释初筛记录与实际选择为何不同。 | [H24](H.md#h24) · [H21](H.md#h21) · [E31](E.md#e31) |
 
 <a id="step-01"></a>
 
@@ -51,3 +52,35 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-01)
 
 [交互推演](index.html#decide/1) · [架构 S2](system.md#s2) · [架构 S3](system.md#s3) · [架构 U3](system.md#u3) · [架构 S5](system.md#s5) · [C32](C.md#c32) · [D35](D.md#d35) · [G24](G.md#g24) · [回到总图](#top)
+
+<a id="step-02"></a>
+
+## 02　初筛最快，为什么没有换掉原配置？
+
+搜索器决定接下来测谁，初筛决定谁能参加复测，最终替换还要和现用配置成对比较。分开看这三处，才能解释初筛记录与实际选择为何不同。
+
+[区分接口](../walk/packages/cutile/5350-tune.rs.md) → [分开准备](../walk/packages/cutile/5351-pipeline.rs.md) → [决定下一项](../walk/packages/cutile/5352-bayesian.rs.md) → [控制误差](../walk/packages/cutile/5354-gp.rs.md) → [确认替换](../walk/packages/cutile/5357-confirmation.rs.md)
+
+**假定门槛为 2%，每轮的数值已按配对改善率计算。**　先检查每轮下四分位是否严格过线，再比较合格者最差一轮的中位改善率。以下只讨论带确认阶段的流水线。
+
+| 多轮复测 | 结果 | 为什么 |
+| --- | --- | --- |
+| 一次异常快 | A 初筛第一，B 最终入选 | A 四次分别节约 90%、−10%、−10%、−10%，下四分位为 −10%。B 四次都省 20%，三轮稳定通过。 |
+| 最好的一轮更快 | 三轮都省 5% 的配置胜出 | 对手三轮分别省 10%、5%、3%。两者都过线，但前者最差一轮有 5%，后者只有 3%。本例每轮各次改善率相同。 |
+| 刚好 2% | 保留原配置 | 唯一候选某轮下四分位恰等于门槛，严格大于的条件不成立。这里的等号指程序已经算出的数值。 |
+| 只跑完两轮 | 未完成的候选不能胜出 | 要求三轮时，两轮都领先也不够。若另一候选先完成全部轮次并合格，后续取消并不必然清空已有结果。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+参看[初筛失准的复算](../walk/decision-lab.md#case-02)。[默认值](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tune/pipeline/confirmation.rs#L30-L50)给确认阶段保留四分之一时间，最多四名挑战者，三轮确认，默认每轮至少二十次。单元测试的四次输入用于区分判定规则。它没有在本机跑模型推理或比较 GPU 吞吐。
+
+本批新计 102 项通过。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile --lib --features experimental-tune -- --test-threads=1 tune::`。通过 102 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-02)
+
+[交互推演](index.html#decide/2) · [架构 T2](system.md#t2) · [架构 T4](system.md#t4) · [架构 R4](system.md#r4) · [H24](H.md#h24) · [H21](H.md#h21) · [E31](E.md#e31) · [回到总图](#top)

@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02)
 
 <a id="case-01"></a>
 
@@ -89,3 +89,56 @@ finally:
 </details>
 
 [回到源码路径](../map/decisions.md#step-01) · [回到实验目录](#top)
+
+<a id="case-02"></a>
+
+## 02　初筛第一名为什么在确认阶段落选
+
+[仓库用例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tune/pipeline/confirmation.rs#L518-L564)给出两个候选。初筛分别报 0.1 和 0.5 毫秒。重新测量时把每个候选的时间除以同对基线时间，再从 1 减去这个比值。基线会随轮次改变。下表是用例的合成输入，不能用来预测某个实际内核的加速比。
+
+| 候选 | 四次配对的候选耗时 / 基线耗时 | 改善率从小到大 | 第 25 百分位 | 是否超过 2% |
+| --- | --- | --- | ---: | --- |
+| A | 0.1、1.1、1.1、1.1 | −10%、−10%、−10%、90% | −10% | 否 |
+| B | 0.8、0.8、0.8、0.8 | 20%、20%、20%、20% | 20% | 是 |
+
+四个样本的下四分位位置是 `0.25 × (4 − 1) = 0.75`，在最小和次小值之间插值。仓库测试将最少重复次数从默认 20 降为 4，轮数设为 3。比较顺序是 A、B，B、A，A、B。最终初筛记录仍然指向 A，生效配置指向 B。
+
+另做一组手算。若各轮内的改善率恒定，C 三轮为 10%、5%、3%，D 都为 5%，两者都过线，D 最差的一轮也有 5%。E 只跑两轮，F 有一轮恰好为 2%，都不入选。
+
+<details>
+<summary>复算下四分位、顺序、共同漂移和最差轮次</summary>
+
+在 Python 3.11 运行。下面刻意让同一轮四个基线也不同，核对 3 种共同缩放下 2 个候选的 24 种成对排列，合计 144 种。只有一对内部一起缩放时比值才保持不变。最后一组直接传入改善率，单独核对等号边界，绕开浮点比值误差。
+
+```python
+from statistics import median
+from math import isclose
+from itertools import permutations
+
+def evidence(pairs):
+    gains = sorted(1 - b/a for a,b in pairs)
+    pos = 0.25*(len(gains)-1)
+    i = int(pos)
+    q1 = gains[i] + (pos-i)*(gains[i+1]-gains[i])
+    return q1, median(gains), q1 > .02
+
+for label, ratios in (("A", [.1,1.1,1.1,1.1]), ("B",[.8]*4)):
+    for drift in (1, 1.7, 4):
+        a = [drift*t for t in [1,1.13,.93,1.25]]
+        pairs = [(x,x*r) for x,r in zip(a,ratios)]
+        q,m,passed = evidence(pairs)
+        print(label, drift, round(q,5), round(m,5), passed)
+        for p in permutations(pairs):
+            assert evidence(p) == (q,m,passed)
+        assert isclose(q, -.1 if label=="A" else .2)
+        assert passed == (label == "B")
+
+rounds = {"C":[.10,.05,.03], "D":[.05,.05,.05], "E":[.12,.09], "F":[.08,.08,.02]}
+eligible = {k:min(r) for k,r in rounds.items() if len(r)==3 and all(v>.02 for v in r)}
+print(eligible)
+assert max(eligible,key=eligible.get) == "D"
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-02) · [回到实验目录](#top)

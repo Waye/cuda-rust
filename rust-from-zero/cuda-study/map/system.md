@@ -184,6 +184,8 @@
 
 **TensorView · LaunchSite**　实际形状、步长、对齐提示、目标和依赖决定特化键。启动点和进程级缓存都可能命中，以下两步重点展示需要生成新代码的路径。
 
+决策实验　[02 调优复测](decisions.md#step-02)
+
 查源码　[compute_spec · specialization.rs L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187) · [_specialization_from_context · tile_kernel.rs L383](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433) · [compile_for_launch_site · tile_kernel.rs L1132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252)
 
 关联决策　[偏移后重新计算对齐](E.md#e22) · [用实际条件确定特化](E.md#e31) · [启动点和进程分层查找](E.md#e32)
@@ -213,6 +215,8 @@
 编译追踪　[08 cuTile 缓存](compiler.md#step-08)
 
 优化专题　[12 字节码验证](optimization.md#step-12)
+
+决策实验　[02 调优复测](decisions.md#step-02)
 
 查源码　[serialize_tile_ir_bytecode_for_version · cuda_tile_runtime_utils.rs L595](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633) · [compile_bytecode_cached_at_controlled · cuda_tile_runtime_utils.rs L1013](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112) · [link · tile_library.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347)
 
@@ -275,6 +279,8 @@
 ### R4　验证与观测
 
 **启动前检查 · 运行后核对**　主机检查当前参数与网格，设备运行后还要核对结果。内核没有越界，也可能少写了最后一项。
+
+决策实验　[02 调优复测](decisions.md#step-02)
 
 查源码　[proved_obligation_descriptions · codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [placement_is_outcome_refining · differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665) · [5070 实机结果](https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md) · [Predicate::eval · predicate.rs L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L375-L384) · [CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom · goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282)
 

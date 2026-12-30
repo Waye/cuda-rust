@@ -13540,6 +13540,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="02  初筛最快，为什么没有换掉原配置？" ID="ID_decide02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-02" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>搜索器决定接下来测谁，初筛决定谁能参加复测，最终替换还要和现用配置成对比较。分开看这三处，才能解释初筛记录与实际选择为何不同。</p>
+              <p>假定门槛为 2%，每轮的数值已按配对改善率计算。（多轮复测）</p>
+              <p>一次异常快 → A 初筛第一，B 最终入选。A 四次分别节约 90%、−10%、−10%、−10%，下四分位为 −10%。B 四次都省 20%，三轮稳定通过。</p>
+              <p>最好的一轮更快 → 三轮都省 5% 的配置胜出。对手三轮分别省 10%、5%、3%。两者都过线，但前者最差一轮有 5%，后者只有 3%。本例每轮各次改善率相同。</p>
+              <p>刚好 2% → 保留原配置。唯一候选某轮下四分位恰等于门槛，严格大于的条件不成立。这里的等号指程序已经算出的数值。</p>
+              <p>只跑完两轮 → 未完成的候选不能胜出。要求三轮时，两轮都领先也不够。若另一候选先完成全部轮次并合格，后续取消并不必然清空已有结果。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="区分接口  ·  tune.rs" ID="ID_decide02f5350" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile/5350-tune.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>顺序搜索可以做一次前两名对比。带保留预算和现用配置的确认流程另有入口。分析结果时先确认具体调用了哪一个接口。</p>
+                <p>cutile-rs/cutile/src/tune.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tune.rs#L186-L197</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分开准备  ·  tune/pipeline.rs" ID="ID_decide02f5351" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile/5351-pipeline.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>准备任务交给有上限的工作线程，评估闭包仍在协调方按就绪结果逐个调用。若评估只提交异步工作，如何界定完成仍要由计时实现负责。</p>
+                <p>cutile-rs/cutile/src/tune/pipeline.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tune/pipeline.rs#L390-L415</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="决定下一项  ·  pipeline/bayesian.rs" ID="ID_decide02f5352" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile/5352-bayesian.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>策略把当前预测均值暂时填入等待中的位置，降低相似位置的探索吸引力。这个临时值不会直接进入已测最优记录。</p>
+                <p>cutile-rs/cutile/src/tune/pipeline/bayesian.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tune/pipeline/bayesian.rs#L153-L181</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="控制误差  ·  bayesian/gp.rs" ID="ID_decide02f5354" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile/5354-gp.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>小样本使用稠密矩阵和三角求解，既有求解成本，也可能遇到接近重复的样本点。预测的不确定性会直接改变搜索顺序。</p>
+                <p>cutile-rs/cutile/src/tune/pipeline/bayesian/gp.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tune/pipeline/bayesian/gp.rs#L13-L29</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="确认替换  ·  pipeline/confirmation.rs" ID="ID_decide02f5357" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile/5357-confirmation.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个入围者都与当前配置重新配对。所有轮次都要给出足够稳定的改善，最后用表现最差一轮的中位数选出胜者。</p>
+                <p>cutile-rs/cutile/src/tune/pipeline/confirmation.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tune/pipeline/confirmation.rs#L126-L163</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

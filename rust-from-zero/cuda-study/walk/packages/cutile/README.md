@@ -8,6 +8,23 @@
 
 **接着读**　[张量与视图](5346-tensor.rs.md) → [启动](5347-tile_kernel.rs.md) → [缓存命中的反例](5450-pipeline_preparation.rs.md)
 
+## 决策实验
+
+[02 · 调优复测](../../../map/decisions.md#step-02)　[区分接口](5350-tune.rs.md) → [分开准备](5351-pipeline.rs.md) → [决定下一项](5352-bayesian.rs.md) → [控制误差](5354-gp.rs.md) → [确认替换](5357-confirmation.rs.md)
+
+<details>
+<summary>文件与研读范围（5 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [tune.rs](5350-tune.rs.md) | 选读 125 / 2,801 行 | 4 | 124 |
+| [tune/pipeline.rs](5351-pipeline.rs.md) | 选读 142 / 1,463 行 | 4 | 54 |
+| [tune/pipeline/bayesian.rs](5352-bayesian.rs.md) | 选读 100 / 373 行 | 4 | 8 |
+| [tune/pipeline/bayesian/gp.rs](5354-gp.rs.md) | 选读 99 / 146 行 | 4 | 5 |
+| [tune/pipeline/confirmation.rs](5357-confirmation.rs.md) | 选读 182 / 978 行 | 5 | 28 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（14 段）</summary>
 
