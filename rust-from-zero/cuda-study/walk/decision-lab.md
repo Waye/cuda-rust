@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06)
 
 <a id="case-01"></a>
 
@@ -321,3 +321,152 @@ define void @spans(ptr %out) {
 </details>
 
 [回到源码路径](../map/decisions.md#step-05) · [回到实验目录](#top)
+
+<a id="case-06"></a>
+
+## 06　看见 alloca，就一定用了局部内存吗
+
+三份手写 NVVM IR 共用同一输入 `x[i] = 3i + 1`。固定版和动态版都在 IR 中逐个填入长度 N 的 i32 局部数组，区别只在读回固定第 17 项还是读 `index & (N−1)`。直接版用同样的动态下标访问输入，省掉中间数组。N 都是二次幂。下表由[装载后查询驱动属性](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L277-L297)得到，每格为**每线程寄存器数 / 每线程局部字节数**。
+
+| N | 数组固定下标 | 数组动态下标 | 直接动态读取 | 后两者实际输出 |
+| ---: | ---: | ---: | ---: | --- |
+| 32 | 8 / 0 | 38 / 0 | 8 / 0 | 1、52、94、52 |
+| 64 | 8 / 0 | 38 / 0 | 8 / 0 | 1、52、190、52 |
+| 128 | 8 / 0 | 40 / 512 | 8 / 0 | 1、52、382、52 |
+| 256 | 8 / 0 | 48 / 1,024 | 8 / 0 | 1、52、766、52 |
+
+每行使用下标 0、17、N−1、N+17，固定版总是输出 52。共 12 个编译结果、48 次单线程写回，并用主机预期值逐项核对。固定下标只用于隔离编译选择，不能替代要求动态选择的程序。后两版语义相同，能比较资源占用。
+
+**能推出什么**　出现局部数组乃至动态下标，最终都可能没有局部帧。帧大小为零也可能伴随明显增多的寄存器。只测了这四种 N，无法定位确切变化点。局部帧大小不能换算成溢出次数或实际吞吐。这些结果来自直接提交给 libNVVM 的 IR，未经过 Rust 的 16 候选改写。因此两组数字不能互相解释。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `scratch.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 scratch.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\scratch-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\scratch-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+use std::fmt::Write;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let f = Finalizer::discover()?;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let ctx = cuda_core::Context::new(0)?;
+    let s = ctx.new_stream()?;
+    for len in [32usize, 64, 128, 256] {
+        let values = (0..len as i32).map(|i| i * 3 + 1).collect::<Vec<i32>>();
+        let input = cuda_core::DeviceBuffer::from_host(&s, &values)?;
+        for mode in ["fixed", "dynamic", "direct"] {
+            let mut ir = String::from(
+                r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @lookup], section "llvm.metadata"
+define void @lookup(ptr %out, ptr %in, i32 %idx) {
+  %slot = and i32 %idx, 31
+"#,
+            );
+            if mode == "direct" {
+                writeln!(ir, "%p = getelementptr i32, ptr %in, i32 %slot")?;
+            } else {
+                writeln!(ir, "%a = alloca [32 x i32], align 16")?;
+                for i in 0..len {
+                    writeln!(
+                        ir,
+                        "%r{i} = getelementptr i32, ptr %in, i32 {i}
+ %v{i} = load i32, ptr %r{i}, align 4
+ %w{i} = getelementptr [32 x i32], ptr %a, i32 0, i32 {i}
+ store i32 %v{i}, ptr %w{i}, align 4"
+                    )?;
+                }
+                let index = if mode == "fixed" { "17" } else { "%slot" };
+                writeln!(
+                    ir,
+                    "%p = getelementptr [32 x i32], ptr %a, i32 0, i32 {index}"
+                )?;
+            }
+            ir.push_str(
+                r#"
+  %outval = load i32, ptr %p, align 4
+  store i32 %outval, ptr %out, align 4
+  ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @lookup, !"kernel", i32 1}
+"#,
+            );
+            let ir = ir
+                .replace("[32 x i32]", &format!("[{len} x i32]"))
+                .replace("%idx, 31", &format!("%idx, {}", len - 1));
+            let a = f
+                .compiler()
+                .compile_nvvm_ir_to_ltoir("lookup.ll", ir.as_bytes(), &opts)?;
+            let image = f.link_ltoir(
+                &[NamedInput::new("lookup.ltoir", &a)],
+                &opts,
+                FinalizerOutput::Cubin,
+                &["lookup"],
+            )?;
+            let module = ctx.load_module_from_image(&image)?;
+            let fun = module.load_function("lookup")?;
+            let mut answers = vec![];
+            for mut index in [0_i32, 17, len as i32 - 1, len as i32 + 17] {
+                let output = cuda_core::DeviceBuffer::from_host(&s, &[-777_i32])?;
+                let mut x = input.cu_deviceptr();
+                let mut y = output.cu_deviceptr();
+                let mut args = [
+                    std::ptr::from_mut(&mut y).cast(),
+                    std::ptr::from_mut(&mut x).cast(),
+                    std::ptr::from_mut(&mut index).cast(),
+                ];
+                // SAFETY: One thread, len initialized inputs, masked index and one live output.
+                unsafe {
+                    cuda_core::launch_kernel_on_stream(
+                        &fun,
+                        (1, 1, 1),
+                        (1, 1, 1),
+                        0,
+                        &s,
+                        &mut args,
+                    )?
+                }
+                s.synchronize()?;
+                let result = output.to_host_vec(&s)?[0];
+                assert_eq!(
+                    result,
+                    values[if mode == "fixed" {
+                        17
+                    } else {
+                        index as usize & (len - 1)
+                    }]
+                );
+                answers.push(result);
+            }
+            println!(
+                "{len} {mode}: {} regs, {} local bytes, {answers:?}",
+                fun.num_registers()?,
+                fun.local_size_bytes()?
+            );
+        }
+    }
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-06) · [回到实验目录](#top)

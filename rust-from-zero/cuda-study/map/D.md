@@ -140,6 +140,8 @@ translate_body 先检查块和可达边，再扫描配置和类型。translate_b
 
 ### D23　逐个认定可提升操作
 
+[决策实验 06 · 局部数组一定会占用设备局部内存吗？](decisions.md#step-06)
+
 [优化专题 06 · 固定八次的循环为什么还留着？](optimization.md#step-06)
 
 [编译追踪 03 · 局部变量何时可以直接传值](compiler.md#step-03)

@@ -46,6 +46,19 @@
 
 </details>
 
+## 决策实验
+
+[06 · 局部数组代价](../../../map/decisions.md#step-06)　[识别多返回值](1225-helpers.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [translator/terminator/helpers.rs](1225-helpers.rs.md) | 选读 34 / 1,121 行 | 2 | 22 |
+
+</details>
+
 ## 编译追踪
 
 [01 · 分支选择](../../../map/compiler.md#step-01)　[收下实例](1172-pipeline.rs.md) → [核对身份](1199-facts.rs.md) → [筛选可达块](1175-body.rs.md) → [填充基本块](1174-block.rs.md) → [生成跳转或陷阱](1320-mod.rs.md)

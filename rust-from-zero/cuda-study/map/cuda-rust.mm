@@ -13864,6 +13864,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="06  局部数组一定会占用设备局部内存吗？" ID="ID_decide06" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-06" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先看 MIR 能否把读取改为直接取值，再看优化后的 LLVM 是否还留有可识别的栈槽，最后查询已装载内核。数组的源代码大小、寄存器数和每线程局部帧是三个不同的量。</p>
+              <p>从局部数组动态选一项，与直接读原输入作对照。（SM120 驱动实测）</p>
+              <p>32 项 → 38 个寄存器，0 字节。32 个 i32 在 IR 中有 128 字节的数组类型，最后没有局部帧。寄存器用量仍高于直接读取。不能从帧为零推断这段逻辑免费。</p>
+              <p>64 项 → 38 个寄存器，0 字节。数组翻倍，两个资源数字都没变。只凭声明长度乘以元素宽度，无法预测实际占用。</p>
+              <p>128 项 → 40 个寄存器，512 字节。本机该版本开始观察到局部帧。固定取第 17 项仍只有 8 个寄存器且没有局部帧，改成固定下标会改变程序能回答的问题。</p>
+              <p>256 项 → 48 个寄存器，1,024 字节。同一个动态下标直接从原输入读取仍得到相同答案。该对照没有测算吞吐，不能据此宣称某个倍数的加速。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="识别多返回值  ·  terminator/helpers.rs" ID="ID_decide06f1225" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1225-helpers.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>某些设备操作一次返回多项，但 Rust 接口希望得到一个数组。导入器必须先适配语义，同时留下恢复原值的线索。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/terminator/helpers.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/helpers.rs#L264-L273</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="限定候选数  ·  ops/aggregate.rs" ID="ID_decide06f949" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/949-aggregate.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>验证器能检查将要取值的数组、下标类型和结果类型。优化还需要证明下标的范围，并限制展开成本。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/ops/aggregate.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/aggregate.rs#L1174-L1184</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="证明可替换  ·  forward_compiler_result_bundles.rs" ID="ID_decide06f1471" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1471-forward_compiler_result_bundles.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把一次临时存取替换为原始 SSA 值，需要证明读到的确实是刚构造的结果。动态下标只有少数可识别形式会被接受。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/forward_compiler_result_bundles.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/forward_compiler_result_bundles.rs#L19-L31</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="在 SSA 中选  ·  aggregate/array_extract.rs" ID="ID_decide06f1393" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1393-array_extract.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>候选来自常量下标提取。最后一个可以直接作默认值，前面只需三次相等比较和选择。这个省略依赖无符号余数已经在界内。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/array_extract.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/array_extract.rs#L57-L67</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留来源  ·  memory/common.rs" ID="ID_decide06f1410" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1410-common.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先在编译器内部保留来源，再由文本导出器选择可识别的 SSA 名称。来源、对齐和最终占用各有各的证据。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/memory/common.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/common.rs#L151-L165</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="读诊断  ·  local_memory_diagnostic.rs" ID="ID_decide06f816" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/816-local_memory_diagnostic.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这项诊断只查提交给 llc 前仍有来源标识的栈分配。它不读取最终设备资源属性，也不覆盖后续寄存器分配产生的所有开销。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/local_memory_diagnostic.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/local_memory_diagnostic.rs#L6-L16</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

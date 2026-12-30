@@ -36,6 +36,19 @@
 
 </details>
 
+## 决策实验
+
+[06 · 局部数组代价](../../../map/decisions.md#step-06)　[读诊断](816-local_memory_diagnostic.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [local_memory_diagnostic.rs](816-local_memory_diagnostic.rs.md) | 选读 99 / 538 行 | 4 | 29 |
+
+</details>
+
 ## 编译追踪
 
 [03 · 消除局部槽](../../../map/compiler.md#step-03)　[选择优化时机](821-prep.rs.md)

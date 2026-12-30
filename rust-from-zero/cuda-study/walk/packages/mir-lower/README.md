@@ -43,8 +43,10 @@
 
 [05 · 共享指针宽度](../../../map/decisions.md#step-05)　[限定形状](1434-packed_shared_shape.rs.md) → [替换存储类型](1426-target_stable_storage.rs.md) → [追踪局部地址](1443-packed_shared_local_storage.rs.md) → [定位字段](1395-carrier_field_addr.rs.md) → [核对数组](1394-carrier_array_element_addr.rs.md)
 
+[06 · 局部数组代价](../../../map/decisions.md#step-06)　[在 SSA 中选](1393-array_extract.rs.md) → [保留来源](1410-common.rs.md)
+
 <details>
-<summary>文件与研读范围（10 份）</summary>
+<summary>文件与研读范围（12 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -58,6 +60,8 @@
 | [packed_shared_local_storage.rs](1443-packed_shared_local_storage.rs.md) | 选读 155 / 1,466 行 | 5 | 37 |
 | [convert/ops/aggregate/carrier_field_addr.rs](1395-carrier_field_addr.rs.md) | 选读 78 / 130 行 | 3 | 1 |
 | [convert/ops/aggregate/carrier_array_element_addr.rs](1394-carrier_array_element_addr.rs.md) | 选读 50 / 83 行 | 3 | 1 |
+| [convert/ops/aggregate/array_extract.rs](1393-array_extract.rs.md) | 选读 90 / 358 行 | 3 | 11 |
+| [convert/ops/memory/common.rs](1410-common.rs.md) | 选读 38 / 189 行 | 2 | 8 |
 
 </details>
 

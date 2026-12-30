@@ -17,6 +17,7 @@
 | [03 · 张量与指针](#step-03) | 传张量时，生成器要为视图和分区准备维度与步长。直接传指针时，调用方把三组形状约束收紧成同一个长度、同一条连续步长。运算相同，负责保证条件的人变了。 | [E13](E.md#e13) · [E33](E.md#e33) · [E35](E.md#e35) · [A11](A.md#a11) |
 | [04 · 字段与填充](#step-04) | 声明编号用来指明要读哪个字段，LLVM 槽号用来从值里取，字节偏移用来从内存里找。编译器得分别保存这三种信息，才能处理重排、填充和零大小类型。 | [D22](D.md#d22) · [D25](D.md#d25) · [D31](D.md#d31) |
 | [05 · 共享指针宽度](#step-05) | 在短共享指针模式下，直接存放共享地址会缩小某些紧凑结构。编译器在允许的位置用通用指针保存字段，在值的边界换回共享地址。是否能改写，还取决于局部地址会被谁使用。 | [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) |
+| [06 · 局部数组代价](#step-06) | 先看 MIR 能否把读取改为直接取值，再看优化后的 LLVM 是否还留有可识别的栈槽，最后查询已装载内核。数组的源代码大小、寄存器数和每线程局部帧是三个不同的量。 | [D23](D.md#d23) · [D24](D.md#d24) · [H13](H.md#h13) |
 
 <a id="step-01"></a>
 
@@ -191,3 +192,45 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-05)
 
 [交互推演](index.html#decide/5) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) · [回到总图](#top)
+
+<a id="step-06"></a>
+
+## 06　局部数组一定会占用设备局部内存吗？
+
+先看 MIR 能否把读取改为直接取值，再看优化后的 LLVM 是否还留有可识别的栈槽，最后查询已装载内核。数组的源代码大小、寄存器数和每线程局部帧是三个不同的量。
+
+[识别多返回值](../walk/packages/mir-importer/1225-helpers.rs.md) → [限定候选数](../walk/packages/dialect-mir/949-aggregate.rs.md) → [证明可替换](../walk/packages/mir-transforms/1471-forward_compiler_result_bundles.rs.md) → [在 SSA 中选](../walk/packages/mir-lower/1393-array_extract.rs.md) → [保留来源](../walk/packages/mir-lower/1410-common.rs.md) → [读诊断](../walk/packages/cuda-oxide-codegen/816-local_memory_diagnostic.rs.md)
+
+**从局部数组动态选一项，与直接读原输入作对照。**　每组都核验四个下标。直接读使用 8 个寄存器、0 字节局部帧。下面切换的只有数组长度，给出局部数组动态读取版本的结果。
+
+| SM120 驱动实测 | 结果 | 为什么 |
+| --- | --- | --- |
+| 32 项 | 38 个寄存器，0 字节 | 32 个 i32 在 IR 中有 128 字节的数组类型，最后没有局部帧。寄存器用量仍高于直接读取。不能从帧为零推断这段逻辑免费。 |
+| 64 项 | 38 个寄存器，0 字节 | 数组翻倍，两个资源数字都没变。只凭声明长度乘以元素宽度，无法预测实际占用。 |
+| 128 项 | 40 个寄存器，512 字节 | 本机该版本开始观察到局部帧。固定取第 17 项仍只有 8 个寄存器且没有局部帧，改成固定下标会改变程序能回答的问题。 |
+| 256 项 | 48 个寄存器，1,024 字节 | 同一个动态下标直接从原输入读取仍得到相同答案。该对照没有测算吞吐，不能据此宣称某个倍数的加速。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+见[设备属性和 48 次结果核对](../walk/decision-lab.md#case-06)。实测从手写 NVVM IR 开始。下面的 MIR 路径采用仓库测试另行核对。[局部变量信息穿过降低](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/tests/debug_provenance.rs#L173-L203)与[提升后仅保留调试值](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/tests/debug_provenance.rs#L263-L290)是两种不同结局。
+
+[独立编译器集成测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/tests/compile_to_ptx.rs#L6-L10)受 Unix 条件编译限制，在 Windows 上该筛选实际运行 0 项。下面只计入真正执行的测试。上题的 16 是数组中的共享指针数，本题的 16 是可选择候选数，两个常量彼此独立。
+
+本批新计 40 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-transforms --lib -- --test-threads=1 forward_compiler_result_bundles::tests::`。通过 21 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-lower --lib -- --test-threads=1 debug_provenance::`。通过 5 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-oxide-codegen --lib -- --test-threads=1 local_memory_diagnostic::tests::`。通过 10 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-oxide-codegen --test compile_to_ptx -- --test-threads=1 post_opt_local_memory`。通过 0 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-lower --lib -- --test-threads=1 array_extract::tests::`。通过 4 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-06)
+
+[交互推演](index.html#decide/6) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [架构 R4](system.md#r4) · [D23](D.md#d23) · [D24](D.md#d24) · [H13](H.md#h13) · [回到总图](#top)

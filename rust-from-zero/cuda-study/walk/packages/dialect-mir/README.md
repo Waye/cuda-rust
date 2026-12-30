@@ -24,6 +24,19 @@ MIR 方言同时描述操作、类型和副作用。后续优化能否删除或�
 
 </details>
 
+## 决策实验
+
+[06 · 局部数组代价](../../../map/decisions.md#step-06)　[限定候选数](949-aggregate.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [ops/aggregate.rs](949-aggregate.rs.md) | 选读 54 / 1,670 行 | 2 | 22 |
+
+</details>
+
 ## 编译追踪
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[分开记录](945-attributes.rs.md) → [校验标记](958-function.rs.md)
