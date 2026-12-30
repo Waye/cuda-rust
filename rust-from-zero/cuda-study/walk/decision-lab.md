@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14)
 
 <a id="case-01"></a>
 
@@ -1195,3 +1195,173 @@ fn run() {
 </details>
 
 [回到源码路径](../map/decisions.md#step-13) · [回到实验目录](#top)
+
+<a id="case-14"></a>
+
+## 14　捕获的是工作安排和地址，地址里的值可以换
+
+一个块 256 个线程，每个线程给自己的 32 位整数加一。同一流上连续提交 15 次，分别用逐次调用和图重放执行。捕获后、首次重放前先确认设备数组全零。之后向同一个地址依次填 0、7、0，重放得到三份独立的 256 元素快照，全部分别为 15、22、15。最后才重新核对三份，避免检查刚写出的结果却没发现上一份被覆盖。
+
+| 独立启动程序 | 逐次提交 μs | 图重放 μs | 同轮重放耗时更短 |
+| --- | ---: | ---: | ---: |
+| 1 | 129.010 | 13.510 | 20 / 20 |
+| 2 | 168.609 | 17.435 | 20 / 20 |
+| 3 | 157.090 | 16.930 | 20 / 20 |
+
+每次 20 轮，交换先后。每个同流事件区间包含 64 组，每组 15 次加一，报告单组中位数。区间外重置输入，并检查每个值都等于 960。没有计入编译、捕获、实例化、输入复制和主机回读。设备事件仍可见流等待主机提交的空隙，驱动批处理和主机包装层也会影响这些微秒数。
+
+**比较边界**　这段辅助程序用 1 KiB 数据放大逐次发射短任务的开销，使用独立的 NVVM 内核。只有被比较的两条路径完成的操作相同。Qwen 的一次预测有投影、注意力、选择、反馈和保护检查等不同工作，模型的输入输出复制与同步仍要单算。没有加载模型权重或测整帧延迟。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `replay.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 replay.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\replay-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\replay-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+use cuda_core::{sys, DriverError};
+type R<T> = Result<T, Box<dyn std::error::Error>>;
+fn check(e: sys::CUresult) -> R<()> {
+    if e == sys::cudaError_enum_CUDA_SUCCESS {
+        Ok(())
+    } else {
+        Err(DriverError(e).into())
+    }
+}
+fn main() -> R<()> {
+    let ir = r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @inc], section "llvm.metadata"
+declare i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+define void @inc(ptr %buf) {
+  %i = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+  %p = getelementptr i32, ptr %buf, i32 %i
+  %x = load i32, ptr %p, align 4
+  %y = add i32 %x, 1
+  store i32 %y, ptr %p, align 4
+  ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @inc, !"kernel", i32 1}
+"#;
+    let ctx = cuda_core::Context::new(0)?;
+    let s = ctx.new_stream()?;
+    let f = Finalizer::discover()?;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let a = f
+        .compiler()
+        .compile_nvvm_ir_to_ltoir("inc.ll", ir.as_bytes(), &opts)?;
+    let image = f.link_ltoir(
+        &[NamedInput::new("inc.ltoir", &a)],
+        &opts,
+        FinalizerOutput::Cubin,
+        &["inc"],
+    )?;
+    let m = ctx.load_module_from_image(&image)?;
+    let fun = m.load_function("inc")?;
+    let mut fixed = cuda_core::DeviceBuffer::from_host(&s, &[0u32; 256])?;
+    let base = fixed.cu_deviceptr();
+    let eager = || -> R<()> {
+        let mut p = base;
+        let mut args = [std::ptr::from_mut(&mut p).cast()];
+        for _ in 0..15 {
+            // SAFETY: Exactly 256 words, one distinct word per lane, a fixed live allocation.
+            unsafe {
+                cuda_core::launch_kernel_on_stream(&fun, (1, 1, 1), (256, 1, 1), 0, &s, &mut args)?;
+            }
+        }
+        Ok(())
+    };
+    eager()?;
+    s.synchronize()?;
+    fixed.copy_from_host(&s, &[0; 256])?;
+    let mut graph = std::ptr::null_mut();
+    let mut exec = std::ptr::null_mut();
+    // SAFETY: Single-threaded test. Capture only on the private, nondefault stream.
+    // Module, stream, context and fixed allocation remain alive through graph destruction.
+    unsafe {
+        check(sys::cuStreamBeginCapture_v2(
+            s.cu_stream(),
+            sys::CUstreamCaptureMode_enum_CU_STREAM_CAPTURE_MODE_THREAD_LOCAL,
+        ))?;
+        let pending = eager();
+        check(sys::cuStreamEndCapture(s.cu_stream(), &mut graph))?;
+        pending?;
+        check(sys::cuGraphInstantiateWithFlags(&mut exec, graph, 0))?;
+    }
+    assert_eq!(fixed.to_host_vec(&s)?, vec![0; 256]);
+    let replay = || unsafe { check(sys::cuGraphLaunch(exec, s.cu_stream())) };
+    let mut saved = Vec::new();
+    for x in [0u32, 7, 0] {
+        fixed.copy_from_host(&s, &[x; 256])?;
+        assert_eq!(fixed.cu_deviceptr(), base);
+        replay()?;
+        s.synchronize()?;
+        saved.push(fixed.to_host_vec(&s)?);
+    }
+    for (y, buf) in [15, 22, 15].into_iter().zip(&saved) {
+        assert_eq!(buf, &vec![y; 256]);
+    }
+    println!(
+        "saved: {:?}",
+        saved.iter().map(|v| v[0]).collect::<Vec<_>>()
+    );
+    let start = ctx.new_event_with_flags(Some(0))?;
+    let end = ctx.new_event_with_flags(Some(0))?;
+    let mut obs = [[0_f32; 20]; 2];
+    for j in 0..20 {
+        for k in [j % 2, 1 - j % 2] {
+            fixed.copy_from_host(&s, &[0; 256])?;
+            start.record(&s)?;
+            for _ in 0..64 {
+                if k == 0 {
+                    eager()?
+                } else {
+                    replay()?
+                }
+            }
+            end.record(&s)?;
+            obs[k][j] = start.elapsed_ms(&end)? * 1000.0 / 64.0;
+            assert_eq!(fixed.to_host_vec(&s)?, vec![960; 256]);
+        }
+    }
+    let wins = (0..20).filter(|&j| obs[0][j] > obs[1][j]).count();
+    for row in &mut obs {
+        row.sort_by(f32::total_cmp);
+    }
+    for row in obs {
+        println!(
+            "us {:.3}, [{:.3}, {:.3}], wins {wins}/20",
+            (row[9] + row[10]) * 0.5,
+            row[4],
+            row[15]
+        );
+    }
+    // SAFETY: All launches completed before this point. Destroy both owned handles once.
+    unsafe {
+        check(sys::cuGraphExecDestroy(exec))?;
+        check(sys::cuGraphDestroy(graph))?;
+    }
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-14) · [回到实验目录](#top)

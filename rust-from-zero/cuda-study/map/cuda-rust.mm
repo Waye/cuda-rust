@@ -14536,6 +14536,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="14  图能反复重放，为什么还要复制输入输出？" ID="ID_decide14" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-14" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>图记录的是一段依赖固定地址的工作。把调用者的新输入移到固定缓冲区，完成后把结果移到独立输出，下一帧才能覆盖内部暂存。另两种复用分别保存启动配置和空闲内存，失效条件也各不相同。</p>
+              <p>保留同一份设备分配，连续换三次内容。（固定地址的 15 次加一）</p>
+              <p>捕获结束 → 读回 0。预热写入先清掉。捕获把 15 次调用记录在图里，结束捕获和创建可执行图都没有执行这次递增。</p>
+              <p>第一次填 0 → 读回 15。重放使用捕获时的地址。先把结果复制出一份独立快照，便于之后检查。</p>
+              <p>第二次填 7 → 读回 22，旧快照仍是 15。地址相同，设备里的数已经变化。复用固定地址仍需保证上一帧的读者不会再用到上一次的内容。</p>
+              <p>第三次填 0 → 重新得到 15。重复首个输入检查有无跨帧残留。小图重放每组 13.5 至 17.4 μs，逐次提交为 129.0 至 168.6 μs，均不含捕获和数据往返。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="划出重放范围  ·  predictor_graph.rs" ID="ID_decide14f3339" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3339-predictor_graph.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>预测器把五层、十五个待生成码和两种行数编入计划。输入值可以变，图中引用的存储、操作顺序和网格由计划持有。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/predictor_graph.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/predictor_graph.rs#L96-L134</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留设备错误  ·  predictor_graph_kernel.rs" ID="ID_decide14f3340" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3340-predictor_graph_kernel.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设备上只用一个状态字记录多步观察。帧首清零，帧内按位或累积。单个节点的写入者和节点间顺序都是这个设计的前提。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/predictor_graph_kernel.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/predictor_graph_kernel.rs#L25-L32</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="反查重放错误  ·  predictor_graph_validation.rs" ID="ID_decide14f3341" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3341-predictor_graph_validation.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>还得让输入变化、保留旧输出、换一条流生产数据，最后刻意触发失败。每种扰动对应不同的生命周期错误。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/predictor_graph_validation.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/predictor_graph_validation.rs#L174-L201</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="限制空闲内存  ·  initialized_pool.rs" ID="ID_decide14f3334" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3334-initialized_pool.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Rust 的借用已经结束，其他流可能仍在读取。池只保留精确规格、已确认就绪且符合预算的对象，失败时让对象退出复用。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/initialized_pool.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/initialized_pool.rs#L37-L43</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="缓存启动配置  ·  prepared_cache.rs" ID="ID_decide14f3342" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3342-prepared_cache.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个持有者已固定其他启动条件，只用块数作键。表中的 16 份是保留上限，超限请求仍可即时准备。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/prepared_cache.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/prepared_cache.rs#L9-L16</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="重放两节点  ·  gpu/graph_scope_inputs.rs" ID="ID_decide14f5407" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5407-graph_scope_inputs.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>第一个节点生成中间数组，第二个节点通过别名视图读取它。两个输出都在捕获之前准备好，重放后逐项核对。</p>
+                <p>cutile-rs/cutile/tests/gpu/graph_scope_inputs.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/gpu/graph_scope_inputs.rs#L38-L46</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

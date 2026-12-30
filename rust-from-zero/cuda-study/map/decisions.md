@@ -25,6 +25,7 @@
 | [11 · 缓存发布](#step-11) | 跟住两个值。一个是设备可能写到的末端，一个是调用者可见的有效长度。预检失败、写入途中失败、已经发布后输出头失败，对下一次调用的含义都不同。 | [H15](H.md#h15) · [H13](H.md#h13) · [F34](F.md#f34) |
 | [12 · 注意力合并](#step-12) | 从同一行可见多少个键开始，跟踪每片留下的权重。CuTe 样例保留最大值、分母与加权和，cuTile 预填充保留局部输出和对数权重。两种表示都能把各片还原到同一尺度。 | [H24](H.md#h24) · [E21](E.md#e21) · [F22](F.md#f22) |
 | [13 · 工作线程束](#step-13) | 先看提示属于哪个架构，再按目标字节码版本校验，最后读 cubin 对块尺寸的要求。能序列化的值未必通过编译器校验，能汇编的提示也未必决定空内核的尺寸。 | [E33](E.md#e33) · [E31](E.md#e31) · [G14](G.md#g14) |
+| [14 · 图重放](#step-14) | 图记录的是一段依赖固定地址的工作。把调用者的新输入移到固定缓冲区，完成后把结果移到独立输出，下一帧才能覆盖内部暂存。另两种复用分别保存启动配置和空闲内存，失效条件也各不相同。 | [H23](H.md#h23) · [H22](H.md#h22) · [F34](F.md#f34) |
 
 <a id="step-01"></a>
 
@@ -481,3 +482,37 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-13)
 
 [交互推演](index.html#decide/13) · [架构 T2](system.md#t2) · [架构 T3](system.md#t3) · [架构 T4](system.md#t4) · [架构 S5](system.md#s5) · [E33](E.md#e33) · [E31](E.md#e31) · [G14](G.md#g14) · [回到总图](#top)
+
+<a id="step-14"></a>
+
+## 14　图能反复重放，为什么还要复制输入输出？
+
+图记录的是一段依赖固定地址的工作。把调用者的新输入移到固定缓冲区，完成后把结果移到独立输出，下一帧才能覆盖内部暂存。另两种复用分别保存启动配置和空闲内存，失效条件也各不相同。
+
+[划出重放范围](../walk/others/3339-predictor_graph.rs.md) → [保留设备错误](../walk/others/3340-predictor_graph_kernel.rs.md) → [反查重放错误](../walk/others/3341-predictor_graph_validation.rs.md) → [限制空闲内存](../walk/others/3334-initialized_pool.rs.md) → [缓存启动配置](../walk/others/3342-prepared_cache.rs.md) → [重放两节点](../walk/others/5407-graph_scope_inputs.rs.md)
+
+**保留同一份设备分配，连续换三次内容。**　每次重放前将 256 个字全部填成选定数字，每个字经过 15 个递增节点。时间是三次独立运行的中位数范围，仅适用于这个小图。
+
+| 固定地址的 15 次加一 | 结果 | 为什么 |
+| --- | --- | --- |
+| 捕获结束 | 读回 0 | 预热写入先清掉。捕获把 15 次调用记录在图里，结束捕获和创建可执行图都没有执行这次递增。 |
+| 第一次填 0 | 读回 15 | 重放使用捕获时的地址。先把结果复制出一份独立快照，便于之后检查。 |
+| 第二次填 7 | 读回 22，旧快照仍是 15 | 地址相同，设备里的数已经变化。复用固定地址仍需保证上一帧的读者不会再用到上一次的内容。 |
+| 第三次填 0 | 重新得到 15 | 重复首个输入检查有无跨帧残留。小图重放每组 13.5 至 17.4 μs，逐次提交为 129.0 至 168.6 μs，均不含捕获和数据往返。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[Qwen 缓冲池](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/model.rs#L35-L48)的 64 MiB 总预算、单份 4 MiB 和每规格 16 份上限都只管空闲保留量。图本身持有的工作区不受这个预算约束。主机测试沿用[第 11 批环境](../walk/decision-lab.md#case-11)，另用[第 3 批工具链](../walk/decision-lab.md#case-03)实际重放 cuTile 两节点图。完整语音模型的测试夹具只查源码。
+
+本批新计 11 项通过。
+
+在 `cuda-oxide/cute-rs-preview/models/qwen_decoder_cute` 运行 `cargo test --offline --locked -j 1 -p qwen_decoder_cute -- --test-threads=1 initialized_pool::tests prepared_cache::tests one_frame_predicts`。通过 10 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile --test gpu -- --test-threads=1 pre_allocated_inputs_record_and_replay`。通过 1 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-14)
+
+[交互推演](index.html#decide/14) · [架构 R3](system.md#r3) · [架构 U2](system.md#u2) · [架构 R2](system.md#r2) · [H23](H.md#h23) · [H22](H.md#h22) · [F34](F.md#f34) · [回到总图](#top)
