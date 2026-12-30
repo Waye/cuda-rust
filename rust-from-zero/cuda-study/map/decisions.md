@@ -30,6 +30,7 @@
 | [16 · 点积导出](#step-16) | 沿 GEMV 的一次 K64 点积看 Rust 类型怎样进入中间表示。编译器知道值和尺度的格式、分组、角色、对齐，却没有收到主机或设备量化倍率字段。复核导出时，要跟每一个乘法的实际输入。 | [G32](G.md#g32) · [F23](F.md#f23) · [H13](H.md#h13) |
 | [17 · 指针重定位](#step-17) | 看一张静态指针表从 Rust 走到设备。槽里记录相对目标的字节偏移，目标身份由重定位另行保存。只比较初始字节会让不同权重表读到同一块数据。 | [D34](D.md#d34) · [D31](D.md#d31) · [H13](H.md#h13) |
 | [18 · 专家分组](#step-18) | MoE 让一个词元交给多个专家。每个专家的最后一组都要单独补齐。先算真实组数，再看网格分工、组内有效行和还原结果的索引。给模型多分配专家并不保证测试会用到它们。 | [F25](F.md#f25) · [H23](H.md#h23) · [F22](F.md#f22) |
+| [19 · 异步补零](#step-19) | 经典 cp.async 把目标写入宽度和有效源字节数分开。沿一条补零操作看生成器如何限定组合，导入器如何区分运行时值和立即数，两条后端又怎样表达相同的地址空间要求。 | [G11](G.md#g11) · [G14](G.md#g14) · [D31](D.md#d31) · [F32](F.md#f32) |
 
 <a id="step-01"></a>
 
@@ -660,3 +661,37 @@ MoE 让一个词元交给多个专家。每个专家的最后一组都要单独�
 [实测数据和复验程序](../walk/decision-lab.md#case-18)
 
 [交互推演](index.html#decide/18) · [架构 U2](system.md#u2) · [架构 T1](system.md#t1) · [架构 T5](system.md#t5) · [架构 R4](system.md#r4) · [F25](F.md#f25) · [H23](H.md#h23) · [F22](F.md#f22) · [回到总图](#top)
+
+<a id="step-19"></a>
+
+## 19　只剩两个字节，还能发四字节复制吗？
+
+经典 cp.async 把目标写入宽度和有效源字节数分开。沿一条补零操作看生成器如何限定组合，导入器如何区分运行时值和立即数，两条后端又怎样表达相同的地址空间要求。
+
+[拆分复制参数](../walk/packages/cuda-intrinsics-gen/384-memory.rs.md) → [限制合法组合](../walk/packages/cuda-intrinsics-gen/428-cp_async.rs.md) → [生成导入分支](../walk/packages/cuda-intrinsics-gen/411-importer.rs.md) → [生成降级入口](../walk/packages/cuda-intrinsics-gen/412-lowering.rs.md) → [区分两个后端](../walk/packages/mir-lower/1372-cp_async.rs.md) → [核对中间表示](../walk/others/1453-cp_async.rs.md) → [识别旧值残留](../walk/others/1717-main.rs.md)
+
+**假定源从低地址起为 DD CC BB AA，目标预填 CD。**　切换有效源长度。前三项对应四字节 ca 形式。最后一项故意只换缓存策略，检验编译器是否应该接受。地址、对齐与分配长度均满足对应形式的要求。
+
+| 四字节目标，从左到右地址递增 | 结果 | 为什么 |
+| --- | --- | --- |
+| 源长 4 | DD CC BB AA | 完整覆盖目标。动态形式的源长度正好等于固定宽度，设备结果与完整复制一致。 |
+| 源长 2 | DD CC 00 00 | 只保留前两个字节，尾部清零。按小端 u32 回读是 0x0000CCDD。仅跳过尾部写入会留下 CD，结果不同。 |
+| 源长 0 | 00 00 00 00 | 不带入任何输入字节，目标仍发生写入。跳过整条指令会留下旧值。实验始终传入有效源地址。 |
+| 改成 cg | 四字节形式不被接纳 | 这个生成器的经典 cg 形式只接受 16 字节。改变缓存策略之前，先确认该宽度存在，并重新检查源和目标的对齐条件。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[组合准入测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/tests/misc_families.rs#L563-L656)与[生成结果检查](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/render/tests/warp_memory.rs#L21-L88)覆盖允许的组合与实际输出。独立程序沿用内联汇编模板，在 SM120 对 ca 的 4、8、16 字节和 cg 的 16 字节逐一验证从 0 到完整宽度的源长度。设备结果只覆盖这四种动态形式。
+
+本批新计 15 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-intrinsics-gen --bin cuda-intrinsics-gen -- --test-threads=1 cp_async_`。通过 7 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-lower --test lowering_test -- --test-threads=1 cp_async`。通过 8 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-19)
+
+[交互推演](index.html#decide/19) · [架构 S2](system.md#s2) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [架构 U2](system.md#u2) · [G11](G.md#g11) · [G14](G.md#g14) · [D31](D.md#d31) · [F32](F.md#f32) · [回到总图](#top)

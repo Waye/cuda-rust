@@ -49,8 +49,10 @@
 
 [17 · 指针重定位](../../../map/decisions.md#step-17)　[还原存储布局](1412-device_global.rs.md)
 
+[19 · 异步补零](../../../map/decisions.md#step-19)　[区分两个后端](1372-cp_async.rs.md)
+
 <details>
-<summary>文件与研读范围（15 份）</summary>
+<summary>文件与研读范围（16 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -69,6 +71,7 @@
 | [convert/ops/arithmetic.rs](1403-arithmetic.rs.md) | 选读 67 / 1,097 行 | 4 | 31 |
 | [convert/ops/float_math.rs](1408-float_math.rs.md) | 选读 83 / 1,627 行 | 4 | 38 |
 | [convert/ops/memory/device_global.rs](1412-device_global.rs.md) | 选读 90 / 482 行 | 3 | 6 |
+| [convert/intrinsics/cp_async.rs](1372-cp_async.rs.md) | 选读 204 / 399 行 | 6 | 10 |
 
 </details>
 

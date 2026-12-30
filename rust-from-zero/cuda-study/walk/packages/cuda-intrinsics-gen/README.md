@@ -12,6 +12,22 @@
 
 [09 · 目标架构交集](../../../map/optimization.md#step-09)　[定指令身份](455-warp.rs.md) → [拆开门槛](461-targets.rs.md) → [生成表项](397-collector_targets.rs.md)
 
+## 决策实验
+
+[19 · 异步补零](../../../map/decisions.md#step-19)　[拆分复制参数](384-memory.rs.md) → [限制合法组合](428-cp_async.rs.md) → [生成导入分支](411-importer.rs.md) → [生成降级入口](412-lowering.rs.md)
+
+<details>
+<summary>文件与研读范围（4 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [model/contracts/memory.rs](384-memory.rs.md) | 选读 69 / 470 行 | 3 | 5 |
+| [resolve/families/cp_async.rs](428-cp_async.rs.md) | 选读 195 / 1,159 行 | 5 | 9 |
+| [render/importer.rs](411-importer.rs.md) | 选读 93 / 3,415 行 | 3 | 61 |
+| [render/lowering.rs](412-lowering.rs.md) | 选读 79 / 2,370 行 | 3 | 43 |
+
+</details>
+
 <details>
 <summary>文件与研读范围（3 份）</summary>
 

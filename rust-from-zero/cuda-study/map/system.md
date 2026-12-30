@@ -32,7 +32,7 @@
 
 优化专题　[16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17)
 
-决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04) · [07 增量构建](decisions.md#step-07) · [16 点积导出](decisions.md#step-16) · [17 指针重定位](decisions.md#step-17)
+决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04) · [07 增量构建](decisions.md#step-07) · [16 点积导出](decisions.md#step-16) · [17 指针重定位](decisions.md#step-17) · [19 异步补零](decisions.md#step-19)
 
 查源码　[CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [collect_device_functions · collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448) · [run_pipeline · pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750)
 
@@ -50,7 +50,7 @@
 
 优化专题　[06 循环展开](optimization.md#step-06) · [07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17) · [18 跨模块链接](optimization.md#step-18)
 
-决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04) · [05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06) · [08 乘加舍入](decisions.md#step-08) · [16 点积导出](decisions.md#step-16) · [17 指针重定位](decisions.md#step-17)
+决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04) · [05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06) · [08 乘加舍入](decisions.md#step-08) · [16 点积导出](decisions.md#step-16) · [17 指针重定位](decisions.md#step-17) · [19 异步补零](decisions.md#step-19)
 
 查源码　[prepare_mir_module · prep.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298) · [lower_mir_to_llvm_with_options · lib.rs L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [export_module_with_externs_impl · module.rs L570](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752)
 
@@ -68,7 +68,7 @@
 
 优化专题　[07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [09 目标架构交集](optimization.md#step-09) · [18 跨模块链接](optimization.md#step-18)
 
-决策实验　[05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [08 乘加舍入](decisions.md#step-08) · [09 访存顺序](decisions.md#step-09) · [17 指针重定位](decisions.md#step-17)
+决策实验　[05 共享指针宽度](decisions.md#step-05) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [08 乘加舍入](decisions.md#step-08) · [09 访存顺序](decisions.md#step-09) · [17 指针重定位](decisions.md#step-17) · [19 异步补零](decisions.md#step-19)
 
 查源码　[compile_translated_module · pipeline.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816) · [materialize_artifact_for_embedding · lib.rs L1213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264) · [validate_collection · materialize.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191) · [build_artifact_blob · lib.rs L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531)
 
@@ -120,7 +120,7 @@
 
 优化专题　[04 识别真实定义](optimization.md#step-04)
 
-决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15) · [16 点积导出](decisions.md#step-16) · [18 专家分组](decisions.md#step-18)
+决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15) · [16 点积导出](decisions.md#step-16) · [18 专家分组](decisions.md#step-18) · [19 异步补零](decisions.md#step-19)
 
 查源码　[canonical_def_path · identity.rs L136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L136-L144) · [classify_cute_call · identity.rs L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L150-L161) · [try_translate_cute_call · dispatch.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L81-L851)
 

@@ -14971,6 +14971,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="19  只剩两个字节，还能发四字节复制吗？" ID="ID_decide19" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-19" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>经典 cp.async 把目标写入宽度和有效源字节数分开。沿一条补零操作看生成器如何限定组合，导入器如何区分运行时值和立即数，两条后端又怎样表达相同的地址空间要求。</p>
+              <p>假定源从低地址起为 DD CC BB AA，目标预填 CD。（四字节目标，从左到右地址递增）</p>
+              <p>源长 4 → DD CC BB AA。完整覆盖目标。动态形式的源长度正好等于固定宽度，设备结果与完整复制一致。</p>
+              <p>源长 2 → DD CC 00 00。只保留前两个字节，尾部清零。按小端 u32 回读是 0x0000CCDD。仅跳过尾部写入会留下 CD，结果不同。</p>
+              <p>源长 0 → 00 00 00 00。不带入任何输入字节，目标仍发生写入。跳过整条指令会留下旧值。实验始终传入有效源地址。</p>
+              <p>改成 cg → 四字节形式不被接纳。这个生成器的经典 cg 形式只接受 16 字节。改变缓存策略之前，先确认该宽度存在，并重新检查源和目标的对齐条件。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="拆分复制参数  ·  contracts/memory.rs" ID="ID_decide19f384" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-intrinsics-gen/384-memory.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>缓存策略、传送宽度、源长度形式和适配方式是独立字段。决定动态传入多少字节之前，已经选定复制宽度。</p>
+                <p>cuda-oxide/crates/cuda-intrinsics-gen/src/model/contracts/memory.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/model/contracts/memory.rs#L172-L195</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="限制合法组合  ·  families/cp_async.rs" ID="ID_decide19f428" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-intrinsics-gen/428-cp_async.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先按已支持的组合查找固定身份，再同时核对源声明、Rust 接口、目标和两种实现。这样可以阻止新组合借旧符号悄悄混入。</p>
+                <p>cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/families/cp_async.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/families/cp_async.rs#L32-L64</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="生成导入分支  ·  render/importer.rs" ID="ID_decide19f411" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-intrinsics-gen/411-importer.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>复制长度直接翻译成操作数。等待指令使用立即数，导入时就检查 MIR 操作数是否为常量。</p>
+                <p>cuda-oxide/crates/cuda-intrinsics-gen/src/render/importer.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/render/importer.rs#L1954-L1976</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="生成降级入口  ·  render/lowering.rs" ID="ID_decide19f412" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-intrinsics-gen/412-lowering.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个方言操作派生一个转换实现，固定策略与宽度，下游公用转换器再按所选后端构造调用或汇编。</p>
+                <p>cuda-oxide/crates/cuda-intrinsics-gen/src/render/lowering.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/render/lowering.rs#L1108-L1134</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分两个后端  ·  intrinsics/cp_async.rs" ID="ID_decide19f1372" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1372-cp_async.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>两条路径在不同层兑现同一约束。类型化调用直接要求共享与全局指针，内联汇编从通用地址出发，在模板里转换。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/intrinsics/cp_async.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/intrinsics/cp_async.rs#L26-L59</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对中间表示  ·  lowering_test/cp_async.rs" ID="ID_decide19f1453" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/1453-cp_async.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>核对完整的操作集合、指针空间、整数宽度和副作用，补上仅看汇编关键词漏掉的约束。</p>
+                <p>cuda-oxide/crates/mir-lower/tests/lowering_test/cp_async.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/tests/lowering_test/cp_async.rs#L259-L301</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="识别旧值残留  ·  main.rs" ID="ID_decide19f1717" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/1717-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在共享区写入非零旧值，再从全局复制短前缀，最后检查整个目标。独立实验另外将主机输出也预填为非零。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/examples/cp_async_zfill/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cp_async_zfill/src/main.rs#L37-L56</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

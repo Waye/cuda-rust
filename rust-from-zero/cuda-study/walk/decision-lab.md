@@ -6,7 +6,7 @@
 
 设备实验使用 Windows 和 RTX 5070 Laptop GPU。主机工具包为 CUDA 13.0。cuTile 另用 tileiras 13.5.79，环境设置见[第 03 题](#case-03)。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17) · [18 专家分组](#case-18)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17) · [18 专家分组](#case-18) · [19 异步补零](#case-19)
 
 <a id="case-01"></a>
 
@@ -2022,3 +2022,139 @@ print('median of C/B, C>B count',median(c/b for _,b,c in a),sum(c>b for _,b,c in
 </details>
 
 [回到源码路径](../map/decisions.md#step-18) · [回到实验目录](#top)
+
+<a id="case-19"></a>
+
+## 19　异步复制只读前缀，写满整个目标吗
+
+直接使用[内联降级模板](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/intrinsics/cp_async.rs#L292-L316)构造 LLVM 文本。每线程有 16 字节对齐的输入、48 字节的独立共享区与 48 字节的输出。源字节均非零。共享区预置为 `0xCD`，输出预置为 `0xFF`。从共享区偏移 16 开始复制，等待组数降到零后再作块同步，最后搬出全部 48 字节。
+
+| 形式 | 固定宽度 W | 逐线程传入 n | 逐字节对照 |
+| --- | ---: | --- | ---: |
+| ca | 4 | 0 至 4 | 1536 / 1536 |
+| ca | 8 | 0 至 8 | 1536 / 1536 |
+| ca | 16 | 0 至 16 | 1536 / 1536 |
+| cg | 16 | 0 至 16 | 1536 / 1536 |
+
+令 `n = lane % (W + 1)`，每种形式启动 32 个线程。预期 `[16, 16+n)` 与源前缀相同，`[16+n, 16+W)` 全零，两端其余部分保持 `0xCD`。四个设备内核共核验 6144 字节，覆盖每一种合法长度，包括 0 和 W。没有传入越界长度或无效源地址。
+
+[原例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/cp_async_zfill/src/main.rs#L53-L59)先提交再等全部，此处先提交再用 `wait_group 0` 等已提交的组。每线程仅提交一组，读取自己的槽。该结果不能证明跨线程可见性或多组重叠调度，也没有在设备上测试另一条类型化 LLVM 路径。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `zfill.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 zfill.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\zfill-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\zfill-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let f = Finalizer::discover()?;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let ctx = cuda_core::Context::new(0)?;
+    let s = ctx.new_stream()?;
+    let bytes: Vec<u8> = (0..512).map(|i| (i % 191 + 1) as u8).collect();
+    let input = cuda_core::DeviceBuffer::from_host(&s, &bytes)?;
+    for (policy, width) in [("ca", 4usize), ("ca", 8), ("ca", 16), ("cg", 16)] {
+        let ir=r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @ztest], section "llvm.metadata"
+@arena = internal addrspace(3) global [1536 x i8] undef, align 16
+declare i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+declare void @llvm.nvvm.barrier0()
+define void @ztest(ptr %in, ptr %out) {
+ %lane = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+ %n = urem i32 %lane, DIVISOR
+ %offset = mul i32 %lane, 48
+ %base = getelementptr i8, ptr addrspace(3) @arena, i32 %offset
+ %dest = getelementptr i8, ptr addrspace(3) %base, i32 16
+ %generic = addrspacecast ptr addrspace(3) %dest to ptr
+ %idx = mul i32 %lane, 16
+ %src = getelementptr i8, ptr %in, i32 %idx
+ br label %paint
+paint:
+ %j = phi i32 [0, %0], [%next, %paint]
+ %slot = getelementptr i8, ptr addrspace(3) %base, i32 %j
+ store volatile i8 -51, ptr addrspace(3) %slot, align 1
+ %next = add i32 %j, 1
+ %more = icmp ult i32 %next, 48
+ br i1 %more, label %paint, label %transfer
+transfer:
+ call void @llvm.nvvm.barrier0()
+ call void asm sideeffect "{ .reg .u64 %smem64; .reg .u32 %smem32; .reg .u64 %gmem64; cvta.to.shared.u64 %smem64, $0; cvt.u32.u64 %smem32, %smem64; cvta.to.global.u64 %gmem64, $1; cp.async.POLICY.shared.global [%smem32], [%gmem64], WIDTH, $2; }", "l,l,r,~{memory}"(ptr %generic, ptr %src, i32 %n)
+ call void asm sideeffect "cp.async.commit_group;", "~{memory}"()
+ call void asm sideeffect "cp.async.wait_group $0;", "n,~{memory}"(i32 0)
+ call void @llvm.nvvm.barrier0()
+ %dst = getelementptr i8, ptr %out, i32 %offset
+ br label %read
+read:
+ %k = phi i32 [0, %transfer], [%inc, %read]
+ %p = getelementptr i8, ptr addrspace(3) %base, i32 %k
+ %v = load volatile i8, ptr addrspace(3) %p, align 1
+ %q = getelementptr i8, ptr %dst, i32 %k
+ store i8 %v, ptr %q, align 1
+ %inc = add i32 %k, 1
+ %again = icmp ult i32 %inc, 48
+ br i1 %again, label %read, label %done
+done:
+ ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @ztest, !"kernel", i32 1}
+"#.replace("POLICY",policy).replace("WIDTH",&width.to_string()).replace("DIVISOR",&(width+1).to_string());
+        let a = f
+            .compiler()
+            .compile_nvvm_ir_to_ltoir("ztest.ll", ir.as_bytes(), &opts)?;
+        let inputs = [NamedInput::new("ztest.ltoir", &a)];
+        let image = f.link_ltoir(&inputs, &opts, FinalizerOutput::Cubin, &["ztest"])?;
+        let module = ctx.load_module_from_image(&image)?;
+        let fun = module.load_function("ztest")?;
+        let output = cuda_core::DeviceBuffer::from_host(&s, &[0xffu8; 1536])?;
+        let mut src = input.cu_deviceptr();
+        let mut dst = output.cu_deviceptr();
+        assert_eq!(src % 16, 0);
+        let mut args = [
+            std::ptr::from_mut(&mut src).cast(),
+            std::ptr::from_mut(&mut dst).cast(),
+        ];
+        // SAFETY: 32 lanes have 16 aligned input bytes and 48 distinct shared/output bytes each.
+        unsafe {
+            cuda_core::launch_kernel_on_stream(&fun, (1, 1, 1), (32, 1, 1), 0, &s, &mut args)?;
+        }
+        s.synchronize()?;
+        let got = output.to_host_vec(&s)?;
+        for lane in 0..32 {
+            let n = lane % (width + 1);
+            let mut want = [0xcdu8; 48];
+            want[16..16 + width].fill(0);
+            want[16..16 + n].copy_from_slice(&bytes[lane * 16..lane * 16 + n]);
+            assert_eq!(
+                got[lane * 48..(lane + 1) * 48],
+                want,
+                "{policy} {width} {lane} {n}"
+            );
+        }
+        println!("{policy} width={width} OK (32 lanes, n=0..={width}, 1536 bytes)");
+    }
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-19) · [回到实验目录](#top)
