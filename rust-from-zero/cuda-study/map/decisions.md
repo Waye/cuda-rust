@@ -22,6 +22,7 @@
 | [08 · 乘加舍入](#step-08) | 先问源代码有没有点名这一次乘加只舍入一次，再看普通表达式能否合并。控制融合与清零次正规数是两件事。相同的两个输入即使都接近 1，抵消后也能看出差别。 | [H13](H.md#h13) · [H24](H.md#h24) · [G24](G.md#g24) |
 | [09 · 访存顺序](#step-09) | 单线程能否用宽访存看类型、地址与长度。一个 warp 的线程一起触及多少行看各自的地址。用同一内核交换方阵行列的部分位，可以只改变后一个条件。 | [F23](F.md#f23) · [H23](H.md#h23) · [H13](H.md#h13) |
 | [10 · 共享内存](#step-10) | 把全局读写保持连续，在共享内存里把行换成列。补列靠步长把各行错开，异或靠地址计算分散各行。进入矩阵指令后，还得让搬运方和使用方描述同一份物理布局。 | [F15](F.md#f15) · [F23](F.md#f23) · [F33](F.md#f33) |
+| [11 · 缓存发布](#step-11) | 跟住两个值。一个是设备可能写到的末端，一个是调用者可见的有效长度。预检失败、写入途中失败、已经发布后输出头失败，对下一次调用的含义都不同。 | [H15](H.md#h15) · [H13](H.md#h13) · [F34](F.md#f34) |
 
 <a id="step-01"></a>
 
@@ -372,3 +373,35 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-10)
 
 [交互推演](index.html#decide/10) · [架构 S1](system.md#s1) · [架构 U1](system.md#u1) · [架构 U3](system.md#u3) · [F15](F.md#f15) · [F23](F.md#f23) · [F33](F.md#f33) · [回到总图](#top)
+
+<a id="step-11"></a>
+
+## 11　解码失败后，能接着用旧 KV 缓存吗？
+
+跟住两个值。一个是设备可能写到的末端，一个是调用者可见的有效长度。预检失败、写入途中失败、已经发布后输出头失败，对下一次调用的含义都不同。
+
+[分开容量和长度](../walk/others/3211-operator.rs.md) → [统一各层前缀](../walk/others/3337-model.rs.md) → [更新注意力网格](../walk/others/3330-decoder_execution.rs.md) → [确定提交时机](../walk/others/3348-talker_decode.rs.md) → [比较同步接口](../walk/others/3332-generation.rs.md) → [检查失败路径](../walk/others/3349-talker_decode_validation.rs.md)
+
+**从已发布 64 个 token 的健康缓存出发，追加一个。**　假定容量充足。最后一格表示本次可能写入的槽。前两种失败发生在常驻计划，第三种发生在同步路径。这里推演状态，未下载语音模型或执行完整前向。
+
+| Talker 的两条执行路径 | 结果 | 为什么 |
+| --- | --- | --- |
+| 输入形状错 | 长度 64，计划可重用 | 校验发现多了一行输入，设备工作还没有开始。上一次的结果和计划仍可用，修正输入再试。 |
+| 设备守卫失败 | 长度 64，必须重建计划 | 写入可能已经发生。同步完成后读到非零状态，跳过发布，保留不可用标记。旧前缀未前进不足以证明可以接着跑。 |
+| 同步输出头失败 | 长度可到 65，缓存失效 | 同步路径在最后一次归一化成功后已经发布。若投影失败，外层将缓存标为不可用。重置会清空逻辑前缀。 |
+| 常驻计划成功 | 长度 65，可接下一步 | 输出头、队列完成和设备状态都通过才发布。此时局部注意力从每头一片变为两片，各层长度一起前进。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[模型入口](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/main.rs#L8-L20)复用了 RoPE 示例的模块。这里把[缓存状态检查](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/model.rs#L1201-L1269)与[注意力网格边界](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/decoder_execution.rs#L779-L804)作为主机测试，另对照常驻计划中的[设备失败夹具](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/talker_decode_validation.rs#L295-L342)。夹具依赖模型和设备，本批只阅读其断言，未把它列为通过的测试。
+
+本批新计 5 项通过。
+
+在 `cuda-oxide/cute-rs-preview/models/qwen_decoder_cute` 运行 `cargo test --offline --locked -j 1 -p qwen_decoder_cute -- --test-threads=1 cache_step_rejects execution_transfer_requires execution_publication_rejects attention_geometry_`。通过 5 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-11)
+
+[交互推演](index.html#decide/11) · [架构 R2](system.md#r2) · [架构 R3](system.md#r3) · [架构 U2](system.md#u2) · [架构 R4](system.md#r4) · [H15](H.md#h15) · [H13](H.md#h13) · [F34](F.md#f34) · [回到总图](#top)

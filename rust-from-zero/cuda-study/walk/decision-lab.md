@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11)
 
 <a id="case-01"></a>
 
@@ -944,3 +944,26 @@ define void @copy(ptr noalias %out, ptr noalias readonly %in, i32 %mask) {
 </details>
 
 [回到源码路径](../map/decisions.md#step-10) · [回到实验目录](#top)
+
+<a id="case-11"></a>
+
+## 11　在 Windows 上只复验解码器的主机测试
+
+`qwen_decoder_cute` 是单独的工作区。[编解码校验](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/codec_ops.rs#L629-L633)通过名为 `m` 的库引用 `erf`，当前 MSVC 默认没找到 `m.lib`，初次链接报 LNK1181。这里给已安装的 Windows SDK x64 通用 C 运行库导入文件一份仅在临时目录中使用的副本，供本次链接查找。没有修改被测源文件。
+
+在 `cuda-oxide/cute-rs-preview/models/qwen_decoder_cute` 目录中使用 PowerShell。沿用 CUDA 13.0 头文件与 libclang 环境。首次构建若本地还没有 Cargo.lock 指定的依赖，先运行 `cargo fetch --locked --target x86_64-pc-windows-msvc`。本机仅补齐了缺少的 `safetensors 0.7.0`。下列环境改动仅限此 PowerShell 进程，其他模型主机测试可在同一环境复用。
+
+```powershell
+$sdk = 'C:\Program Files (x86)\Windows Kits\10\Lib\10.0.26100.0\ucrt\x64\ucrt.lib'
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+Copy-Item -LiteralPath $sdk -Destination (Join-Path $dir.FullName 'm.lib')
+$env:LIB = "$($dir.FullName);$env:LIB"
+$env:RAYON_NUM_THREADS = '1'
+$env:RUST_MIN_STACK = '8388608'
+$env:PATH = "$(rustc --print sysroot)\bin;$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo test --offline --locked -j 1 -p qwen_decoder_cute -- --test-threads=1 cache_step_rejects execution_transfer_requires execution_publication_rejects attention_geometry_
+```
+
+本批实际运行 5 项测试。它们验证游标、跨层一致性、发布约束与注意力分片几何。未测试 `erf` 的数值行为，未加载模型权重，未用 CUTLASS 编译或运行整个解码器。
+
+[回到源码路径](../map/decisions.md#step-11) · [回到实验目录](#top)

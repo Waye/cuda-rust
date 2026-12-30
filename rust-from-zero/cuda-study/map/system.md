@@ -120,6 +120,8 @@
 
 优化专题　[04 识别真实定义](optimization.md#step-04)
 
+决策实验　[11 缓存发布](decisions.md#step-11)
+
 查源码　[canonical_def_path · identity.rs L136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L136-L144) · [classify_cute_call · identity.rs L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L150-L161) · [try_translate_cute_call · dispatch.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L81-L851)
 
 关联决策　[只遍历可达的设备分支](D.md#d14) · [跨操作核对来源和顺序](F.md#f35)
@@ -270,6 +272,8 @@
 
 **cuda-core · 分配与访问**　切片共享底层分配，跨流冲突按分配登记。复制设备地址不会延长分配寿命。主机参数区和设备内存各有释放时机。
 
+决策实验　[11 缓存发布](decisions.md#step-11)
+
 查源码　[DeviceBuffer<T>::slice · device_buffer.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263) · [DeviceBuffer<T>::cast_elem · device_buffer.rs L371](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380) · [Accesses::register · allocation.rs L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76) · [DeviceBox<[DType]>::device_pointer · device_box.rs L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L114-L117) · [PinnedHostBuffer<T>::allocate · pinned_host_buffer.rs L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L129-L157)
 
 关联决策　[先记槽号，提交前再取地址](C.md#c24) · [切片共享分配身份](A.md#a22) · [重解释要检查位模式](A.md#a23) · [登记整块分配的读写](A.md#a31)
@@ -281,6 +285,8 @@
 ### R3　异步提交与图重放
 
 **cuda-async · 选流与保活**　先选流并构造执行上下文。首次轮询才提交，取消等待后仍须等设备用完资源。图重放时重新登记访问。
+
+决策实验　[11 缓存发布](decisions.md#step-11)
 
 查源码　[DeviceOp::schedule · device_operation.rs L367](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376) · [Drop for Submission::drop · submission.rs L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178) · [DeviceOp for GraphLaunch::execute · cuda_graph.rs L403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433) · [with_context_map · device_context.rs L297](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L297-L320) · [pool_for_stream · device_context.rs L483](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L483-L488)
 
@@ -294,7 +300,7 @@
 
 **启动前检查 · 运行后核对**　主机检查当前参数与网格，设备运行后还要核对结果。内核没有越界，也可能少写了最后一项。
 
-决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [09 访存顺序](decisions.md#step-09)
+决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [09 访存顺序](decisions.md#step-09) · [11 缓存发布](decisions.md#step-11)
 
 查源码　[proved_obligation_descriptions · codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [placement_is_outcome_refining · differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665) · [5070 实机结果](https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md) · [Predicate::eval · predicate.rs L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L375-L384) · [CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom · goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282)
 

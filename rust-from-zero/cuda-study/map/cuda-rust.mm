@@ -14263,6 +14263,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="11  解码失败后，能接着用旧 KV 缓存吗？" ID="ID_decide11" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-11" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>跟住两个值。一个是设备可能写到的末端，一个是调用者可见的有效长度。预检失败、写入途中失败、已经发布后输出头失败，对下一次调用的含义都不同。</p>
+              <p>从已发布 64 个 token 的健康缓存出发，追加一个。（Talker 的两条执行路径）</p>
+              <p>输入形状错 → 长度 64，计划可重用。校验发现多了一行输入，设备工作还没有开始。上一次的结果和计划仍可用，修正输入再试。</p>
+              <p>设备守卫失败 → 长度 64，必须重建计划。写入可能已经发生。同步完成后读到非零状态，跳过发布，保留不可用标记。旧前缀未前进不足以证明可以接着跑。</p>
+              <p>同步输出头失败 → 长度可到 65，缓存失效。同步路径在最后一次归一化成功后已经发布。若投影失败，外层将缓存标为不可用。重置会清空逻辑前缀。</p>
+              <p>常驻计划成功 → 长度 65，可接下一步。输出头、队列完成和设备状态都通过才发布。此时局部注意力从每头一片变为两片，各层长度一起前进。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="分开容量和长度  ·  operator.rs" ID="ID_decide11f3211" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3211-operator.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>形状决定分配容量，游标决定已完成的 token 前缀。转交缓存所有权不会自动等完异步写入。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/operator.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/operator.rs#L165-L189</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="统一各层前缀  ·  model.rs" ID="ID_decide11f3337" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3337-model.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>公共游标代表所有层共同完成的前缀。少一层、某一层落后或其容量更小都会破坏这个解释。发布前还需要证明设备工作完成。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/model.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/model.rs#L162-L191</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="更新注意力网格  ·  decoder_execution.rs" ID="ID_decide11f3330" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3330-decoder_execution.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>局部注意力每 64 个键一片。常驻路径只在片数发生变化时重备对应网格和临时区，合并网格仍由行数和头数决定。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/decoder_execution.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/decoder_execution.rs#L70-L86</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="确定提交时机  ·  talker_decode.rs" ID="ID_decide11f3348" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3348-talker_decode.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在置不可用标记前完成输入、输出、位置表和启动准备。开始向流排队后，只剩所有步骤共同成功这一条恢复复用的路径。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/talker_decode.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/talker_decode.rs#L136-L155</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="比较同步接口  ·  generation.rs" ID="ID_decide11f3332" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3332-generation.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同步调用把完整前向和最后一行的投影拆成两步。若后一段失败，前一段已经可能改变所有层的缓存。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/generation.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/generation.rs#L155-L173</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查失败路径  ·  talker_decode_validation.rs" ID="ID_decide11f3349" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3349-talker_decode_validation.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>分别构造入参错误和设备保护值错误。前者应允许再次调用，后者应保持已发布前缀并拒绝重试。验证条件不同。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/talker_decode_validation.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen_decoder_cute/src/talker_decode_validation.rs#L150-L164</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>
