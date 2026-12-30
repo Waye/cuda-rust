@@ -86,7 +86,7 @@
 
 优化专题　[18 跨模块链接](optimization.md#step-18)
 
-决策实验　[01 线程块形状](decisions.md#step-01)
+决策实验　[01 线程块形状](decisions.md#step-01) · [13 工作线程束](decisions.md#step-13)
 
 查源码　[load_bundle · embedded.rs L600](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666) · [push_kernel_device_slice · launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308) · [cuda_module_launch_call · launchers.rs L1464](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1464-L1639)
 
@@ -196,7 +196,7 @@
 
 **TensorView · LaunchSite**　实际形状、步长、对齐提示、目标和依赖决定特化键。启动点和进程级缓存都可能命中，以下两步重点展示需要生成新代码的路径。
 
-决策实验　[02 调优复测](decisions.md#step-02)
+决策实验　[02 调优复测](decisions.md#step-02) · [13 工作线程束](decisions.md#step-13)
 
 查源码　[compute_spec · specialization.rs L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187) · [_specialization_from_context · tile_kernel.rs L383](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L383-L433) · [compile_for_launch_site · tile_kernel.rs L1132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1132-L1252)
 
@@ -212,7 +212,7 @@
 
 优化专题　[10 移动边界检查](optimization.md#step-10) · [11 嵌套分派](optimization.md#step-11) · [12 字节码验证](optimization.md#step-12)
 
-决策实验　[03 张量与指针](decisions.md#step-03)
+决策实验　[03 张量与指针](decisions.md#step-03) · [13 工作线程束](decisions.md#step-13)
 
 查源码　[KernelCompiler<F>::compile_resolved · compile_api.rs L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L277-L332) · [CUDATileFunctionCompiler<'m>::compile_check_partition_access · mod.rs L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250) · [CUDATileFunctionCompiler<'m>::place_residual_check · placement.rs L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654)
 
@@ -230,7 +230,7 @@
 
 优化专题　[12 字节码验证](optimization.md#step-12)
 
-决策实验　[02 调优复测](decisions.md#step-02) · [03 张量与指针](decisions.md#step-03)
+决策实验　[02 调优复测](decisions.md#step-02) · [03 张量与指针](decisions.md#step-03) · [13 工作线程束](decisions.md#step-13)
 
 查源码　[serialize_tile_ir_bytecode_for_version · cuda_tile_runtime_utils.rs L595](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L595-L633) · [compile_bytecode_cached_at_controlled · cuda_tile_runtime_utils.rs L1013](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/cuda_tile_runtime_utils.rs#L1013-L1112) · [link · tile_library.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/tile_library.rs#L324-L347)
 

@@ -14437,6 +14437,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="13  写进了工作 warp 数，块就有这么大吗？" ID="ID_decide13" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-13" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先看提示属于哪个架构，再按目标字节码版本校验，最后读 cubin 对块尺寸的要求。能序列化的值未必通过编译器校验，能汇编的提示也未必决定空内核的尺寸。</p>
+              <p>固定 sm_120 与 16 个工作 warp，逐个更换 Tile IR 版本。（空入口与 4096 项写入）</p>
+              <p>13.2 → 提示还不能表达。校验和独立写入器都拒绝。没有为这组输入调用汇编器。写入入口未另试。</p>
+              <p>13.3 → 空入口 32，写入 512。两条路均接受。空入口的提示仍可反汇编看到，最终却只要求一组 32 个线程。</p>
+              <p>13.4 → 校验拒绝，独立写入成功。此版本校验只接受 4 或 8。直接写出的空入口经当前汇编器得到 32 个线程，正常编译写入入口在校验处停止。</p>
+              <p>13.5 → 空入口 32，写入 512。版本规则重新允许 16。把同一写入内核改成 4 个工作 warp，块就变成 128 个线程。实际工作量是读懂这项提示的必要背景。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="覆盖入口提示  ·  hints.rs" ID="ID_decide13f5185" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5185-hints.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>入口声明按架构分组，调用者提供的可选值逐字段覆盖。调试与优化等级另由一个互斥状态表示，两类设置的合并规则不能混用。</p>
+                <p>cutile-rs/cutile-compiler/src/hints.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/hints.rs#L79-L101</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分临时设置  ·  jit_env.rs" ID="ID_decide13f5187" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5187-jit_env.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>环境变量是一组同时生效的输入，没有调用顺序可解释冲突。这里要求完整调试独占优化级别。</p>
+                <p>cutile-rs/cutile-compiler/src/jit_env.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/jit_env.rs#L29-L62</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="确定属性位置  ·  compiler/optimization_hints.rs" ID="ID_decide13f5175" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5175-optimization_hints.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>入口调度、单次访存和条件判断分别绑定自己的操作。名字、位置和属性类型必须一起读。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/optimization_hints.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/optimization_hints.rs#L69-L96</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对覆盖结果  ·  tests/optimization_hints.rs" ID="ID_decide13f5447" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5447-optimization_hints.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同一定义先用默认选项编译，再显式覆盖。这里查的是可读 IR 里的字段，仍需另一条证据核对实际块尺寸。</p>
+                <p>cutile-rs/cutile/tests/optimization_hints.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/optimization_hints.rs#L157-L175</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查最低版本  ·  tests/bytecode_version.rs" ID="ID_decide13f5279" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5279-bytecode_version.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>在没有其他运算干扰的入口上只附加工作 warp。这样能让写入器的版本门槛和前端限制分别显现。</p>
+                <p>cutile-rs/cutile-ir/tests/bytecode_version.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/tests/bytecode_version.rs#L21-L37</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查版本特例  ·  tests/bytecode_13_4.rs" ID="ID_decide13f5274" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5274-bytecode_13_4.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>本例先增加字段，随后一个版本收紧范围，下一个版本又恢复。单查最小版本不能识别中间的例外。</p>
+                <p>cutile-rs/cutile-ir/tests/bytecode_13_4.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/tests/bytecode_13_4.rs#L191-L204</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对照驻留条件  ·  tests/tile_ir_13_5.rs" ID="ID_decide13f5468" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5468-tile_ir_13_5.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>两者约束不同层次。一个描述块内工作线程束，另一个是驻留提示。即使都取整数，也各有自己的版本和边界。</p>
+                <p>cutile-rs/cutile/tests/tile_ir_13_5.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/tile_ir_13_5.rs#L279-L285</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

@@ -38,14 +38,19 @@
 
 [03 · 张量与指针](../../../map/decisions.md#step-03)　[展开形参](5188-kernel_entry_generator.rs.md) → [选择加法](5164-compile_binary_op.rs.md) → [分开证据](5181-dump.rs.md)
 
+[13 · 工作线程束](../../../map/decisions.md#step-13)　[覆盖入口提示](5185-hints.rs.md) → [区分临时设置](5187-jit_env.rs.md) → [确定属性位置](5175-optimization_hints.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（6 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [kernel_entry_generator.rs](5188-kernel_entry_generator.rs.md) | 选读 107 / 916 行 | 4 | 25 |
 | [compiler/compile_binary_op.rs](5164-compile_binary_op.rs.md) | 选读 111 / 699 行 | 4 | 6 |
 | [dump.rs](5181-dump.rs.md) | 选读 54 / 255 行 | 3 | 14 |
+| [hints.rs](5185-hints.rs.md) | 选读 85 / 537 行 | 4 | 32 |
+| [jit_env.rs](5187-jit_env.rs.md) | 选读 54 / 260 行 | 3 | 15 |
+| [compiler/optimization_hints.rs](5175-optimization_hints.rs.md) | 选读 67 / 141 行 | 3 | 4 |
 
 </details>
 

@@ -24,6 +24,7 @@
 | [10 · 共享内存](#step-10) | 把全局读写保持连续，在共享内存里把行换成列。补列靠步长把各行错开，异或靠地址计算分散各行。进入矩阵指令后，还得让搬运方和使用方描述同一份物理布局。 | [F15](F.md#f15) · [F23](F.md#f23) · [F33](F.md#f33) |
 | [11 · 缓存发布](#step-11) | 跟住两个值。一个是设备可能写到的末端，一个是调用者可见的有效长度。预检失败、写入途中失败、已经发布后输出头失败，对下一次调用的含义都不同。 | [H15](H.md#h15) · [H13](H.md#h13) · [F34](F.md#f34) |
 | [12 · 注意力合并](#step-12) | 从同一行可见多少个键开始，跟踪每片留下的权重。CuTe 样例保留最大值、分母与加权和，cuTile 预填充保留局部输出和对数权重。两种表示都能把各片还原到同一尺度。 | [H24](H.md#h24) · [E21](E.md#e21) · [F22](F.md#f22) |
+| [13 · 工作线程束](#step-13) | 先看提示属于哪个架构，再按目标字节码版本校验，最后读 cubin 对块尺寸的要求。能序列化的值未必通过编译器校验，能汇编的提示也未必决定空内核的尺寸。 | [E33](E.md#e33) · [E31](E.md#e31) · [G14](G.md#g14) |
 
 <a id="step-01"></a>
 
@@ -440,3 +441,43 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-12)
 
 [交互推演](index.html#decide/12) · [架构 U3](system.md#u3) · [架构 T1](system.md#t1) · [架构 R4](system.md#r4) · [H24](H.md#h24) · [E21](E.md#e21) · [F22](F.md#f22) · [回到总图](#top)
+
+<a id="step-13"></a>
+
+## 13　写进了工作 warp 数，块就有这么大吗？
+
+先看提示属于哪个架构，再按目标字节码版本校验，最后读 cubin 对块尺寸的要求。能序列化的值未必通过编译器校验，能汇编的提示也未必决定空内核的尺寸。
+
+[覆盖入口提示](../walk/packages/cutile-compiler/5185-hints.rs.md) → [区分临时设置](../walk/packages/cutile-compiler/5187-jit_env.rs.md) → [确定属性位置](../walk/packages/cutile-compiler/5175-optimization_hints.rs.md) → [核对覆盖结果](../walk/others/5447-optimization_hints.rs.md) → [查最低版本](../walk/others/5279-bytecode_version.rs.md) → [查版本特例](../walk/others/5274-bytecode_13_4.rs.md) → [对照驻留条件](../walk/others/5468-tile_ir_13_5.rs.md)
+
+**固定 sm_120 与 16 个工作 warp，逐个更换 Tile IR 版本。**　同一套 13.5.79 工具读取不同版本的字节码。尺寸来自产物的 EIATTR_REQNTID。表中未运行相应内核，不推断占用率。
+
+| 空入口与 4096 项写入 | 结果 | 为什么 |
+| --- | --- | --- |
+| 13.2 | 提示还不能表达 | 校验和独立写入器都拒绝。没有为这组输入调用汇编器。写入入口未另试。 |
+| 13.3 | 空入口 32，写入 512 | 两条路均接受。空入口的提示仍可反汇编看到，最终却只要求一组 32 个线程。 |
+| 13.4 | 校验拒绝，独立写入成功 | 此版本校验只接受 4 或 8。直接写出的空入口经当前汇编器得到 32 个线程，正常编译写入入口在校验处停止。 |
+| 13.5 | 空入口 32，写入 512 | 版本规则重新允许 16。把同一写入内核改成 4 个工作 warp，块就变成 128 个线程。实际工作量是读懂这项提示的必要背景。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[特性表](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/requirements.rs#L135-L141)分别记录引入版本和特殊限制，[值检查](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/capabilities.rs#L273-L287)对 13.4 使用相等比较。[写入器](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/writer.rs#L166-L182)独立检查最低版本。仓库测试中按配置启用的参考工具不计作外部实测，下方独立程序另行调用汇编和反汇编工具。
+
+本批新计 13 项通过。另有 8 项复跑，不重复累计。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile-compiler --lib -- --test-threads=1 jit_env::tests hints::tests`。通过 12 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile-ir --test bytecode_version -- --test-threads=1 worker_warps_`。通过 2 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile-ir --test bytecode_13_4 -- --test-threads=1 worker_hint_range arch_and_version`。通过 2 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile --test optimization_hints -- --test-threads=1 entry_level_occupancy compile_options_override_entry worker_warps_values`。通过 3 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile --test tile_ir_13_5 -- --test-threads=1 minimum_residency_hint residency_overrides`。通过 2 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-13)
+
+[交互推演](index.html#decide/13) · [架构 T2](system.md#t2) · [架构 T3](system.md#t3) · [架构 T4](system.md#t4) · [架构 S5](system.md#s5) · [E33](E.md#e33) · [E31](E.md#e31) · [G14](G.md#g14) · [回到总图](#top)

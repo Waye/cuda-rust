@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13)
 
 <a id="case-01"></a>
 
@@ -1022,3 +1022,176 @@ print("example", combine([[(0, 1), (0, 3)], [(2, 10)], []], False))
 </details>
 
 [回到源码路径](../map/decisions.md#step-12) · [回到实验目录](#top)
+
+<a id="case-13"></a>
+
+## 13　同一个提示，空内核和实际写入的块尺寸不同
+
+设备目标相同，`sm_120`。先用 `cutile-ir` 构造无输入、立即返回的入口，分别调用能力校验器和独立写入器。只要写出字节，就用 `tileirdisasm` 核对原值，再交给同一个 `tileiras 13.5.79`。第二组从 `KernelCompiler` 编译写入 4096 个 f32 的内核，走包括校验在内的正常路径。在 CUDA 13.0 的 `cuobjdump -elf` 输出中读取 `EIATTR_REQNTID` 的 x 分量，另两维均为 1。
+
+| 字节码版本 | 提示的工作 warp | 能力校验 | 独立写入 | 空入口 cubin | 写 4096 项的 cubin |
+| --- | ---: | --- | --- | ---: | ---: |
+| 13.2 | 4 或 16 | 拒绝 | 拒绝 | 无输入 | 未试 |
+| 13.3 | 4 | 通过 | 通过 | 32 | 128 |
+| 13.3 | 16 | 通过 | 通过 | 32 | 512 |
+| 13.4 | 4 | 通过 | 通过 | 32 | 128 |
+| 13.4 | 16 | 拒绝 | 通过 | 32 | 编译阶段拒绝 |
+| 13.5 | 4 | 通过 | 通过 | 32 | 128 |
+| 13.5 | 16 | 通过 | 通过 | 32 | 512 |
+
+最值得注意的是 13.4 的 16。独立写入器保留了这个值，反汇编可见，当前工具也接受这个**空**入口。正常编译填充入口时，仓库在编译阶段报告 `invalid optimization hint`。这不能证明旧版汇编器会接受同一输入，也不能从空内核推出有实际工作的 13.4 内核行为。11 份 cubin 都只检查了产物，没有借此测占用率、速度或结果。
+
+<details>
+<summary>展开两组 Rust 代码和复验命令</summary>
+
+沿用[第 3 批环境](#case-03)。在 `cutile-rs` 目录启动命令，`PATH` 能找到 13.5 的 `tileiras` 和 `tileirdisasm`，以及 13.0 的 `cuobjdump`。将两段代码分别存为 `workers.rs`、`worker_fill.rs`，放在 `$dir` 指定的新临时目录内。输出与源码放在一起。
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+# 将下方两个 Rust 文件存入 $dir 后再继续。
+cargo build --offline --locked -j 1 -p cutile -p cutile-compiler -p cutile-ir
+if ($LASTEXITCODE) { throw "build failed" }
+rustc --edition 2021 "$dir\workers.rs" -L dependency=target/debug/deps --extern cutile_ir=target/debug/libcutile_ir.rlib -o "$dir\workers.exe"
+if ($LASTEXITCODE) { throw "workers build failed" }
+rustc --edition 2021 "$dir\worker_fill.rs" -L dependency=target/debug/deps --extern cutile=target/debug/libcutile.rlib --extern cutile_compiler=target/debug/libcutile_compiler.rlib --extern cutile_ir=target/debug/libcutile_ir.rlib -o "$dir\worker_fill.exe"
+if ($LASTEXITCODE) { throw "worker_fill build failed" }
+Push-Location -LiteralPath $dir.FullName
+try {
+    & .\workers.exe
+    & .\worker_fill.exe
+    Get-ChildItem -Filter '*.cubin' | ForEach-Object {
+        $_.Name
+        $ir = [IO.Path]::ChangeExtension($_.FullName, "tileir")
+        tileirdisasm $ir | Select-String "num_worker_warps_per_cta"
+        cuobjdump -elf $_.FullName | Select-String 'EIATTR_REQNTID' -Context 0,2
+    }
+} finally { Pop-Location }
+```
+
+`workers.rs`
+
+```rust
+use cutile_ir::builder::{append_op, build_single_block_region, OpBuilder};
+use cutile_ir::bytecode::{write_bytecode_version, BytecodeVersion as V, Opcode};
+use cutile_ir::capabilities::TargetCapabilities;
+use cutile_ir::ir::*;
+use std::process::Command;
+fn main() {
+    for v in [V::V13_2, V::V13_3, V::V13_4, V::V13_5] {
+        for warps in [4, 16] {
+            let mut m = Module::new("workers");
+            let (r, b, _) = build_single_block_region(&mut m, &[]);
+            let (ret, _) = OpBuilder::new(Opcode::Return, Location::Unknown).build(&mut m);
+            append_op(&mut m, b, ret);
+            let hints = OptimizationHints {
+                entries: vec![(
+                    "sm_120".into(),
+                    vec![("num_worker_warps_per_cta".into(), Attribute::i32(warps))],
+                )],
+            };
+            let (f, _) = OpBuilder::new(Opcode::Entry, Location::Unknown)
+                .attr("sym_name", Attribute::String("probe".into()))
+                .attr(
+                    "function_type",
+                    Attribute::Type(Type::Func(FuncType {
+                        inputs: vec![],
+                        results: vec![],
+                    })),
+                )
+                .attr("optimization_hints", Attribute::OptimizationHints(hints))
+                .region(r)
+                .build(&mut m);
+            m.functions.push(f);
+            let valid = TargetCapabilities::new(v, "sm_120")
+                .validate_module(&m)
+                .is_ok();
+            let data = write_bytecode_version(&m, v);
+            println!("{v} workers={warps} valid={valid} writer={}", data.is_ok());
+            if data.is_err() {
+                continue;
+            }
+            let path = format!("v{v}_{warps}");
+            let file = format!("{path}.tileir");
+            std::fs::write(&file, data.unwrap()).unwrap();
+            let status = Command::new("tileiras")
+                .args([
+                    "--gpu-name",
+                    "sm_120",
+                    "--opt-level",
+                    "3",
+                    &file,
+                    "-o",
+                    &format!("{path}.cubin"),
+                ])
+                .status()
+                .unwrap();
+            println!("tileiras {status}");
+        }
+    }
+}
+```
+
+`worker_fill.rs`
+
+```rust
+use cutile::compile_api::KernelCompiler;
+use cutile_compiler::hints::CompileOptions;
+use cutile_ir::bytecode::BytecodeVersion as V;
+use std::process::Command;
+#[cutile::module]
+mod demo {
+    use cutile::core::*;
+    #[cutile::entry]
+    fn ones<const S: [i32; 1]>(out: &mut Tensor<f32, S>) {
+        let row: Tile<f32, S> = constant(1.0f32, out.shape());
+        out.store(row);
+    }
+}
+fn main() {
+    std::thread::Builder::new()
+        .stack_size(32 * 1024 * 1024)
+        .spawn(run)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+fn run() {
+    for v in [V::V13_3, V::V13_4, V::V13_5] {
+        for n in [4, 16] {
+            let artifact = KernelCompiler::new(demo::__module_ast_self, "demo", "ones")
+                .target("sm_120")
+                .bytecode_version(v)
+                .generics(vec!["4096".to_owned()])
+                .strides(&[("out", &[1])])
+                .options(CompileOptions::default().num_worker_warps_per_cta(n))
+                .compile();
+            let a = match artifact {
+                Ok(a) => a,
+                Err(e) => {
+                    println!("{v} {n}: {e}");
+                    continue;
+                }
+            };
+            let file = format!("fill{v}_{n}");
+            std::fs::write(format!("{file}.tileir"), a.bytecode().unwrap()).unwrap();
+            let status = Command::new("tileiras")
+                .args([
+                    "--gpu-name",
+                    "sm_120",
+                    "--opt-level",
+                    "3",
+                    &format!("{file}.tileir"),
+                    "-o",
+                    &format!("{file}.cubin"),
+                ])
+                .status()
+                .unwrap();
+            println!("{v} {n}: {status}");
+        }
+    }
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-13) · [回到实验目录](#top)
