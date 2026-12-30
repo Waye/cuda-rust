@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09)
 
 <a id="case-01"></a>
 
@@ -602,3 +602,160 @@ define void @probe(ptr %out, float %x, float %y, float %z) {
 </details>
 
 [回到源码路径](../map/decisions.md#step-08) · [回到实验目录](#top)
+
+<a id="case-09"></a>
+
+## 09　复用同一份机器码，只换线程和地址的对应关系
+
+读写各 8 MiB，全部是 4 字节整数。把每 1024 个元素想成 32 × 32 小方阵，行列各占 5 位。掩码指定哪些对应位互换，交换两次还原。线程 `i` 从 `j` 读再往另一缓冲区的 `j` 写。不同模式保持总字节数和最终数组一致，连地址算术也相同。计时前每种模式单独用零填充的新目标核对 2,097,152 个非零值，避免上一轮的输出掩盖漏写。
+
+| 掩码 | 第一个 warp 所触及的 128 B 行 | 第一次 μs | 第二次 μs | 第三次 μs | 同轮慢于连续的次数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 1 | 16.573 | 16.692 | 17.383 | 基准 |
+| 3 | 4 | 17.497 | 17.863 | 17.937 | 49 / 72 |
+| 15 | 16 | 28.995 | 29.311 | 29.477 | 60 / 72 |
+| 31 | 32 | 66.376 | 66.821 | 66.307 | 64 / 72 |
+
+每次独立启动程序，预热后 24 轮，每轮四种模式各测一次，顺序轮换使每种模式同样多次排在各位置。每次同流计时事件包住 12 次启动，换算为单次微秒后取中位数。第三次掩码 3 的第 6 和第 19 个有序观测是 17.245 和 90.040 μs，说明尾部噪声很大。事件可见流中的等待，无法消除其他活动或主机提交间隙。
+
+**从数据能得到什么**　最分散一组的中位耗时约为连续组的 3.8 至 4.0 倍。每 warp 的行数来自地址模型。别的 warp 还会访问这些行，重复拷贝也可能享受缓存。程序打印的 GB/s 只按读写的有效字节计算，不代表显存总线实测带宽。没有硬件计数器证据，不能把慢下来的全部时间归给某一级存储。这里用独立的 NVVM 程序隔离访问顺序，未计时仓库中的向量化示例。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `patterns.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 patterns.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\patterns-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\patterns-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+fn main() -> Result<()> {
+    const N: usize = 1 << 21;
+    const REPEAT: usize = 12;
+    const MODES: [u32; 4] = [0, 3, 15, 31];
+    let f = Finalizer::discover()?;
+    let ctx = cuda_core::Context::new(0)?;
+    let s = ctx.new_stream()?;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let ir = r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @copy], section "llvm.metadata"
+declare i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+declare i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()
+define void @copy(ptr noalias %out, ptr noalias readonly %in, i32 %mask) {
+  %tid = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
+  %block = call i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()
+  %base = shl i32 %block, 8
+  %i = add i32 %base, %tid
+  %r = lshr i32 %i, 5
+  %both = xor i32 %r, %i
+  %s = and i32 %both, %mask
+  %s5 = shl i32 %s, 5
+  %low = xor i32 %i, %s
+  %j = xor i32 %low, %s5
+  %src = getelementptr i32, ptr %in, i32 %j
+  %v = load i32, ptr %src, align 4
+  %dst = getelementptr i32, ptr %out, i32 %j
+  store i32 %v, ptr %dst, align 4
+  ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @copy, !"kernel", i32 1}
+"#;
+    let a = f
+        .compiler()
+        .compile_nvvm_ir_to_ltoir("copy.ll", ir.as_bytes(), &opts)?;
+    let img = f.link_ltoir(
+        &[NamedInput::new("copy.ltoir", &a)],
+        &opts,
+        FinalizerOutput::Cubin,
+        &["copy"],
+    )?;
+    let module = ctx.load_module_from_image(&img)?;
+    let fun = module.load_function("copy")?;
+    let values = (1..=N as u32).collect::<Vec<_>>();
+    let input = cuda_core::DeviceBuffer::from_host(&s, &values)?;
+    let output = cuda_core::DeviceBuffer::<u32>::zeroed(&s, N)?;
+    let run = |mut mode: u32, dest: &cuda_core::DeviceBuffer<u32>| -> Result<()> {
+        let mut x = input.cu_deviceptr();
+        let mut y = dest.cu_deviceptr();
+        let mut args = [
+            std::ptr::from_mut(&mut y).cast(),
+            std::ptr::from_mut(&mut x).cast(),
+            std::ptr::from_mut(&mut mode).cast(),
+        ];
+        // SAFETY: Inputs and outputs are separate N-word allocations. A mask in 0..32
+        // permutes the low 10 index bits, and N is a multiple of 1024.
+        unsafe {
+            cuda_core::launch_kernel_on_stream(
+                &fun,
+                ((N / 256) as u32, 1, 1),
+                (256, 1, 1),
+                0,
+                &s,
+                &mut args,
+            )?;
+        }
+        Ok(())
+    };
+    for mode in MODES {
+        let check = cuda_core::DeviceBuffer::<u32>::zeroed(&s, N)?;
+        run(mode, &check)?;
+        s.synchronize()?;
+        assert_eq!(check.to_host_vec(&s)?, values);
+    }
+    for _ in 0..10 {
+        for m in MODES {
+            run(m, &output)?;
+        }
+    }
+    s.synchronize()?;
+    let start = ctx.new_event_with_flags(Some(0))?;
+    let stop = ctx.new_event_with_flags(Some(0))?;
+    let mut obs = [[0_f32; 24]; 4];
+    let orders = [[0, 1, 3, 2], [1, 2, 0, 3], [2, 3, 1, 0], [3, 0, 2, 1]];
+    for trial in 0..24 {
+        for k in orders[trial % 4] {
+            start.record(&s)?;
+            for _ in 0..REPEAT {
+                run(MODES[k], &output)?;
+            }
+            stop.record(&s)?;
+            obs[k][trial] = start.elapsed_ms(&stop)? * 1000.0 / REPEAT as f32;
+        }
+    }
+    assert_eq!(output.to_host_vec(&s)?, values);
+    for (mode, mut row) in MODES.into_iter().zip(obs) {
+        let slower = (0..24).filter(|&j| row[j] > obs[0][j]).count();
+        row.sort_by(f32::total_cmp);
+        let med = (row[11] + row[12]) / 2.0;
+        println!(
+            "mode {mode} us: {:.3} [{:.3}, {:.3}], {:.1} GB/s, slower {slower}/24",
+            med,
+            row[5],
+            row[18],
+            (N * 8) as f32 / (med * 1000.0)
+        );
+    }
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-09) · [回到实验目录](#top)

@@ -20,6 +20,7 @@
 | [06 · 局部数组代价](#step-06) | 先看 MIR 能否把读取改为直接取值，再看优化后的 LLVM 是否还留有可识别的栈槽，最后查询已装载内核。数组的源代码大小、寄存器数和每线程局部帧是三个不同的量。 | [D23](D.md#d23) · [D24](D.md#d24) · [H13](H.md#h13) |
 | [07 · 增量构建](#step-07) | 先选能与当前依赖一起使用的后端，再区分后端文件是否变过、设备生成选项是否变过。产物旁的来源记录另回答交付的是哪一份文件。几个判断的输入和失效范围不同。 | [D11](D.md#d11) · [G22](G.md#g22) · [H21](H.md#h21) |
 | [08 · 乘加舍入](#step-08) | 先问源代码有没有点名这一次乘加只舍入一次，再看普通表达式能否合并。控制融合与清零次正规数是两件事。相同的两个输入即使都接近 1，抵消后也能看出差别。 | [H13](H.md#h13) · [H24](H.md#h24) · [G24](G.md#g24) |
+| [09 · 访存顺序](#step-09) | 单线程能否用宽访存看类型、地址与长度。一个 warp 的线程一起触及多少行看各自的地址。用同一内核交换方阵行列的部分位，可以只改变后一个条件。 | [F23](F.md#f23) · [H23](H.md#h23) · [H13](H.md#h13) |
 
 <a id="step-01"></a>
 
@@ -304,3 +305,35 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-08)
 
 [交互推演](index.html#decide/8) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [架构 U4](system.md#u4) · [H13](H.md#h13) · [H24](H.md#h24) · [G24](G.md#g24) · [回到总图](#top)
+
+<a id="step-09"></a>
+
+## 09　单线程读得宽，整组就读得近吗？
+
+单线程能否用宽访存看类型、地址与长度。一个 warp 的线程一起触及多少行看各自的地址。用同一内核交换方阵行列的部分位，可以只改变后一个条件。
+
+[计算地址跨度](../walk/packages/cuda-device/209-access.rs.md) → [验证向量视图](../walk/packages/cuda-device/281-vector.rs.md) → [核对生成指令](../walk/others/2553-main.rs.md) → [拆解宽加载](../walk/others/1552-main.rs.md) → [核对独占窗口](../walk/others/1556-main.rs.md)
+
+**把同一批 32 位字原样拷贝，只改谁搬哪一个。**　图中每格对应首个 warp 的一个线程，数字是 128 字节行号。时间是 RTX 5070 Laptop GPU 三次独立运行各自的中位数范围。输入输出各 8 MiB。
+
+| 交换方阵的行列位 | 结果 | 为什么 |
+| --- | --- | --- |
+| 连续 | 1 行，16.6 至 17.4 μs | 32 个线程依次搬 32 个字。假定基址对齐，访问落在同一行内，作为本次的参照。 |
+| 交换低两位 | 4 行，17.5 至 17.9 μs | 32 个字分散到 4 行，每行用到 8 个字。72 个配对里有 49 个比连续慢。这个差异比最分散的情况小得多。 |
+| 交换低四位 | 16 行，29.0 至 29.5 μs | 每行只有两个字属于当前 warp，其他 warp 可能继续使用余下的字。仅数首个 warp 不足以反推整块的显存流量。 |
+| 交换全部五位 | 32 行，66.3 至 66.8 μs | 相邻线程间隔 32 个字。每个线程仍各读写一个字，输出数组逐项相同。行数增至 32 倍，实测时间约为 4 倍。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[计时事件](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/event.rs#L18-L32)默认禁用计时，本例显式用零标志创建。按[同流时间差](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/event.rs#L52-L60)统计 12 次连续启动，把设备回读放在计时区间外。行号依据[128 字节的定义](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/access.rs#L238-L250)手算，用来解释地址分布。结果不包含 DRAM 交易数或缓存命中率。
+
+本批新计 25 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-device --lib -- --test-threads=1 access::tests vector::tests`。通过 25 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-09)
+
+[交互推演](index.html#decide/9) · [架构 S1](system.md#s1) · [架构 S4](system.md#s4) · [架构 R4](system.md#r4) · [F23](F.md#f23) · [H23](H.md#h23) · [H13](H.md#h13) · [回到总图](#top)

@@ -14113,6 +14113,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="09  单线程读得宽，整组就读得近吗？" ID="ID_decide09" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-09" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>单线程能否用宽访存看类型、地址与长度。一个 warp 的线程一起触及多少行看各自的地址。用同一内核交换方阵行列的部分位，可以只改变后一个条件。</p>
+              <p>把同一批 32 位字原样拷贝，只改谁搬哪一个。（交换方阵的行列位）</p>
+              <p>连续 → 1 行，16.6 至 17.4 μs。32 个线程依次搬 32 个字。假定基址对齐，访问落在同一行内，作为本次的参照。</p>
+              <p>交换低两位 → 4 行，17.5 至 17.9 μs。32 个字分散到 4 行，每行用到 8 个字。72 个配对里有 49 个比连续慢。这个差异比最分散的情况小得多。</p>
+              <p>交换低四位 → 16 行，29.0 至 29.5 μs。每行只有两个字属于当前 warp，其他 warp 可能继续使用余下的字。仅数首个 warp 不足以反推整块的显存流量。</p>
+              <p>交换全部五位 → 32 行，66.3 至 66.8 μs。相邻线程间隔 32 个字。每个线程仍各读写一个字，输出数组逐项相同。行数增至 32 倍，实测时间约为 4 倍。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="计算地址跨度  ·  access.rs" ID="ID_decide09f209" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-device/209-access.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先估算每线程能搬几个元素，再用一组明确的偏移算行。前者看元素和宽度，后者还需要知道线程排布。</p>
+                <p>cuda-oxide/crates/cuda-device/src/access.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/access.rs#L184-L213</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验证向量视图  ·  vector.rs" ID="ID_decide09f281" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-device/281-vector.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>视图重解释不会重新分配或补齐数据。长度与起点对齐共同决定能否安全建立新引用。</p>
+                <p>cuda-oxide/crates/cuda-device/src/vector.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/vector.rs#L253-L265</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对生成指令  ·  main.rs" ID="ID_decide09f2553" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/2553-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>示例分别验证编译期形状、运行时视图与 PTX 指令拼法。三种证据各自回答不同问题。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/examples/vectorization/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vectorization/src/main.rs#L293-L308</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆解宽加载  ·  main.rs" ID="ID_decide09f1552" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/1552-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>两个字段恰好占八字节不保证任意实例的起点都八字节对齐。额外的类型对齐让编译器有条件把它们合读。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/examples/aligned_field_loads/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/aligned_field_loads/src/main.rs#L34-L54</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对独占窗口  ·  main.rs" ID="ID_decide09f1556" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/1556-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>流式版本每线程写一对，热写版本每线程反复更新一小段。为了让同一块缓冲区服务两种情况，主机要按较大跨度分配。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/examples/aligned_field_stores/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/aligned_field_stores/src/main.rs#L82-L111</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

@@ -14,6 +14,20 @@
 
 [08 · 合并原子加](../../../map/optimization.md#step-08)　[读接口](211-atomic.rs.md)
 
+## 决策实验
+
+[09 · 访存顺序](../../../map/decisions.md#step-09)　[计算地址跨度](209-access.rs.md) → [验证向量视图](281-vector.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [access.rs](209-access.rs.md) | 选读 129 / 609 行 | 5 | 28 |
+| [vector.rs](281-vector.rs.md) | 选读 54 / 510 行 | 3 | 13 |
+
+</details>
+
 <details>
 <summary>文件与研读范围（2 份）</summary>
 
