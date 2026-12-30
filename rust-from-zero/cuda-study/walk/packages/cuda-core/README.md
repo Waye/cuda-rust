@@ -24,13 +24,14 @@
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
+| [cuda-core/build.rs](77-build.rs.md)<br>cuda-core · 头文件里找到多播名字，谁会用这个开关 | 145 | 10 | 6 |
 | [cuda-core/src/allocation.rs](78-allocation.rs.md)<br>cuda-core · 谁持有显存，谁有权访问 | 436 | 21 | 30 |
 | [cuda-core/src/api.rs](79-api.rs.md)<br>cuda-core · 原始调用能保证到哪一刻 | 526 | 28 | 33 |
 | [cuda-core/src/completion.rs](80-completion.rs.md)<br>cuda-core · 让事件决定何时析构 | 107 | 9 | 4 |
 | [cuda-core/src/context.rs](81-context.rs.md)<br>cuda-core · 查询硬件能力与调整上下文状态 | 548 | 19 | 28 |
 | [cuda-core/src/cudarc_shim.rs](82-cudarc_shim.rs.md)<br>cuda-core · 私有驱动垫片与只在测试里记录的栅栏 | 861 | 17 | 67 |
 | [cuda-core/src/device_buffer.rs](83-device_buffer.rs.md)<br>cuda-core · 从 DeviceBuffer 的字段追到拷贝与释放 | 1276 | 39 | 55 |
-| [cuda-core/src/dtype.rs](84-dtype.rs.md)<br>cuda-core · 元素类型的位模式承诺与运行时编号 | 493 | 10 | 19 |
+| [cuda-core/src/dtype.rs](84-dtype.rs.md)<br>cuda-core · 元素类型的位模式承诺与运行时编号 | 493 | 10 | 22 |
 | [cuda-core/src/embedded.rs](85-embedded.rs.md)<br>cuda-core · 从可执行文件里取回嵌入的模块 | 281 | 7 | 19 |
 | [cuda-core/src/error.rs](86-error.rs.md)<br>cuda-core · 把驱动返回码变成能行动的错误 | 247 | 9 | 16 |
 | [cuda-core/src/event.rs](87-event.rs.md)<br>cuda-core · 计时事件的创建与同步顺序 | 62 | 4 | 4 |

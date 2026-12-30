@@ -1288,3 +1288,97 @@ Windows 上 Cargo 生成了真实的 provider DLL，CLI 随后按 .so 文件名�
 [调用序列、结果、实验驱动](provider-lab.md) · [三份源码](provider-sources.zip)
 
 使用编译器同一份预发布 ABI 的 Rust 绑定直接加载上一次实验创建的 DLL，分别覆盖 2 次创建请求、4 次目录查询、3 次评分和 5 次实例化。两处构建与一次脚本重跑的 15 行结果一致。单独保留真实汇编器没有打印评分日志的限制。原有两个包的单元测试 15 + 3 项也已通过。
+
+<a id="async-pool"></a>
+
+## 同一条流，为什么有时读不到已注册的池
+
+在 `b6464743` 对应的主机源码上，用 Windows x64、Rust 1.98.0、CUDA Toolkit 13.0 和 RTX 5070 Laptop GPU（驱动 621.24）核对[设备表的借出与归还](packages/cuda-async/38-device_context.rs.md)。把判断标准定为「这次构造的 `ExecutionContext` 持有哪一只池」，避免从耗时或显存用量猜测。
+
+| 对照 | 固定什么 | 观测值 |
+| --- | --- | --- |
+| 在默认策略回调之前、之内、返回后各构造一次上下文 | 同一线程、设备、流和已注册的池 P，用 `Arc::ptr_eq` 比较身份 | `P → None → P` |
+| 取出策略后 `schedule`，在策略回调里 `schedule`，对普通 `with_context` 操作直接 `.await` | 同一默认策略和同一操作构造式，每次只返回 `get_pool().is_some()` | `true → false → true` |
+| 操作结束后再查线程表 | 与最初注册的 P 比较 | 仍为 P |
+
+独立进程连续运行三次，读数一致。[`with_context_map`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L294-L320) 调用回调前把表从 `Cell` 取走。回调里通过 [`schedule`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L366-L376) 构造 [`ExecutionContext`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L135-L148)，会经 [`pool_for_stream`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L479-L488) 再次查表，此时取到的是新建条目，池为空。回调返回时 [`MapLease::drop`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L277-L292) 才放回原表。普通 [`StreamOperation::into_future`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L1795-L1808) 先结束选流回调，随后才创建执行上下文。这解释了为什么[原有的普通等待用例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/pool_allocation.rs#L177-L203)也能通过。
+
+两个异步内核启动类型的 [`into_future`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L774-L804) 采用回调内调度的写法，[图重放入口](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L436-L452)也在回调内构造执行上下文。这是对调用顺序的源码对照。实验只读池的存在性与身份，没有运行这两个内核入口或图重放，也没有测实际分配路径的性能。
+
+<details>
+<summary>复验程序与测试范围</summary>
+
+在根工作区配置好 `CUDA_TOOLKIT_PATH` 和 `LIBCLANG_PATH` 后运行。以下使用本机已经缓存的依赖。
+
+```powershell
+cargo test --offline --locked -p cuda-async --lib -- --test-threads=1
+cargo test --offline --locked -p cuda-async --test pool_allocation -- --test-threads=1
+cargo test --offline --locked -p cuda-async --lib device_operation::execute_once_wait_tests -- --ignored --test-threads=1
+```
+
+库测试默认通过 39 项，忽略 2 项。单独运行其中的 GPU 等待用例又通过 1 项。`pool_allocation` 的 18 项均通过。未运行被忽略的吞吐量基准。上述合计 58 项，下面的独立对照不并入 Cargo 测试数。
+
+将下列程序保存为临时目录中的 `probe.rs`。只需要依赖快照的 `cuda-async`，异步执行器使用该包重新导出的 `futures`。
+
+```rust
+use cuda_async::{
+    device_context::{get_device_pool, global_policy, init_device_contexts, set_device_pool,
+        with_default_device_policy, with_device},
+    futures::executor::block_on,
+    prelude::{value, with_context, DeviceOp, ExecutionContext},
+};
+use std::sync::Arc;
+
+fn main() {
+    init_device_contexts(0, 1).unwrap();
+    let pool = with_device(0, |d| d.new_mem_pool()).unwrap().unwrap();
+    set_device_pool(0, pool.clone()).unwrap();
+    let stream = global_policy(0).unwrap().next_stream().unwrap();
+    let read = || ExecutionContext::new(stream.clone()).get_pool()
+        .is_some_and(|p| Arc::ptr_eq(p, &pool));
+    let before = read();
+    let inside = with_default_device_policy(|_| read()).unwrap();
+    let after = read();
+    println!("same stream -> before={before}, inside={inside}, after={after}");
+    let op = || with_context(|ctx| value(ctx.get_pool().is_some()));
+    let policy = global_policy(0).unwrap();
+    let outer = op().schedule(&policy).unwrap();
+    let nested = with_default_device_policy(|p| op().schedule(p)).unwrap().unwrap();
+    let a = block_on(outer).unwrap();
+    let b = block_on(nested).unwrap();
+    let c = block_on(async { op().await }).unwrap();
+    let d = get_device_pool(0).unwrap().is_some_and(|p| Arc::ptr_eq(&p, &pool));
+    println!("schedule outside={a}, schedule inside={b}, ordinary await={c}, original pool={d}");
+    assert_eq!((before, inside, after), (true, false, true));
+    assert_eq!((a, b, c, d), (true, false, true, true));
+}
+```
+
+在仓库根目录运行以下命令，`$d` 指向放置 `probe.rs` 的临时目录。这里使用前面集成测试构建的同一份库。如果同目录中另有旧产物，应先确认选中的是本次构建的文件。
+
+```powershell
+$rlib = Get-ChildItem .\target\debug\deps\libcuda_async-*.rlib | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+rustc --edition=2021 -L dependency=target/debug/deps --extern "cuda_async=$($rlib.FullName)" "$d\probe.rs" -o "$d\probe.exe"
+if($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+foreach($i in 1..3) { & "$d\probe.exe"; if($LASTEXITCODE -ne 0) {exit $LASTEXITCODE} }
+```
+
+</details>
+
+<a id="multicast-probe"></a>
+
+## 单独检查多播构建探测
+
+用根工作区的 `rustc --edition=2021 cuda-core/build.rs -o <临时目录>/header-probe.exe` 编译[探测脚本](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L53-L67)，在 Windows 上为子进程设置 `CARGO_CFG_TARGET_OS=linux` 和 `CARGO_CFG_TARGET_ARCH=aarch64`，模拟 Cargo 提供的目标信息。每个候选目录只放一份文本 `cuda.h`，读取脚本打印的 `rerun-if-changed` 路径以及是否发出 `cargo:rustc-cfg=cuda_has_multicast`。下表中的根均由 `CUDA_TOOLKIT_PATH` 显式指定，目标名由 `CUDA_TOOLKIT_TARGET_DIR` 指定。`CUDA_HOME` 始终指向另一棵包含目标名字的目录。
+
+| 输入 | 选中的头文件 | 发出 cfg |
+| --- | --- | --- |
+| 指定的根不存在 | 无，也不再尝试 `CUDA_HOME` | 否 |
+| 根下只有版本行，目标树中有目标名字，覆盖变量分别设为空串和两个空格 | 两次都选根下 `include/cuda.h` | 两次都否 |
+| 指定 `sbsa-linux`，目标名字只出现在注释中 | `targets/sbsa-linux/include/cuda.h` | 是 |
+| 指定不存在的目标，根下另有头文件 | 无 | 否 |
+| 指定 `aarch64-linux`，该处有函数声明 | `targets/aarch64-linux/include/cuda.h` | 是 |
+| 根下无头文件，两棵目标树都有，只有 `sbsa-linux` 的注释含目标名字 | `targets/sbsa-linux/include/cuda.h` | 是 |
+| 显式根的头声明 `CUDA_VERSION 12000` 并含目标名字 | 根下 `include/cuda.h` | 是 |
+
+八次运行只检查脚本如何选文件与匹配文本。最后一行故意把版本与声明混搭，验证显式根在本脚本里没有走默认候选的版本过滤。没有用这些文本构建绑定，也没有对实际设备做 NVLink 多播实验。结合[真正使用该条件的测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/tests/nvlink_multicast.rs#L20-L23)和[设备能力查询](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/vmm.rs#L319-L341)再判断作用范围。

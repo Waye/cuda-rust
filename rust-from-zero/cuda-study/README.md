@@ -18,9 +18,11 @@
 
 第二轮的 9 个运行时支撑文件见[支撑层补充图](map/runtime-support.md)：错误与诊断、元素类型、页锁定主机内存、VMM 与多播、P2P、事件、嵌入产物和私有驱动垫片。
 
+根工作区 5 个包的 45 个 Rust 实现文件现已读完，含构建脚本与辅助模块。第三轮从[多播探测与内存池](map/runtime-support.md#host-async)读到[启动参数的寿命](map/runtime-support.md#host-launch)和[主机能提前判断的条件](map/runtime-support.md#host-predicates)。用[同一条流的三次查询](walk/checks.md#async-pool)检查调度时机如何影响池选择。
+
 ## 按文件继续读
 
-[逐段研读目录](walk/README.md) 以连续行号标出已读内容。当前收录 349 份文件，含 69 份 `lib.rs`。每个包入口还会链接到同包已研读的实现和测试。点击行号可以核查原文。
+[逐段研读目录](walk/README.md) 以连续行号标出已读内容。当前收录 359 份文件，含 69 份 `lib.rs`。每个包入口还会链接到同包已研读的实现和测试。点击行号可以核查原文。
 
 ## 从什么问题开始
 

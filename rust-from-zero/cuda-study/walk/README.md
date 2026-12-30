@@ -10,9 +10,10 @@
 | 51 个主要包的入口，含单独的三个 `main.rs` | 51 / 51 | 24,799 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 251 / 2,412 | 101,453 / 1,263,409 |
+| 根工作区 5 个包的 Rust 实现，含 `src/`、构建脚本和 `toolkit_target.rs`，不含 `tests/` | 45 / 45（100.00%） | 18,673 / 18,673（100.00%） |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 261 / 2,412（10.82%） | 104,306 / 1,263,409（8.26%） |
 
-各行有交集。以上范围内实际收录 **349 份文件、105,526 行、3,679 个连续区间**。这些文件含 4,000 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **359 份文件、108,379 行、3,878 个连续区间**。这些文件含 4,152 个 Rust 函数或无体声明，占全仓 33,066 个的 12.56%，按静态定义计数，含文件内测试，不展开宏。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -21,6 +22,10 @@
 3. **并发测试测到哪一层？** [异步入口](packages/cuda-async/README.md) 在 loom 条件下排除了真实 reactor，决定了模拟并发测试的边界。
 
 [逐轮实测与排除项](checks.md) 单独记录。
+
+## 同一条流能看到同一个内存池吗
+
+先看[谁选流](packages/cuda-async/49-scheduling_policies.rs.md)，再看[谁暂时取走线程表](packages/cuda-async/38-device_context.rs.md)。对照[同一条流的三次查询](checks.md#async-pool)，预测在默认策略回调中直接调度，和取回策略后再调度，分别能看到哪个池。[运行时支撑图](../map/runtime-support.md#host-async)也把[多播构建探测](packages/cuda-core/77-build.rs.md)接回了设备能力查询。
 
 ## 一段代码的两个读者
 
@@ -86,6 +91,15 @@
 | [cuda-core/src/lib.rs](packages/cuda-core/README.md)<br>cuda-core · 从导出面还原资源模型 | 56 | 6 | 0 |
 | [cuda-repr/Cargo.toml](packages/cuda-repr/Cargo.md)<br>cuda-repr · 把最低层的约束留在零依赖包 | 9 | 1 | 0 |
 | [cuda-repr/src/lib.rs](packages/cuda-repr/README.md)<br>cuda-repr · 位模式相同，为什么还不能互换引用 | 36 | 5 | 0 |
+
+从[可复制地址](packages/cuda-async/37-device_buffer.rs.md)和[持有分配的盒子](packages/cuda-async/36-device_box.rs.md)读到[装填实参](packages/cuda-async/42-launch.rs.md)，看一次启动里谁负责保留存储。再用[三种求值阶段](packages/cuda-async/46-predicate.rs.md)检查主机何时可以代替设备判断边界。
+
+根工作区的 `src/` 共 42 个 Rust 文件，另有两份 `build.rs` 和一份 `toolkit_target.rs`，合计 45 个。文件内的单元测试随源码一起读。还未逐段覆盖的独立材料如下，运行过用例不计作读完测试文件。
+
+| 包 | `tests/` 下的 Rust 文件（含辅助代码和编译样本） | `.stderr` 诊断样本 | 包说明 |
+| --- | ---: | ---: | ---: |
+| [cuda-async](packages/cuda-async/README.md) | 7 份，2,177 行 | 0 | [README.md](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/README.md#L1-L260)，260 行 |
+| [cuda-core](packages/cuda-core/README.md) | 30 份，2,380 行 | 11 份，374 行 | [README.md](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/README.md#L1-L48)，48 行 |
 
 ## CuTe 预览
 

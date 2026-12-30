@@ -20,10 +20,19 @@
 | --- | ---: | ---: | ---: |
 | [cuda-async/REACTOR_AB_REPORT.md](33-REACTOR_AB_REPORT.md.md)<br>cuda-async · 如何解释唤醒策略的 A/B 报告 | 91 | 8 | 0 |
 | [cuda-async/src/cuda_graph.rs](35-cuda_graph.rs.md)<br>cuda-async · 图捕获、更新与回放的三种生命期 | 705 | 25 | 15 |
+| [cuda-async/src/device_box.rs](36-device_box.rs.md)<br>cuda-async · 从共享缓冲区取出地址，再把所有权交回去 | 141 | 11 | 10 |
+| [cuda-async/src/device_buffer.rs](37-device_buffer.rs.md)<br>cuda-async · 一个带类型的设备地址能保活显存吗 | 46 | 5 | 3 |
+| [cuda-async/src/device_context.rs](38-device_context.rs.md)<br>cuda-async · 谁共享 CUDA 上下文，谁能看见自定义内存池 | 620 | 36 | 34 |
 | [cuda-async/src/device_future.rs](39-device_future.rs.md)<br>cuda-async · 把一次设备操作接到 Future::poll | 562 | 23 | 24 |
 | [cuda-async/src/device_operation.rs](40-device_operation.rs.md)<br>cuda-async · DeviceOp 组合器如何把执行推迟到选定流之后 | 1994 | 59 | 121 |
+| [cuda-async/src/error.rs](41-error.rs.md)<br>cuda-async · 哪种错误还能按驱动返回码分支 | 82 | 6 | 5 |
+| [cuda-async/src/launch.rs](42-launch.rs.md)<br>cuda-async · 参数地址何时才能交给驱动，显存要留到何时 | 976 | 66 | 42 |
+| [cuda-async/src/leak.rs](43-leak.rs.md)<br>cuda-async · 等不到完成凭据时由谁保留结果 | 20 | 2 | 1 |
 | [cuda-async/src/loom_compat.rs](45-loom_compat.rs.md)<br>cuda-async · 在标准库和 loom 间更换同步原语 | 49 | 3 | 2 |
+| [cuda-async/src/predicate.rs](46-predicate.rs.md)<br>cuda-async · 一个条件最早能在哪个阶段判定 | 679 | 49 | 40 |
+| [cuda-async/src/prelude.rs](47-prelude.rs.md)<br>cuda-async · 一行通配导入给操作增加了哪些方法 | 46 | 6 | 0 |
 | [cuda-async/src/reactor.rs](48-reactor.rs.md)<br>cuda-async · 设备写一个标志，谁来唤醒任务 | 260 | 13 | 7 |
+| [cuda-async/src/scheduling_policies.rs](49-scheduling_policies.rs.md)<br>cuda-async · 轮转分配的是流，谁来排执行顺序 | 98 | 8 | 8 |
 | [cuda-async/src/slot_table.rs](50-slot_table.rs.md)<br>cuda-async · 活跃位图不等于完成标志 | 658 | 21 | 20 |
 | [cuda-async/src/submission.rs](51-submission.rs.md)<br>cuda-async · 即使交付对象消失也要留住设备资源 | 206 | 11 | 18 |
 | [cuda-async/tests/drop_in_flight.rs](55-drop_in_flight.rs.md)<br>cuda-async · 用 GPU 事件观测取消后的析构时刻 | 289 | 13 | 16 |
