@@ -4,15 +4,32 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+NVVM 方言把设备专用操作保存在 IR 中，供后端映射到 GPU intrinsic。完成注册后仍要执行转换。　[L1–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/lib.rs#L1-L12)
+
+**接着读**　[合法化](../nvvm-transforms/README.md)
+
+<details>
+<summary>逐段核对原文（2 段）</summary>
+
 ## 按源码顺序
 
 **[L1–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/lib.rs#L1-L12)**　说明把它定位到 LLVM NVPTX 后端可识别的 intrinsic。这里暴露 ops，让用户能表示 GPU 语义。单纯构造操作还未生成 PTX。
 
 **[L13–25](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/lib.rs#L13-L25)**　`register` 将 nvvm 名加入给定上下文，再调用 ops::register。和 [MIR 注册](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/lib.rs#L21-L29) 对照，这个入口没再单独登记类型和属性，也没有动态加载编译器 DLL。
 
+</details>
+
+<details>
+<summary>按函数名查定义（1 项）</summary>
+
 ## 直接查定义
 
 [`register` L18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/lib.rs#L18-L25)
+
+</details>
+
+<details>
+<summary>同包文件与测试（2 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -20,3 +37,5 @@
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/dialect-nvvm/tests/ops_test/allowlist.rs](1023-allowlist.rs.md)<br>NVVM 操作检查 · 新增指令为什么可能先把清单测红 | 80 | 5 | 1 |
 | [cuda-oxide/crates/dialect-nvvm/tests/ops_test/main.rs](1028-main.rs.md)<br>dialect-nvvm · 为什么库内测试显示零项 | 16 | 2 | 0 |
+
+</details>

@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+同一个键只让一个请求在表锁外执行编译，其他请求等待它发布结果。失败后仍须允许后续请求重试。　[L160–184](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L160-L184)
+
+<details>
+<summary>逐段核对原文（13 段）</summary>
+
 只在 experimental-tune 下参与。把一次正在编译的任务和已经装进 CUDA 的缓存分开看。调用者持有结果期间，普通启动可以找到它。最后一个人放下结果时，注册表不再长期占用这份 CPU 产物。
 
 ## 按源码顺序
@@ -34,6 +39,13 @@
 
 **[L361–405](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L361-L405)**　普通错误不能阻止将来重试。同线程、同键嵌套必须立即退出。最后让负责人在别人开始等后 panic，等待者仍能完成编译。
 
+</details>
+
+<details>
+<summary>按函数名查定义（17 项）</summary>
+
 ## 直接查定义
 
 [`Default for Registry<K, V>::default` L37](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L37-L43) · [`Lease<'_, K, V>::flight` L53](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L53-L55) · [`Lease<'_, K, V>::unregister` L56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L56-L64) · [`Drop for Lease<'_, K, V>::drop` L68](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L68-L82) · [`std::ops::Deref for Artifact<'_, K, V>::deref` L93](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L93-L95) · [`Drop for OwnerGuard<'_, '_, K, V>::drop` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L104-L112) · [`check` L115](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L115-L120) · [`interrupted` L122](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L122-L129) · [`Registry<K, V>::compile` L132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L132-L228) · [`tests::recv` L236](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L236-L239) · [`tests::concurrent_callers_share_one_result_and_drop_unregisters_it` L242](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L242-L268) · [`tests::simultaneous_last_holders_leave_no_stale_entries` L271](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L271-L301) · [`tests::cancelled_waiter_does_not_cancel_owner` L304](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L304-L331) · [`tests::interrupted_owner_is_retried_by_a_live_waiter` L334](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L334-L359) · [`tests::compiler_error_does_not_poison_future_attempts` L362](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L362-L370) · [`tests::recursive_same_key_is_an_error_instead_of_a_deadlock` L373](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L373-L383) · [`tests::panic_releases_waiters_and_allows_retry` L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/compilation_flights.rs#L386-L404)
+
+</details>

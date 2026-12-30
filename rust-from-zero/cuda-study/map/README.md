@@ -1,31 +1,20 @@
 # CUDA Rust · 系统设计思维导图
 
-从一个具体问题走到机制、取舍和源码。八个方向下有 24 个问题、120 个设计决策和 76 条写明理由的横向联系。正文直接引用快照 [`b6464743a`](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd) 中 203 个文件里的 564 个不同定义。
+[先看架构全景](system.md) · [重点源码](../walk/README.md) · [交互版](index.html) · [主机运行时](runtime-support.md)
+
+**第一次读，沿这条路走**　[收集设备函数](D.md#d12) → [降低 MIR](D.md#d35) → [封送参数](C.md#c24) → [提交 GPU 工作](B.md#b13) → [确认可以释放显存](B.md#b25)。
+
+[![从三条编译路径看公共运行时](system.svg)](system.md)
+
+**用三个反例查漏**　[漏写一项也能零报错](H.md#h31) · [同一条流在回调内外查到不同的池](runtime-support.md#host-async) · [命中缓存仍须检查视图边界](runtime-support.md#host-predicates)
 
 **[下载完整离线包](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust-offline.zip)**　·　[单文件交互版](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/index.html)　·　[下载 XMind](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.xmind)　·　[下载 FreeMind](https://github.com/Waye/cuda-rust/raw/refs/heads/study/rust-from-zero/rust-from-zero/cuda-study/map/cuda-rust.mm)　·　[看全展开矢量图](full.svg)　·　[全部研读笔记](../README.md)
 
-[![以 CUDA Rust 为中心的八个问题域与二十四个问题](overview.svg)](overview.svg)
-
-[![三个模型的五层架构和公共运行时](system.svg)](system.md)
-
-## 怎样读
-
-- **本机探索**　离线包解压后用浏览器打开 [index.html](index.html)。如果单文件链接显示源码，请另存为 .html 或直接下载离线包。图、检索和已收录的讲解在本地运行。点固定行号或 GitHub 笔记链接时才需要网络。
-- **为什么这两个包要接在一起**　打开[依赖地图](dependencies.md)，先看[四个工作区](workspaces.svg)和[完整关系矩阵](matrix.svg)。交互版可在 255 份解析结果中切换根、配置和查询终点。点任一直接关系可查声明与使用依据。[同名包和特性实验](cargo-lab.md)解释为何单看版本或清单会误判。
-- **从字段反推设计**　[类型关系图](types.md)分成 8 组，沿 117 个类型与 183 条附有行号的关系，查明谁持有资源，谁在使用、转换和验证。试试在交互版底部选择“类型关系”，在 A 组点 Accesses 查看 32 种访问登记的实测。在 B 组点 SlotTable，可以切换负载，比较 CPU 注册吞吐的五轮中位数和最大值。
-- **用反例检查直觉**　C 组点 BlockRequirement 切换 5 种块形状。D 组点导入器的 CollectedFunction 追踪参数在 LLVM 与 PTX 里的位置。E 组先点 TensorView 看地址偏移，再点 Validator 看 36 组输入为何共用同一缓存键，却有 15 组在提交前被拒绝。F 组点 CooperativeCopyPlan，把存储从 4×4 行主序切到线性，在 144 组实测中观察哪个字节最先不符合要求。
-- **从链接结果反查原因**　在 G22 分别选择直链、普通归档和全取，G23 改变同名文件组合，G25 切换是否保留内核，G24 调整乘加开关。另从 G 组的 NvvmCompiler 看验证与编译为何可能给不同答案。[五组实验](../walk/link-lab.md)给出了主机产物、设备入口和实际回读结果。
-- **定位一个输出**　打开[四元素窗口图](window.svg)，手算第 37 项来自哪条 lane，再对照[8,192 组布局与实机回读](../walk/window-lab.md)。交互版在“跨层路线”下可以切换 256 个位置。
-- **跟踪一条跨库调用**　[互调图](tilelib.svg)对照 Rust 设备实现、静态打包、按需实例化和 cuTile Rust 内核。点 G3 进入交互版，逐轮重放 warp 求和与[同名库替换](swap.svg)，[核对 Windows 实测与代码](../walk/tilelib-lab.md)。
-- **从 GPU 哈希表回读算法**　H13 可以重放同一键在 v2、v3 的槽位。将同起点的在先元素从 31 改成 32，试着解释一次删除后旧值为何还在。C34 在相同重复率下切换键的排列，C15 切换查询分工。[逐步回读与基准](../walk/hashmap-lab.md)包括全部复现程序。
-- **检查调度实验本身**　打开 H14 或 H 组的 InjectionDecision。切换 32 个种子，在同一行与分行两种写法间来回，比较改写文本、SASS 写回数及实机读到的值。[对照实验和复现代码](../walk/schedule-lab.md)也记录了 11 份项目样例的范围检查。
-- **运行时支撑层（第二轮）**　[支撑层补充图](runtime-support.md)把 cuda-core 资源主链之外的 9 个文件挂回 R1/R2 与 A 组：错误诊断、DType、页锁定内存、VMM 与多播、P2P、事件、嵌入产物、私有驱动垫片。
-- **主机运行时（第三轮）**　[构建探测与异步调度](runtime-support.md#host-async)追到实际使用多播开关的测试，再用[同一条流的对照](../walk/checks.md#async-pool)解释为什么在选流回调内外查到的内存池可能不同。接着手算[三个参数占几槽](runtime-support.md#host-launch)和[一份视图有几片](runtime-support.md#host-predicates)。
-- **比较设计**　[架构全景与阶段说明](system.md) 并排看 SIMT、CuTe 预览和 cuTile JIT。上半部沿一条路径向下，下半部列出按需使用的公共能力。点交互版底部的“架构全景”可以直接定位每层。
-- **边读边改**　XMind 文件共 17 张画布，含问题总览、架构全景、八张分图、阅读路线、主要包、类型关系、工作区与包依赖、声明以外的协作、Oxide 与 cuTile 互调和四元素窗口。展开主题的备注可以查看分析与出处。FreeMind 文件将这些内容合成一棵树。
-- **直接在 GitHub 读**　下面每个问题都能跳到对应正文，不用运行程序。第一次建议从 C3 进入，再读 A3 和 B2，区分网格是否覆盖、谁还能写、资源何时能释放。
+解压后打开 `index.html`，可以离线检索与阅读。用“架构全景”看三条编译路径，用“源码树”查单个文件的重点和原始分段。
 
 ## 选一个问题
+
+[![八个设计分支与二十四个问题](overview.svg)](overview.svg)
 
 | 分支 | 第一问 | 第二问 | 第三问 |
 | --- | --- | --- | --- |
@@ -37,6 +26,9 @@
 | [F CuTe 布局](F.md) | [坐标怎样变成地址？](F.md#f1) | [哪些线程搬哪些值？](F.md#f2) | [计算与搬运如何交错？](F.md#f3) |
 | [G 指令与链接](G.md) | [这条指令在目标上可用吗？](G.md#g1) | [代码怎样进入驱动？](G.md#g2) | [两套编程模型怎样互调？](G.md#g3) |
 | [H 验证与性能](H.md) | [怎样证明一个内核正确？](H.md#h1) | [测到的是哪一段时间？](H.md#h2) | [5070 上验证了什么？](H.md#h3) |
+
+<details>
+<summary>八条跨层阅读路线</summary>
 
 ## 八条跨层阅读路线
 
@@ -74,12 +66,43 @@
 
 [捕获操作](B.md#b31) → [合并访问](B.md#b32) → [取输出句柄](B.md#b33) → [更新输入](B.md#b34) → [排好依赖](A.md#a35) → [回放再登记](B.md#b35) → [校验数值](H.md#h24) → [事件计时](H.md#h23)
 
+</details>
+
+<details>
+<summary>各分图、实验与下载版本的用法</summary>
+
+## 怎样读
+
+- **本机探索**　离线包解压后用浏览器打开 [index.html](index.html)。如果单文件链接显示源码，请另存为 .html 或直接下载离线包。图、检索和已收录的讲解在本地运行。点固定行号或 GitHub 笔记链接时才需要网络。
+- **为什么这两个包要接在一起**　打开[依赖地图](dependencies.md)，先看[四个工作区](workspaces.svg)和[完整关系矩阵](matrix.svg)。交互版可在 255 份解析结果中切换根、配置和查询终点。点任一直接关系可查声明与使用依据。[同名包和特性实验](cargo-lab.md)解释为何单看版本或清单会误判。
+- **从字段反推设计**　[类型关系图](types.md)分成 8 组，沿 117 个类型与 183 条附有行号的关系，查明谁持有资源，谁在使用、转换和验证。试试在交互版底部选择“类型关系”，在 A 组点 Accesses 查看 32 种访问登记的实测。在 B 组点 SlotTable，可以切换负载，比较 CPU 注册吞吐的五轮中位数和最大值。
+- **用反例检查直觉**　C 组点 BlockRequirement 切换 5 种块形状。D 组点导入器的 CollectedFunction 追踪参数在 LLVM 与 PTX 里的位置。E 组先点 TensorView 看地址偏移，再点 Validator 看 36 组输入为何共用同一缓存键，却有 15 组在提交前被拒绝。F 组点 CooperativeCopyPlan，把存储从 4×4 行主序切到线性，在 144 组实测中观察哪个字节最先不符合要求。
+- **从链接结果反查原因**　在 G22 分别选择直链、普通归档和全取，G23 改变同名文件组合，G25 切换是否保留内核，G24 调整乘加开关。另从 G 组的 NvvmCompiler 看验证与编译为何可能给不同答案。[五组实验](../walk/link-lab.md)给出了主机产物、设备入口和实际回读结果。
+- **定位一个输出**　打开[四元素窗口图](window.svg)，手算第 37 项来自哪条 lane，再对照[8,192 组布局与实机回读](../walk/window-lab.md)。交互版在“跨层路线”下可以切换 256 个位置。
+- **跟踪一条跨库调用**　[互调图](tilelib.svg)对照 Rust 设备实现、静态打包、按需实例化和 cuTile Rust 内核。点 G3 进入交互版，逐轮重放 warp 求和与[同名库替换](swap.svg)，[核对 Windows 实测与代码](../walk/tilelib-lab.md)。
+- **从 GPU 哈希表回读算法**　H13 可以重放同一键在 v2、v3 的槽位。将同起点的在先元素从 31 改成 32，试着解释一次删除后旧值为何还在。C34 在相同重复率下切换键的排列，C15 切换查询分工。[逐步回读与基准](../walk/hashmap-lab.md)包括全部复现程序。
+- **检查调度实验本身**　打开 H14 或 H 组的 InjectionDecision。切换 32 个种子，在同一行与分行两种写法间来回，比较改写文本、SASS 写回数及实机读到的值。[对照实验和复现代码](../walk/schedule-lab.md)也记录了 11 份项目样例的范围检查。
+- **运行时支撑层（第二轮）**　[支撑层补充图](runtime-support.md)把 cuda-core 资源主链之外的 9 个文件挂回 R1/R2 与 A 组：错误诊断、DType、页锁定内存、VMM 与多播、P2P、事件、嵌入产物、私有驱动垫片。
+- **主机运行时（第三轮）**　[构建探测与异步调度](runtime-support.md#host-async)追到实际使用多播开关的测试，再用[同一条流的对照](../walk/checks.md#async-pool)解释为什么在选流回调内外查到的内存池可能不同。接着手算[三个参数占几槽](runtime-support.md#host-launch)和[一份视图有几片](runtime-support.md#host-predicates)。
+- **比较设计**　[架构全景与阶段说明](system.md) 并排看 SIMT、CuTe 预览和 cuTile JIT。上半部沿一条路径向下，下半部列出按需使用的公共能力。点交互版底部的“架构全景”可以直接定位每层。
+- **边读边改**　XMind 文件共 17 张画布，含问题总览、架构全景、八张分图、阅读路线、主要包、类型关系、工作区与包依赖、声明以外的协作、Oxide 与 cuTile 互调和四元素窗口。展开主题的备注可以查看分析与出处。FreeMind 文件将这些内容合成一棵树。
+- **直接在 GitHub 读**　下面每个问题都能跳到对应正文，不用运行程序。第一次建议从 C3 进入，再读 A3 和 B2，区分网格是否覆盖、谁还能写、资源何时能释放。
+
+</details>
+
+<details>
+<summary>如何核对覆盖范围</summary>
+
 ## 如何核对覆盖范围
+
+从一个具体问题走到机制、取舍和源码。八个方向下有 24 个问题、120 个设计决策和 76 条写明理由的横向联系。正文直接引用快照 [`b6464743a`](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd) 中 203 个文件里的 564 个不同定义。
 
 - 源码树保留快照中 5,617 个 Git 文件条目，以及解析得到的 37,151 个定义和声明。Rust 部分为 2,412 个文件、32,740 个函数体、326 个无体函数声明。其他条目包含宏、Lean、C/C++、LLVM 或其他语言。`mod` 路径、同目录约定等是导航线索，不能据此断言函数之间存在调用。
 - 另外抽取了 4,713 个 Rust 类型和 trait 条目。方法候选按同包同名类型整理，不能等同于 rustc 的名字解析。10 份 Rust 文件在提取时有语法树警告，文件详情中有标记。
 - 51 个主要包各有职责说明与 Cargo 清单。导图按问题分组，源码树同时保留文件路径。源码树的依赖列表按清单的本地路径整理。依赖地图再单列同名注册表包，并按构建入口和特性显示实际解析的图内关系。
 - 有明确分析的是上面的设计问题、[此前的 903 条批注](../atlas/README.md)和[本轮逐段笔记](../walk/README.md)。部分定义同时出现在几类材料里，不能相加。未标注项提供位置和签名，不能算作逐行精读。自动生成的指令目录也不等同于设备实测。
 - “为何如此”是根据代码约束、注释、负例与实验作出的解释。没有直接材料时，不将解释归于作者。可复查[本机的测试和限制](../walk/checks.md)以及[向量加法对照](../lab/evidence.md)。
+
+</details>
 
 [主机与设备编译边界](../atlas/architecture.md) · [主要包总表](../atlas/packages.md) · [实验入口](../lab/README.md)

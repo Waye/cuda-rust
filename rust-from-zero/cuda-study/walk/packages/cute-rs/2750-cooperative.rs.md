@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+哪些线程负责哪些位置可以静态决定。实际指针、矩阵范围和块号要在执行时补齐，尤其是靠近边界的块。　[L1–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L1-L29)
+
+<details>
+<summary>逐段核对原文（17 段）</summary>
+
 ## 按源码顺序
 
 **[L1–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L1-L29)**　对同一个 CTA 的一次协作复制，布局与整除条件可先固化。真实指针、矩阵范围、块号和线程号要等执行时才有。
@@ -40,6 +45,13 @@
 
 **[L485–513](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L485-L513)**　测试在指定类型上核对 GmemMatrix 为四个 usize，SmemTile 为两个 usize。使用空地址只检查表示，没有解引用。
 
+</details>
+
+<details>
+<summary>按函数名查定义（18 项）</summary>
+
 ## 直接查定义
 
 [`finish_async_copies` L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L41-L49) · [`Clone for SmemTile<T, Layout>::clone` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L104-L106) · [`SmemTile<T, Layout>::from_stage_bytes` L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L118-L130) · [`SharedRow<'_, T, Layout, N>::zip_fold` L157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L157-L170) · [`SharedRow<'_, T, Layout, N>::zip_fold_unchecked` L178](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L178-L203) · [`SmemTile<T, Layout>::from_raw_parts` L214](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L214-L220) · [`SmemTile<T, Layout>::next_tile` L229](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L229-L235) · [`SmemTile<T, Layout>::trailing_views` L248](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L248-L268) · [`SmemTile<T, Layout>::row_tile` L283](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L283-L305) · [`SmemTile<T, Layout>::local_tile` L314](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L314-L319) · [`SmemTile<T, Layout>::row_view` L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L331-L341) · [`SmemTile<T, Layout>::get` L354](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L354-L357) · [`SmemTile<T, Layout>::load` L369](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L369-L375) · [`SmemTile<T, Layout>::store_at` L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L386-L389) · [`SmemTile<T, Layout>::store` L400](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L400-L413) · [`SmemTile<f16, Layout>::store_packed_f16x2` L427](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L427-L439) · [`copy_g2s` L469](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L469-L483) · [`tests::runtime_carriers_are_only_the_visible_abi_fields` L492](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L492-L512)
+
+</details>

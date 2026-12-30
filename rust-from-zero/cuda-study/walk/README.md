@@ -1,6 +1,41 @@
-# CUDA Rust · 逐段读源码
+# CUDA Rust · 重点与逐段索引
 
-[返回学习目录](../README.md) · [架构推导](../atlas/architecture.md) · [此前的批注](../atlas/README.md)
+[返回学习目录](../README.md) · [架构全景](../map/system.md) · [分层实验](checks.md) · [函数批注](../atlas/README.md)
+
+## 跟一次内核调用
+
+| 想知道什么 | 先看这几处 | 读到什么就可以停 |
+| --- | --- | --- |
+| Rust 代码从哪分流 | [内核宏](packages/cuda-macros/README.md) → [rustc 后端](packages/rustc_codegen_cuda/README.md) → [MIR 导入](packages/mir-importer/README.md) | 能说出主机代码与设备代码分别去了哪里。 |
+| 参数怎样穿过编译器 | [切片拆分与还原](packages/mir-lower/1442-lowering.rs.md) → [LLVM 属性](packages/llvm-export/README.md) → [主机打包](packages/cuda-async/42-launch.rs.md) | 能区分 Rust 参数、驱动指针数与主机存储槽数。 |
+| 每个输出能否正确写入 | [线程编号](packages/cuda-device/278-thread.rs.md) → [启动检查](packages/cuda-core/88-launch.rs.md) → [漏写反例](../map/H.md#h31) | 能分别解释编号唯一、访问不越界、所有位置被覆盖。 |
+| 取消等待会发生什么 | [选流](packages/cuda-async/40-device_operation.rs.md) → [首次轮询](packages/cuda-async/39-device_future.rs.md) → [在途保活](packages/cuda-async/51-submission.rs.md) | 能指出入队前后取消的差别，以及谁持有分配和读写许可。 |
+
+**按需分支**　研究张量时看 [cuTile 的缓存命中反例](packages/cutile/5450-pipeline_preparation.rs.md)。研究协作复制时看 [CuTe 的尾块](packages/cute-rs/README.md)。排查驱动或跨流问题时查[运行时支撑图](../map/runtime-support.md)。
+
+**选读原则**　优先追踪改变编译结果、调用约定、内存寿命或错误处理的代码。同一机制只留有区分力的正反例。生成代码先查生成器，再抽查一处输出。重复测试、基准参数和教学副本留作查阅。
+
+## 覆盖范围
+
+固定快照 `b6464743`。逐段笔记共 **359 份，108,379 行，3,878 段，4,152 个 Rust 函数或声明**。根工作区五个包的实现已读完。全仓 Rust 连续覆盖 **261 / 2,412 份文件，104,306 / 1,263,409 行（8.26%）**。同一文件的摘要和展开内容只算一次，选读片段单列。
+
+<details>
+<summary>本轮只选读的 5 处源码</summary>
+
+这五处只核对能影响判断的代码，不计入完整文件数。
+
+| 问题 | 选读位置 | 结论 |
+| --- | --- | --- |
+| 头文件里有多播接口，就能做硬件归约吗 | [nvlink_multicast.rs L6–23](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/tests/nvlink_multicast.rs#L6-L23) | 编译开关控制这个集成测试。它检查主机端建组与映射，交换机归约另需设备代码。 |
+| 注册的池有没有传进执行上下文 | [pool_allocation.rs L177–203](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/pool_allocation.rs#L177-L203) | 该用例核对 `into_future` 取得的池句柄。[回调内外对照](checks.md#async-pool)再隔离查池时机。 |
+| 哪些条件可以直接当作前提 | [obligation.rs L129–140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/obligation.rs#L129-L140) | 只收已经声明且在启动时验证的前提。直接拿块号小于网格尺寸来证明视图不越界会漏掉一步。 |
+| 如何补上这一步 | [goals.rs L239–282](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282) | 对可识别的单个块号，构造实际块数不超过目标轴分片数的条件。 |
+| 由谁拿实参核对 | [kernel_launcher_generator.rs L1034–1068](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/kernel_launcher_generator.rs#L1034-L1068) | 生成的启动器先推断网格，再传入根尺寸、视图尺寸和网格执行检查，通过后才创建启动构造器。 |
+
+</details>
+
+<details>
+<summary>展开分项计数和统计口径</summary>
 
 这里按固定提交 `b6464743a` 的物理行序做笔记。每个文件从第一行到末行分成连续区间，行号可直接打开 GitHub 原文。注释、用例、构建条件与导出也放回它们所属的区间。区间说明总结关键操作和取舍，不给空行逐条写解释。函数表按源码定义自动抽取，不能替代正文的分析。
 
@@ -14,6 +49,11 @@
 | 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 261 / 2,412（10.82%） | 104,306 / 1,263,409（8.26%） |
 
 各行有交集。以上范围内实际收录 **359 份文件、108,379 行、3,878 个连续区间**。这些文件含 4,152 个 Rust 函数或无体声明，占全仓 33,066 个的 12.56%，按静态定义计数，含文件内测试，不展开宏。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+
+</details>
+
+<details>
+<summary>更多问题、反例和实验路线</summary>
 
 ## 带着三个问题读
 
@@ -68,6 +108,12 @@
 
 [从原始绑定看所有权](packages/oxide-tile-provider-sys/1500-bindings.rs.md) → [回调怎样检查版本、分组和排序](packages/oxide-tile-provider/1507-ffi.rs.md) → [符号和调用各一张表](packages/oxide-tile-provider/1509-module.rs.md) → [直接打开 DLL 检查三组输入](provider-lab.md)。如果每个候选的最后得分都被写成 0，500 分的候选还一定能胜出吗？若同一个符号被两个调用点选中，能否去掉其中一条映射？
 
+</details>
+
+## 完整文件索引
+
+<details>
+<summary>工作区</summary>
 
 ## 工作区
 
@@ -76,6 +122,11 @@
 | [Cargo.toml](build/host-workspace.md)<br>根工作区为什么要显式排除两棵子树 | 20 | 2 | 0 |
 | [cuda-oxide/Cargo.toml](build/oxide-workspace.md)<br>Oxide 的 Cargo 图 · 先决定哪些类型必须相同 | 175 | 11 | 0 |
 | [cutile-rs/Cargo.toml](build/tile-workspace.md)<br>cuTile 工作区 · 宏生成代码也有版本契约 | 111 | 6 | 0 |
+
+</details>
+
+<details>
+<summary>主机运行时</summary>
 
 ## 主机运行时
 
@@ -101,6 +152,11 @@
 | [cuda-async](packages/cuda-async/README.md) | 7 份，2,177 行 | 0 | [README.md](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/README.md#L1-L260)，260 行 |
 | [cuda-core](packages/cuda-core/README.md) | 30 份，2,380 行 | 11 份，374 行 | [README.md](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/README.md#L1-L48)，48 行 |
 
+</details>
+
+<details>
+<summary>CuTe 预览</summary>
+
 ## CuTe 预览
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -113,6 +169,11 @@
 | [cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs](packages/cutlass-primitives/README.md)<br>cutlass-primitives · 能编译的寄存器预算仍可能等不到 | 168 | 9 | 2 |
 | [cuda-oxide/cute-rs-preview/dialect-cute/Cargo.toml](packages/dialect-cute/Cargo.md)<br>dialect-cute · 保留语义，不把布局变成字符串 | 20 | 3 | 0 |
 | [cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs](packages/dialect-cute/README.md)<br>dialect-cute · 从注册清单恢复一条矩阵乘的数据流 | 179 | 12 | 1 |
+
+</details>
+
+<details>
+<summary>cuTile</summary>
 
 ## cuTile
 
@@ -134,6 +195,11 @@
 | [cutile-rs/cutile-macro/src/lib.rs](packages/cutile-macro/README.md)<br>cutile-macro · 同一段 DSL 为什么需要两种表示 | 134 | 8 | 1 |
 | [cutile-rs/cutile/Cargo.toml](packages/cutile/Cargo.md)<br>cutile · 用户只导入一包，底下需要哪些角色 | 44 | 5 | 0 |
 | [cutile-rs/cutile/src/lib.rs](packages/cutile/README.md)<br>cutile · 沿一次向量加法读懂公开 API | 207 | 14 | 0 |
+
+</details>
+
+<details>
+<summary>独立示例、工具、负例与教学副本</summary>
 
 ## 独立示例、工具、负例与教学副本
 
@@ -161,6 +227,11 @@
 | [rust-from-zero/module/src/lib.rs](others/pair-layout-5596.md)<br>教学模块 pair_layout · 用一行奇数个四位码理解布局 | 71 | 7 | 4 |
 | [rust-from-zero/upstream/cuda-repr/src/lib.rs](others/cuda-repr-5609.md)<br>教学副本 · DeviceRepr 的表示约束 | 36 | 4 | 0 |
 
+</details>
+
+<details>
+<summary>目标、链接与工具</summary>
+
 ## 目标、链接与工具
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -185,6 +256,11 @@
 | [cuda-oxide/crates/ptx-parse/src/lib.rs](packages/ptx-parse/README.md)<br>ptx-parse · 一份原文怎样变成多种查询 | 1796 | 49 | 129 |
 | [cuda-oxide/crates/ptx-schedule/Cargo.toml](packages/ptx-schedule/Cargo.md)<br>ptx-schedule · 保留可追踪的指令顺序改动 | 21 | 2 | 0 |
 | [cuda-oxide/crates/ptx-schedule/src/lib.rs](packages/ptx-schedule/README.md)<br>ptx-schedule · 从控制流还原可扰动位置 | 1031 | 32 | 30 |
+
+</details>
+
+<details>
+<summary>编译与中间表示</summary>
 
 ## 编译与中间表示
 
@@ -218,6 +294,11 @@
 | [cuda-oxide/crates/nvvm-transforms/src/lib.rs](packages/nvvm-transforms/README.md)<br>nvvm-transforms · 同一输入为何有两套合法化规则 | 49 | 4 | 1 |
 | [cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml](packages/rustc_codegen_cuda/Cargo.md)<br>rustc_codegen_cuda · 为什么单独编一个 dylib | 63 | 6 | 0 |
 | [cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs](packages/rustc_codegen_cuda/README.md)<br>rustc-codegen-cuda · 一次类型检查，两条生成路径，最后一次链接 | 1747 | 48 | 46 |
+
+</details>
+
+<details>
+<summary>补充文件</summary>
 
 ## 补充文件
 
@@ -263,6 +344,11 @@
 | [rust-from-zero/module/src/main.rs](others/5597-main.rs.md)<br>四位布局示范 · 固定数据，改变每行宽度 | 12 | 2 | 1 |
 | [rust-from-zero/module/tests/layout.rs](others/5598-layout.rs.md)<br>四位布局测试 · 为什么只测往返不够 | 43 | 5 | 5 |
 
+</details>
+
+<details>
+<summary>设备接口与启动</summary>
+
 ## 设备接口与启动
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -280,6 +366,11 @@
 | [cuda-oxide/crates/reserved-oxide-symbols/Cargo.toml](packages/reserved-oxide-symbols/Cargo.md)<br>reserved-oxide-symbols · 把跨阶段的隐含名字写成规则 | 13 | 2 | 0 |
 | [cuda-oxide/crates/reserved-oxide-symbols/src/lib.rs](packages/reserved-oxide-symbols/README.md)<br>reserved-oxide-symbols · 把字符串约定做成编译器接口 | 1137 | 29 | 47 |
 
+</details>
+
+<details>
+<summary>跨模型互操作</summary>
+
 ## 跨模型互操作
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -292,3 +383,5 @@
 | [cuda-oxide/crates/oxide-tile-provider/src/lib.rs](packages/oxide-tile-provider/README.md)<br>oxide-tile-provider · 什么时候才决定提供哪份设备代码 | 128 | 7 | 0 |
 | [cuda-oxide/crates/oxide-tilebc/Cargo.toml](packages/oxide-tilebc/Cargo.md)<br>oxide-tilebc · 窄用途的字节码写入器 | 16 | 2 | 0 |
 | [cuda-oxide/crates/oxide-tilebc/src/lib.rs](packages/oxide-tilebc/README.md)<br>oxide-tilebc · 同一段计算为何有两份函数签名 | 487 | 18 | 17 |
+
+</details>

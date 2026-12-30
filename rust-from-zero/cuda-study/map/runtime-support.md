@@ -1,8 +1,18 @@
-# CUDA Rust · 运行时支撑层补充图
+# CUDA Rust · 运行时支撑层
 
-主图的 24 个问题沿编译链与执行链展开。第二轮补读的 9 个 `cuda-core` 文件不改变主图结论，它们补的是资源主链**之外**的支撑面：错误与诊断、设备元素类型、主机页锁定内存、VMM、P2P、事件计时、嵌入产物加载，以及包内私有的驱动垫片。下面把这 9 个文件挂回 [架构全景](system.md) 的 R1（驱动与绑定）、R2（表示、显存与流）和 A 组（主机资源）。
+[架构全景](system.md#r1) · [主机资源](A.md) · [异步调度](B.md) · [逐段索引](../walk/README.md)
 
-第三轮补读了 `cuda-core/build.rs` 和 9 个 `cuda-async` 实现文件。沿[构建探测与异步调度](#host-async)继续到 R3，或从[三个参数的存储](#host-launch)、[视图边界的检查](#host-predicates)切入。
+| 需要判断什么 | 先看结论 | 证据 |
+| --- | --- | --- |
+| 能编译就能运行吗 | 头文件、驱动符号和设备能力分三次确认。 | [多播探测](#host-async) |
+| 同一条流总用同一个池吗 | 默认策略回调暂时取走线程本地表，回调内外可能查到不同的结果。 | [三次实测](../walk/checks.md#async-pool) |
+| 参数何时可以释放 | 驱动读完主机参数就能撤掉指针表。设备使用的分配还要继续保留。 | [三个参数占四个槽](#host-launch) |
+| 缓存命中就能启动吗 | 每次都要核对当前视图大小和实际网格。 | [网格与分片](#host-predicates) |
+
+<details>
+<summary>查 cuda-core 的类型、诊断、页锁定内存、VMM、多播与事件</summary>
+
+[第二轮的 9 个 cuda-core 文件](../walk/packages/cuda-core/README.md)对应 R1 和 R2。第三轮从构建探测与调度继续追到 R3 和 R4。
 
 ```
 cuda-core 运行时支撑面
@@ -83,9 +93,16 @@ cuda-core 运行时支撑面
 - `EmbeddedModule` 是一个**构造成功即保证可加载**的 `OwnedArtifactBundle`：`new` 用 `loadable_payload` 过滤，后者先找 `Cubin` 再找 `Ptx`（[L101–105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/embedded.rs#L101-L105)）。读当前可执行文件或指定二进制只做 `std::fs::read` + `oxide_artifacts::read_artifact_bundles_from_object_bytes`，真正的格式解析不在这个 crate；`load` 才调 `Context::load_module_from_image`。测试里用 `rustc -C link-arg=…` 链接带锚点符号的宿主对象，再读回可执行文件验证 whole path（[L215–281](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/embedded.rs#L215-L281)）。
 - `cudarc_shim` 是 `pub(crate)` 私有层，9 个模块（`primary_ctx`、`device`、`function`、`ctx`、`stream`、`module`、`event`、`pool`、`memory`）逐一包住 `cuda_bindings` 的调用；所有驱动 flag 用 `as _`；`# Safety` 是真正的契约。它不是资源模型——谁拥有句柄、谁先析构要看 [runtime 笔记](../walk/packages/cuda-core/95-runtime.rs.md)。末尾的 `fence_trace` 仅在 `cfg(test)` 下存在，用线程局部的 `RefCell<Option<Vec<Call>>>` 让测试能证明某次 synchronize / record / wait 发生过（[L830–861](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/cudarc_shim.rs#L830-L861)）。
 
+</details>
+
 <a id="host-async"></a>
 
 ## 从构建条件到一次异步提交
+
+`cuda-core/build.rs` 只探测声明。选流时还要看哪个线程持有策略与池。同一条流在回调前、回调中、回调后查到的池分别为 `P → None → P`，详见[对照记录](../walk/checks.md#async-pool)。
+
+<details>
+<summary>展开推导与源码</summary>
 
 沿 [R1 驱动与绑定](system.md#r1)、[R2 表示与内存](system.md#r2)、[R3 异步提交](system.md#r3) 读第三轮补充。先看构建时能知道什么，再跟着一次调度查资源。下图的进程、线程和提交三个层次各有自己的存活期。
 
@@ -142,9 +159,16 @@ cuda-core 运行时支撑面
 
 [`DeviceError`](../walk/packages/cuda-async/41-error.rs.md) 决定调用者拿到什么信息。[`report_leak`](../walk/packages/cuda-async/43-leak.rs.md) 只负责写诊断。真正的所有权选择在 [`settle_done`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L755-L778)。缓存结果本应随生产者事件一起发布，事件记录失败后，其他流就没有可靠的等待点。该分支报告错误、对结果执行 `forget`、写入 `Failed` 并唤醒等待者。普通 Future 取消时的[事件托管](B.md#b25)与这条异常路径要分开看。
 
+</details>
+
 <a id="host-launch"></a>
 
-### 三个参数为什么要占四个槽
+## 三个参数为什么要占四个槽
+
+4、24、8 字节的普通值依次从槽 0、1、3 开始。提交时才按槽号生成指针，扩容后仍能定位到正确的值。[参数区](../walk/packages/cuda-async/42-launch.rs.md)和[在途显存](../walk/packages/cuda-async/51-submission.rs.md)由不同对象管理。
+
+<details>
+<summary>展开推导与源码</summary>
 
 从 [`prelude`](../walk/packages/cuda-async/47-prelude.rs.md) 导入 `DeviceOp`，可以调度一份已完成配置的启动。写参数时用的是 [`AsyncKernelLaunchBuilder`](../walk/packages/cuda-async/42-launch.rs.md)，它还不能调度。两者之间的 [`finalize_unchecked`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L502-L549) 要求调用者核对几何、共享内存、参数布局、别名以及流的归属。
 
@@ -166,9 +190,18 @@ cuda-core 运行时支撑面
 
 [实际分派](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L571-L658)先拒绝流与函数的上下文不匹配。普通、仅集群、仅协作、集群加协作是四种组合。第五条路径为程序化依赖启动（PDL），要求架构至少为 `sm_90`，并拒绝与集群或协作组合。设备端仍须在依赖访问前等待，详见[底层调用约定](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/api.rs#L72-L120)。
 
+</details>
+
 <a id="host-predicates"></a>
 
-### 哪些检查可以提前到启动前
+## 哪些检查可以提前到启动前
+
+一条长 256 的轴分成 4 个块，当前视图只有 64 个元素。按每片 32 个元素算，视图里只有 2 片。块号 3 在网格内，却不能直接用作这个视图的片号。
+
+对能识别为单个块号的索引，[编译器补上条件](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282) `块数 ≤ ceil(目标轴长度 / 每片元素数)`。这个例子用视图作目标，`4 ≤ 2` 不成立，所以不能省去检查。
+
+<details>
+<summary>展开推导与源码</summary>
 
 沿 [E 组的 cuTile 路径](E.md#e3) 追一条 [`Predicate`](../walk/packages/cuda-async/46-predicate.rs.md)。编译器负责决定放置阶段，公共包提供表示和求值方法，具体启动器提供本次实参。`cuda-async` 的通用参数打包流程不会自动代替 cuTile 验证张量。
 
@@ -187,6 +220,8 @@ cuda-core 运行时支撑面
 | `ceil(ViewExtent / 32)` | 一个视图内有多少片 | 2 |
 
 因此，块号 3 满足 `3 < 4`，却不能用作当前视图内的片号。快照中的[假设集](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/obligation.rs#L129-L140)特意排除了把网格范围直接当作视图边界的推理。另一个反例见[128、100 与 96 的分块比较](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L597-L643)，它区分「块数足够」与「元素数相同」。
+
+</details>
 
 ## 回到主图
 

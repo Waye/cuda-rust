@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+合法的寄存器数量只满足指令编码要求。若另一组线程没有及时释放寄存器，申请者仍可能一直等待。　[L120–144](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs#L120-L144)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 ## 按源码顺序
 
 **[L1–20](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs#L1-L20)**　开头明确把物理格式与指令选择交给 Rust 类型，把选举、同步、指令次序和异步完成留给使用者。构造 2×8 的零累加片段并读回四个寄存器只是操作载体，尚未发出 MMA。
@@ -24,6 +29,13 @@
 
 **[L145–168](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs#L145-L168)**　`setmaxnreg_dec<N>` 反向要求旧上限至少为 N，之后程序遵守新上限。264 在可用集合外，32 虽合法却仍需 unsafe。这两个反例分别检验数值约束与调用者责任。
 
+</details>
+
+<details>
+<summary>按函数名查定义（2 项）</summary>
+
 ## 直接查定义
 
 [`thread::setmaxnreg_inc` L138](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs#L138-L143) · [`thread::setmaxnreg_dec` L162](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cutlass-primitives/src/lib.rs#L162-L167)
+
+</details>

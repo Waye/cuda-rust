@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+虚拟地址、物理分配和映射各有所有者。撤销映射只断开地址与物理页的联系，两端仍需各自管理。　[L152–225](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/vmm.rs#L152-L225)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 这里把 `cuMemAlloc` 一步做完的三件事拆成三个能各自析构的对象：物理分配（`PhysicalAllocation`）、虚拟地址预留（`VirtualReservation`）、映射（`Mapping`）。模块文档先给出一条关于析构顺序的事实：CUDA 在映射仍引用物理分配时会保持它存活，但要在「确定性、无泄漏」的意义上清理，映射仍必须先于它的虚拟预留被丢弃，因为 `Drop` 不能报告 `cuMemAddressFree` 失败。后一半是 CUDA 12.1+ 的多播对象（NVLS / NVLink SHARP）包装。
 
 ## 按源码顺序
@@ -25,3 +30,5 @@
 **[L363–478](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/vmm.rs#L363-L478)**　`MulticastObject` 的文档把生命周期列成四步：按最终团队大小 `new` → `add_device` 恰好 `num_devices` 次 → 所有设备加完后按设备 `bind_mem` → 每个设备做 `Mapping::new_multicast` + `set_access`；拆除顺序相反：映射 → 绑定（`MulticastBinding`）→ 多播对象 → 物理分配。`new(num_devices, size)` 用 `multicast_prop` 并调 `cuMulticastCreate`；`add_device(device)` 调 `cuMulticastAddDevice(self.handle, device)`；`bind_mem(mc_offset, phys, mem_offset, size)` 调 `cuMulticastBindMem(self.handle, mc_offset, phys.handle(), mem_offset, size, 0)`，返回的 `MulticastBinding` 记住 `mc_handle`、`device: phys.device()`、`mc_offset`、`size`（注释称绑定设备取自物理分配，并要求该设备有当前上下文）。`handle` / `size` / `num_devices` 是访问器；`Drop` 再次用 `cuMemRelease(self.handle)` 并忽略结果（文档说这是多播对象规定的释放路径）。
 
 **[L479–511](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/vmm.rs#L479-L511)**　`MulticastBinding` 是单台设备绑定进多播对象的那份物理内存，字段如前；只有一个 `device()` 访问器。文档要求它必须在多播对象和它绑定的物理分配**之前**丢弃。`Drop` 调 `cuMulticastUnbind(self.mc_handle, self.device, self.mc_offset, self.size)` 并忽略错误——所以这里的类型顺序只能靠使用者的字段声明/作用域安排，Rust 的类型系统并不会检查这四个对象谁先走。
+
+</details>

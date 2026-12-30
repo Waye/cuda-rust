@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+需要原注释、空白与字节位置时保留解析文档。方言对象适合分析和规范化输出，重新打印可能改变原文。　[L1–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs#L1-L12)
+
+**接着读**　[原文与位置](../ptx-parse/README.md) → [控制流](1037-cfg.rs.md)
+
+<details>
+<summary>逐段核对原文（4 段）</summary>
+
 ## 按源码顺序
 
 **[L1–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs#L1-L12)**　需要原始空白、注释和编辑位置时，以 `ptx_parse::Document` 为准。独立构造的规范操作树未必有原文，Projection 只在有来源时提供关联。
@@ -14,9 +21,19 @@
 
 **[L31–43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs#L31-L43)**　`register` 以 ptx 名注册方言、属性和操作。这个步骤既不会解析文本，也没有调度指令。
 
+</details>
+
+<details>
+<summary>按函数名查定义（1 项）</summary>
+
 ## 直接查定义
 
 [`register` L36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-ptx/src/lib.rs#L36-L43)
+
+</details>
+
+<details>
+<summary>同包文件与测试（2 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -24,3 +41,5 @@
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/dialect-ptx/src/cfg.rs](1037-cfg.rs.md)<br>dialect-ptx · 从原文的语句恢复基本块 | 966 | 25 | 32 |
 | [cuda-oxide/crates/dialect-ptx/src/version.rs](1048-version.rs.md)<br>dialect-ptx · 何时拒绝新版本的 PTX | 63 | 3 | 2 |
+
+</details>

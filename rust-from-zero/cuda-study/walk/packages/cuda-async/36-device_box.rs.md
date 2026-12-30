@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+从 `DeviceBox` 取地址只得到一个数值。转回 `DeviceBuffer` 才会把持有的存储一起移交。　[L114–140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L114-L140)
+
+<details>
+<summary>逐段核对原文（11 段）</summary>
+
 设 `DeviceBox<[u32]>` 有 8 个元素。交给内核的是地址，访问登记需要知道涉及哪一份存储，释放路径还要知道在哪条流上分配。沿两种构造方法找出这些信息分别来自哪里。
 
 ## 按源码顺序
@@ -30,6 +35,13 @@
 
 **[L134–141](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L134-L141)**　`into_buffer(self)` 反向消费盒子，把存储和元素数交给 [`from_storage_copy`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L545-L557)。底层[重查字节数和非空时的对齐](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L212-L240)，再按 `DeviceCopy` 设普通值的共享访问标记。这里用 `expect` 表达内部不变量，意味着构造者要保证长度与存储匹配。原分配身份得以保留，旧的布尔标记却没有逐字段传回。
 
+</details>
+
+<details>
+<summary>按函数名查定义（10 项）</summary>
+
 ## 直接查定义
 
 [`DeviceBox<[DType]>::from_raw_parts` L59](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L59-L81) · [`DeviceBox<[DType]>::shared_access_writes` L85](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L85-L87) · [`DeviceBox<[DType]>::storage` L89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L89-L91) · [`DeviceBox<[DType]>::is_empty` L94](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L94-L96) · [`DeviceBox<[DType]>::len` L99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L99-L101) · [`DeviceBox<[DType]>::cu_deviceptr` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L104-L106) · [`DeviceBox<[DType]>::device_id` L109](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L109-L111) · [`DeviceBox<[DType]>::device_pointer` L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L114-L117) · [`DeviceBox<[T]>::from_buffer` L123](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L123-L132) · [`DeviceBox<[T]>::into_buffer` L135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L135-L140)
+
+</details>

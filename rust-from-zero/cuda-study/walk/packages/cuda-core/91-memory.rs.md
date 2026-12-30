@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+裸拷贝的元素个数与字节数容易混淆。检查调用时要同时核对两端容量、单位和内存存活时间。　[L119–136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L119-L136)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 这里把 `cuMem*` 家族直接摊平成自由函数：按 `_async` / `_sync`、主机到设备 / 设备到主机 / 设备到设备成对出现。每个函数都不能校验传入的指针，因此全部是 `unsafe`，安全条件只写在文档里。它不建立所有权，只是驱动调用的薄封装。
 
 ## 按源码顺序
@@ -27,3 +32,5 @@
 **[L178–195](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L178-L195)**　`memset_d8_async(dptr, value: u8, num_bytes, stream)` 调 `cuMemsetD8Async`，把 `[dptr, dptr + num_bytes)` 的**每个字节**设成 `value`。它只做 byte 填充，不解释元素类型，因此与其他函数一样只要求设备范围与流。
 
 **[L196–225](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/memory.rs#L196-L225)**　页锁定主机的一对：`malloc_host(num_bytes)` 调 `cuMemAllocHost_v2` 得 `*mut c_void`，`free_host(ptr)` 调 `cuMemFreeHost`。文档说这种内存可提高传输带宽、也是主机设备拷贝与 GPU 工作重叠的必要条件；零字节会被驱动当错误。安全前提是上下文已绑定、大小不超页锁定内存额度，释放时已无在途拷贝或 kernel 引用该指针。
+
+</details>

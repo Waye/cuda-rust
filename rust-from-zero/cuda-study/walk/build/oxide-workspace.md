@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cuda-oxide/Cargo.toml`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml) · 175 行 · 11 段 · 0 个 Rust 函数或声明
 
+同名包能否共享类型取决于 Cargo 最终解析到的包身份。先查路径、Git 来源和补丁，再看版本号。　[L103–114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L103-L114)
+
+<details>
+<summary>逐段核对原文（11 段）</summary>
+
 第一次读编译器时，先问“两个包同名同版本却不能交换类型，会在哪里出错？” 这里同时出现了路径、精确版本、注册表三种选择。对照 [独立后端的清单](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/Cargo.toml#L11-L43) 就能把每种选择还原到具体的依赖图。
 
 ## 按源码顺序
@@ -27,3 +32,5 @@
 **[L161–170](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L161-L170)**　LLVM 导出器需要散列表和标志位，宏需要访问及修改语法树并定位 span。它们都列在统一版本表里，每个包仍需自行声明使用。
 
 **[L171–175](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/Cargo.toml#L171-L175)**　dev 下只给 sha2 开三级优化。命令行每次算大文件内容指纹，代价随后端大小增长。单独优化一个热点能保留其余 crate 的调试体验。
+
+</details>

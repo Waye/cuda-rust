@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+已有 LTOIR 的符号通常已经固定。保留 NVVM IR 可把部分命名与代码生成决定推迟到知道调用目标之后。　[L1–37](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L1-L37)
+
+<details>
+<summary>逐段核对原文（12 段）</summary>
+
 ## 按源码顺序
 
 **[L1–37](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L1-L37)**　`DeviceCode::Ltoir` 保留现成字节和可选目标，适合已固定符号。`NvvmIr` 保留文本与 FMA 策略，收到具体请求后仍能 [补符号](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L42-L76) 和编译。选择什么阶段存储代码直接决定后续能回答哪些请求。
@@ -30,6 +35,13 @@
 
 **[L283–312](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L283-L312)**　用重复声明、空 JSON 数组、非 JSON 文本以及参数化描述配现成字节，核对构造阶段拒绝的类别和关键诊断。
 
+</details>
+
+<details>
+<summary>按函数名查定义（14 项）</summary>
+
 ## 直接查定义
 
 [`Payload::from_parts` L85](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L85-L125) · [`Payload::export_for_decl` L128](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L128-L130) · [`Payload::export_for_symbol` L133](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L133-L135) · [`Payload::export_for_requested` L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L145-L154) · [`Payload::catalog` L160](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L160-L169) · [`Payload::symbols` L172](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L172-L174) · [`tests::parametric_json` L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L191-L193) · [`tests::payload` L195](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L195-L206) · [`tests::parametric_payload` L208](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L208-L219) · [`tests::parses_and_indexes_the_descriptions` L222](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L222-L231) · [`tests::requested_symbols_map_back_to_exports` L234](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L234-L254) · [`tests::a_catalog_holds_only_the_asked_declarations` L257](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L257-L269) · [`tests::parametric_catalogs_carry_the_parameter` L272](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L272-L281) · [`tests::duplicates_bad_json_and_ltoir_for_parametric_exports_are_refused` L284](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/payload.rs#L284-L311)
+
+</details>

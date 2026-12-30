@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+分块先区分块内位置与块号。前者由小布局给出，后者用补布局选择，再一起映回原来的存储位置。　[L1–50](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L1-L50)
+
+<details>
+<summary>逐段核对原文（13 段）</summary>
+
 切块是在原布局中给格子重新命名，重复是把一份小布局按另一份布局放置。二者都需要找出剩余坐标能提供哪些偏移，所以共同依赖 complement 和 composition。
 
 ## 按源码顺序
@@ -34,6 +39,13 @@
 
 **[L367–394](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L367-L394)**　取跨度最多 64。两种模式分别采用列主序与行主序的小块，重复顺序也对换。铺好后组合元素单位 S〈2 或 3,3,3〉，具体位数取决于跨度。主机测试见 [两条求址路径互验](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/tiling.rs#L52-L88)。
 
+</details>
+
+<details>
+<summary>按函数名查定义（9 项）</summary>
+
 ## 直接查定义
 
 [`logical_divide` L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L46-L49) · [`zipped_divide` L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L102-L128) · [`logical_product` L159](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L159-L163) · [`pad_to_rank` L169](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L169-L178) · [`zipped_product` L196](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L196-L226) · [`blocked_product` L250](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L250-L252) · [`raked_product` L275](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L275-L277) · [`tile_to_shape` L289](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L289-L341) · [`sm100_smem_layout` L351](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tiling.rs#L351-L394)
+
+</details>

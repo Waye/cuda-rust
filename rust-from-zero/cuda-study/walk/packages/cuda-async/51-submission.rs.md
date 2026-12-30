@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+丢弃 Future 只会取消等待。流仍忙时由事件回收路径持有资源和访问租约。若无法证明完成，析构路径会保留它们。　[L146–178](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178)
+
+<details>
+<summary>逐段核对原文（11 段）</summary>
+
 把返回值、一次提交所需的所有者和下一次重放要申请的资源分开。前者可能只是一份借用，后两者分别需要覆盖设备执行期和图寿命。对照 [结果交付与取消](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L254-L275)。
 
 ## 按源码顺序
@@ -30,6 +35,13 @@
 
 **[L181–206](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L181-L206)**　第一个纯主机用例借弱引用验证完整保活期，结束后再次登记报错。第二个故意忘记 Owners，验证弱引用仍可升级。覆盖的是容器行为，实际流尾事件需要另做设备实验。
 
+</details>
+
+<details>
+<summary>按函数名查定义（18 项）</summary>
+
 ## 直接查定义
 
 [`AccessTracked::release_access` L19](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L19) · [`AccessLease::new` L34](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L34-L36) · [`Drop for AccessLease::drop` L40](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L40-L42) · [`OwnerSet::is_empty` L54](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L54-L56) · [`Owners::set` L63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L63-L67) · [`Owners::retain` L69](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L69-L72) · [`Owners::retain_lease` L74](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L74-L77) · [`Owners::complete` L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L79-L81) · [`std::fmt::Debug for Submission::fmt` L91](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L91-L93) · [`Submission::new` L97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L97-L103) · [`Submission::retain` L105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L105-L110) · [`Submission::retain_lease` L112](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L112-L117) · [`Submission::record` L119](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L119-L124) · [`Submission::take_recorded` L128](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L128-L130) · [`Submission::complete` L137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L137-L142) · [`Drop for Submission::drop` L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178) · [`tests::owners_outlive_recovered_or_projected_results` L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L186-L195) · [`tests::forgotten_submission_keeps_owners` L198](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L198-L205)
+
+</details>

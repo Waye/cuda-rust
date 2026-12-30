@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+块大小、网格和共享内存各有设备上限。用当前上下文查询这些上限后，还要核对具体函数的资源需求。　[L312–343](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L312-L343)
+
+<details>
+<summary>逐段核对原文（19 段）</summary>
+
 把查询和写入拆开。硬件支持什么、当前上下文选了什么、调用线程绑定了什么，是三种事实。尤其区分普通上下文操作和按设备指定主上下文的调度标志读写。
 
 ## 按源码顺序
@@ -46,6 +51,13 @@
 
 **[L517–548](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L517-L548)**　`default_stream` 返回无所有权的零句柄。`new_stream_with_priority` 绑定后直接创建新的非阻塞流，保留上下文并标记自有。最终能否归池按 [实际优先级](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/runtime.rs#L761-L779)和上下文拥有关系判断。
 
+</details>
+
+<details>
+<summary>按函数名查定义（28 项）</summary>
+
 ## 直接查定义
 
 [`StreamPriorityRange::least` L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L43-L45) · [`StreamPriorityRange::greatest` L48](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L48-L50) · [`StreamPriorityRange::is_supported` L57](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L57-L59) · [`StreamPriorityRange::contains` L63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L63-L65) · [`StreamPriorityRange::clamp` L71](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L71-L73) · [`ContextLimit::to_raw` L157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L157-L175) · [`SyncPolicy::to_raw` L205](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L205-L212) · [`SyncPolicy::from_raw` L217](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L217-L227) · [`Context::device_attribute` L231](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L231-L243) · [`Context::stream_priority_range` L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L249-L261) · [`Context::device_name` L267](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L267-L282) · [`Context::compute_capability` L286](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L286-L305) · [`Context::launch_limits` L312](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L312-L343) · [`Context::max_opt_in_shared_memory_per_block` L348](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L348-L352) · [`Context::supports_cooperative_launch` L354](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L354-L359) · [`Context::supports_cluster_launch` L361](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L361-L366) · [`Context::multiprocessor_count` L368](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L368-L372) · [`Context::max_threads_per_multiprocessor` L379](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L379-L383) · [`Context::limit` L389](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L389-L396) · [`Context::set_limit` L409](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L409-L412) · [`Context::stack_size` L418](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L418-L420) · [`Context::set_stack_size` L434](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L434-L436) · [`Context::set_sync_policy` L458](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L458-L474) · [`Context::sync_policy` L480](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L480-L493) · [`Context::check_err` L498](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L498-L505) · [`Context::record_err` L512](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L512-L516) · [`Context::default_stream` L518](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L518-L525) · [`Context::new_stream_with_priority` L527](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/context.rs#L527-L547)
+
+</details>

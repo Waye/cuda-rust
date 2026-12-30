@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+内存中的 IR 便于构造和验证，序列化字节码才交给外部工具。读回器让格式问题可以在生成设备代码前暴露。　[L1–13](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/lib.rs#L1-L13)
+
+**接着读**　[编译器](../cutile-compiler/README.md) → [离线生成](../cutile-compiler/5153-compile_api.rs.md)
+
+<details>
+<summary>逐段核对原文（4 段）</summary>
+
 ## 按源码顺序
 
 **[L1–13](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/lib.rs#L1-L13)**　目标是写出 `tileiras` 消费的字节码。把内存 IR 和磁盘格式分离之后，构造逻辑可在 Rust 内测试，外部工具再负责设备代码生成。
@@ -13,3 +20,5 @@
 **[L19–27](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/lib.rs#L19-L27)**　requirements、toolchain 是 `pub` 加 doc(hidden)，可以跨 crate 使用；verify_target 和 error 模块本身私有。隐藏文档并不会阻止外部编译引用。
 
 **[L28–34](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/lib.rs#L28-L34)**　根导出 Error、Result、Module、OpBuilder 及文件和内存两对编解码函数。先写再解可把信息丢失定位在格式层。两个方向共享同一误解时，自身往返仍可能通过，外部消费者是另一项检查。
+
+</details>

@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+控制流图提供选择插桩位置的依据，编辑脚本负责改写原文。还要检查最终机器码，才能判断扰动有没有真正留下。　[L1–35](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L1-L35)
+
+**接着读**　[复现与排除](1531-campaign.rs.md) → [实机对照](../../schedule-lab.md)
+
+<details>
+<summary>逐段核对原文（32 段）</summary>
+
 先问「哪条指令的先后可被另一个线程观察」，再问「这一轮改在哪里」。前者由词法和 CFG 决定，后者由参数与随机序列决定。把二者保存在同一份报告里，重复实验才有坐标。[同一行里的写回为何会消失](../../schedule-lab.md)
 
 ## 按源码顺序
@@ -72,9 +79,19 @@
 
 **[L994–1031](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L994-L1031)**　以 global_dim 为焦点，先查报告的 after，再切出原 mutation 与 fence 间的文本查 nanosleep。有了这两项才能说明延迟在需要的那一侧。
 
+</details>
+
+<details>
+<summary>按函数名查定义（30 项）</summary>
+
 ## 直接查定义
 
 [`ScheduleAnalysis::sites` L68](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L68-L70) · [`Default for InjectionOptions::default` L105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L105-L112) · [`analyze_ptx` L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L118-L169) · [`perturb_ptx` L172](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L172-L270) · [`injection_points` L279](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L279-L294) · [`classify_instruction` L296](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L296-L406) · [`add_site` L408](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L408-L438) · [`callable_name` L440](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L440-L453) · [`line_indent` L455](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L455-L463) · [`draw_delay` L465](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L465-L475) · [`draw_long` L477](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L477-L480) · [`scaled_max` L482](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L482-L484) · [`SplitMix64::new` L490](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L490-L492) · [`SplitMix64::next` L494](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L494-L500) · [`SplitMix64::unit` L502](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L502-L504) · [`SplitMix64::range` L506](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L506-L511) · [`tests::discovers_structural_sites_and_extra_ordered_memory_forms` L542](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L542-L561) · [`tests::rewrite_is_deterministic_and_preserves_site_report` L564](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L564-L585) · [`tests::every_warp_collective_is_a_site` L620](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L620-L641) · [`tests::redux_is_a_warp_collective_and_red_is_still_a_reduction` L648](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L648-L673) · [`tests::a_redux_site_can_be_perturbed` L678](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L678-L698) · [`tests::zero_intensity_is_a_valid_noop` L701](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L701-L712) · [`tests::async_proxy_pipeline_instructions_are_sites` L755](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L755-L778) · [`tests::async_proxy_classification_leaves_mbarrier_and_fence_alone` L793](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L793-L805) · [`tests::an_async_proxy_site_can_be_perturbed` L810](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L810-L840) · [`tests::grid_dependency_instructions_are_sites` L864](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L864-L892) · [`tests::a_grid_dependency_site_can_be_perturbed` L895](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L895-L915) · [`tests::tensormap_replace_instructions_are_sites` L942](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L942-L966) · [`tests::tensormap_mutation_classification_leaves_proxy_fence_alone` L969](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L969-L992) · [`tests::a_tensormap_mutation_can_be_delayed_before_its_publish_fence` L997](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-schedule/src/lib.rs#L997-L1030)
+
+</details>
+
+<details>
+<summary>同包文件与测试（4 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -84,3 +101,5 @@
 | [cuda-oxide/crates/ptx-schedule/src/campaign.rs](1531-campaign.rs.md)<br>ptx-schedule · 一个变体失败怎样成为待查线索 | 1160 | 36 | 37 |
 | [cuda-oxide/crates/ptx-schedule/src/main.rs](1533-main.rs.md)<br>ptx-schedule · 确认输出目的地再写报告 | 224 | 8 | 5 |
 | [cuda-oxide/crates/ptx-schedule/tests/cli.rs](1534-cli.rs.md)<br>ptx-schedule · 把命令行的失败也当成接口 | 393 | 10 | 25 |
+
+</details>

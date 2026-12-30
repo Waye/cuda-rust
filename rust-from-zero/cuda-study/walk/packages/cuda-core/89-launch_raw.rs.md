@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+这层从流取出上下文并绑定当前线程。函数与该流是否属于同一上下文，须在上层检查。　[L39–59](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch_raw.rs#L39-L59)
+
+<details>
+<summary>逐段核对原文（14 段）</summary>
+
 把导出的七个入口排成两列。左列使用裸驱动句柄，右列收 Function 与 Stream 并先绑定。普通版左列位于另一个文件，其余三个扩展版本都在这里。任一列都还有尺寸、地址与内核语义的前置条件。
 
 ## 按源码顺序
@@ -35,3 +40,5 @@
 **[L346–369](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch_raw.rs#L346-L369)**　唯一一次 cuLaunchKernelEx 指向两条属性。若把 numAttrs 沿用为 1，第二条不会被请求。数组只需覆盖提交过程，设备指针指向的内存还要活到使用结束。
 
 **[L370–407](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/launch_raw.rs#L370-L407)**　`launch_kernel_ex_cooperative_on_stream` 是同一组合的绑定版本。三个扩展接口重复了属性布局逻辑，核对 ABI 变化时还要连同 [精确集群查询](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L440-L489) 一并检查。
+
+</details>

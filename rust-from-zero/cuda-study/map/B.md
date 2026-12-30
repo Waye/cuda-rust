@@ -18,11 +18,11 @@ DeviceOp 描述将要提交的操作。选流、提交和完成各有自己的�
 
 <a id="b11"></a>
 
-### B11　选流与提交分开
+### B11　区分选流、查池与提交
 
-schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。直接调用 sync 则进入阻塞路径。
+schedule 选流并构造执行上下文，Future 首次轮询时才提交。直接调用 sync 走阻塞路径。
 
-**要留意的边界**　调度成功只说明选到了流。没有驱动 Future 的后续轮询，异步路径可能一直没有提交。
+**要留意的边界**　同一条流也可能查到不同的池。默认策略回调暂时取走线程本地表，在回调中嵌套查池可能得到 None。　[同一条流的三次查池](runtime-support.md#host-async)
 
 **查源码**　[`DeviceOp::schedule` device_operation.rs L367](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376) · [`DeviceOp::sync` device_operation.rs L551](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554) · [`IntoFuture for AsyncKernelLaunch<'a>::into_future` launch.rs L777](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L777-L782)
 
@@ -62,7 +62,7 @@ schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。�
 
 **类型关系**　[`DeviceFutureState`](types.md#t17) · [`DeviceFuture`](types.md#t20) · [`DeviceOp`](types.md#t29)
 
-对读 [C24 稳定实参后再取地址](C.md#c24)。入队过程中先稳定主机参数，再把设备资源留到真正完成。
+对读 [C24 先记槽号，提交前再取地址](C.md#c24)。入队过程中先稳定主机参数，再把设备资源留到真正完成。
 
 <a id="b14"></a>
 
@@ -122,7 +122,7 @@ Future 管等待和结果，Submission 管已提交工作的在途资源。取�
 
 对读 [A33 先取得租约再提交](A.md#a33)。部分提交已经产生影响，启动前就要备好资源。
 
-对读 [C24 稳定实参后再取地址](C.md#c24)。驱动读取主机参数和设备使用显存有两个不同的结束点。
+对读 [C24 先记槽号，提交前再取地址](C.md#c24)。驱动读取主机参数和设备使用显存有两个不同的结束点。
 
 <a id="b22"></a>
 

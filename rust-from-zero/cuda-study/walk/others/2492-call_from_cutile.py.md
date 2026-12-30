@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py) · 242 行 · 11 段 · 0 个 Rust 函数或声明
 
+同时核对字节码版本、调用指令和目标名，可以排除目标名只出现在字符串表里的假阳性。　[L123–144](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py#L123-L144)
+
+<details>
+<summary>逐段核对原文（11 段）</summary>
+
 ## 按源码顺序
 
 **[L1–27](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py#L1-L27)**　两个内核按 128 个元素调用同一套库。dry-run 只检查前端。脚本依赖预览扩展与多个私有模块，复现实验需要固定它们的来源和版本。
@@ -25,3 +30,5 @@
 **[L209–229](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py#L209-L229)**　main 解析参数。仅 dry-run 且文件缺失时才在临时目录造占位文件，让要求路径存在的编译配置走通。占位文件不含可用实现。
 
 **[L230–242](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py#L230-L242)**　完整运行必须有真实库，且第二个函数需要 provider。缺文件诊断只列出默认打包命令，照这条命令只会得到静态项，实际需参照 [provider 命令](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/README.md#L80-L83)。
+
+</details>

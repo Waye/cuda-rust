@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+两组输入命中同一个特化键，第二个张量却从 64 行缩到 48 行。第四次分块读取会越界，启动前必须拒绝。　[L215–253](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L215-L253)
+
+<details>
+<summary>逐段核对原文（7 段）</summary>
+
 这个测试文件把“谁编译”“谁加载”“谁验证”分开。最后一例尤其有用，64×16 与 48×16 恰好可复用同一结构化键，却无法支持同样多次访问。测试须开启 experimental-tune。
 
 ## 按源码顺序
@@ -22,6 +27,13 @@
 
 **[L215–253](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L215-L253)**　x 为 16×64，块宽 16，所以循环要读取 y 的第 0、1、2、3 行块。完整 y 为 64×16，缩短的只有 48×16。两者的特化键确实相等。先核实缓存里的主机检查非空，再要求前者通过、后者在提交前返回 launch check failed。
 
+</details>
+
+<details>
+<summary>按函数名查定义（13 项）</summary>
+
 ## 直接查定义
 
 [`kernels::double` L22](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L22-L25) · [`kernels::triple` L27](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L27-L30) · [`kernels::checked_walk` L32](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L32-L44) · [`concurrent_preparations_and_normal_launch_share_one_backend_compile` L48](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L48-L137) · [`concurrent_preparations_and_normal_launch_share_one_backend_compile::JitStore for GatedStore::get` L57](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L57-L65) · [`concurrent_preparations_and_normal_launch_share_one_backend_compile::JitStore for GatedStore::put` L66](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L66-L68) · [`concurrent_preparations_and_normal_launch_share_one_backend_compile::JitStore for GatedStore::delete` L69](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L69-L71) · [`concurrent_preparations_and_normal_launch_share_one_backend_compile::JitStore for GatedStore::clear` L72](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L72-L74) · [`concurrent_preparations_and_normal_launch_share_one_backend_compile::Drop for DisableStore::drop` L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L78-L80) · [`normal_launch_loads_a_retained_prepared_binary_without_install` L140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L140-L159) · [`prepare_on_cpu` L161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L161-L183) · [`prepared_binary_is_not_loaded_until_install_and_first_launch_reuses_it` L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L186-L213) · [`prepared_binary_preserves_hoisted_launch_checks_on_cache_hits` L216](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/pipeline_preparation.rs#L216-L253)
+
+</details>

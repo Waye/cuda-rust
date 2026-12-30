@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+独立前端可以把带上下文的 IR 模块交给代码生成器。要产出可启动内核，还须在顶层函数上标记设备入口。　[L48–65](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L48-L65)
+
+**接着读**　[MIR 来源](../mir-importer/README.md) → [降低](../mir-lower/README.md) → [导出](../llvm-export/README.md)
+
+<details>
+<summary>逐段核对原文（11 段）</summary>
+
 ## 按源码顺序
 
 **[L1–15](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L1-L15)**　支持的独立入口在 experimental。输入是 Pliron 操作与其上下文，输出 PTX，可以绕过 rustc 前端复用后段。这里首先划清了工具链耦合的位置。
@@ -28,6 +35,13 @@
 
 **[L163–175](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L163-L175)**　`codegen_module_registers_dialects` 建模块并在 edit 中调用两种方言的注册。没有真实发射，也没有检查生成指令文本。
 
+</details>
+
+<details>
+<summary>按函数名查定义（3 项）</summary>
+
 ## 直接查定义
 
 [`__private::target_has_integer_redux_sync` L141](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L141-L148) · [`__private::generated_intrinsic_marker_by_op_name` L157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L157-L160) · [`tests::codegen_module_registers_dialects` L168](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lib.rs#L168-L174)
+
+</details>

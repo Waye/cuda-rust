@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+沿一次启动读三个时点。`DeviceOp` 选流，`DeviceFuture` 首次轮询时提交，`Submission` 保活在途资源。loom 只模拟槽表协议，真实的 GPU 通知另行验证。　[L9–28](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs#L9-L28)
+
+**接着读**　[选流](40-device_operation.rs.md) → [首次轮询](39-device_future.rs.md) → [取消后保活](51-submission.rs.md)
+
+<details>
+<summary>逐段核对原文（4 段）</summary>
+
 ## 按源码顺序
 
 **[L1–16](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs#L1-L16)**　库要让 Rust 异步等待 CUDA 工作。cuda_graph、device_box、buffer、context、future、operation、error 与 launch 都公开。尤其要区分描述一次工作的对象和等待其结果的对象。
@@ -13,6 +20,11 @@
 **[L21–25](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs#L21-L25)**　实际后端用 `AtomicU32::from_ptr` 把页锁定内存当作原子标志。loom 替换过的原子与这一表示不兼容，因此启用 loom 时排除 reactor，在 [slot_table 的后端接口](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L1-L40) 侧用模拟标志检查协议。这个拆分直接限定了模型检查能证明什么。
 
 **[L26–30](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/lib.rs#L26-L30)**　调度策略是公开的扩展点，槽表与提交过程仍然私有。重新导出的 futures 提供统一导入路径。
+
+</details>
+
+<details>
+<summary>同包文件与测试（20 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -38,3 +50,5 @@
 | [cuda-async/tests/drop_in_flight.rs](55-drop_in_flight.rs.md)<br>cuda-async · 用 GPU 事件观测取消后的析构时刻 | 289 | 13 | 16 |
 | [cuda-async/tests/reactor_correctness.rs](60-reactor_correctness.rs.md)<br>cuda-async · 为完成、通知和可见性分别设断言 | 376 | 12 | 15 |
 | [cuda-async/tests/support/gate.rs](61-gate.rs.md)<br>cuda-async · 把主机可控的等待条件插入设备流 | 128 | 6 | 6 |
+
+</details>

@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+检查线程和值的分工时，先看每个位置是否恰好出现一次。访问次序可以变化，漏项或重复都不行。　[L1–25](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L1-L25)
+
+<details>
+<summary>逐段核对原文（12 段）</summary>
+
 沿四层约束读。线程编号要紧凑，格子分配要恰好一次，人数和值数要能分成完整的指令组，每个组在真实布局上还要连续且对齐。前面三层都过了，仍可能败在最后一层。
 
 ## 按源码顺序
@@ -32,6 +37,13 @@
 
 **[L346–366](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L346-L366)**　tv_coord 构造二元坐标。positive_count 排除零负输入。host_count 再限制枚举规模并安全转 usize，避免主机验证为错误的形状分配无界空间。
 
+</details>
+
+<details>
+<summary>按函数名查定义（8 项）</summary>
+
 ## 直接查定义
 
 [`validate_compact_thread_layout` L26](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L26-L55) · [`validate_tv_exact_coverage` L75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L75-L152) · [`validate_tv_layout` L161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L161-L181) · [`validate_atom_compatibility` L197](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L197-L223) · [`validate_per_thread_atom_contiguity` L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L261-L344) · [`tv_coord` L347](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L347-L349) · [`positive_count` L352](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L352-L358) · [`host_count` L361](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs#L361-L366)
+
+</details>

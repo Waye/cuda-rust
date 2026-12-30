@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+先区分已收录指令和待验证候选，再查看针对目标的探测结果。生成文件一致不能单独证明后端支持该指令。　[L98–130](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L98-L130)
+
+**接着读**　[反查生成目录](371-generate.rs.md)
+
+<details>
+<summary>逐段核对原文（17 段）</summary>
+
 看一条新 intrinsic 的证据时，分别检查来源、目标名、PTX 特性和终端汇编器。命令行专门区分“复核已有证据”和“尝试另一组条件”，以免一次试探意外变成正式声明。
 
 ## 按源码顺序
@@ -42,12 +49,24 @@
 
 **[L390–401](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L390-L401)**　普通 probe 不能混进候选才支持的 gpu-target。这个回归用例保证“按目录既有证据重测”的语义不会被临时选项改变。
 
+</details>
+
+<details>
+<summary>按函数名查定义（16 项）</summary>
+
 ## 直接查定义
 
 [`main` L40](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L40-L45) · [`try_main` L47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L47-L129) · [`discover_simt_root` L131](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L131-L151) · [`parse_probe_invocation` L153](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L153-L200) · [`take_option` L202](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L202-L211) · [`take_flag` L213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L213-L220) · [`reject_extra` L222](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L222-L227) · [`print_usage` L229](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L229-L244) · [`tests::strings` L250](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L250-L252) · [`tests::normal_probe_defaults_to_thread_idx_x` L255](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L255-L266) · [`tests::all_probe_is_explicit_and_exclusive` L269](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L269-L289) · [`tests::per_target_probe_is_explicit` L292](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L292-L301) · [`tests::candidate_probe_rejects_all_selection` L304](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L304-L320) · [`tests::candidate_probe_requires_every_explicit_input` L323](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L323-L349) · [`tests::candidate_terminal_mode_is_explicit_and_has_no_fallback` L352](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L352-L388) · [`tests::normal_probe_does_not_accept_candidate_target_inputs` L391](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/main.rs#L391-L400)
+
+</details>
+
+<details>
+<summary>同包文件与测试（1 份笔记）</summary>
 
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs](371-generate.rs.md)<br>生成器 · 为什么只比较 catalog 会漏掉整族新指令 | 370 | 18 | 13 |
+
+</details>

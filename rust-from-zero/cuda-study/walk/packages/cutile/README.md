@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+一次 cuTile 调用先用张量描述数据与分块，按实参选择编译结果，再由异步运行时提交。命中编译缓存后还要核对当次形状。　[L121–138](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L121-L138)
+
+**接着读**　[张量与视图](5346-tensor.rs.md) → [启动](5347-tile_kernel.rs.md) → [缓存命中的反例](5450-pipeline_preparation.rs.md)
+
+<details>
+<summary>逐段核对原文（14 段）</summary>
+
 以 `vector_add(zeros([256]).partition([64]), ones, ones)` 为简写。追踪四种对象，宿主上的待执行操作、设备内存里的张量、每个块负责的分区以及内核里的 Tile 值。
 
 ## 按源码顺序
@@ -36,6 +43,11 @@
 
 **[L197–207](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/lib.rs#L197-L207)**　重导出 cuda_async、cuda_core、类型 ID、编译器、编译 API、宏和数值工具。`jit_cache` 的磁盘持久化要显式 enable，进程内已特化一次并不意味着重启后能直接取到磁盘产物。
 
+</details>
+
+<details>
+<summary>同包文件与测试（13 份笔记）</summary>
+
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -53,3 +65,5 @@
 | [cutile-rs/cutile/tests/launch_site_suite.rs](5440-launch_site_suite.rs.md)<br>cuTile · 为何两个测试需要独立的进程 | 19 | 2 | 0 |
 | [cutile-rs/cutile/tests/pipeline_preparation.rs](5450-pipeline_preparation.rs.md)<br>cuTile · 一份已编译内核能否直接信任下一组输入 | 253 | 7 | 13 |
 | [cutile-rs/cutile/tests/tensor_views.rs](5467-tensor_views.rs.md)<br>cuTile · 用真数据区分视图、共享和复制 | 407 | 11 | 23 |
+
+</details>

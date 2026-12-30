@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+`OnceLock` 缓存整份加载结果，失败也会留下。修好库路径后，同一进程再次调用可能仍会得到原来的错误。　[L124–161](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L124-L161)
+
+<details>
+<summary>逐段核对原文（11 段）</summary>
+
 `OnceLock<Result<T, E>>` 的外层决定初始化时机，内层决定缓存内容。若第一次找不到库，此后在同一进程中仅仅修正搜索路径，并不会让这两个静态槽重新初始化。
 
 ## 按源码顺序
@@ -30,6 +35,13 @@
 
 **[L183–184](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L183-L184)**　两行 include 引进所有实际转发函数。追单个符号时要把 [包装生成模板](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L479-L506) 与上方的库缓存配对。
 
+</details>
+
+<details>
+<summary>按函数名查定义（14 项）</summary>
+
 ## 直接查定义
 
 [`std::fmt::Display for DynLoadError::fmt` L31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L31-L50) · [`std::error::Error for DynLoadError::source` L54](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L54-L59) · [`GeneratedApi::open` L94](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L94) · [`GeneratedApi for GeneratedCudaDriverApi::open` L98](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L98-L100) · [`GeneratedApi for GeneratedCurandApi::open` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L104-L106) · [`load_api` L109](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L109-L122) · [`cached_api` L124](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L124-L129) · [`load_and_verify_cuda_driver` L134](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L134-L155) · [`cuda_driver` L157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L157-L161) · [`curand_api` L163](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L163-L165) · [`is_cuda_driver_available` L167](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169) · [`cuda_driver_load_error` L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L171-L173) · [`is_curand_available` L175](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L175-L177) · [`curand_load_error` L179](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L179-L181)
+
+</details>

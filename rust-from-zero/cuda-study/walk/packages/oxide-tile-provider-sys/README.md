@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+用整数新类型接收 C 枚举，可以先保存未知编号再判断是否支持。直接构造只有已知变体的 Rust 枚举会破坏值域约束。　[L17–20](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L17-L20)
+
+<details>
+<summary>逐段核对原文（6 段）</summary>
+
 ## 按源码顺序
 
 **[L1–16](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L1-L16)**　Tile 汇编器加载共享对象，按固定符号拿到回调表，先询问哪些实现可用，再取设备代码。sys 只约定 ABI，回调行为另见 [运行层](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/lib.rs#L1-L25)。
@@ -18,9 +23,19 @@
 
 **[L55–62](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L55-L62)**　第三个测试抽查成功、未解析调用、LTO IR 输出和排名枚举的整数约定。这些断言不验证结构体所有偏移、对端编译器兼容性或真实加载。
 
+</details>
+
+<details>
+<summary>按函数名查定义（3 项）</summary>
+
 ## 直接查定义
 
 [`tests::the_abi_version_is_the_pre_release_one` L42](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L42-L47) · [`tests::the_entry_symbol_matches_the_header` L50](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L50-L53) · [`tests::enums_are_newtypes_with_the_documented_values` L56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/src/lib.rs#L56-L61)
+
+</details>
+
+<details>
+<summary>同包文件与测试（4 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -30,3 +45,5 @@
 | [cuda-oxide/crates/oxide-tile-provider-sys/build.rs](1499-build.rs.md)<br>oxide-tile-provider-sys · 何时重跑 bindgen | 171 | 9 | 4 |
 | [cuda-oxide/crates/oxide-tile-provider-sys/src/bindings.rs](1500-bindings.rs.md)<br>oxide-tile-provider-sys · 读生成绑定要盯住所有权、标签与回调时序 | 1442 | 35 | 34 |
 | [cuda-oxide/crates/oxide-tile-provider-sys/upstream.lock](1502-upstream.lock.md)<br>oxide-tile-provider-sys · 绑定版本与实际工具版本分开记 | 15 | 2 | 0 |
+
+</details>

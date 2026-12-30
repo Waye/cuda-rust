@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+MIR 方言同时描述操作、类型和副作用。后续优化能否删除或移动一条指令，取决于这些语义是否保留下来。　[L1–15](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/lib.rs#L1-L15)
+
+**接着读**　[导入](../mir-importer/README.md) → [优化](../mir-transforms/README.md) → [降低](../mir-lower/README.md)
+
+<details>
+<summary>逐段核对原文（3 段）</summary>
+
 ## 按源码顺序
 
 **[L1–15](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/lib.rs#L1-L15)**　模块表里除属性、操作、类型，还有常量折叠、Rust 原语、副作用、验证。若要移动或删除一个操作，只读它的返回类型无法知道有没有改变内存或同步行为。
@@ -12,6 +19,13 @@
 
 **[L21–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/lib.rs#L21-L29)**　`register` 校验固定名称后依次登记 ops、types、attributes。没有在这里运行折叠或副作用分析。注册知识和使用知识的 pass 分开。
 
+</details>
+
+<details>
+<summary>按函数名查定义（1 项）</summary>
+
 ## 直接查定义
 
 [`register` L21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/lib.rs#L21-L29)
+
+</details>

@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs) · 345 行 · 14 段 · 20 个 Rust 函数或声明
 
+成功执行按标准输出分组，错误按结构比较。判断两个后端一致之前，先确认比较器保留了哪些差异。　[L32–44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L32-L44)
+
+<details>
+<summary>逐段核对原文（14 段）</summary>
+
 ## 按源码顺序
 
 **[L1–31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L1-L31)**　启用 iter_intersperse，引入后端接口、计时、颜色、并行集合等。`Source` 可以是文件路径或标准输入字符串，Display 对后者只显示标记，不回显整个源码。
@@ -32,6 +37,13 @@
 
 **[L317–345](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L317-L345)**　失配回退测试先制造两种输出，再让后一个结果重回第一类，最后加两份相同错误。要求三个等价类全部保留，验证慢路径不能只记录第一次分歧。
 
+</details>
+
+<details>
+<summary>按函数名查定义（20 项）</summary>
+
 ## 直接查定义
 
 [`Display for Source::fmt` L24](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L24-L29) · [`ExecResults::exec_results_eq` L38](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L38-L43) · [`ExecResults::insert_exec_result` L45](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L45-L58) · [`ExecResults::from_exec_results` L60](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L60-L98) · [`ExecResults::all_same` L100](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L100-L102) · [`ExecResults::all_success` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L104-L106) · [`ExecResults::has_ub` L108](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L108-L126) · [`ExecResults::miri_result` L128](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L128-L136) · [`Index<&str> for ExecResults::index` L142](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L142-L149) · [`fmt::Display for ExecResults::fmt` L153](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L153-L183) · [`run_diff_test` L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L186-L209) · [`tests::exit_status` L216](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L216-L232) · [`tests::process_output` L234](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L234-L240) · [`tests::ok` L242](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L242-L244) · [`tests::err` L246](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L246-L248) · [`tests::class_for` L250](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L250-L256) · [`tests::empty_input_stays_empty` L259](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L259-L265) · [`tests::successful_results_are_equivalent_by_stdout_only` L268](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L268-L287) · [`tests::errors_use_structural_equivalence` L290](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L290-L315) · [`tests::mismatch_falls_back_and_builds_all_equivalence_classes` L318](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/difftest/src/lib.rs#L318-L344)
+
+</details>

@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+先核对参考值的单位。测试直接换算后绕过了包装函数，即使打印值合理，也无法排除包装函数自身的换算错误。　[L143–160](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L143-L160)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 用这页检查一个常见推断。示例能正确打印一个数，等于公开包装函数算得正确吗？对照末尾的两个调用点，再看[本机实测](../../checks.md)。
 
 ## 按源码顺序
@@ -28,6 +33,13 @@
 
 **[L143–160](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L143-L160)**　`test_5090` 自己乘了 `1e-3`，绕过上一段的包装函数，只打印 `_at` 返回值。它通过不能排除包装函数回归。更有效的测试是对同一输入断言两条路径近似相等，再用构造的整 GHz 输入单独测公式。
 
+</details>
+
+<details>
+<summary>按函数名查定义（8 项）</summary>
+
 ## 直接查定义
 
 [`to_candle_tensor` L22](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L22-L24) · [`pretty_print_matrix` L28](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L28-L48) · [`size_label` L51](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L51-L65) · [`fmha_ref_exec` L71](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L71-L99) · [`blackwell_tensorcore_sol_tflops` L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L102-L117) · [`rtx_5090_tensorcore_f16_sol_tflops_at` L120](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L120-L134) · [`rtx_5090_tensorcore_f16_sol_tflops` L137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L137-L141) · [`test_peak::test_5090` L149](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-examples/src/lib.rs#L149-L159)
+
+</details>

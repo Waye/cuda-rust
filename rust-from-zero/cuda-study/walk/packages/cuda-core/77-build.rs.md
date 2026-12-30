@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+`cuda-core` 在头文件里搜索 `cuMulticastCreate`，据此决定是否编译多播测试。能否在目标设备使用多播，还要查驱动入口和硬件能力。　[L53–67](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L53-L67)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 把「构建脚本找到了哪个头文件」「哪个编译单元受条件约束」「设备是否支持多播」分开。假设只有 `/opt/cuda` 一棵安装树，先预测这份脚本和 [cuda-bindings 的选择器](../cuda-bindings/64-build.rs.md)会不会选中同一份 `cuda.h`。
 
 ## 按源码顺序
@@ -28,6 +33,13 @@
 
 **[L132–145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L132-L145)**　`find_cuda_header` 对第一个能读成字符串的显式根立即返回搜索结果，即使结果是 `None`，也不再试第二个变量或默认表。这条路径本身不查版本。默认路径才逐根应用下限。真正的绑定生成还会[拒绝空的显式路径](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L144-L173)并[对选定版本做硬检查](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L245-L277)。因此手动指定旧版也绕不过整个工作区的版本要求。
 
+</details>
+
+<details>
+<summary>按函数名查定义（6 项）</summary>
+
 ## 直接查定义
 
 [`main` L53](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L53-L67) · [`toolkit_target_dirs` L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L79-L90) · [`include_candidates` L98](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L98-L110) · [`find_cuda_header_in` L113](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L113-L118) · [`cuda_version_from_header` L121](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L121-L130) · [`find_cuda_header` L135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L135-L145)
+
+</details>

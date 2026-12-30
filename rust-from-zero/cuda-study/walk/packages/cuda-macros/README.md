@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+内核宏同时连接设备入口和主机启动器。`host` 特性若在依赖图中合并，纯设备包也可能意外引用主机库。　[L1–31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1-L31)
+
+**接着读**　[启动契约](485-contract.rs.md) → [参数展开](488-model.rs.md)
+
+<details>
+<summary>逐段核对原文（38 段）</summary>
+
 这个文件大部分是接口约定和示例。对每个宏分开看两件事。它向用户索要什么事实，它把这些事实交给宏展开、设备编译还是运行时。下面先解释约定，具体能拒绝哪些程序还要追回相应模块和测试。
 
 ## 按源码顺序
@@ -84,9 +91,19 @@
 
 **[L1355–1386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1355-L1386)**　示例说明同步等待和异步等待是使用同一类延迟操作的两种方式。最后调用 track_codegen_environment、解析 CudaLaunchAsyncInput 并交给 expand_cuda_launch_async。
 
+</details>
+
+<details>
+<summary>按函数名查定义（18 项）</summary>
+
 ## 直接查定义
 
 [`gpu_printf` L126](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L126-L129) · [`ptx_asm` L200](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L200-L203) · [`cuda_module` L296](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L296-L298) · [`kernel` L501](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L501-L503) · [`constant` L557](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L557-L559) · [`launch_bounds` L630](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L630-L632) · [`launch_contract` L747](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L747-L749) · [`verify` L790](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L790-L792) · [`cluster_launch` L852](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L852-L854) · [`cooperative_launch` L901](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L901-L903) · [`programmatic_dependent_launch` L915](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L915-L917) · [`device` L1012](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1012-L1014) · [`tile_export` L1119](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1119-L1121) · [`convergent` L1155](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1155-L1159) · [`pure` L1188](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1188-L1191) · [`readonly` L1220](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1220-L1223) · [`cuda_launch` L1307](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1307-L1311) · [`cuda_launch_async` L1382](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/lib.rs#L1382-L1386)
+
+</details>
+
+<details>
+<summary>同包文件与测试（22 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -114,3 +131,5 @@
 | [cuda-oxide/crates/cuda-macros/tests/compile_fail/tile_export_warp_shape.stderr](679-tile_export_warp_shape.stderr.md)<br>tile_export 诊断 · 宏前置检查的整除规则 | 5 | 1 | 0 |
 | [cuda-oxide/crates/cuda-macros/tests/pass/tile_export_forms.rs](714-tile_export_forms.rs.md)<br>cuda-macros · 让真实的 device 属性检查所有常见包装 | 82 | 6 | 11 |
 | [cuda-oxide/crates/cuda-macros/tests/tile_export_guard.rs](721-tile_export_guard.rs.md)<br>cuda-macros · 把宏的报错位置纳入回归 | 20 | 2 | 1 |
+
+</details>

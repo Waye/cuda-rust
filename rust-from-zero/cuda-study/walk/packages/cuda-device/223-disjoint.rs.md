@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+线程索引唯一仍不足以制造独占引用。若两份写视图覆盖同一范围，各自合法的索引也可能写向同一地址。　[L338–363](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L338-L363)
+
+<details>
+<summary>逐段核对原文（23 段）</summary>
+
 用三个不同错误检验这套 API。线程 1024 超过输出长度，由范围检查挡住。两个线程合法地挑中同一个槽，靠索引空间的单射性避免。两份重叠存储被不同视图各借一次，得由构造与提交层阻止。单个 get_mut 不能包办三件事。
 
 ## 按源码顺序
@@ -54,6 +59,13 @@
 
 **[L726–760](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L726-L760)**　枚举 8×8 坐标和四种行宽，对每个成功项验证没有越列且没有重复到访。再验宽度 0 全拒绝，长度 10、宽度 4 的最后一个有效槽是 (2,1)，(3,0) 退出。
 
+</details>
+
+<details>
+<summary>按函数名查定义（17 项）</summary>
+
 ## 直接查定义
 
 [`DisjointSlice<'a, T, IndexSpace>::from_raw_parts_with_space` L323](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L323-L335) · [`DisjointSlice<'a, T, IndexSpace>::from_raw_parts` L354](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L354-L362) · [`DisjointSlice<'a, T, IndexSpace>::from_mut_slice` L372](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L372-L374) · [`DisjointSlice<'a, T, IndexSpace>::len` L380](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L380-L382) · [`DisjointSlice<'a, T, IndexSpace>::is_empty` L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L386-L388) · [`DisjointSlice<'a, T, IndexSpace>::as_mut_ptr` L392](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L392-L394) · [`DisjointSlice<'a, T, IndexSpace>::get_unchecked_mut` L434](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L434-L442) · [`DisjointSlice<'a, T, IndexSpace>::get_mut` L487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L487-L500) · [`DisjointSlice<'a, T, RuntimeRowMajorTiles<ROWS, COLS>>::row_width` L512](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L512-L514) · [`DisjointSlice<'a, T, Runtime2DIndex>::row_width` L523](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L523-L525) · [`DisjointSlice<'a, T, Runtime2DIndex>::get_mut` L553](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L553-L583) · [`DisjointSlice<'a, T, IS>::get_mut_indexed` L636](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L636-L657) · [`tests::resolved_flat_index` L691](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L691-L707) · [`tests::witnesses_from_two_row_widths_cannot_alias_one_element` L710](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L710-L724) · [`tests::resolution_is_injective_per_slice` L727](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L727-L744) · [`tests::zero_row_width_resolves_nothing` L747](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L747-L750) · [`tests::out_of_len_coordinates_resolve_to_none` L753](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/disjoint.rs#L753-L759)
+
+</details>

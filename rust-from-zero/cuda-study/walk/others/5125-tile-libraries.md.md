@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cutile-rs/cutile-book/guide/tile-libraries.md`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-book/guide/tile-libraries.md) · 403 行 · 17 段 · 0 个 Rust 函数或声明
 
+对照外部调用时，先核对输入、原地修改与纯输出分别占哪些位置，再检查形状和同步约定。　[L195–219](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-book/guide/tile-libraries.md#L195-L219)
+
+<details>
+<summary>逐段核对原文（17 段）</summary>
+
 ## 按源码顺序
 
 **[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-book/guide/tile-libraries.md#L1-L21)**　开头用 FFT、分解等场景说明设备函数的粒度。接口、提供者和工具版本要配套。单独装工具不等于装齐每家库，示例路径仅用于示意。
@@ -37,3 +42,5 @@
 **[L380–390](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-book/guide/tile-libraries.md#L380-L390)**　提供者可能另开文件或依赖配置。依赖和设置要显式进入 `TileLibrarySpec`，只给 DLL 路径并不能代表其全部输入。设置服务于身份区分。
 
 **[L391–403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-book/guide/tile-libraries.md#L391-L403)**　末尾再收窄常量、地址、工具版本和跨模块查名。特别注意形状元组不能当作此处的常量参数传入，元素类型和表达式支持也要与目标库的限制取交集。
+
+</details>

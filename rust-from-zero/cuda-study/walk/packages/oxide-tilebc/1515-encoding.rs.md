@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+节载荷按文件位置对齐，偏移表按内部缓冲区位置对齐。混用两个起点会使读回器从错误的字节开始解码。　[L126–165](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L126-L165)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 拿 128 比较。无符号变长数写 `80 01`，有符号先 zigzag 得 256 再写 `80 02`，形状数组中的一维却是八字节小端。字段属于哪条语法决定如何解释同一个数。
 
 ## 按源码顺序
@@ -26,6 +31,13 @@
 
 **[L190–201](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L190-L201)**　对齐用例从 12 字节文件头出发，函数节的三个头字节后补一个 CB，让三个 AA 从 16 起。这里还用通用写节函数输出空结束节，最终模块写入器则直接追加单个零；末字节断言不能区分这两种形式。
 
+</details>
+
+<details>
+<summary>按函数名查定义（17 项）</summary>
+
 ## 直接查定义
 
 [`Writer::new` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L44-L46) · [`Writer::byte` L49](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L49-L51) · [`Writer::bytes` L54](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L54-L56) · [`Writer::varint` L60](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L60-L72) · [`Writer::signed_varint` L75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L75-L77) · [`Writer::le_u32` L80](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L80-L82) · [`Writer::le_u64` L85](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L85-L87) · [`Writer::le_var_size_i64` L91](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L91-L96) · [`Writer::align_to` L100](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L100-L107) · [`Writer::len` L111](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L111-L113) · [`Writer::patch_u32` L116](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L116-L118) · [`Writer::into_bytes` L121](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L121-L123) · [`write_section` L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L129-L147) · [`begin_offset_table` L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L152-L160) · [`tests::varints_follow_leb128` L167](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L167-L178) · [`tests::signed_varints_are_zigzag` L181](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L181-L188) · [`tests::aligned_sections_pad_relative_to_the_file` L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/encoding.rs#L191-L200)
+
+</details>

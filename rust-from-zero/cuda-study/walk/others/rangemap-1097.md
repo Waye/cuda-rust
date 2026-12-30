@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs) · 333 行 · 15 段 · 12 个 Rust 函数或声明
 
+可写查询先在区间端点切开已有段，修改才能只作用于目标范围。零长度查询不应改变分段。　[L136–162](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L136-L162)
+
+<details>
+<summary>逐段核对原文（15 段）</summary>
+
 ## 按源码顺序
 
 **[L1–26](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L1-L26)**　来自 Miri 的区间表，用一条非空半开区间携带整段数据，节省大面积相同状态的空间。底层是有序 Vec，调用者不应依赖具体合并程度。
@@ -34,6 +39,13 @@
 
 **[L320–333](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L320-L333)**　两个越界测试都预期 panic。它们没有覆盖空表的零长度只读查询。
 
+</details>
+
+<details>
+<summary>按函数名查定义（12 项）</summary>
+
 ## 直接查定义
 
 [`RangeMap<T>::new` L31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L31-L41) · [`RangeMap<T>::find_offset` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L44-L68) · [`RangeMap<T>::iter` L75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L75-L97) · [`RangeMap<T>::iter_mut_all` L99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L99-L101) · [`RangeMap<T>::iter_all` L103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L103-L105) · [`RangeMap<T>::split_index` L110](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L110-L134) · [`RangeMap<T>::iter_mut` L142](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L142-L227) · [`tests::to_vec` L235](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L235-L244) · [`tests::basic_insert` L247](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L247-L266) · [`tests::gaps` L269](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L269-L318) · [`tests::out_of_range_iter_mut` L322](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L322-L325) · [`tests::out_of_range_iter` L329](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/fuzzer/rustlantis/rangemap/src/lib.rs#L329-L332)
+
+</details>

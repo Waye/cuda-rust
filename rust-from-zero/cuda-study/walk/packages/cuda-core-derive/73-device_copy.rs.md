@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+派生宏把每个字段类型交给带 trait 约束的检查函数。编译器能据此拒绝不合格字段，无须构造或读取值。　[L107–115](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/device_copy.rs#L107-L115)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 `#[derive(DeviceCopy)]` 看到的是源码结构，还不知道某个别名最终指向的类型是否满足 trait。代码的解法是生成一段不必被执行、却必须通过类型检查的函数。
 
 ## 按源码顺序
@@ -27,3 +32,5 @@
 **[L99–106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/device_copy.rs#L99-L106)**　`type_check_union` 枚举所有候选字段，不去猜运行时活跃的是哪一个。
 
 **[L107–115](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core-derive/src/device_copy.rs#L107-L115)**　`check_fields` 直接拿字段类型实例化检查函数，不构造字段值，也不读取联合体数据。可以在 [编译测试入口](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/tests/device_copy_derive.rs#L1-L11) 对照正反例。
+
+</details>

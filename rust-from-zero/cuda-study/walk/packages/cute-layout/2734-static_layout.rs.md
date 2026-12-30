@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+编号按子布局的大小递归做商和余数，得到各轴坐标。布局已经编码在类型里，求偏移无需创建动态数组。　[L91–130](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L91-L130)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 ## 按源码顺序
 
 **[L1–28](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L1-L28)**　StaticLayout 针对有界且非负步长的静态子集。SIZE 数路径上的可能坐标，MAX_OFFSET 给最大元素偏移的上界。crd2idx 算地址之前仍需调用者核对实际编号。
@@ -24,6 +29,13 @@
 
 **[L206–221](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L206-L221)**　`max_offset_2d` 先验证非负步长和偏移、正尺寸，再把行末、列末和固定偏移相加，带入相同重排上界。
 
+</details>
+
+<details>
+<summary>按函数名查定义（13 项）</summary>
+
 ## 直接查定义
 
 [`StaticLayout::crd2idx` L26](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L26) · [`parameter` L30](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L30-L33) · [`checked_offset_add` L36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L36-L46) · [`checked_offset_mul` L49](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L49-L59) · [`swizzled_bound` L63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L63-L73) · [`StaticLayout for Layout<C<N>, C<S>>::crd2idx` L85](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L85-L88) · [`StaticLayout for Layout<(A, B), (SA, SB)>::crd2idx` L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L106-L110) · [`StaticLayout for RowMajor<R, K>::crd2idx` L117](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L117-L119) · [`StaticLayout for ColMajor<R, K>::crd2idx` L126](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L126-L128) · [`StaticLayout for ComposedLayout<Swizzle<B, M, S>, O, Outer>::crd2idx` L141](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L141-L144) · [`crd2idx_2d` L157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L157-L178) · [`idx2crd_2d` L188](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L188-L204) · [`max_offset_2d` L211](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/static_layout.rs#L211-L221)
+
+</details>

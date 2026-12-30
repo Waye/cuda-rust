@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+复制计划证明两端的字节布局与线程分工匹配。真实地址和尾块边界要等运行时拿到指针与尺寸才能检查。　[L480–490](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L480-L490)
+
+<details>
+<summary>逐段核对原文（18 段）</summary>
+
 读这个文件时把三个集合分开。线程与局部序号组成任务集，TV 把任务分配给逻辑格子，两套布局分别把格子映到源和目标字节。每一层都有独立的失败条件。把地址计算留到最后，前面才能先排除错误分工。
 
 ## 按源码顺序
@@ -44,6 +49,13 @@
 
 **[L480–490](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L480-L490)**　返回已核实的双边字节图与任务尺寸。计划没有实际指针或运行时边界。边缘读多少另看 [源端谓词模型](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L261-L333)。
 
+</details>
+
+<details>
+<summary>按函数名查定义（8 项）</summary>
+
 ## 直接查定义
 
 [`fmt::Display for CooperativePlanError::fmt` L53](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L53-L55) · [`plan_error` L61](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L61-L63) · [`checked_plan_layout_size` L66](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L66-L77) · [`validate_plan_layout_arithmetic` L92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L92-L122) · [`validate_canonical_row_major_tile_layout` L137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L137-L161) · [`validate_source_atom_rows` L164](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L164-L204) · [`validate_physical_smem_map` L216](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L216-L269) · [`validate_cooperative_copy_plan` L320](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L320-L490)
+
+</details>

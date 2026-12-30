@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+`DeviceError::Driver` 保留驱动错误，仍可按返回码处理。把错误格式化成字符串后便失去了这种区分。　[L1–38](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/error.rs#L1-L38)
+
+<details>
+<summary>逐段核对原文（6 段）</summary>
+
 同一条失败消息既可能来自 CUDA，也可能是主机在提交前拒绝了参数。沿 `?` 看错误如何进入 `DeviceError`，再决定调用者能否保留原始信息、需要何时构造字符串。
 
 ## 按源码顺序
@@ -20,6 +25,13 @@
 
 **[L64–82](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/error.rs#L64-L82)**　`device_assert` 把真假判断变成带设备号的 `Result`，`device_error` 只构造一个 `DeviceError`，便于 `map_err` 或 `ok_or` 接入。对照[池归属检查](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L445-L455)与[设备表锁中毒](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L106-L115)，前者主动判条件，后者给已有失败补上下文。
 
+</details>
+
+<details>
+<summary>按函数名查定义（5 项）</summary>
+
 ## 直接查定义
 
 [`From<anyhow::Error> for DeviceError::from` L36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/error.rs#L36-L38) · [`kernel_launch_assert_with` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/error.rs#L44-L53) · [`kernel_launch_assert` L56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/error.rs#L56-L62) · [`device_assert` L65](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/error.rs#L65-L74) · [`device_error` L77](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/error.rs#L77-L82)
+
+</details>

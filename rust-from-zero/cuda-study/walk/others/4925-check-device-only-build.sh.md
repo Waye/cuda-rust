@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cuda-oxide/scripts/check-device-only-build.sh`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/scripts/check-device-only-build.sh) · 136 行 · 8 段 · 0 个 Rust 函数或声明
 
+从环境里去掉 CUDA 路径后再做类型检查，能发现依赖图看似干净、宏展开却仍引用主机库的情况。　[L128–136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/scripts/check-device-only-build.sh#L128-L136)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 ## 按源码顺序
 
 **[L1–16](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/scripts/check-device-only-build.sh#L1-L16)**　文件头解释 host 控制两种宏展开。CI 通常有 Toolkit，仅看默认构建可能察觉不到某条设备独立路径又依赖了 cuda.h。
@@ -19,3 +24,5 @@
 **[L102–127](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/scripts/check-device-only-build.sh#L102-L127)**　Python 检查包总数至少为 4，避免误用只返回根包的查询，再拒绝 cuda-host、cuda-core、cuda-bindings 三个名字。数量只是最低自检，不能把注释里的一次历史输出当作固定数量。
 
 **[L128–136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/scripts/check-device-only-build.sh#L128-L136)**　`cargo check --locked` 在相同环境中实际类型检查。图中没有这三个名字与宏生成的源码确实能编译是两个互补的断言。
+
+</details>

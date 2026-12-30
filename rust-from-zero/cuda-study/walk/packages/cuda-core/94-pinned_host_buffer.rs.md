@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+页锁定内存要同时满足驱动分配约束和 Rust 切片长度、对齐要求。长度为零或元素不占字节时可跳过驱动分配。　[L207–221](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L207-L221)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 `PinnedHostBuffer<T>` 用 `cuMemAllocHost` 拿页锁定内存，却要向调用者交回普通的 `&[T]` / `&mut [T]`。驱动只认原始分配地址，而 Rust 切片要求 `T` 的对齐和 `isize::MAX` 边界；这个文件的多数细节都在补这两者之间的缝。
 
 ## 按源码顺序
@@ -27,3 +32,5 @@
 **[L206–221](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L206-L221)**　`allocation_sizes` 是纯算术检查：先 `Layout::array::<T>(len)`，布局溢出（超过 `isize::MAX` 等）就返回 `INVALID_VALUE`；`num_bytes == 0` 直接 `(0, 0)`（零长与零大小类型都不分配）；否则 `allocation_bytes = num_bytes + align - 1`，用 `checked_add` 并要求仍 `<= isize::MAX`。多出的 `align - 1` 正是 [allocate](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L129-L157) 对齐内部指针所需的余量。
 
 **[L222–242](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L222-L242)**　两条单测：`u8` 的 `isize::MAX + 1` 与 `u32` 的 `usize::MAX` 都该被拒，`u8` 的 `isize::MAX` 恰好接受（对齐为 1 没有额外余量）；`u64` 的 0 个元素与 `()` 的 `usize::MAX` 个元素都返回 `(0, 0)`——零大小类型不占空间，也不该调用 `malloc_host(0)`。
+
+</details>

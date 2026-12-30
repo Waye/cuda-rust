@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [main.rs](README.md)
 
+provider 需要按调用方的工作区和运行库单独构建。命令行工具能够运行，并不保证随后就能找到合适的动态库。　[L100–123](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L100-L123)
+
+<details>
+<summary>逐段核对原文（13 段）</summary>
+
 ## 按源码顺序
 
 **[L1–15](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L1-L15)**　这里创建新的 cdylib 工程。先拿到 Rust 实现和描述的副本，再由宿主编译动态库。执行设备代码时无需携带用于生成它的整套 Rust 编译器。
@@ -31,3 +36,5 @@
 **[L188–205](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L188-L205)**　根据详细模式选择继承输出还是捕获失败诊断。Cargo 进程非零与文件名解析失败有不同信息。
 
 **[L206–219](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/tilelib_provider.rs#L206-L219)**　构建退出成功后还硬编码查找 lib<name>.so。Windows MSVC 的 cdylib 通常生成 <name>.dll。判断失败原因要分别查看 Cargo 状态、磁盘实际产物以及汇编器能否使用该产物。
+
+</details>

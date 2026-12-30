@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+先找谁持有显存，再找谁登记跨流访问，最后看谁等事件完成后释放。公开的类型名有些来自私有模块的重新导出。　[L31–41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs#L31-L41)
+
+**接着读**　[切片](83-device_buffer.rs.md) → [访问冲突](78-allocation.rs.md) → [事件回收](80-completion.rs.md)
+
+<details>
+<summary>逐段核对原文（6 段）</summary>
+
 读这个入口时，先把公开模块、私有模块和重新导出分开。直接搜 `pub mod` 会漏掉最常用的 Context 和底层启动操作。
 
 ## 按源码顺序
@@ -19,6 +26,11 @@
 **[L42–51](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs#L42-L51)**　一个 `DeviceCopy` 来自宏包，另一个来自 device_buffer。launch 与 launch_raw 都在根导出，调用者仍需核对各函数自己的安全边界。ConstantHandle、PinnedHostBuffer 与 artifacts 说明主机 API 还处理模块常量、页锁定内存和嵌入产物。
 
 **[L52–56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/lib.rs#L52-L56)**　`Context as CudaContext` 等五个兼容拼法只改变名称。不会创建另一份上下文、另一个设备句柄类型或单独的析构流程。
+
+</details>
+
+<details>
+<summary>同包文件与测试（27 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -51,3 +63,5 @@
 | [cuda-core/tests/derive_device_copy/pass_structs.rs](105-pass_structs.rs.md)<br>结构体派生的三个正例 | 26 | 2 | 2 |
 | [cuda-core/tests/derive_device_copy/pass_union.rs](106-pass_union.rs.md)<br>union 的字段检查能证明什么 | 18 | 2 | 2 |
 | [cuda-core/tests/device_copy_derive.rs](125-device_copy_derive.rs.md)<br>trybuild 如何验证应当失败的程序 | 11 | 1 | 1 |
+
+</details>

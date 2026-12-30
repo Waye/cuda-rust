@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+一张表列出代码缓冲区提供的符号，另一张表把调用点映射到符号。多个调用点因此能共用一份设备代码。　[L1–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L1-L29)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 ## 按源码顺序
 
 **[L1–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L1-L29)**　`CodeBufferSpec` 是 Rust 侧用于构造模块的输入，一个诊断名、一份字节、格式及提供的全部符号。调用点到符号的映射另传，因为多个调用可以共用同一实现。
@@ -23,3 +28,5 @@
 **[L122–135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L122-L135)**　`free` 空指针直接返回，非空指针还原整个拥有者。释放之后从内部取得的任一符号、缓冲或字节视图都会失效。
 
 **[L136–176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/module.rs#L136-L176)**　往返用例只给一份三字节 LTOIR 夹具，列两个符号，三个调用。前两个调用共用 relu，最后一个用 warp_sum。检查长度、内容、名字和索引后回收，不把测试字节当成真实的可链接代码。
+
+</details>

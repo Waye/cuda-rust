@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cuda-oxide/cuda-oxide-book/advanced/tile-libraries.md`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cuda-oxide-book/advanced/tile-libraries.md) · 150 行 · 8 段 · 0 个 Rust 函数或声明
 
+查互调能力时优先核对实际导出类型和参数顺序。手册与同一快照内的示例也可能不同步。　[L74–79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cuda-oxide-book/advanced/tile-libraries.md#L74-L79)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 建议与 [消费者手册](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-book/guide/tile-libraries.md#L35-L54) 和 [两条 Rust 链实测](../tilelib-lab.md) 对读。前者介绍何时有库可用，后者让你写声明，这一对齐工作在普通静态依赖图里看不出来。
 
 ## 按源码顺序
@@ -21,3 +26,5 @@
 **[L105–127](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cuda-oxide-book/advanced/tile-libraries.md#L105-L127)**　C++ 外部声明显式给第二个槽，内核以分块视图提供两个值。实现用法要与 [实际示例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/cpp/tile_caller.cu#L1-L27) 对读。书中小段代码缺少完整的主机入口和分配。
 
 **[L128–150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cuda-oxide-book/advanced/tile-libraries.md#L128-L150)**　Python 将名称、常量列表、输入和期望结果写在调用处，显式创建零填充槽。该示例不含主机调度，也没有列入这次 Rust 和 C++ 的运行计数。
+
+</details>

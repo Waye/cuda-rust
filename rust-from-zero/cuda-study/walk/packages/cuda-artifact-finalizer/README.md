@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+先完成设备编译和链接，再把可装载的结果交给驱动。资源报告是附加信息，缺失日志时不能推断溢出量为零。　[L240–264](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L240-L264)
+
+**接着读**　[编译](202-nvvm.rs.md) → [链接](201-link.rs.md) → [核对入口](199-entries.rs.md)
+
+<details>
+<summary>逐段核对原文（23 段）</summary>
+
 构建时想把 NVVM IR 固化为 cubin，运行时也可能拿到同样的 IR。把相同策略放进不依赖 CUDA Driver 的库，可以在两处复用同一条编译与链接链。工具仍需安装，生成成功与能否在当前 GPU 上加载是两件需要分开测的事。
 
 ## 按源码顺序
@@ -54,9 +61,19 @@
 
 **[L606–633](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L606-L633)**　解析到的寄存器数必须落在 1 到 32，有 spill，栈、溢出写、溢出读的大小分别落在合理区间。这些数字来自工具的静态报告，无法直接代表一次运行实际传了多少字节。
 
+</details>
+
+<details>
+<summary>按函数名查定义（19 项）</summary>
+
 ## 直接查定义
 
 [`Finalizer::discover` L183](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L183-L188) · [`Finalizer::discover_with_handshake` L197](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L197-L207) · [`Finalizer::materializer_handshake` L211](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L211-L217) · [`Finalizer::materialize_nvvm_ir` L221](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L221-L238) · [`Finalizer::materialize_nvvm_ir_with_report` L246](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L246-L263) · [`Finalizer::link_ltoir` L267](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L267-L276) · [`Finalizer::link_ltoir_with_report` L284](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L284-L293) · [`Finalizer::compiler` L296](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L296-L298) · [`Finalizer::linker` L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L301-L303) · [`Finalizer::provenance` L306](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L306-L312) · [`Finalizer::provenance_digest` L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L315-L322) · [`Finalizer::nvvm_ir_artifact_digest` L325](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L325-L341) · [`nvvm_ir_artifact_digest_with_provenance` L348](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L348-L377) · [`ltoir_artifact_digest_with_provenance` L380](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L380-L387) · [`validate_name` L389](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L389-L397) · [`live_tests::live_pipeline_accepts_toolkit_cubins_and_emits_ptx_for_both_fma_policies` L429](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L429-L478) · [`live_tests::live_link_fails_when_nvjitlink_drops_an_expected_kernel` L485](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L485-L511) · [`live_tests::spilling_kernel_nvvm_ir` L516](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L516-L572) · [`live_tests::live_link_report_parses_ptxas_resource_usage_for_a_spilling_kernel` L576](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L576-L632)
+
+</details>
+
+<details>
+<summary>同包文件与测试（8 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -70,3 +87,5 @@
 | [cuda-oxide/crates/cuda-artifact-finalizer/src/provenance.rs](204-provenance.rs.md)<br>cuda-artifact-finalizer · 父子进程如何对一次编译达成一致 | 597 | 19 | 27 |
 | [cuda-oxide/crates/cuda-artifact-finalizer/src/ptx.rs](205-ptx.rs.md)<br>cuda-artifact-finalizer · 同样的 PTX 交给独立进程时多了什么 | 840 | 28 | 35 |
 | [cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs](206-validation.rs.md)<br>cuda-artifact-finalizer · cubin 验证到底保证了什么 | 305 | 12 | 11 |
+
+</details>

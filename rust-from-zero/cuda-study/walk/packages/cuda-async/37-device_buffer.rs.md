@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+`DevicePointer<T>` 复制的是带类型的地址。即使还有一份副本，原分配也可能已经释放。　[L20–45](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_buffer.rs#L20-L45)
+
+<details>
+<summary>逐段核对原文（5 段）</summary>
+
 把 `DevicePointer<f32>` 复制给另一个任务，再放下原缓冲区。第二个任务还握着同一个数值，谁能保证这个地址上的分配还在？先对照本文件里的两个名字。
 
 ## 按源码顺序
@@ -18,6 +23,13 @@
 
 **[L36–46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_buffer.rs#L36-L46)**　`from_cu_deviceptr` 只填写标记和地址，要求调用者保证地址适用于 `T`。构造过程不查长度、对齐或流顺序。若这个地址来自 [`DeviceBox`](36-device_box.rs.md)，入队前仍要通过[提交上下文保留存储](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L163-L176)并安排访问，单独复制句柄没有这种效果。
 
+</details>
+
+<details>
+<summary>按函数名查定义（3 项）</summary>
+
 ## 直接查定义
 
 [`Clone for DevicePointer<T>::clone` L22](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_buffer.rs#L22-L24) · [`DevicePointer<T>::cu_deviceptr` L32](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_buffer.rs#L32-L34) · [`DevicePointer<T>::from_cu_deviceptr` L40](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_buffer.rs#L40-L45)
+
+</details>

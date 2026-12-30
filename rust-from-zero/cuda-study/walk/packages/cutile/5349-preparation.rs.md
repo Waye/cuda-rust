@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+后台准备得到的是二进制和对应的环境信息。前台安装还要匹配当前设备环境，再把函数放进可复用的槽。　[L158–194](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L158-L194)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 前台先解决哪些代码适用于当前设备，CPU 工作者编译，前台再装载。PreparedKernel 拥有一份可复用的宿主字节和校验器。它没有替调用者做正确性检查或性能测试。
 
 ## 按源码顺序
@@ -26,6 +31,13 @@
 
 **[L207–223](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L207-L223)**　公共 `check_environment` 校对 bytecode 设置、汇编器身份和重新应用环境后的设置。比较前暂时去掉链接库，库的具体内容由快照单独核对。
 
+</details>
+
+<details>
+<summary>按函数名查定义（10 项）</summary>
+
 ## 直接查定义
 
 [`compile_shared` L13](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L13-L23) · [`Specialization<F>::into_compile_job` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L44-L59) · [`KernelCompileJob<F>::key` L63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L63-L65) · [`KernelCompileJob<F>::compile` L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L79-L119) · [`KernelCompileJob<F>::check_environment` L121](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L121-L124) · [`PreparedKernel::key` L142](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L142-L144) · [`PreparedKernel::disk_cache_hit` L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L146-L148) · [`PreparedKernel::check_environment` L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L150-L156) · [`PreparedKernel::install` L167](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L167-L204) · [`check_environment` L207](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel/preparation.rs#L207-L223)
+
+</details>

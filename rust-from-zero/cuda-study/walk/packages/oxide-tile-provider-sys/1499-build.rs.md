@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+默认构建读取仓库中的绑定。只有重新生成时才需要外部头文件，因此本地头文件版本不一定等于当前编入的 ABI。　[L1–20](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/build.rs#L1-L20)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 ## 按源码顺序
 
 **[L1–20](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/build.rs#L1-L20)**　文件顶部纠正了旧说明中的一个易错点。外部头用于再生绑定，缺省可以直接使用检入的 src/bindings.rs。
@@ -23,3 +28,5 @@
 **[L121–140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/build.rs#L121-L140)**　check_pin 读原始字节计算指纹，默认不一致会终止。这里的保证是构建输入是否与记录一致，不覆盖运行中的汇编器与动态库是否配套。
 
 **[L141–171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider-sys/build.rs#L141-L171)**　逐行寻找以特定前缀开头的三段宏定义，去掉小写 u 再转成整数。拼出的版本与锁不同仍会报错。相同数值若换成脚本不认识的宏格式，也会在这里失败。
+
+</details>

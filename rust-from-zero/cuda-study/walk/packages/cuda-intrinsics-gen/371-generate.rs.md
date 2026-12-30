@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [main.rs](README.md)
 
+把磁盘上的生成文件与索引反向比对，才能发现整组漏登。只遍历索引内部永远看不到缺项。　[L85–105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L85-L105)
+
+<details>
+<summary>逐段核对原文（18 段）</summary>
+
 做个纸面反例。在 overlay 目录新写一份合法文件，却忘记把文件名放进清单。按清单读取时新旧输出完全相同，ABI 账本也没有新记录，普通快照测试会通过。这个文件用两次反向枚举把输入和输出各补了一道检查。
 
 ## 按源码顺序
@@ -44,6 +49,13 @@
 
 **[L351–370](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L351-L370)**　`empty_index_or_empty_directory_refuses_to_answer` 先制造空清单，再制造空目录，核对两种错误消息。检查器本身是否确实读到了两边的数据也需要测试。
 
+</details>
+
+<details>
+<summary>按函数名查定义（13 项）</summary>
+
 ## 直接查定义
 
 [`unindexed_overlay_shards` L62](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L62-L104) · [`collect_overlay_toml_files` L108](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L108-L138) · [`run` L140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L140-L194) · [`stale_generated_outputs` L196](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L196-L207) · [`collect_stale_generated` L209](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L209-L235) · [`tests::unexpected_marker_bearing_file_is_stale` L243](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L243-L263) · [`tests::overlay_fixture` L265](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L265-L291) · [`tests::overlay_file_missing_from_the_index_is_reported` L297](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L297-L306) · [`tests::fully_indexed_overlay_directory_reports_nothing` L309](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L309-L313) · [`tests::libdevice_shard_has_an_explicit_separate_reader` L316](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L316-L324) · [`tests::overlay_file_in_a_subdirectory_is_still_reconciled` L330](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L330-L339) · [`tests::nested_indexed_layout_is_not_mistaken_for_an_empty_directory` L345](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L345-L349) · [`tests::empty_index_or_empty_directory_refuses_to_answer` L355](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/generate.rs#L355-L369)
+
+</details>

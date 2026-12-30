@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+相同的 IR 在换过 libNVVM 或 libdevice 后可能生成不同代码。工具身份不明时不提供可复用的产物摘要。　[L148–170](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L148-L170)
+
+<details>
+<summary>逐段核对原文（16 段）</summary>
+
 上一层只看见 NVVM IR、目标和选项。本层还要指定采用的 libNVVM 和 libdevice 内容，约束两份模块的顺序与指针方言。Rust 的 Arc 让重复编译复用只读材料，每个编译请求再新建 Program。
 
 ## 按源码顺序
@@ -40,6 +45,13 @@
 
 **[L433–458](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L433-L458)**　实机用例要求原子读编出非空 LTOIR，坏 IR 的失败点恰好是 nvvmCompileProgram。这不保证 LTO 后原子操作还在，需要下一层的反汇编或执行证据。
 
+</details>
+
+<details>
+<summary>按函数名查定义（19 项）</summary>
+
 ## 直接查定义
 
 [`NvvmCompiler::discover` L34](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L34-L36) · [`NvvmCompiler::discover_in_toolkit` L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L43-L61) · [`NvvmCompiler::discover_with_expected` L63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L63-L79) · [`NvvmCompiler::pinned_tool_provenance` L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L81-L88) · [`NvvmCompiler::libnvvm_digest` L91](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L91-L99) · [`NvvmCompiler::libdevice_digest` L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L102-L104) · [`NvvmCompiler::provenance_digest` L107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L107-L110) · [`NvvmCompiler::compile_nvvm_ir_to_ltoir` L113](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L113-L146) · [`NvvmCompiler::artifact_digest` L149](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L149-L163) · [`current_nvvm_tool_digest` L166](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L166-L169) · [`validate_nvvm_frontend` L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L171-L202) · [`load_nvvm_tool` L204](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L204-L233) · [`loaded_tool_digest` L235](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L235-L255) · [`loaded_tool_digest_with_expected` L257](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L257-L267) · [`report_changed_tool` L269](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L269-L275) · [`nvvm_ir_artifact_digest_parts` L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L277-L295) · [`tests::nvvm_digest_covers_module_name_bytes_options_and_libdevice` L334](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L334-L384) · [`tests::expected_digest_is_reused_only_for_the_matching_descriptor_identity` L387](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L387-L431) · [`tests::live_compile_accepts_atomic_load_and_rejects_malformed_ir` L435](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/nvvm.rs#L435-L457)
+
+</details>

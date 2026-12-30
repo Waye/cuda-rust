@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+接口描述调用者看到的逻辑 Tile，实现描述每个线程处理的片段和外部符号。两者由打包工具与实际设备代码连接起来。　[L1–26](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L1-L26)
+
+**接着读**　[描述](1514-describe.rs.md) → [校验](1519-verify.rs.md) → [编码](1520-writer.rs.md)
+
+<details>
+<summary>逐段核对原文（18 段）</summary>
+
 沿 `scale_library` 的一个 inout 参数读下来，先记下调用者期待的值，再记下实现者拿到的存储。第三种东西是实际执行的 LTOIR，入口模块负责的两份描述都没有数值计算的指令体。
 
 ## 按源码顺序
@@ -44,9 +51,19 @@
 
 **[L472–487](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L472-L487)**　版本解析测试接受空白和补丁号，只取主次号，拒绝 internal 与仅主号，比较大小并以 13.6 显示。它验证解析一个候选的能力，选择哪个组装器版本仍由调用方决定。
 
+</details>
+
+<details>
+<summary>按函数名查定义（17 项）</summary>
+
 ## 直接查定义
 
 [`tests::sections` L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L81-L103) · [`tests::read_varint` L105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L105-L117) · [`tests::section` L119](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L119-L125) · [`tests::strings` L127](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L127-L147) · [`tests::index` L149](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L149-L151) · [`tests::tile` L153](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L153-L155) · [`tests::scale_library` L157](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L157-L175) · [`tests::header_carries_the_version_and_the_preview_tag` L178](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L178-L188) · [`tests::declaration_entry_layout` L193](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L193-L228) · [`tests::implementation_entry_layout` L233](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L233-L276) · [`tests::optional_clauses_set_their_flag_bits` L281](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L281-L312) · [`tests::debug_section_holds_one_unknown_location_per_function` L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L315-L331) · [`tests::text_matches_the_reference_form` L334](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L334-L348) · [`tests::parametric_library` L352](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L352-L384) · [`tests::parametric_declaration_entry_and_tile_type` L390](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L390-L426) · [`tests::parametric_implementation_entry` L431](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L431-L470) · [`tests::versions_parse_from_the_assembler_listing` L473](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tilebc/src/lib.rs#L473-L486)
+
+</details>
+
+<details>
+<summary>同包文件与测试（8 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -60,3 +77,5 @@
 | [cuda-oxide/crates/oxide-tilebc/src/verify.rs](1519-verify.rs.md)<br>oxide-tilebc · 验证了哪些性质，漏掉哪些性质 | 615 | 21 | 18 |
 | [cuda-oxide/crates/oxide-tilebc/src/writer.rs](1520-writer.rs.md)<br>oxide-tilebc · 两份没有函数体的文件如何带走完整调用关系 | 555 | 24 | 22 |
 | [cuda-oxide/crates/oxide-tilebc/tests/disasm.rs](1521-disasm.rs.md)<br>oxide-tilebc · 用另一份实现读取生产者输出 | 166 | 5 | 7 |
+
+</details>

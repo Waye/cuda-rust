@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+GPU 写完成标志，主机扫描线程负责取出等待者并唤醒任务。定位卡住的 Future 时要分别检查这两步。　[L131–191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L131-L191)
+
+<details>
+<summary>逐段核对原文（13 段）</summary>
+
 把事件处理拆成两个问题。哪个槽的完成位已经到达，哪个任务应收到通知？前者由设备对页锁定存储写入，后者由主机发布的 Registration 回答。访问交接规则放在 [独立槽表](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L102-L205)。
 
 ## 按源码顺序
@@ -33,3 +38,5 @@
 **[L225–247](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L225-L247)**　`register` 要求流有效且上下文当前。领不到槽即返回内部错误。先清零再排入 cuStreamWriteValue32，按槽号和 u32 大小计算设备地址，驱动拒绝写入时立刻归还未发布的槽。
 
 **[L248–260](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/reactor.rs#L248-L260)**　注册对象保留唤醒状态与流，publish 返回是否发生了从空到非空的转换。只有这时 unpark。代码注释的吞吐量百分比来自原作者场景，本机结果另见[实验记录](../../checks.md)。
+
+</details>

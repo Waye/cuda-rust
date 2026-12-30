@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+堵住流，轮询一次再丢弃 Future。观察析构时尾部事件是否完成，就能区分取消等待和提前释放。　[L196–219](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L196-L219)
+
+<details>
+<summary>逐段核对原文（13 段）</summary>
+
 ## 按源码顺序
 
 **[L1–30](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L1-L30)**　判据是输出最后一次析构时，同一流在工作尾部的事件是否已完成。测试让 GPU 在明确的门前等待，避免用“这次应该足够慢”猜测工作仍在运行。
@@ -32,6 +37,13 @@
 
 **[L268–289](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L268-L289)**　连续八次轮询后取消，再完整运行四轮。断言后继操作能完成且已观察到的析构都安全。这里没逐个要求前八轮为 Pending，严格的在途证明在前面的关门用例。
 
+</details>
+
+<details>
+<summary>按函数名查定义（16 项）</summary>
+
 ## 直接查定义
 
 [`on_fresh_thread` L31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L31-L33) · [`noop_waker` L35](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L35-L42) · [`noop_waker::noop` L36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L36) · [`noop_waker::clone` L37](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L37-L39) · [`bind_device` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L44-L48) · [`alloc_device` L50](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L50-L56) · [`Drop for Tracked::drop` L74](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L74-L77) · [`DeviceOp for SlowOp::execute` L93](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L93-L117) · [`IntoFuture for SlowOp::into_future` L123](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L123-L129) · [`slow_op` L137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L137-L146) · [`gated_op` L148](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L148-L153) · [`block_on_with_deadline` L155](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L155-L171) · [`dropping_in_flight_future_returns_promptly_and_retires_owners` L180](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L180-L231) · [`dropping_unpolled_future_submits_nothing` L236](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L236-L248) · [`delivered_result_is_owned_by_the_caller` L253](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L253-L266) · [`later_pipelines_complete_after_cancellations` L270](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/drop_in_flight.rs#L270-L289)
+
+</details>

@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+标识取自具体函数项，连同类型和常量实参一起区分实例。只比较函数签名会把不同内核混在一起。　[L18–29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L18-L29)
+
+<details>
+<summary>逐段核对原文（13 段）</summary>
+
 试着把 `kernel::<4>` 和 `kernel::<8>` 都强制转成 `fn()`。指针类型里已经找不到长度。保留 function item 类型，才能让类型标识同时包含定义位置和实例参数。
 
 ## 按源码顺序
@@ -34,6 +39,13 @@
 
 **[L178–190](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L178-L190)**　驻留测试既比较名字文本，也用 ptr::eq 核对同特化复用内存。对另一个基本名和另一常量分别设反例。
 
+</details>
+
+<details>
+<summary>按函数名查定义（16 项）</summary>
+
 ## 直接查定义
 
 [`type_id_u128` L56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L56-L59) · [`type_id_u128_of_val` L69](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L69-L71) · [`__intern_generic_kernel_name` L80](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L80-L94) · [`tests::distinct_types_hash_distinctly` L101](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L101-L104) · [`tests::same_type_hashes_stably` L107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L107-L111) · [`tests::static_borrow_collides_with_free_borrow` L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L114-L123) · [`tests::static_borrow_collides_with_free_borrow::free` L119](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L119-L121) · [`tests::distinct_closure_literals_hash_distinctly` L126](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L126-L134) · [`tests::distinct_closure_literals_hash_distinctly::id` L130](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L130-L132) · [`tests::function_item_hash_includes_const_arguments` L137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L137-L152) · [`tests::function_item_hash_includes_const_arguments::const_item` L138](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L138) · [`tests::function_item_hash_includes_mixed_type_and_const_arguments` L155](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L155-L166) · [`tests::function_item_hash_includes_mixed_type_and_const_arguments::mixed_item` L156](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L156) · [`tests::function_item_hash_handles_all_stable_const_parameter_kinds` L169](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L169-L176) · [`tests::function_item_hash_handles_all_stable_const_parameter_kinds::primitive_item` L170](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L170) · [`tests::generic_kernel_names_are_allocated_once_per_specialization` L179](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L179-L189)
+
+</details>

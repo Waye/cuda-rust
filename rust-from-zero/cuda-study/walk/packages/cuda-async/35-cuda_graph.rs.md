@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+图保存了要访问的资源。每次重放仍要在当次流上登记访问，否则捕获结束后新增的写入可能与重放冲突。　[L403–433](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433)
+
+<details>
+<summary>逐段核对原文（25 段）</summary>
+
 把 `CudaGraph<T>` 拆成三个问题。谁留住驱动对象，谁保住捕获时记下的地址，谁保证某一次访问的顺序。只有最后一个问题需要随每次启动重新回答。
 
 ## 按源码顺序
@@ -58,6 +63,13 @@
 
 **[L691–705](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L691-L705)**　`Module` 仅声明可发送的输入、输出及可变接收者上的同步 forward。Backward、Parameterized 留在展望注释里，不能当作现有导出。
 
+</details>
+
+<details>
+<summary>按函数名查定义（15 项）</summary>
+
 ## 直接查定义
 
 [`GraphExecHandle::instantiate` L112](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L112-L140) · [`GraphExecHandle::adopt_capture` L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L145-L165) · [`Drop for GraphExecHandle::drop` L169](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L169-L177) · [`capture_on` L189](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L189-L235) · [`destroy_graph` L237](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L237-L241) · [`CudaGraph<T>::capture` L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L261-L274) · [`CudaGraph<T>::take_output` L285](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L285-L287) · [`CudaGraph<T>::update` L338](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L338-L354) · [`CudaGraph<T>::launch` L378](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L378-L382) · [`CudaGraph<T>::stream` L385](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L385-L387) · [`DeviceOp for GraphLaunch::execute` L403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433) · [`IntoFuture for GraphLaunch::into_future` L439](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L439-L451) · [`Scope::record` L582](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L582-L592) · [`CudaGraph<()>::scope` L624](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L624-L642) · [`Module::forward` L704](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L704)
+
+</details>

@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+展开测试需要分别读取生成的包装函数和内嵌描述。只检查一段文字出现过，无法确认两个消费者看到同一签名。　[L25–41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L25-L41)
+
+<details>
+<summary>逐段核对原文（15 段）</summary>
+
 ## 按源码顺序
 
 **[L1–24](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L1-L24)**　单测直接依赖过程宏私有入口和描述类型。`expand` 在解析后把展开文本去掉空格，`expand_err` 反过来要求失败。适合查固定片段，无法验证生成后所有名字都能在真实 crate 中解析。
@@ -36,6 +41,13 @@
 
 **[L375–390](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L375-L390)**　固定标量形状 100 与 96 对照前置 warp 检查。最后用带保留前缀的原函数名触发冲突，补上前文仅覆盖显式名字的缺口。
 
+</details>
+
+<details>
+<summary>按函数名查定义（19 项）</summary>
+
 ## 直接查定义
 
 [`expand` L13](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L13-L16) · [`expand_err` L18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L18-L23) · [`embedded_desc` L27](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L27-L40) · [`scalar_in_and_returned_out_follow_the_table` L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L43-L75) · [`name_symbol_sync_and_arch_override_the_defaults` L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L78-L106) · [`symbol_defaults_to_the_declaration_name` L109](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L109-L117) · [`array_parameters_carry_their_footprint` L120](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L120-L147) · [`scalar_references_and_halves_carry_footprint_one` L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L150-L176) · [`mixed_footprints_are_rejected_at_the_differing_parameter` L179](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L179-L203) · [`warp_sync_with_a_footprint_needs_whole_warps_of_footprints` L206](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L206-L221) · [`primitive_module_paths_are_element_types` L224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L224-L233) · [`the_out_parameter_avoids_a_user_parameter_of_the_same_name` L236](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L236-L243) · [`generics_self_and_async_are_rejected` L246](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L246-L258) · [`shape_is_optional_positive_and_literal` L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L261-L280) · [`unknown_and_malformed_arguments_are_rejected` L283](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L283-L321) · [`unsupported_parameter_and_return_types_say_what_is_accepted` L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L324-L362) · [`an_export_needs_an_output` L365](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L365-L373) · [`warp_sync_needs_a_multiple_of_32` L376](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L376-L384) · [`reserved_function_names_are_rejected` L387](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/tile_export.rs#L387-L390)
+
+</details>

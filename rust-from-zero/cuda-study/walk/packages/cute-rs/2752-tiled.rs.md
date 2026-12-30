@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+类型记录整块怎样分工，运行时再用线程号选出当前任务。计划本身不必保存每个线程的地址表。　[L1–44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L1-L44)
+
+<details>
+<summary>逐段核对原文（14 段）</summary>
+
 从接口一直跟到指令，要跨越三道边界。这里把静态布局附着在类型上，[copy_g2s](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs#L442-L483) 固定设备编译器入口，[导入器](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L395-L418) 才把动态参数拆开。把第一个结构体的大小拿来估算第三层的指令数会产生误解。
 
 ## 按源码顺序
@@ -36,6 +41,13 @@
 
 **[L405–412](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L405-L412)**　第二个测试分别取 0 和 127，确认选择器不改线程编号。不能由此推断编号在任意计划下均合法。
 
+</details>
+
+<details>
+<summary>按函数名查定义（16 项）</summary>
+
 ## 直接查定义
 
 [`GlobalCopyTensor<Element, T, LD, Role>::from_matrix` L56](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L56-L61) · [`GlobalCopyTensor<Element, T, LD, Role>::from_carrier` L66](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L66-L68) · [`GlobalCopyTensor<Element, T, LD, Role>::carrier` L72](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L72-L74) · [`SharedTensor<Element, T, Layout, Role>::from_raw_parts` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L104-L106) · [`SharedTensor<Element, T, Layout, Role>::carrier` L110](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L110-L112) · [`SharedTensor<Element, T, Layout, Role>::carrier_mut` L116](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L116-L118) · [`__compiler::shared_tensor_overlay` L131](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L131-L143) · [`TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new` L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175) · [`TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::get_slice` L184](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L184-L192) · [`Default for TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::default` L199](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L199-L201) · [`ThrCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::copy` L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L244-L264) · [`ThrCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::copy_g2s` L275](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L275-L289) · [`ThrCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::copy_r2s` L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L301-L315) · [`ThrCopy< CopyUniversal<16>, Layout<(C<THR_R>, C<THR_C>), (C<THR_C>, C<1>)>, Layout<(C<1>, C<8>), (C<8>, C<1>)>, RowMajor<TILE_R, …::copy_s2g` L339](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L339-L373) · [`tests::tiled_copy_is_static_and_typed_views_preserve_carrier_size` L384](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L384-L403) · [`tests::get_slice_records_the_thread_index` L407](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L407-L411)
+
+</details>

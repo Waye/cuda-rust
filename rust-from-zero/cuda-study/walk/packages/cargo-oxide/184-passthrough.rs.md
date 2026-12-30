@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [main.rs](README.md)
 
+透传参数也会改变设备代码。把实际工具及其内容摘要纳入构建指纹，才能识别同一路径下换过的编译器。　[L215–254](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L215-L254)
+
+<details>
+<summary>逐段核对原文（14 段）</summary>
+
 ## 按源码顺序
 
 **[L1–47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L1-L47)**　`DeviceDebug` 把开关压成三态，行号可保留优化，完整模式要照顾设备帧与调试用 MIR。`from_flags` 优先 Full，再看 lineinfo。
@@ -34,6 +39,13 @@
 
 **[L340–391](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L340-L391)**　`codegen_cargo_passthrough` 保留原文件和增量构建内容。组命令失败用退出码 2，启动前打印 cargo 后面的实际参数。子进程失败尽量沿用它的状态码，否则退到 1。
 
+</details>
+
+<details>
+<summary>按函数名查定义（15 项）</summary>
+
 ## 直接查定义
 
 [`DeviceDebug::from_flags` L40](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L40-L46) · [`DeviceDebug::env_value` L54](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L54-L60) · [`CargoPassthroughSubcommand::as_str` L92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L92-L97) · [`CargoPassthroughSubcommand::codegen_profile` L99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L99-L104) · [`normalize_device_codegen_crates` L107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L107-L130) · [`project_config_env` L132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L132-L138) · [`configured_device_codegen_crates` L140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L140-L150) · [`resolve_device_codegen_crates` L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L152-L166) · [`inherited_process_env` L172](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L172-L180) · [`inherited_process_env_with_cutlass_compiler_identity` L188](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L188-L200) · [`augment_env_with_cutlass_compiler_identity` L202](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L202-L249) · [`selector_is_cutlass_mlir` L251](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L251-L253) · [`cargo_passthrough_command` L255](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L255-L268) · [`cargo_passthrough_command_with_env` L278](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L278-L338) · [`codegen_cargo_passthrough` L345](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/passthrough.rs#L345-L391)
+
+</details>

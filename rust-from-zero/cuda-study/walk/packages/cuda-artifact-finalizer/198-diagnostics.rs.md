@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+日志里出现栈帧不代表寄存器溢出。要判断 spill，查看溢出读或写的字节数。　[L29–35](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L29-L35)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 源码中日志解析和产物验收分开。一个要求尽量让人看见资源压力，另一个要求不满足使用条件的产物绝不成功返回。用“报告里没有”去证明“没有溢出”会把两者混淆。
 
 ## 按源码顺序
@@ -26,6 +31,13 @@
 
 **[L203–223](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L203-L223)**　只有耗时文字返回空表。最后用先换栈帧再增加读溢出的对照，把 has_spills 的判断边界钉在真正的溢出字段上。
 
+</details>
+
+<details>
+<summary>按函数名查定义（10 项）</summary>
+
 ## 直接查定义
 
 [`KernelResourceUsage::has_spills` L31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L31-L33) · [`parse_ptxas_resource_usage` L42](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L42-L76) · [`kernel_name_from_line` L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L78-L98) · [`ensure_kernel` L100](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L100-L116) · [`number_before` L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L118-L121) · [`tests::parses_zero_and_nonzero_spills_for_multiple_kernels` L128](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L128-L159) · [`tests::repeated_kernel_sections_merge_conservatively` L162](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L162-L182) · [`tests::quoted_function_properties_name_with_trailing_colon_is_unwrapped` L185](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L185-L201) · [`tests::unrelated_info_log_text_is_ignored` L204](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L204-L206) · [`tests::has_spills_checks_both_directions_and_ignores_stack_frame` L209](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/diagnostics.rs#L209-L222)
+
+</details>

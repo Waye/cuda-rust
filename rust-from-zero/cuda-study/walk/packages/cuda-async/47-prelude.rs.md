@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+导入 `DeviceOp` 后才能用 trait 提供的 `schedule` 和 `sync`。`prelude` 本身不会创建流或启动内核。　[L12–16](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/prelude.rs#L12-L16)
+
+<details>
+<summary>逐段核对原文（6 段）</summary>
+
 读 `use cuda_async::prelude::*;` 时，分别找能直接写出的名字、能参与方法查找的 trait 和可以调用的宏。这里全是重新导出，所以没有新增函数定义。
 
 ## 按源码顺序
@@ -19,3 +24,5 @@
 **[L36–41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/prelude.rs#L36-L41)**　`BoxedDeviceOp`、`DeviceOpVec`、`SharedDeviceOp` 与 `Value` 都是可写进类型签名的具体名字。组合器产生的其余中间类型仍可依靠推断，通配导入没有把整个 [`device_operation` 模块](40-device_operation.rs.md)搬进来。
 
 **[L42–46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/prelude.rs#L42-L46)**　图相关导出把 `CudaGraph`、`GraphLaunch` 和 `Scope` 放在一起。[`Scope::record`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L569-L592) 记录工作时可以返回元数据，设备计算要等重放。末尾另导出 [`DeviceError`](41-error.rs.md)。若还要自行选流或逐项装填参数，应从 `scheduling_policies`、`launch` 等原模块取相应类型。
+
+</details>

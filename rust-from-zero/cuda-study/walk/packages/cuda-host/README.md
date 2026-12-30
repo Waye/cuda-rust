@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+主机先用具体类型选中内核实例，再打包实参。签名匹配后，调用者仍要保证启动几何、内存有效期和访问约束。　[L20–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs#L20-L36)
+
+**接着读**　[选择实例](362-type_id.rs.md) → [选择载荷](359-ltoir.rs.md)
+
+<details>
+<summary>逐段核对原文（13 段）</summary>
+
 ## 按源码顺序
 
 **[L1–19](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs#L1-L19)**　后端按具体类型生成符号，主机也必须计算对应的 128 位标识。普通 TypeId::of 要求 'static，会误拒包含短借用的闭包。这里接受工具链内部 intrinsic 的维护成本，详细对照 [类型标识](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/type_id.rs#L41-L71)。
@@ -32,6 +39,11 @@
 
 **[L174–187](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/lib.rs#L174-L187)**　低层异步宏会延后流分配，可选择阻塞或挂起。发射几何仍由调用方保证。末尾导出 K-major 与 MN-major 排列工具，布局准备是独立的主机步骤。
 
+</details>
+
+<details>
+<summary>同包文件与测试（4 份笔记）</summary>
+
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -40,3 +52,5 @@
 | [cuda-oxide/crates/cuda-host/src/ltoir.rs](359-ltoir.rs.md)<br>cuda-host · 从同名文件中选对程序，再决定在哪里完成编译 | 2072 | 51 | 70 |
 | [cuda-oxide/crates/cuda-host/src/ltoir_cache.rs](360-ltoir_cache.rs.md)<br>cuda-host · 让八个并发请求复用一次设备编译 | 1048 | 32 | 48 |
 | [cuda-oxide/crates/cuda-host/src/type_id.rs](362-type_id.rs.md)<br>同签名同参数类型的两个泛型内核如何区分 | 190 | 13 | 16 |
+
+</details>

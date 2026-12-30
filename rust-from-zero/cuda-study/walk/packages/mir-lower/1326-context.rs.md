@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+同一个共享对象的重复声明要先核对物理布局。调试身份有冲突时可以舍弃元数据，存储不一致却不能合并。　[L109–122](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/context.rs#L109-L122)
+
+<details>
+<summary>逐段核对原文（11 段）</summary>
+
 ## 按源码顺序
 
 **[L1–17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/context.rs#L1-L17)**　通用的转换框架已经负责值和基本块映射。此处抽出需要跨操作共享的 CUDA 状态，避免把内存对象、目标配置与普通 SSA 映射混为一谈。
@@ -27,3 +32,5 @@
 **[L180–198](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/context.rs#L180-L198)**　DeviceGlobalRecord 和 DeviceGlobalsMap 对应普通设备静态项。对可写或未初始化对象继续要求精确匹配，防止错误复用。
 
 **[L199–207](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/context.rs#L199-L207)**　DynamicSmemAlignmentMap 按使用该内存的函数名保存实际符号和最强对齐。这个值由前置分析填好，单个访问的局部需求可能低于它。
+
+</details>

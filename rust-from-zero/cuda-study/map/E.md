@@ -162,11 +162,11 @@ module 递归处理项目。module_inner 既产出主机代码，也保留可重
 
 <a id="e24"></a>
 
-### E24　按轴拆解边界条件
+### E24　用视图边界约束网格
 
-编译器先建立每轴目标，区分已证明、确定越界和信息不足。利用 block_id 小于实际网格，可以把部分证明推迟到启动时。
+对能识别为单个块号的索引，编译器把实际块数不超过目标轴分片数写成待验证的条件。启动器拿本次网格和尺寸来核对。
 
-**要留意的边界**　网格条件必须在本次提交前执行。检查了编译时的一组形状，不能直接保证新的实参合法。
+**要留意的边界**　块号小于网格尺寸，仍可能越过当前视图。视图只有两片时，四块网格中的块号 3 不能直接拿来作片号。　[从块数推到视图的分片数](runtime-support.md#host-predicates)
 
 **查源码**　[`CUDATileFunctionCompiler<'m>::form_axis_goals` goals.rs L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L129-L150) · [`fold_static` goals.rs L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L102-L115) · [`CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom` goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282) · [`validate_grid_bounds` tile_kernel.rs L1278](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1278-L1304) · [`validate_launch_checks` tile_kernel.rs L1346](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tile_kernel.rs#L1346-L1356) · [`launch_checks_are_enforced_at_launch` differential_placement.rs L690](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L690-L701)
 

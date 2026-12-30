@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+方言把布局写进类型与属性，便于在生成机器指令前核对张量、搬运计划和矩阵运算是否兼容。　[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L1-L21)
+
+**接着读**　[复制的输入](3016-mod.rs.md) → [MLIR 导出](../cuda-oxide-mlir-export/README.md)
+
+<details>
+<summary>逐段核对原文（12 段）</summary>
+
 ## 按源码顺序
 
 **[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L1-L21)**　布局以共享库支撑的类型属性保存，构造时计算结果类型。验证器能在后端接手前对比 Tensor、搬运、管线与 MMA 假设。注释限定了已实现范围，不能依靠模块名推断覆盖了整个 CuTeDSL。
@@ -30,9 +37,19 @@
 
 **[L171–179](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L171-L179)**　独立类型包括张量视图、TMA 视图、缩放视图、片段、工作 tile、加载管线、共享张量和写回 tile。上面的注册顺序只列出词汇，实际执行顺序由具体 IR 的控制流与数据依赖给出。
 
+</details>
+
+<details>
+<summary>按函数名查定义（1 项）</summary>
+
 ## 直接查定义
 
 [`register` L65](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/lib.rs#L65-L179)
+
+</details>
+
+<details>
+<summary>同包文件与测试（2 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -40,3 +57,5 @@
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/cute-rs-preview/dialect-cute/src/attributes/layout.rs](3007-layout.rs.md)<br>dialect-cute · 布局如何穿过 IR 文本边界 | 124 | 5 | 5 |
 | [cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs](3016-mod.rs.md)<br>dialect-cute · 为什么四个 Rust 参数变成九个操作数 | 390 | 12 | 9 |
+
+</details>

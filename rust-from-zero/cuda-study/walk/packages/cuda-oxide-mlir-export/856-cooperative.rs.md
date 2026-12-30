@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+边缘块可能只有部分字节有效。异步复制指令同时需要目标宽度和实际可读字节数，不能把整笔复制都当作有效。　[L119–137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L119-L137)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 这是一个重要的支持范围差异。[方言能给多种标量求宽度](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/copy/mod.rs#L109-L132)，[主机计划允许多种元素宽度](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/cooperative.rs#L320-L342)，本路径只接受两字节载体。4 B 的主机实验不能证明这里可以生成 f32 内核。
 
 ## 按源码顺序
@@ -25,3 +30,5 @@
 **[L113–118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L113-L118)**　有效元素数乘 2 转 i32。源偏移按元素算，GEP 前选择有效偏移或零。和 [主机先分支的参考模型](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L292-L321) 相比，这里可以先产生整数运算再选择，真正形成指针时使用选择结果。
 
 **[L119–137](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L119-L137)**　发出 nvvm.cp.async.shared.global，第三个参数决定实际读取字节数，size 仍是固定目标宽度。16 B 选 cg，其他选 ca。循环内没有生成按容量检查、commit、wait 或块屏障。
+
+</details>

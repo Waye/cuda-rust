@@ -18,11 +18,11 @@
 
 <a id="a11"></a>
 
-### A11　构建时选择头文件
+### A11　分开检查头文件与设备
 
-build.rs 先选 cuda.h，再探测布局与函数，生成类型和动态入口表。工具链改变时才有机会重新判断结构体的表示。
+cuda-bindings 从选中的 cuda.h 生成类型和入口表。cuda-core 另查 cuMulticastCreate 这个名字，决定是否编译多播集成测试。
 
-**要留意的边界**　二进制记录的是构建环境的声明。换驱动运行时仍要处理新入口缺失与版本差异。
+**要留意的边界**　编译开关只说明头文件里能找到这个名字。运行时仍须确认驱动提供入口、设备支持多播。　[多播的三个检查](runtime-support.md#host-async)
 
 **查源码**　[`run` build.rs L92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133) · [`resolve_cuda_toolkit` build.rs L144](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L144-L158) · [`generate_type_bindings` build.rs L320](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L320-L356) · [`emit_layout_cfgs` build.rs L360](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L360-L365) · [`generate_dynamic_api` build.rs L385](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L385-L402)
 

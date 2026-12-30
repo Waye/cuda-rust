@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+私有封装把裸驱动调用集中起来。测试记录的是成功发出栅栏时的顺序，不能单靠它证明设备已经完成。　[L830–861](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/cudarc_shim.rs#L830-L861)
+
+<details>
+<summary>逐段核对原文（17 段）</summary>
+
 `cudarc_shim` 是 `pub(crate)` 的私有模块：把 `cuda_bindings` 的裸调用按 CUDA 对象（context、device、stream、module、event、pool、memory）分门别类包成薄函数，重要的内容几乎都写在每个函数的 `# Safety` 里。它不建立资源模型，公开 API 与句柄生命周期在 `runtime`。结尾的 `fence_trace` 只在 `cfg(test)` 下存在，用来让生命周期测试证明某条同步/记录/等待确实被调用。
 
 ## 按源码顺序
@@ -41,3 +46,5 @@
 **[L796–829](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/cudarc_shim.rs#L796-L829)**　`memcpy_dtod_async` → `cuMemcpyDtoDAsync_v2`；`memcpy_dtod_sync` → `cuMemcpyDtoD_v2`；`mem_get_info()` 通过两个 `&mut` 输出接 `cuMemGetInfo_v2`，返回 `(free, total)`。前两个没有切片的长度推导——设备指针的长度仍要调用者报。
 
 **[L830–861](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/cudarc_shim.rs#L830-L861)**　`#[cfg(test)] mod fence_trace`：注释说它记录成功发出的驱动栅栏，让生命周期测试能**证明**某条 fence 被发出，而不是靠猜「静默 worker 被卡住了」；生产构建里没有观察者也没有这个分支。`Call` 枚举三态：`Synchronize(usize)`、`Record { event, stream }`、`Wait { stream, event }`。`thread_local! static CALLS: RefCell<Option<Vec<Call>>>` 线程局部；`start()` 置 `Some(Vec::new())`，`record()` 仅在 `Some` 时 push（未开启记录就无操作），`finish()` 用 `take().unwrap()` 交还列表。前面 stream / event 里那几处 `#[cfg(test)]` 的 `record(...)` 正是这里的调用点。
+
+</details>

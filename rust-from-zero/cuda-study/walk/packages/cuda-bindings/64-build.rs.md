@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+构建脚本从选中的头文件生成 Rust 声明和转发函数。运行时仍需查找驱动入口，头文件只能回答编译时知道哪些签名。　[L410–437](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L410-L437)
+
+<details>
+<summary>逐段核对原文（21 段）</summary>
+
 沿 `cuInit` 跟一次构建。第一遍读取共同类型，第二遍给每个库生成可缺符号的 API 对象，第三步从这些字段反推稳定的 C 函数外壳。类型声明、库加载、符号存在是三个独立条件。
 
 ## 按源码顺序
@@ -50,6 +55,13 @@
 
 **[L508–523](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L508-L523)**　`result_bare_fn` 要求路径最后一段叫 Result，尖括号第一项是真正的函数指针类型。库对象自身或其他普通字段会被过滤。若 bindgen 将符号改成不同包装形状，需要一起修改这里。
 
+</details>
+
+<details>
+<summary>按函数名查定义（21 项）</summary>
+
 ## 直接查定义
 
 [`main` L85](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L85-L90) · [`run` L92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133) · [`resolve_cuda_toolkit` L144](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L144-L158) · [`resolve_explicit_cuda_toolkit` L160](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L160-L173) · [`find_default_cuda_toolkit` L175](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L175-L205) · [`build_include_candidates` L216](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L216-L221) · [`default_cuda_toolkit_candidates` L223](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L223-L242) · [`validate_cuda_toolkit` L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L249-L277) · [`cuda_version_from_header` L279](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L279-L297) · [`format_cuda_version` L299](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L299-L301) · [`setup_diagnostics_enabled` L303](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L303-L312) · [`emit_setup_diagnostic` L314](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L314-L318) · [`generate_type_bindings` L320](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L320-L356) · [`emit_layout_cfgs` L360](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L360-L365) · [`cu_mem_location_uses_anon_union` L367](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L367-L383) · [`generate_dynamic_api` L385](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L385-L402) · [`bindgen_builder` L404](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L404-L408) · [`generate_shims_from_generated_api` L410](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L410-L436) · [`find_api_struct` L438](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L438-L443) · [`generate_field_shims` L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L445-L506) · [`result_bare_fn` L508](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L508-L523)
+
+</details>

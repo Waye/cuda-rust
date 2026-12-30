@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+比较唤醒策略时先固定负载和空闲策略。这里的数字测的是槽表开销，不能直接推算内核提速。　[L30–47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/REACTOR_AB_REPORT.md#L30-L47)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 ## 按源码顺序
 
 **[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/REACTOR_AB_REPORT.md#L1-L10)**　报告把讨论落实到 [真实槽位表](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L1-L22) 的忽略测试。命令显式启用 release 和 ignored。发布路径、扫描路径参与测量，设备完成由测试模拟。标题里的验证工具是上游的描述，本地复测范围见实验笔记。
@@ -21,3 +26,5 @@
 **[L72–82](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/REACTOR_AB_REPORT.md#L72-L82)**　最终策略把计数递增排在发布位之前，避免扫描方先看见可收割的槽再从零递减。此处区分安全性和收益，前者能用受控交错找反例，后者要靠测量。单次注册依然会唤醒。
 
 **[L83–91](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/REACTOR_AB_REPORT.md#L83-L91)**　流级完成计数与前缀收割要重做数据结构。自适应自旋调整扫描和 poll 的等待预算。两者均未进入该矩阵，不从四组结果外推。
+
+</details>

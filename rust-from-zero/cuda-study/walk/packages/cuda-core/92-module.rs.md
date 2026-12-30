@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+异步更新常量时，暂存副本让调用者可以先释放输入。流上排在复制之后的回调负责回收这份副本。　[L103–154](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L103-L154)
+
+<details>
+<summary>逐段核对原文（21 段）</summary>
+
 同一个文件处理“字节怎么交给驱动”“另一次访问怎样找到这段全局内存”和“这个函数能怎样启动”。三问都靠被加载的模块确定身份。后两问单独拿一份同名 PTX 很难代答。
 
 ## 按源码顺序
@@ -50,6 +55,13 @@
 
 **[L492–501](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L492-L501)**　`null_terminated_image` 检查最后一个字节。有零时直接借用，其他情况含空输入都会复制并补一字节。Cow 仅处理字节末尾与所有权，不保证输入是可加载的完整模块。
 
+</details>
+
+<details>
+<summary>按函数名查定义（23 项）</summary>
+
 ## 直接查定义
 
 [`Context::load_module_from_image` L24](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L24-L41) · [`Module::context` L50](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L50-L52) · [`ConstantHandle::from_raw` L74](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L74-L76) · [`ConstantHandle::write_async` L87](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L87-L95) · [`ConstantHandle::write_async_staged` L103](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L103-L154) · [`ConstantHandle::write_async_staged::drop_staged_bytes` L123](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L123-L127) · [`ConstantHandle::write_blocking` L162](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L162-L169) · [`Module::get_global` L192](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L192-L210) · [`Module::copy_bytes_to_device_global_sync` L227](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L227-L235) · [`Function::attribute` L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L239-L251) · [`Function::context` L254](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L254-L256) · [`Function::max_threads_per_block` L259](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L259-L263) · [`Function::static_shared_memory_bytes` L266](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L266-L268) · [`Function::max_dynamic_shared_memory_bytes` L271](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L271-L275) · [`Function::num_registers` L283](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L283-L285) · [`Function::local_size_bytes` L295](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L295-L297) · [`Function::const_size_bytes` L304](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L304-L306) · [`Function::required_cluster_dimensions` L313](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L313-L332) · [`Function::set_max_dynamic_shared_memory_bytes` L356](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L356-L368) · [`Function::max_active_blocks_per_multiprocessor` L372](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L372-L392) · [`Function::max_potential_cluster_size` L402](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L402-L432) · [`Function::max_active_clusters` L440](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L440-L489) · [`null_terminated_image` L492](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/module.rs#L492-L501)
+
+</details>

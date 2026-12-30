@@ -154,11 +154,11 @@ cuda_module 看到整个内联模块。解析器生成包含设备类型、主�
 
 <a id="c24"></a>
 
-### C24　稳定实参后再取地址
+### C24　先记槽号，提交前再取地址
 
-同步宏生成独立局部变量，参数表放的是这些主机变量的地址。异步构造器先把值收入存储，最后形成指针表。
+同步宏用局部变量保存实参。异步构造器先存值和槽号，提交时再从最终基址生成指针表，扩容也不会让已记下的槽号失效。
 
-**要留意的边界**　收集途中若扩容或移动，提前记录的指针就会悬空。参数表只需撑到驱动读取，设备分配要撑到计算完成。
+**要留意的边界**　三个普通值可以占四槽，驱动仍只收三个指针。主机参数表只需撑到驱动读取，设备分配要撑到计算结束。　[三个参数为什么占四个槽](runtime-support.md#host-launch)
 
 **查源码**　[`cuda_module_arg_marshalling` launchers.rs L1303](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356) · [`push_kernel_device_slice` launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308) · [`KernelArgStorage::push` launch.rs L203](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L203-L259) · [`KernelArgStorage::with_param_ptrs` launch.rs L265](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L265-L320) · [`AsyncKernelLaunchBuilder<'a>::retain_buffer` launch.rs L430](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L430-L432)
 

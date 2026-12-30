@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+后台回收器等事件确认完成才析构。查询失败时会保留资源，因为此时无法排除设备仍在访问。　[L48–58](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L48-L58)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 这里没有等待某个 Future 再运行的逻辑。完成证据保存在流的事件里，待释放的所有者已经转移进闭包。对照 [显存租约](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L352-L375)与 [显式异步释放](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L1031-L1065)。
 
 ## 按源码顺序
@@ -25,3 +30,5 @@
 **[L79–101](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L79-L101)**　`retain_until_complete` 在给定流上记录尾事件，失败时忘记 owner 并返回错误。成功把 owner 捕获进闭包，完成后才在后台 drop。返回成功不能证明事件后来一定可查询。
 
 **[L102–107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/completion.rs#L102-L107)**　`retain_until_event` 接收调用者已有的 Arc 事件，避免为同一个完成点再录一次。访问表和待回收项因而可以共用同一份完成证据。
+
+</details>

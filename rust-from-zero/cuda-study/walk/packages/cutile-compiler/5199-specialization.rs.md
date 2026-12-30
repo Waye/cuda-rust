@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+地址和步幅会被归入有限的整除类别，便于复用编译结果。比较两个提示前先弄清单位是字节还是元素。　[L1–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L1-L36)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 手算例子足以预测实测的一部分。0x1000 加 0、4、8、12、16 字节，提示依次为 16、4、8、4、16。它只概括代码可用的整除条件。地址指向什么、写入是否独占、各轴有多长，还要靠实际传参和验证。
 
 ## 按源码顺序
@@ -26,6 +31,13 @@
 
 **[L189–191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L189-L191)**　测试独立放在 [相同指针、两种字宽](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization_tests.rs#L107-L194) 等用例。把数值、单位和缓存相等性分开断言，能更早定位错误。
 
+</details>
+
+<details>
+<summary>按函数名查定义（9 项）</summary>
+
 ## 直接查定义
 
 [`Default for DivHint::default` L29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L29-L34) · [`DivHint::from_value` L42](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L42-L48) · [`DivHint::from_ptr` L62](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L62-L67) · [`DivHint::with_max` L71](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L71-L76) · [`max_pow2_divisor_unclamped` L110](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L110-L122) · [`max_pow2_divisor` L126](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L126-L128) · [`is_integer_scalar` L140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L140-L142) · [`is_scalar` L145](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L145-L149) · [`compute_spec` L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/specialization.rs#L152-L187)
+
+</details>

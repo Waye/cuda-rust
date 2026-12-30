@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+16 字节复制遇到只剩 8 字节的尾块时，可以只读 8 字节，把目的端剩余部分补零。有效读取宽度与写入宽度要分别核对。　[L1–39](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L1-L39)
+
+<details>
+<summary>逐段核对原文（14 段）</summary>
+
 从块内协作的反例入手。若最后一行直接提前退出，分给该线程的共享区就没人写了，还可能绕过块内同步。这里的参考模型让所有参与者走到同一个复制操作，用有效字节数表达差异。
 
 ## 按源码顺序
@@ -36,6 +41,13 @@
 
 **[L421–475](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L421-L475)**　对 12 B 指令、0 B 或 3 B 元素、行距 9 各查一次诊断。最后两例把弱基址保证和合法基址加 4 B 的错误分离开。
 
+</details>
+
+<details>
+<summary>按函数名查定义（9 项）</summary>
+
 ## 直接查定义
 
 [`SafeSourceOffset::element_offset` L119](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L119-L125) · [`fmt::Display for PredicationError::fmt` L190](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L190-L235) · [`plan_uniform_cp_async_source` L261](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L261-L333) · [`tests::full_atom_reads_the_whole_width` L350](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L350-L358) · [`tests::partial_atom_stops_at_the_logical_row_edge` L362](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L362-L370) · [`tests::zero_atom_uses_the_aligned_base_fallback` L374](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L374-L390) · [`tests::valid_offset_arithmetic_is_checked` L394](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L394-L419) · [`tests::malformed_widths_and_matrix_pitch_are_loud_errors` L423](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L423-L451) · [`tests::base_and_atom_start_alignment_are_checked` L455](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/predication.rs#L455-L474)
+
+</details>

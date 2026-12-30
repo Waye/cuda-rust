@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+驱动初始化失败时先看动态库的加载原因。只打印通用驱动返回码会掩盖缺库或缺符号的线索。　[L43–77](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/error.rs#L43-L77)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 这一层没有副作用，只把 `CUresult` 包成一个错误类型。它要回答三个问题：是不是 PTX 版本不受支持、驱动库到底有没有加载成功、驱动自己的错误字符串怎么说。
 
 ## 按源码顺序
@@ -25,3 +30,5 @@
 **[L183–222](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/error.rs#L183-L222)**　`loader_hint_is_attached_to_both_unavailable_driver_codes`：用 `DynLoadError::RuntimeTooOld` 合成加载失败，确认两个特殊码都同时带出「CUDA driver library unavailable」和加载器自己的「CUDA driver too old」；`INVALID_VALUE` 即使有加载失败也不得带该提示；`None` 时两个特殊码保持普通渲染。
 
 **[L223–247](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/error.rs#L223-L247)**　`display_surfaces_the_real_loader_error_when_driver_is_missing` 只在本机确实拿不到驱动时执行（`let Some(load_error) = … else { return }`），按枚举变体匹配期望细节（`LoadFailed` 为 “failed to load any of”，`RuntimeTooOld` 为 “CUDA driver too old”），验证 `Display` 走真实缓存路径也能给出可操作的提示。
+
+</details>

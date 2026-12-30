@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+编译器从登记的 DSL 定义生成 Tile IR，再交给工具产生设备代码。排查重复编译时要把特化键与编译环境分开看。　[L21–25](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L21-L25)
+
+**接着读**　[选择特化](5199-specialization.rs.md) → [编译](5153-compile_api.rs.md) → [加载与校验](../cutile/5347-tile_kernel.rs.md)
+
+<details>
+<summary>逐段核对原文（5 段）</summary>
+
 ## 按源码顺序
 
 **[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L1-L10)**　文件定位是 DSL 到 Tile IR 再到 cubin。这里声明模块，不会在导入 crate 时执行整条流水线。
@@ -16,6 +23,11 @@
 
 **[L34–38](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/lib.rs#L34-L38)**　compiler、dump、passes 与 specialization 可以单独追踪，utils 从 compiler 再导出。排查同一 DSL 生成不同内核时应先检查特化输入，再对比中间表示。
 
+</details>
+
+<details>
+<summary>同包文件与测试（6 份笔记）</summary>
+
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -26,3 +38,5 @@
 | [cutile-rs/cutile-compiler/src/specialization.rs](5199-specialization.rs.md)<br>cutile-compiler · 把可能的张量归入有限的特化类别 | 191 | 9 | 9 |
 | [cutile-rs/cutile-compiler/src/specialization_tests.rs](5200-specialization_tests.rs.md)<br>cutile-compiler · 怎样验证元数据能代替真实地址 | 322 | 8 | 21 |
 | [cutile-rs/cutile-compiler/src/tile_library.rs](5202-tile_library.rs.md)<br>cutile-compiler · 外部库什么时候使旧代码失效 | 563 | 15 | 29 |
+
+</details>

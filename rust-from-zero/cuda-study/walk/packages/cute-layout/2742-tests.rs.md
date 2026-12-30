@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+逻辑上覆盖了每个元素，还须确认物理字节连续、宽度和单位一致。误把字节步幅再乘一次元素大小也会破坏复制。　[L303–331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L303-L331)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 ## 按源码顺序
 
 **[L1–41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L1-L41)**　l 解析测试文本。canary_plan 让六个线程每人搬四个 f32，6×4 行主序、共享起点偏移 8 个元素。计划应有 24 项，但最小共享容量是 32 个元素。
@@ -26,6 +31,13 @@
 
 **[L303–331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L303-L331)**　列主序、元素字节数不符、零宽和误传已转为字节的布局都应被拒绝。仅改一个数就能改变整套 TMA 所需的编码。
 
+</details>
+
+<details>
+<summary>按函数名查定义（18 项）</summary>
+
 ## 直接查定义
 
 [`l` L17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L17-L19) · [`canary_plan` L22](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L22-L29) · [`high_level_plan_matches_the_live_decode_canary` L33](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L33-L40) · [`high_level_plan_rejects_a_digit_permuted_row_major_tile` L44](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L44-L79) · [`high_level_plan_bounds_threads_and_hidden_raw_strides` L83](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L83-L106) · [`compact_threads_allow_permutation_but_reject_gaps` L110](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L110-L128) · [`tv_layout_must_be_an_exact_partition` L132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L132-L147) · [`make_layout_tv_result_passes_all_static_checks` L151](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L151-L156) · [`atom_counts_must_divide` L160](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L160-L174) · [`contiguous_aligned_atoms_pass` L178](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L178-L188) · [`m_four_swizzle_moves_whole_sixteen_byte_atoms` L192](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L192-L200) · [`scattered_values_are_not_one_atom` L204](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L204-L215) · [`swizzle_must_preserve_the_whole_atom` L219](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L219-L236) · [`expected_atom_address_overflow_is_a_validation_error` L240](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L240-L259) · [`tma_identity_u16_keeps_the_hardware_minimum_alignment` L263](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L263-L273) · [`tma_b64_u8_needs_one_complete_512_byte_phase` L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L277-L287) · [`tma_b128_f16_needs_one_complete_1024_byte_phase` L291](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L291-L301) · [`tma_phase_alignment_rejects_unencodable_inputs` L305](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs#L305-L331)
+
+</details>

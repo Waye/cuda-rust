@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+缺少 v2 入口时，阻塞模式可以退回旧接口，自旋等待必须报错。已调用 v2 后收到的驱动错误不能触发降级。　[L79–128](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L79-L128)
+
+**接着读**　[生成绑定](64-build.rs.md) → [加载驱动](65-dyn_load.rs.md)
+
+<details>
+<summary>逐段核对原文（15 段）</summary>
+
 用一个问题检验兼容层。若调用者想测自旋回调的延迟，运行时发现缺少 v2，静默改成阻塞模式会让他实际测到什么？读第 85 行时必须区分工具包的头文件与运行驱动的导出表。
 
 ## 按源码顺序
@@ -38,9 +45,19 @@
 
 **[L251–267](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L251-L267)**　`test_curand` 分配 32 个 f32，设置种子 123，发起正态分布生成并销毁句柄、释放内存。它核对返回码，没回读分布，也没有在这个函数中释放先前 retain 的主上下文。不能从此用例推出统计正确或资源完全对称。
 
+</details>
+
+<details>
+<summary>按函数名查定义（13 项）</summary>
+
 ## 直接查定义
 
 [`set_mem_location_id` L19](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L19-L28) · [`cuda_toolkit_dir` L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L46-L48) · [`cu_launch_host_func` L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L79-L99) · [`host_func_v2_outcome` L120](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L120-L128) · [`host_func_dispatch_tests::driver_result_stands_when_the_v2_entry_point_exists` L135](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L135-L149) · [`host_func_dispatch_tests::missing_v2_symbol_falls_back_for_blocking_and_refuses_spinwait` L152](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L152-L166) · [`cu_event_elapsed_time` L183](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L183-L196) · [`cuda_tests::init` L204](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L204-L225) · [`cuda_tests::get_dptr` L227](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L227-L231) · [`cuda_tests::get_rng` L233](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L233-L238) · [`cuda_tests::set_seed` L240](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L240-L242) · [`cuda_tests::cu_event_elapsed_time_helper_signature` L245](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L245-L249) · [`cuda_tests::test_curand` L252](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/lib.rs#L252-L266)
+
+</details>
+
+<details>
+<summary>同包文件与测试（8 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -54,3 +71,5 @@
 | [cuda-bindings/tests/toolkit_target.rs](69-toolkit_target.rs.md)<br>用一个伪安装目录检查目标选择 | 218 | 8 | 12 |
 | [cuda-bindings/toolkit_target.rs](70-toolkit_target.rs.md)<br>选择 targets 子目录时为什么不按字母序搜索 | 92 | 5 | 3 |
 | [cuda-bindings/wrapper.h](71-wrapper.h.md)<br>两个头文件共用一份类型空间 | 5 | 1 | 0 |
+
+</details>

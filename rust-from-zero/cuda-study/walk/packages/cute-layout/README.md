@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+以两行三列、步幅为 (3, 1) 的布局为例，扁平编号 1 先拆成坐标 (1, 0)，所以物理偏移是 3。　[L1–17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/lib.rs#L1-L17)
+
+**接着读**　[坐标与偏移](2729-layout.rs.md) → [分配线程](2743-thread_value.rs.md) → [检查搬运](2738-cooperative.rs.md)
+
+<details>
+<summary>逐段核对原文（14 段）</summary>
+
 假如矩阵按行连续放，为什么 flat coordinate 1 对应偏移 3？先遮住 stride，根据 shape 解出第 1 个逻辑坐标，再把 stride 放回来计算存储偏移。两个顺序恰好不同。
 
 ## 按源码顺序
@@ -36,6 +43,11 @@
 
 **[L210–212](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/lib.rs#L210-L212)**　测试模块按 cfg(test) 编入，能在主机先验算形状、表示和解析。
 
+</details>
+
+<details>
+<summary>同包文件与测试（26 份笔记）</summary>
+
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -66,3 +78,5 @@
 | [cuda-oxide/cute-rs-preview/cute-layout/src/validation/tests.rs](2742-tests.rs.md)<br>cute-layout · 哪些看似正确的布局仍应拒绝 | 331 | 10 | 18 |
 | [cuda-oxide/cute-rs-preview/cute-layout/src/validation/thread_value.rs](2743-thread_value.rs.md)<br>cute-layout · 从覆盖所有格子到每个字节都能搬 | 366 | 12 | 8 |
 | [cuda-oxide/cute-rs-preview/cute-layout/src/validation/tma.rs](2744-tma.rs.md)<br>cute-layout · TMA 能描述的布局与基址相位 | 136 | 5 | 2 |
+
+</details>

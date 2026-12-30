@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+唤醒只说明任务获得了再次轮询的机会。逐轮换一个填充值再读回，才能检验通知后数据是否已经可见。　[L160–184](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L160-L184)
+
+<details>
+<summary>逐段核对原文（12 段）</summary>
+
 ## 按源码顺序
 
 **[L1–30](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L1-L30)**　设计刻意分两层。每个 Future 在它自己的调度线程上 poll，多个线程能共同使用进程内的 reactor。需要确定尚未完成时，显式用 [设备等待门](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/support/gate.rs#L54-L73)。同步模式从进程启动环境传入。
@@ -30,6 +35,13 @@
 
 **[L322–376](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L322-L376)**　并发用例先在协调线程建立设备，每个工作线程再初始化自己的视图和独立缓冲区。8 线程各做 40 次，每线程写不同字节并检查自己的结果。join 把子线程的失败传回。它给共享注册和收割路径施加负载，不穷举所有调度。
 
+</details>
+
+<details>
+<summary>按函数名查定义（15 项）</summary>
+
 ## 直接查定义
 
 [`on_fresh_thread` L31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L31-L33) · [`DeviceOp for MemsetOp::execute` L54](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L54-L69) · [`IntoFuture for MemsetOp::into_future` L75](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L75-L81) · [`alloc_device` L84](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L84-L92) · [`read_device` L94](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L94-L99) · [`slow_op` L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L102-L110) · [`ArcWake for FlagWaker::wake_by_ref` L123](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L123-L126) · [`flag_waker` L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L129-L136) · [`block_on_with_deadline` L139](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L139-L155) · [`notification_path_completes_and_data_is_visible` L168](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L168-L183) · [`spurious_wake_repolls_to_pending_then_completes` L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L191-L212) · [`completion_wakes_the_latest_registered_waker` L218](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L218-L253) · [`cancellation_does_not_corrupt_later_pipelines` L259](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L259-L295) · [`sequential_submissions_complete` L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L301-L320) · [`concurrent_submitters_share_one_reactor` L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/tests/reactor_correctness.rs#L331-L376)
+
+</details>

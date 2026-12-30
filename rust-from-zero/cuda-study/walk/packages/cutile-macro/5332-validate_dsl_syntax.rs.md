@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+宏展开时只能按看得见的语法识别输入。即使 Rust 可以解析某个类型别名，DSL 验证器仍可能拒绝它。　[L157–176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/validate_dsl_syntax.rs#L157-L176)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 ## 按源码顺序
 
 **[L1–28](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/validate_dsl_syntax.rs#L1-L28)**　头注释列出标量、Tensor 引用和裸指针，禁止所有权转移、任意引用等。把这张清单当作待验证的预期。实现还单独支持 MappedPartitionMut。
@@ -25,3 +30,5 @@
 **[L146–156](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/validate_dsl_syntax.rs#L146-L156)**　其余语法形式一律在原类型位置报错。迭代到末尾才返回 Ok。
 
 **[L157–176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/validate_dsl_syntax.rs#L157-L176)**　单测构造 `&ImportedTensorAlias`，断言拒绝并同时提及本模块定义和不支持导入别名。它锁定的是诊断建议，没有测试别名成功路径。末行 TODO 也明确完整模块验证仍是另一层工作。
+
+</details>

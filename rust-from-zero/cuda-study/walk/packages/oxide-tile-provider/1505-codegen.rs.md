@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+同一实现可以满足多个按常量特化的调用名，前提是窗口函数体与整块长度独立。布局承担了分配窗口的工作。　[L1–26](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L1-L26)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 ## 按源码顺序
 
 **[L1–26](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L1-L26)**　汇编器按实际常量请求符号，编译器可能还按执行环境消歧。此处依赖一个重要假设，同一导出的每个窗口函数体与整块的长度无关。窗口职责由布局决定，机器端只需转发到同一主体。
@@ -23,3 +28,5 @@
 **[L134–182](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L134-L182)**　包装测试重复请求 N256，又请求主体和带额外上下文后缀的 warp 函数。只生成一份 N256，不为主体再定义同名函数，检查真实 float 与 ptr 尾参数以及 convergent、tail 字样。
 
 **[L183–188](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-tile-provider/src/codegen.rs#L183-L188)**　第二个测试期望测试二进制不在带 libNVVM 的工具包 bin 下。它针对运行目录假设，未验证真实安装中的优先级。
+
+</details>

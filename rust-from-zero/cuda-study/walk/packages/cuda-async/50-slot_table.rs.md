@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+活跃位告诉扫描者去哪里看。只有读到完成标志，才有依据交付该槽的结果。　[L153–205](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L153-L205)
+
+<details>
+<summary>逐段核对原文（21 段）</summary>
+
 画出三个不同的量。`active` 说明载荷可以被扫描，`flags` 说明对应工作已完成，`n_armed` 决定扫描线程能否休眠。合成一个布尔量就失去了发布顺序、设备进度和休眠条件的区分。
 
 ## 按源码顺序
@@ -50,6 +55,13 @@
 
 **[L627–658](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L627-L658)**　`ab_reactor_variants` 对每种负载和每项配置实际调用三次 run，L641 的注释说中位数，L642–648 的大于比较却选择最高吞吐量，并连同那次的计数一起印出。比较典型负载时应另外保存每一轮原值。
 
+</details>
+
+<details>
+<summary>按函数名查定义（20 项）</summary>
+
 ## 直接查定义
 
 [`FlagArray::flag` L31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L31) · [`SlotTable<P, F>::new` L63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L63-L75) · [`SlotTable<P, F>::is_idle` L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L81-L83) · [`SlotTable<P, F>::lock_free` L85](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L85-L89) · [`SlotTable<P, F>::claim` L92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L92-L94) · [`SlotTable<P, F>::release` L98](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L98-L100) · [`SlotTable<P, F>::reset_flag` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L104-L106) · [`SlotTable<P, F>::publish` L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L118-L125) · [`SlotTable<P, F>::scan_once` L132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L132-L134) · [`SlotTable<P, F>::scan_probing` L144](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L144-L151) · [`SlotTable<P, F>::scan_inner` L153](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L153-L205) · [`tests::FlagArray for MockFlags::flag` L223](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L223-L225) · [`tests::mock_flags` L227](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L227-L229) · [`tests::loom_single_slot_handoff` L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L244-L288) · [`tests::stress_many_producers_one_scanner` L296](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L296-L386) · [`tests::probing_scan_retires_dead_slots_and_keeps_live_ones` L396](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L396-L438) · [`tests::claim_signals_exhaustion_and_recycle_restores_capacity` L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L445-L470) · [`ab_bench::FlagArray for Flags::flag` L493](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L493-L495) · [`ab_bench::run` L515](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L515-L625) · [`ab_bench::ab_reactor_variants` L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/slot_table.rs#L629-L657)
+
+</details>

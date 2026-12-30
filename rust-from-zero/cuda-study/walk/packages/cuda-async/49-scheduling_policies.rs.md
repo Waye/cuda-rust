@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+轮转计数器决定下一次选哪条流。跨流依赖仍须用事件或资源登记约束，选流顺序无法保证完成顺序。　[L61–67](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L61-L67)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 在有两条流的池里依次取三次，拿到的可以是 A、B、A。假如第二次操作读第一次的输出，轮转计数器能让 B 等到 A 写完吗？从 `next_stream` 的返回类型开始找证据。
 
 ## 按源码顺序
@@ -24,6 +29,13 @@
 
 **[L94–98](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L94-L98)**　单流策略每次克隆同一个句柄，省去计数和取余。相邻工作确实提交到同一条流时可以利用流内顺序。若需要让另一条流消费结果，仍要在合适位置[记录事件并等待](../cuda-core/96-stream.rs.md)。
 
+</details>
+
+<details>
+<summary>按函数名查定义（8 项）</summary>
+
 ## 直接查定义
 
 [`SchedulingPolicy::next_stream` L27](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L27-L27) · [`SchedulingPolicy for Arc<P>::next_stream` L31](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L31-L33) · [`StreamPoolRoundRobin::new` L48](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L48-L57) · [`SchedulingPolicy for StreamPoolRoundRobin::next_stream` L61](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L61-L67) · [`SingleStream::from_stream` L77](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L77-L79) · [`SingleStream::new` L82](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L82-L86) · [`SingleStream::stream` L89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L89-L91) · [`SchedulingPolicy for SingleStream::next_stream` L95](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/scheduling_policies.rs#L95-L97)
+
+</details>

@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+交给 MLIR 的字符串视图只保存指针和长度。C 结构不会替 Rust 延长借用，原始字节必须活到对方用完。　[L50–65](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L50-L65)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 ## 按源码顺序
 
 **[L1–16](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L1-L16)**　构建期针对一组源码生成原始 C 绑定，这层只为几种常用协议提供函数。头部还提到 pass manager，实际手写接口在本文件只有注册、字符串视图和解析几类。
@@ -22,6 +27,13 @@
 
 **[L128–140](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L128-L140)**　`type_parse` 选择 MLIR 类型入口。`i32` 与含 cuda_tile 前缀的类型所需方言不同。不能从字面字符串合法直接推出当前上下文能解析它。
 
+</details>
+
+<details>
+<summary>按函数名查定义（7 项）</summary>
+
 ## 直接查定义
 
 [`register_all_dialects` L41](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L41-L43) · [`register_all_passes` L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L46-L48) · [`string_ref` L59](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L59-L64) · [`module_parse` L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L78-L86) · [`operation_parse` L95](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L95-L112) · [`attribute_parse` L118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L118-L126) · [`type_parse` L132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cuda-tile-rs/src/lib.rs#L132-L140)
+
+</details>

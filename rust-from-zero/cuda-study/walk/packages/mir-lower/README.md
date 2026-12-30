@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+先在 MIR 层用完 Rust 类型和借用信息，再转成 LLVM 操作。降到普通指针后，已经丢掉的保证很难恢复。　[L386–457](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457)
+
+**接着读**　[参数边界](1442-lowering.rs.md) → [动态共享内存](1413-extern_shared.rs.md) → [目标约束](../nvvm-transforms/README.md)
+
+<details>
+<summary>逐段核对原文（28 段）</summary>
+
 读法是先看 L386 的总流程，再回到 L269 的转换驱动。一个阶段能否前移或后移，取决于它读取的事实何时产生、何时被擦掉，以及它本身会改动哪些事实。
 
 ## 按源码顺序
@@ -64,9 +71,19 @@
 
 **[L459–465](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L459-L465)**　`register` 目前没有任何操作。只调用它不会触发 lowering，实际需要调用上面的入口。这也是沿函数体核对架构图的一个简单例子。
 
+</details>
+
+<details>
+<summary>按函数名查定义（10 项）</summary>
+
 ## 直接查定义
 
 [`Default for LoweringOptions::default` L209](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L209-L215) · [`is_mir_or_nvvm_op` L243](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L243-L247) · [`is_signed_builtin_constant` L258](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L258-L267) · [`DialectConversion for MirToLlvmConversionDriver::can_convert_op` L270](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L270-L279) · [`DialectConversion for MirToLlvmConversionDriver::can_convert_type` L281](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L281-L290) · [`DialectConversion for MirToLlvmConversionDriver::convert_type` L292](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L292-L294) · [`DialectConversion for MirToLlvmConversionDriver::rewrite` L296](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L296-L357) · [`lower_mir_to_llvm` L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L375-L380) · [`lower_mir_to_llvm_with_options` L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [`register` L463](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L463-L465)
+
+</details>
+
+<details>
+<summary>同包文件与测试（4 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -76,3 +93,5 @@
 | [cuda-oxide/crates/mir-lower/src/convert/ops/memory/extern_shared.rs](1413-extern_shared.rs.md)<br>mir-lower · 为什么动态共享内存是零长外部数组 | 213 | 9 | 2 |
 | [cuda-oxide/crates/mir-lower/src/convert/ops/memory/mod.rs](1414-mod.rs.md)<br>mir-lower · 哪些访存改写需要跨函数信息 | 74 | 4 | 0 |
 | [cuda-oxide/crates/mir-lower/src/lowering.rs](1442-lowering.rs.md)<br>mir-lower · 边界拆开参数，函数内部重建值 | 2050 | 41 | 48 |
+
+</details>

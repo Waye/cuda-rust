@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+第一次轮询才执行已调度的操作。放弃等待会丢掉交付给调用者的结果，在途资源由提交对象继续持有。　[L239–274](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L274)
+
+<details>
+<summary>逐段核对原文（23 段）</summary>
+
 重点跟踪两条互相独立的线。任务可以因为驱动故障被唤醒，所以唤醒不保证成功。返回值也可能早已丢失，提交者仍须让设备使用的资源留到真正完成。
 
 ## 按源码顺序
@@ -54,6 +59,13 @@
 
 **[L548–562](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L548-L562)**　再注册新 waker 后只允许最新的一份计数加一。它支撑任务切换执行器上下文后的更新逻辑，不能由此推出所有设备故障都能及时被扫描器探测。
 
+</details>
+
+<details>
+<summary>按函数名查定义（24 项）</summary>
+
 ## 直接查定义
 
 [`StreamCallbackState::new` L63](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L63-L65) · [`StreamCallbackState::signal` L72](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L72-L75) · [`StreamCallbackState::wake` L82](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L82-L84) · [`probe_stream` L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L106-L126) · [`DeviceFuture<T, DO>::new` L151](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L151-L153) · [`DeviceFuture<T, DO>::scheduled` L158](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L158-L169) · [`DeviceFuture<T, DO>::failed` L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L176-L185) · [`DeviceFuture<T, DO>::register_callback` L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L191-L237) · [`DeviceFuture<T, DO>::register_callback::host_task_sync_mode` L209](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L209-L220) · [`DeviceFuture<T, DO>::execute` L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L239-L252) · [`DeviceFuture<T, DO>::take_completed_result` L254](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L254-L262) · [`DeviceFuture<T, DO>::release_in_flight_result` L266](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L266-L268) · [`Drop for DeviceFuture<T, DO>::drop` L272](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L272-L274) · [`Default for DeviceFuture<T, DO>::default` L278](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L278-L287) · [`Future for DeviceFuture<T, DO>::poll` L294](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454) · [`Future for DeviceFuture<T, DO>::poll::inline_spin_budget_us` L341](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L341-L349) · [`release_tests::future_in_state` L467](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L467-L479) · [`release_tests::cancellation_drops_borrowed_outputs_without_waiting` L482](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L482-L493) · [`release_tests::cancellation_drops_borrowed_outputs_without_waiting::Drop for Borrowed<'_>::drop` L485](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L485-L487) · [`release_tests::dropping_failed_future_is_a_noop` L496](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L496-L500) · [`callback_state_tests::ArcWake for CountingWaker::wake_by_ref` L516](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L516-L518) · [`callback_state_tests::signal_without_registered_waker_is_a_noop` L526](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L526-L532) · [`callback_state_tests::signal_wakes_registered_waker_and_sets_complete` L538](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L538-L546) · [`callback_state_tests::signal_wakes_only_the_latest_registered_waker` L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L552-L561)
+
+</details>

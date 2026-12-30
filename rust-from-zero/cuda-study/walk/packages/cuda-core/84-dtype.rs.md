@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+能装进一个字节不代表任意字节都能当作这种 Rust 值。检查重解释时，先确认目标类型允许哪些位模式。　[L129–150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L129-L150)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 `DType` 有两张面孔：编译期是 Rust 类型上的不安全 trait，运行时是 `DTypeId` 枚举。把 FP8、FP4、TF32 这些存储类型接到 `Tensor` 上时，几乎每段注释都在回答同一个问题——哪些位模式算合法值，因此什么时候可以把字节直接当作 `T` 读。
 
 ## 按源码顺序
@@ -28,6 +33,13 @@
 
 **[L434–493](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L434-L493)**　测试批三：`dtype_zero_one` 验证 `bool` 的 `false/true`、各数值类型的零与一、`f8e8m0fnu(0x7F)`、`f4e2m1fnx2::from_nibbles(0x2, 0x2)`。`packed_f4_pair_nibble_order_is_low_then_high`：`from_nibbles(0x3, 0xC)` 得 `0xC3`，`low()==0x3`、`high()==0xC`；`packed_f4_pair_from_bits_preserves_raw_byte`：`0xAB` 原样，低半字节 `0x0B`、高半字节 `0x0A`，证明半字节顺序。最后 `_assert_dtype_bounds<T: DType>()` 只是泛型约束的编译期检查，`dtype_satisfies_bounds` 用它点名一批实现类型。
 
+</details>
+
+<details>
+<summary>按函数名查定义（22 项）</summary>
+
 ## 直接查定义
 
 [`f4e2m1fnx2::from_bits` L90](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L90-L92) · [`f4e2m1fnx2::from_nibbles` L99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L99-L101) · [`f4e2m1fnx2::low` L104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L104-L106) · [`f4e2m1fnx2::high` L109](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L109-L111) · [`f4e2m1fnx2::to_bits` L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L114-L116) · [`DTypeId::as_str` L177](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L177-L199) · [`DTypeId::size_in_bytes` L202](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L202-L214) · [`Display for DTypeId::fmt` L218](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L218-L220) · [`DType::zero` L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L239-L239) · [`DType::one` L241](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L241-L241) · [`tests::dtype_enum_as_str` L290](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L290-L309) · [`tests::dtype_enum_size_in_bytes` L312](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L312-L329) · [`tests::dtype_enum_display` L332](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L332-L335) · [`tests::dtype_enum_equality` L338](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L338-L341) · [`tests::dtype_trait_associated_constants` L344](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L344-L360) · [`tests::dtype_as_str_matches_type_name` L363](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L363-L369) · [`tests::dtype_size_matches_std_mem_size` L372](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L372-L433) · [`tests::dtype_zero_one` L436](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L436-L455) · [`tests::packed_f4_pair_nibble_order_is_low_then_high` L458](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L458-L463) · [`tests::packed_f4_pair_from_bits_preserves_raw_byte` L466](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L466-L471) · [`tests::_assert_dtype_bounds` L474](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L474-L474) · [`tests::dtype_satisfies_bounds` L476](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/dtype.rs#L476-L492)
+
+</details>

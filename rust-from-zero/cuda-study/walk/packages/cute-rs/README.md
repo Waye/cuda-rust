@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+10 个元素按 4 个一块切分，最后一块从 8 开始，只剩 2 个有效元素。保留视图的有效范围，后续复制才能正确处理尾块。　[L1–18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L1-L18)
+
+**接着读**　[边界信息](2750-cooperative.rs.md) → [生成复制指令](../cuda-oxide-mlir-export/856-cooperative.rs.md)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 ## 按源码顺序
 
 **[L1–18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L1-L18)**　10 个元素按 4 切，编号 2 的块基址 8、只剩 2 个元素，is_full 为假。创建视图和选分区不会自动读取四个值，尾块可据此选择逐元素路径。
@@ -26,9 +33,16 @@
 
 **[L98–107](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/lib.rs#L98-L107)**　最后集中导出块缩放、持久化调度和 TMEM 分配。一个负责数据格式，一个决定接下来做哪个工作块，一个控制存储寿命。它们可以被不同计算内核重复组合。
 
+</details>
+
+<details>
+<summary>同包文件与测试（2 份笔记）</summary>
+
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/cute-rs-preview/cute-rs/src/atom/cooperative.rs](2750-cooperative.rs.md)<br>cute-rs · 什么需要带到设备，什么必须留给调用者 | 513 | 17 | 18 |
 | [cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs](2752-tiled.rs.md)<br>cute-rs · 零字节计划怎样选出每个线程的任务 | 412 | 14 | 16 |
+
+</details>

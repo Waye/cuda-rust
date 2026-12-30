@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+同时摆放顶层与多个架构目录，才能验证选中的是目标平台的头文件。只放一个文件无法观察查找优先级。　[L105–131](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L105-L131)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 ## 按源码顺序
 
 **[L1–35](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L1-L35)**　测试直接 include 构建时同一份表。CASES 同时覆盖 Linux、非 Linux、目标信息缺失和未知架构。AArch64 Linux 的两个候选顺序也是断言内容。
@@ -22,6 +27,13 @@
 
 **[L196–218](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L196-L218)**　非 Linux 只剩顶层探测。最后跨六个 OS 和三种架构检查默认目标子目录表始终为空。显式 override 走另一分支。
 
+</details>
+
+<details>
+<summary>按函数名查定义（12 项）</summary>
+
 ## 直接查定义
 
 [`toolkit_target_dirs_matches_table` L37](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L37-L45) · [`every_candidate_is_a_linux_directory_for_its_own_arch` L48](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L48-L65) · [`fake_toolkit` L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L70-L83) · [`tegra_layout_resolves_to_aarch64_linux` L86](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L86-L94) · [`sbsa_layout_still_resolves_to_sbsa_linux` L97](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L97-L103) · [`multi_target_install_never_hands_x86_64_the_sbsa_headers` L106](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L106-L121) · [`top_level_include_wins_over_any_targets_tree` L124](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L124-L130) · [`env_override_is_the_sole_include_candidate` L133](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L133-L163) · [`env_override_beats_the_top_level_include` L166](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L166-L177) · [`wrong_env_override_fails_instead_of_falling_back` L180](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L180-L194) · [`non_linux_probes_only_the_top_level_include` L197](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L197-L206) · [`non_linux_never_resolves_a_target_dir` L209](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/tests/toolkit_target.rs#L209-L218)
+
+</details>

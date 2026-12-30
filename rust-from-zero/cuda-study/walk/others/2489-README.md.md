@@ -2,6 +2,11 @@
 
 [逐段目录](../README.md) · [`cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/README.md`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/README.md) · 210 行 · 10 段 · 0 个 Rust 函数或声明
 
+先分清示例做了静态检查还是已运行设备代码。只走 dry-run 无法确认动态库加载和输出结果。　[L188–210](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/README.md#L188-L210)
+
+<details>
+<summary>逐段核对原文（10 段）</summary>
+
 本页按此快照核对文档。运行记录、失败分层和补做的 cuTile Rust 消费端在[实机实验](../tilelib-lab.md)。
 
 ## 按源码顺序
@@ -25,3 +30,5 @@
 **[L175–187](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/README.md#L175-L187)**　本例比较用 [浮点数值不等](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs#L621-L627)，不能把字面上的 bit for bit 推广到正负零和 NaN。warp 例子用小整数，五轮加法结果可精确表示。
 
 **[L188–210](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/README.md#L188-L210)**　说明能力门槛和失败时留下哪些产物。Python dry-run 仅查调用方字节码，完整路径还要匹配私有预览模块、汇编器和实际库。`--library-optional` 只改变打包工具能力不足的结论。
+
+</details>

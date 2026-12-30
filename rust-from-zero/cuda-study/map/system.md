@@ -64,7 +64,7 @@
 
 查源码　[load_bundle · embedded.rs L600](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666) · [push_kernel_device_slice · launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308) · [cuda_module_launch_call · launchers.rs L1464](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1464-L1639)
 
-关联决策　[先定位包再分派格式](G.md#g23) · [每片传地址和元素数](C.md#c22) · [稳定实参后再取地址](C.md#c24)
+关联决策　[先定位包再分派格式](G.md#g23) · [每片传地址和元素数](C.md#c22) · [先记槽号，提交前再取地址](C.md#c24)
 
 回到主包　[cuda-host](../walk/packages/cuda-host/Cargo.md) · [oxide-artifacts](../walk/packages/oxide-artifacts/Cargo.md)
 
@@ -164,7 +164,7 @@
 
 查源码　[KernelCompiler<F>::compile_resolved · compile_api.rs L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L277-L332) · [CUDATileFunctionCompiler<'m>::compile_check_partition_access · mod.rs L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250) · [CUDATileFunctionCompiler<'m>::place_residual_check · placement.rs L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654)
 
-关联决策　[独立编译出 IR 与启动规则](E.md#e15) · [按轴拆解边界条件](E.md#e24) · [安排剩余检查的位置](E.md#e25)
+关联决策　[独立编译出 IR 与启动规则](E.md#e15) · [用视图边界约束网格](E.md#e24) · [安排剩余检查的位置](E.md#e25)
 
 回到主包　[cutile-compiler](../walk/packages/cutile-compiler/Cargo.md) · [cutile-ir](../walk/packages/cutile-ir/Cargo.md)
 
@@ -198,11 +198,11 @@
 
 ### R1　驱动与绑定
 
-**cuda-bindings**　构建阶段生成布局和动态入口，进程里加载驱动表。当前上下文、设备能力和函数入口仍有各自的失败点。
+**cuda-bindings · 头文件与驱动**　构建时读头文件，进程启动后再加载驱动表。多播测试能编译，仍须检查驱动符号和设备能力。
 
-查源码　[run · build.rs L92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133) · [load_and_verify_cuda_driver · dyn_load.rs L134](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L134-L155) · [is_cuda_driver_available · dyn_load.rs L167](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169)
+查源码　[run · build.rs L92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133) · [load_and_verify_cuda_driver · dyn_load.rs L134](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L134-L155) · [is_cuda_driver_available · dyn_load.rs L167](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169) · [main · build.rs L53](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L53-L67) · [multicast_supported · vmm.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/vmm.rs#L324-L341)
 
-关联决策　[构建时选择头文件](A.md#a11) · [缓存驱动加载结果](A.md#a12) · [把可用性分层检查](A.md#a13)
+关联决策　[分开检查头文件与设备](A.md#a11) · [缓存驱动加载结果](A.md#a12) · [把可用性分层检查](A.md#a13)
 
 回到主包　[cuda-bindings](../walk/packages/cuda-bindings/Cargo.md) · [cuda-toolkit-discovery](../walk/packages/cuda-toolkit-discovery/Cargo.md)
 
@@ -210,11 +210,11 @@
 
 ### R2　表示、显存与流
 
-**cuda-repr · cuda-core**　元素的表示约束与持有分配的对象分离。流与事件表达时间顺序，显存视图沿共享分配身份登记访问。
+**cuda-core · 分配与访问**　切片共享底层分配，跨流冲突按分配登记。复制设备地址不会延长分配寿命。主机参数区和设备内存各有释放时机。
 
-查源码　[DeviceBuffer<T>::slice · device_buffer.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263) · [DeviceBuffer<T>::cast_elem · device_buffer.rs L371](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380) · [Accesses::register · allocation.rs L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76)
+查源码　[DeviceBuffer<T>::slice · device_buffer.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263) · [DeviceBuffer<T>::cast_elem · device_buffer.rs L371](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380) · [Accesses::register · allocation.rs L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76) · [DeviceBox<[DType]>::device_pointer · device_box.rs L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L114-L117) · [PinnedHostBuffer<T>::allocate · pinned_host_buffer.rs L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L129-L157)
 
-关联决策　[切片共享分配身份](A.md#a22) · [重解释要检查位模式](A.md#a23) · [登记整块分配的读写](A.md#a31)
+关联决策　[先记槽号，提交前再取地址](C.md#c24) · [切片共享分配身份](A.md#a22) · [重解释要检查位模式](A.md#a23) · [登记整块分配的读写](A.md#a31)
 
 回到主包　[cuda-repr](../walk/packages/cuda-repr/Cargo.md) · [cuda-core-derive](../walk/packages/cuda-core-derive/Cargo.md) · [cuda-core](../walk/packages/cuda-core/Cargo.md)
 
@@ -222,11 +222,11 @@
 
 ### R3　异步提交与图重放
 
-**cuda-async · 按需使用**　同步原生路径可直接使用流。异步路径再分开操作描述、在途提交、等待者和结果。图重放时重新登记捕获资源的访问。
+**cuda-async · 选流与保活**　先选流并构造执行上下文。首次轮询才提交，取消等待后仍须等设备用完资源。图重放时重新登记访问。
 
-查源码　[DeviceOp::schedule · device_operation.rs L367](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376) · [Drop for Submission::drop · submission.rs L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178) · [DeviceOp for GraphLaunch::execute · cuda_graph.rs L403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433)
+查源码　[DeviceOp::schedule · device_operation.rs L367](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376) · [Drop for Submission::drop · submission.rs L146](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178) · [DeviceOp for GraphLaunch::execute · cuda_graph.rs L403](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433) · [with_context_map · device_context.rs L297](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L297-L320) · [pool_for_stream · device_context.rs L483](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L483-L488)
 
-关联决策　[首轮只消费一次操作](B.md#b13) · [取消时只丢弃结果](B.md#b24) · [回放时重新获取访问](B.md#b35)
+关联决策　[区分选流、查池与提交](B.md#b11) · [首轮只消费一次操作](B.md#b13) · [取消时只丢弃结果](B.md#b24) · [回放时重新获取访问](B.md#b35)
 
 回到主包　[cuda-async](../walk/packages/cuda-async/Cargo.md) · [cuda-core](../walk/packages/cuda-core/Cargo.md)
 
@@ -234,14 +234,14 @@
 
 ### R4　验证与观测
 
-**契约 · 负例 · 实机结果**　验证横跨各层。检查参数条件、编译器语义、集体参与、输出覆盖和数值误差各用不同的证据。抽样结果不能当作全面证明。
+**启动前检查 · 运行后核对**　主机检查当前参数与网格，设备运行后还要核对结果。内核没有越界，也可能少写了最后一项。
 
-查源码　[proved_obligation_descriptions · codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [placement_is_outcome_refining · differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665) · [5070 实机结果](https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md)
+查源码　[proved_obligation_descriptions · codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [placement_is_outcome_refining · differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665) · [5070 实机结果](https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md) · [Predicate::eval · predicate.rs L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L375-L384) · [CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom · goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282)
 
-关联决策　[区分索引、互斥和覆盖](H.md#h11) · [用差分检查优化前后](H.md#h13) · [漏一个位置也能零报错](H.md#h31)
+关联决策　[用视图边界约束网格](E.md#e24) · [区分索引、互斥和覆盖](H.md#h11) · [用差分检查优化前后](H.md#h13) · [漏一个位置也能零报错](H.md#h31)
 
 回到主包　[lean-exporter](../walk/packages/lean-exporter/Cargo.md) · [fuzzer](../walk/packages/fuzzer/Cargo.md) · [ptx-schedule](../walk/packages/ptx-schedule/Cargo.md) · [cutile-benchmarks](../walk/packages/cutile-benchmarks/Cargo.md)
 
-## 主图之外：运行时支撑层
+## 运行时支撑层
 
-第二轮补读的 9 个 `cuda-core` 文件在 [运行时支撑层补充图](runtime-support.md) 中另画一棵树：错误诊断、DType、页锁定内存、VMM 与多播、P2P、事件、嵌入产物、私有驱动垫片。它们补的是 R1 与 R2 周围的支撑面，不改变本页的三条主路径。
+[驱动能力与查池时机](runtime-support.md#host-async) · [主机参数与显存寿命](runtime-support.md#host-launch) · [网格与视图边界](runtime-support.md#host-predicates) · [主机端实测](../walk/checks.md#async-pool)

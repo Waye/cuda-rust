@@ -62,7 +62,7 @@ Lean 报告以参数或静态对象列出实际证明的义务。入口属性、
 
 对读 [D22 证明只读再提取字段](D.md#d22)。同一项优化既要检查可成功情形，又要检查必须放弃的反例。
 
-对读 [E24 按轴拆解边界条件](E.md#e24)。编译器生成的条件要用运行时拒绝测试闭环验证。
+对读 [E24 用视图边界约束网格](E.md#e24)。编译器生成的条件要用运行时拒绝测试闭环验证。
 
 对读 [E25 安排剩余检查的位置](E.md#e25)。外提检查的效果应通过逐次检查版本对照。
 
@@ -264,7 +264,7 @@ llvm-export 的集成测试把 llvm-as 输出写到 /dev/null，本机原版失�
 
 **类型关系**　[`FinalizationOptions`](types.md#t271) · [`NvvmCompiler`](types.md#t269) · [`LoadedNvvmTool`](types.md#t268) · [`MaterializerHandshakeV1`](types.md#t277) · [`LoadedLinkerTool`](types.md#t265) · [`LibNvvm`](types.md#t2376) · [`PinnedToolProvenance`](types.md#t276)
 
-对读 [A11 构建时选择头文件](A.md#a11)。构建时选的声明与运行时找到的库可能来自不同安装。
+对读 [A11 分开检查头文件与设备](A.md#a11)。构建时选的声明与运行时找到的库可能来自不同安装。
 
 对读 [G24 明确交给哪一套工具](G.md#g24)。能查到编译工具不代表它们来自同一套安装。
 

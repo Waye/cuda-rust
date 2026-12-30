@@ -284,14 +284,20 @@
             <html>
               <head />
               <body>
-                <p>cuda-bindings</p>
-                <p>构建阶段生成布局和动态入口，进程里加载驱动表。当前上下文、设备能力和函数入口仍有各自的失败点。</p>
+                <p>cuda-bindings · 头文件与驱动</p>
+                <p>构建时读头文件，进程启动后再加载驱动表。多播测试能编译，仍须检查驱动符号和设备能力。</p>
                 <p>run · build.rs L92</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133</p>
                 <p>load_and_verify_cuda_driver · dyn_load.rs L134</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L134-L155</p>
                 <p>is_cuda_driver_available · dyn_load.rs L167</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/src/dyn_load.rs#L167-L169</p>
+                <p>main · build.rs L53</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/build.rs#L53-L67</p>
+                <p>multicast_supported · vmm.rs L324</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/vmm.rs#L324-L341</p>
+                <p>运行时支撑层与三个反例</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md</p>
               </body>
             </html>
           </richcontent>
@@ -301,14 +307,20 @@
             <html>
               <head />
               <body>
-                <p>cuda-repr · cuda-core</p>
-                <p>元素的表示约束与持有分配的对象分离。流与事件表达时间顺序，显存视图沿共享分配身份登记访问。</p>
+                <p>cuda-core · 分配与访问</p>
+                <p>切片共享底层分配，跨流冲突按分配登记。复制设备地址不会延长分配寿命。主机参数区和设备内存各有释放时机。</p>
                 <p>DeviceBuffer&lt;T&gt;::slice · device_buffer.rs L244</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263</p>
                 <p>DeviceBuffer&lt;T&gt;::cast_elem · device_buffer.rs L371</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380</p>
                 <p>Accesses::register · allocation.rs L43</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76</p>
+                <p>DeviceBox&lt;[DType]&gt;::device_pointer · device_box.rs L114</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L114-L117</p>
+                <p>PinnedHostBuffer&lt;T&gt;::allocate · pinned_host_buffer.rs L129</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L129-L157</p>
+                <p>运行时支撑层与三个反例</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md</p>
               </body>
             </html>
           </richcontent>
@@ -318,14 +330,20 @@
             <html>
               <head />
               <body>
-                <p>cuda-async · 按需使用</p>
-                <p>同步原生路径可直接使用流。异步路径再分开操作描述、在途提交、等待者和结果。图重放时重新登记捕获资源的访问。</p>
+                <p>cuda-async · 选流与保活</p>
+                <p>先选流并构造执行上下文。首次轮询才提交，取消等待后仍须等设备用完资源。图重放时重新登记访问。</p>
                 <p>DeviceOp::schedule · device_operation.rs L367</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376</p>
                 <p>Drop for Submission::drop · submission.rs L146</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/submission.rs#L146-L178</p>
                 <p>DeviceOp for GraphLaunch::execute · cuda_graph.rs L403</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/cuda_graph.rs#L403-L433</p>
+                <p>with_context_map · device_context.rs L297</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L297-L320</p>
+                <p>pool_for_stream · device_context.rs L483</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_context.rs#L483-L488</p>
+                <p>运行时支撑层与三个反例</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md</p>
               </body>
             </html>
           </richcontent>
@@ -335,14 +353,20 @@
             <html>
               <head />
               <body>
-                <p>契约 · 负例 · 实机结果</p>
-                <p>验证横跨各层。检查参数条件、编译器语义、集体参与、输出覆盖和数值误差各用不同的证据。抽样结果不能当作全面证明。</p>
+                <p>启动前检查 · 运行后核对</p>
+                <p>主机检查当前参数与网格，设备运行后还要核对结果。内核没有越界，也可能少写了最后一项。</p>
                 <p>proved_obligation_descriptions · codegen.rs L79</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133</p>
                 <p>placement_is_outcome_refining · differential_placement.rs L604</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665</p>
                 <p>5070 实机结果</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md</p>
+                <p>Predicate::eval · predicate.rs L375</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L375-L384</p>
+                <p>CUDATileFunctionCompiler&lt;'m&gt;::discharge_by_block_id_axiom · goals.rs L239</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282</p>
+                <p>运行时支撑层与三个反例</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md</p>
               </body>
             </html>
           </richcontent>
@@ -368,13 +392,13 @@
             </body>
           </html>
         </richcontent>
-        <node TEXT="构建时选择头文件" ID="ID_cr000000000000000000000060" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133">
+        <node TEXT="分开检查头文件与设备" ID="ID_cr000000000000000000000060" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>build.rs 先选 cuda.h，再探测布局与函数，生成类型和动态入口表。工具链改变时才有机会重新判断结构体的表示。</p>
-                <p>二进制记录的是构建环境的声明。换驱动运行时仍要处理新入口缺失与版本差异。</p>
+                <p>cuda-bindings 从选中的 cuda.h 生成类型和入口表。cuda-core 另查 cuMulticastCreate 这个名字，决定是否编译多播集成测试。</p>
+                <p>编译开关只说明头文件里能找到这个名字。运行时仍须确认驱动提供入口、设备支持多播。</p>
                 <p>run · build.rs L92</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L92-L133</p>
                 <p>resolve_cuda_toolkit · build.rs L144</p>
@@ -386,6 +410,8 @@
                 <p>generate_dynamic_api · build.rs L385</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/build.rs#L385-L402</p>
                 <p>对读 分别确认库与可执行文件。构建时选的声明与运行时找到的库可能来自不同安装。</p>
+                <p>多播的三个检查</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md#host-async</p>
               </body>
             </html>
           </richcontent>
@@ -712,19 +738,21 @@
             </body>
           </html>
         </richcontent>
-        <node TEXT="选流与提交分开" ID="ID_cr000000000000000000000080" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376">
+        <node TEXT="区分选流、查池与提交" ID="ID_cr000000000000000000000080" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。直接调用 sync 则进入阻塞路径。</p>
-                <p>调度成功只说明选到了流。没有驱动 Future 的后续轮询，异步路径可能一直没有提交。</p>
+                <p>schedule 选流并构造执行上下文，Future 首次轮询时才提交。直接调用 sync 走阻塞路径。</p>
+                <p>同一条流也可能查到不同的池。默认策略回调暂时取走线程本地表，在回调中嵌套查池可能得到 None。</p>
                 <p>DeviceOp::schedule · device_operation.rs L367</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L367-L376</p>
                 <p>DeviceOp::sync · device_operation.rs L551</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L551-L554</p>
                 <p>IntoFuture for AsyncKernelLaunch&lt;'a&gt;::into_future · launch.rs L777</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L777-L782</p>
+                <p>同一条流的三次查池</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md#host-async</p>
               </body>
             </html>
           </richcontent>
@@ -761,7 +789,7 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_future.rs#L294-L454</p>
                 <p>DeviceOp::execute · device_operation.rs L362</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_operation.rs#L362-L365</p>
-                <p>对读 稳定实参后再取地址。入队过程中先稳定主机参数，再把设备资源留到真正完成。</p>
+                <p>对读 先记槽号，提交前再取地址。入队过程中先稳定主机参数，再把设备资源留到真正完成。</p>
               </body>
             </html>
           </richcontent>
@@ -840,7 +868,7 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L788-L792</p>
                 <p>对读 所有权落在分配对象。分配所有权要通过提交对象跨过异步边界。</p>
                 <p>对读 先取得租约再提交。部分提交已经产生影响，启动前就要备好资源。</p>
-                <p>对读 稳定实参后再取地址。驱动读取主机参数和设备使用显存有两个不同的结束点。</p>
+                <p>对读 先记槽号，提交前再取地址。驱动读取主机参数和设备使用显存有两个不同的结束点。</p>
               </body>
             </html>
           </richcontent>
@@ -1246,13 +1274,13 @@
             </html>
           </richcontent>
         </node>
-        <node TEXT="稳定实参后再取地址" ID="ID_cr000000000000000000000109" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356">
+        <node TEXT="先记槽号，提交前再取地址" ID="ID_cr000000000000000000000109" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>同步宏生成独立局部变量，参数表放的是这些主机变量的地址。异步构造器先把值收入存储，最后形成指针表。</p>
-                <p>收集途中若扩容或移动，提前记录的指针就会悬空。参数表只需撑到驱动读取，设备分配要撑到计算完成。</p>
+                <p>同步宏用局部变量保存实参。异步构造器先存值和槽号，提交时再从最终基址生成指针表，扩容也不会让已记下的槽号失效。</p>
+                <p>三个普通值可以占四槽，驱动仍只收三个指针。主机参数表只需撑到驱动读取，设备分配要撑到计算结束。</p>
                 <p>cuda_module_arg_marshalling · launchers.rs L1303</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1303-L1356</p>
                 <p>push_kernel_device_slice · launch.rs L301</p>
@@ -1265,6 +1293,8 @@
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/launch.rs#L430-L432</p>
                 <p>对读 首轮只消费一次操作。入队过程中先稳定主机参数，再把设备资源留到真正完成。</p>
                 <p>对读 先把资源交给提交对象。驱动读取主机参数和设备使用显存有两个不同的结束点。</p>
+                <p>三个参数为什么占四个槽</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md#host-launch</p>
               </body>
             </html>
           </richcontent>
@@ -2009,13 +2039,13 @@
             </html>
           </richcontent>
         </node>
-        <node TEXT="按轴拆解边界条件" ID="ID_cr000000000000000000000149" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L129-L150">
+        <node TEXT="用视图边界约束网格" ID="ID_cr000000000000000000000149" LINK="https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L129-L150">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>编译器先建立每轴目标，区分已证明、确定越界和信息不足。利用 block_id 小于实际网格，可以把部分证明推迟到启动时。</p>
-                <p>网格条件必须在本次提交前执行。检查了编译时的一组形状，不能直接保证新的实参合法。</p>
+                <p>对能识别为单个块号的索引，编译器把实际块数不超过目标轴分片数写成待验证的条件。启动器拿本次网格和尺寸来核对。</p>
+                <p>块号小于网格尺寸，仍可能越过当前视图。视图只有两片时，四块网格中的块号 3 不能直接拿来作片号。</p>
                 <p>CUDATileFunctionCompiler&lt;'m&gt;::form_axis_goals · goals.rs L129</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L129-L150</p>
                 <p>fold_static · goals.rs L102</p>
@@ -2029,6 +2059,8 @@
                 <p>launch_checks_are_enforced_at_launch · differential_placement.rs L690</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L690-L701</p>
                 <p>对读 用差分检查优化前后。编译器生成的条件要用运行时拒绝测试闭环验证。</p>
+                <p>从块数推到视图的分片数</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md#host-predicates</p>
               </body>
             </html>
           </richcontent>
@@ -3233,7 +3265,7 @@
                 <p>哈希表的键唯一性与线程分组实验</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/hashmap-lab.md</p>
                 <p>对读 证明只读再提取字段。同一项优化既要检查可成功情形，又要检查必须放弃的反例。</p>
-                <p>对读 按轴拆解边界条件。编译器生成的条件要用运行时拒绝测试闭环验证。</p>
+                <p>对读 用视图边界约束网格。编译器生成的条件要用运行时拒绝测试闭环验证。</p>
                 <p>对读 安排剩余检查的位置。外提检查的效果应通过逐次检查版本对照。</p>
               </body>
             </html>
@@ -3517,7 +3549,7 @@
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/link-lab.md</p>
                 <p>本轮实测与限制</p>
                 <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/checks.md</p>
-                <p>对读 构建时选择头文件。构建时选的声明与运行时找到的库可能来自不同安装。</p>
+                <p>对读 分开检查头文件与设备。构建时选的声明与运行时找到的库可能来自不同安装。</p>
                 <p>对读 明确交给哪一套工具。能查到编译工具不代表它们来自同一套安装。</p>
               </body>
             </html>
@@ -3646,8 +3678,10 @@
             <html>
               <head />
               <body>
-                <p>schedule 先按策略选流，把操作与执行上下文装入 DeviceFuture。直接调用 sync 则进入阻塞路径。</p>
-                <p>调度成功只说明选到了流。没有驱动 Future 的后续轮询，异步路径可能一直没有提交。</p>
+                <p>schedule 选流并构造执行上下文，Future 首次轮询时才提交。直接调用 sync 走阻塞路径。</p>
+                <p>同一条流也可能查到不同的池。默认策略回调暂时取走线程本地表，在回调中嵌套查池可能得到 None。</p>
+                <p>同一条流的三次查池</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md#host-async</p>
               </body>
             </html>
           </richcontent>
@@ -3886,8 +3920,10 @@
             <html>
               <head />
               <body>
-                <p>编译器先建立每轴目标，区分已证明、确定越界和信息不足。利用 block_id 小于实际网格，可以把部分证明推迟到启动时。</p>
-                <p>网格条件必须在本次提交前执行。检查了编译时的一组形状，不能直接保证新的实参合法。</p>
+                <p>对能识别为单个块号的索引，编译器把实际块数不超过目标轴分片数写成待验证的条件。启动器拿本次网格和尺寸来核对。</p>
+                <p>块号小于网格尺寸，仍可能越过当前视图。视图只有两片时，四块网格中的块号 3 不能直接拿来作片号。</p>
+                <p>从块数推到视图的分片数</p>
+                <p>https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md#host-predicates</p>
               </body>
             </html>
           </richcontent>

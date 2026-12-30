@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+同一段 DSL 有两个读者。rustc 检查展开后的 Rust，JIT 则需要保留的原始定义，才能按实际形状特化。　[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs#L1-L10)
+
+**接着读**　[找回原始定义](../cutile-compiler/5198-registry.rs.md) → [JIT 编译](../cutile-compiler/README.md)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 ## 按源码顺序
 
 **[L1–10](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs#L1-L10)**　宏的任务可以从两个读者倒推。rustc 需要能检查的宿主 Rust，JIT 希望保留用户写的泛型与形状。若只留展开后的 Rust，后者会失去原始抽象。
@@ -22,9 +29,19 @@
 
 **[L131–134](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs#L131-L134)**　`module(attr, input)` 将属性和模块两段 TokenStream 完整交给 `_module::module`。本函数不做 GPU 编译、不加载驱动，行为要继续跟踪实际生成器。
 
+</details>
+
+<details>
+<summary>按函数名查定义（1 项）</summary>
+
 ## 直接查定义
 
 [`module` L132](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-macro/src/lib.rs#L132-L134)
+
+</details>
+
+<details>
+<summary>同包文件与测试（2 份笔记）</summary>
 
 ## 同包的实现与测试
 
@@ -32,3 +49,5 @@
 | --- | ---: | ---: | ---: |
 | [cutile-rs/cutile-macro/src/error.rs](5327-error.rs.md)<br>宏诊断 · 在用户写错的位置报错 | 76 | 5 | 8 |
 | [cutile-rs/cutile-macro/src/validate_dsl_syntax.rs](5332-validate_dsl_syntax.rs.md)<br>DSL 入口检查 · 看清验证函数实际拒绝什么 | 176 | 10 | 2 |
+
+</details>

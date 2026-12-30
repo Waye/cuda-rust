@@ -315,7 +315,7 @@ Failed 保存初始错误，Idle 尚可取走操作，Executing 等待通知，C
 
 **从这里可以追过来**　[`DeviceOp`](types.md#t29)
 
-**设计决策**　[B11 选流与提交分开](B.md#b11) · [B13 首轮只消费一次操作](B.md#b13) · [B24 取消时只丢弃结果](B.md#b24) · [B25 忙时转交完成事件](B.md#b25)
+**设计决策**　[B11 区分选流、查池与提交](B.md#b11) · [B13 首轮只消费一次操作](B.md#b13) · [B24 取消时只丢弃结果](B.md#b24) · [B25 忙时转交完成事件](B.md#b25)
 
 <a id="t18"></a>
 
@@ -346,7 +346,7 @@ execute 消费一次操作，承诺输出立刻可以正常析构，同时要求
 
 **从这里可以追过来**　[`GraphLaunch`](types.md#t2) · [`DeviceFuture`](types.md#t20)
 
-**设计决策**　[B11 选流与提交分开](B.md#b11) · [B13 首轮只消费一次操作](B.md#b13) · [B14 组合器在同流串接](B.md#b14) · [B15 同步接口也要收尾](B.md#b15)
+**设计决策**　[B11 区分选流、查池与提交](B.md#b11) · [B13 首轮只消费一次操作](B.md#b13) · [B14 组合器在同流串接](B.md#b14) · [B15 同步接口也要收尾](B.md#b15)
 
 <a id="t28"></a>
 
@@ -363,7 +363,7 @@ execute 消费一次操作，承诺输出立刻可以正常析构，同时要求
 
 **从这里可以追过来**　[`DeviceFuture`](types.md#t20) · [`DeviceOp`](types.md#t29) · [`GraphExecHandle`](types.md#t1) · [`Scope`](types.md#t3)
 
-**设计决策**　[B11 选流与提交分开](B.md#b11) · [B21 先把资源交给提交对象](B.md#b21) · [B25 忙时转交完成事件](B.md#b25) · [B32 保留描述并合并权限](B.md#b32)
+**设计决策**　[B11 区分选流、查池与提交](B.md#b11) · [B21 先把资源交给提交对象](B.md#b21) · [B25 忙时转交完成事件](B.md#b25) · [B32 保留描述并合并权限](B.md#b32)
 
 <a id="t96"></a>
 
@@ -503,7 +503,7 @@ Scope 持有标为录图的上下文，用 PhantomData<*const ()> 约束跨线�
 
 **从这里可以追过来**　[`CudaModuleKernel`](types.md#t937)
 
-**设计决策**　[C21 从同一签名生成两端](C.md#c21) · [C22 每片传地址和元素数](C.md#c22) · [C23 动态行宽多占一槽](C.md#c23) · [C24 稳定实参后再取地址](C.md#c24)
+**设计决策**　[C21 从同一签名生成两端](C.md#c21) · [C22 每片传地址和元素数](C.md#c22) · [C23 动态行宽多占一槽](C.md#c23) · [C24 先记槽号，提交前再取地址](C.md#c24)
 
 <a id="t937"></a>
 
@@ -1034,7 +1034,7 @@ U32 模式要求针对每一轴，网格数乘块宽不大于 2³²。位置从�
 - 字段 · 包住输出 → [`Tensor`](types.md#t4495)。Partition 的 object 是泛型字段。这里选取自有 Tensor 或可变借用 Tensor 的实例，不要求所有分区都拥有整张表。 [tensor.rs L259–269](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L259-L269) · [tensor.rs L1770–1800](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1770-L1800) · [tensor.rs L1829–1843](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L1829-L1843)
 - 使用 · 借取提示 → [`SpecializationBits`](types.md#t4159)。分区从内层输出借到 spec，按是否单位步长产生 1 或 −1 提示。分区向量还另有用途。 [tensor.rs L2149–2159](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2149-L2159) · [tensor.rs L2209–2224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/src/tensor.rs#L2209-L2224)
 
-**设计决策**　[E13 从入口签名生成启动器](E.md#e13) · [E23 给分区规定覆盖权限](E.md#e23) · [E24 按轴拆解边界条件](E.md#e24)
+**设计决策**　[E13 从入口签名生成启动器](E.md#e13) · [E23 给分区规定覆盖权限](E.md#e23) · [E24 用视图边界约束网格](E.md#e24)
 
 <a id="t4514"></a>
 
@@ -1077,7 +1077,7 @@ U32 模式要求针对每一轴，网格数乘块宽不大于 2³²。位置从�
 
 **从这里可以追过来**　[`TensorView`](types.md#t4498) · [`Partition`](types.md#t4485) · [`TileFunctionKey`](types.md#t4511) · [`Tensor`](types.md#t4495) · [`SiteResolution`](types.md#t4515)
 
-**设计决策**　[E22 偏移后重新计算对齐](E.md#e22) · [E24 按轴拆解边界条件](E.md#e24) · [E31 用实际条件确定特化](E.md#e31)
+**设计决策**　[E22 偏移后重新计算对齐](E.md#e22) · [E24 用视图边界约束网格](E.md#e24) · [E31 用实际条件确定特化](E.md#e31)
 
 <a id="t4515"></a>
 
@@ -1143,7 +1143,7 @@ U32 模式要求针对每一轴，网格数乘块宽不大于 2³²。位置从�
 
 **从这里可以追过来**　[`SiteResolution`](types.md#t4515) · [`KernelBinary`](types.md#t4516) · [`CompiledKernel`](types.md#t13)
 
-**设计决策**　[E15 独立编译出 IR 与启动规则](E.md#e15) · [E24 按轴拆解边界条件](E.md#e24) · [E25 安排剩余检查的位置](E.md#e25) · [E35 装载成功仍要校验实参](E.md#e35)
+**设计决策**　[E15 独立编译出 IR 与启动规则](E.md#e15) · [E24 用视图边界约束网格](E.md#e24) · [E25 安排剩余检查的位置](E.md#e25) · [E35 装载成功仍要校验实参](E.md#e35)
 
 <a id="t4516"></a>
 
@@ -1194,7 +1194,7 @@ cuda-async 定义已加载模块、函数和校验器的组合，cuTile 持有�
 
 **从这里可以追过来**　[`PreparedKernel`](types.md#t4534) · [`TileFunctionKey`](types.md#t4511) · [`KernelBinary`](types.md#t4516)
 
-**设计决策**　[E32 启动点和进程分层查找](E.md#e32) · [E35 装载成功仍要校验实参](E.md#e35) · [B11 选流与提交分开](B.md#b11)
+**设计决策**　[E32 启动点和进程分层查找](E.md#e32) · [E35 装载成功仍要校验实参](E.md#e35) · [B11 区分选流、查池与提交](B.md#b11)
 
 <a id="t4534"></a>
 

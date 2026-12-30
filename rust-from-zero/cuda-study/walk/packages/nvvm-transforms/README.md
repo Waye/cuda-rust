@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+同一段 LLVM 方言可能交给不同版本的消费者。先处理共同的地址空间约束，再按目标选择合法化规则。　[L38–49](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/lib.rs#L38-L49)
+
+**接着读**　[LLVM 属性](../llvm-export/README.md)
+
+<details>
+<summary>逐段核对原文（4 段）</summary>
+
 ## 按源码顺序
 
 **[L1–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/lib.rs#L1-L12)**　在 MIR 到 LLVM 的转换之后、打印文本之前，根据后续消费者选择兼容格式。注释区分旧 LLVM 7 形式和现代形式。
@@ -14,6 +21,13 @@
 
 **[L38–49](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/lib.rs#L38-L49)**　`legalize_for_nvvm` 先统一改写指针返回值，失败立即返回。LegacyLlvm7 继续完整旧格式兼容并传入能力值，Modern 也要处理位运算 intrinsic 的整数宽度。这里没有执行链接或验证驱动可运行性。
 
+</details>
+
+<details>
+<summary>按函数名查定义（1 项）</summary>
+
 ## 直接查定义
 
 [`legalize_for_nvvm` L38](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/nvvm-transforms/src/lib.rs#L38-L49)
+
+</details>

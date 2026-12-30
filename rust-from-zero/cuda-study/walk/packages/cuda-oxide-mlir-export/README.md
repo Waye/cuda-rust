@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+导出器面向指定的 MLIR 消费端。注册了源操作后，仍要检查目标支持的类型、操作组合和架构。　[L1–11](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L1-L11)
+
+**接着读**　[边界复制](856-cooperative.rs.md) → [地址对照](883-cooperative.rs.md)
+
+<details>
+<summary>逐段核对原文（5 段）</summary>
+
 ## 按源码顺序
 
 **[L1–11](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L1-L11)**　当前包把操作翻译给固定的 CUTLASS 消费端，通用 interop 库打印目标图。打印器只看目标图，无需理解整个 Rust 前端。
@@ -16,6 +23,11 @@
 
 **[L49–58](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/lib.rs#L49-L58)**　公开若干 NVVM 类别、内置包、primitives 源检查与完整 CuTe 配置。判断算子被哪个 profile 接受要读该配置实际选择的包，不能只看这里有同名导出。
 
+</details>
+
+<details>
+<summary>同包文件与测试（5 份笔记）</summary>
+
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
@@ -25,3 +37,5 @@
 | [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/mod.rs](858-mod.rs.md)<br>cuda-oxide-mlir-export · 复制翻译的模块边界 | 12 | 1 | 0 |
 | [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/registry.rs](859-registry.rs.md)<br>cuda-oxide-mlir-export · 为什么布局属性可以被丢弃 | 30 | 3 | 1 |
 | [cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tests/cooperative.rs](883-cooperative.rs.md)<br>cuda-oxide-mlir-export · 如何在 CPU 检验导出的指令地址 | 1111 | 30 | 23 |
+
+</details>

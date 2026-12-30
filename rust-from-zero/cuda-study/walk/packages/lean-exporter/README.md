@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+证明针对指定阶段的 SSA 表示。核对导出的函数和规格，才能判断证明覆盖到哪一步，后续机器码仍需另外验证。　[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L1-L21)
+
+<details>
+<summary>逐段核对原文（12 段）</summary>
+
 ## 按源码顺序
 
 **[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L1-L21)**　取 mem2reg 后的 SSA 表示。规格、标量或函数翻译、Lean 文本、执行验证器依次分层。导出一份 Lean 文本与调用验证器得到有效证明是两件事。
@@ -30,12 +35,24 @@
 
 **[L196–210](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L196-L210)**　目标不存在返回 FunctionNotFound。`export_function` 再检查传入者是不是 mir.func，先翻译再渲染。没有从这个入口启动 Lean 证明进程。
 
+</details>
+
+<details>
+<summary>按函数名查定义（6 项）</summary>
+
 ## 直接查定义
 
 [`reject` L72](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L72-L77) · [`check_attributes` L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L81-L97) · [`get_attribute` L101](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L101-L112) · [`symbol_name` L116](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L116-L123) · [`export_named_source` L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L129-L200) · [`export_function` L204](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L204-L210)
+
+</details>
+
+<details>
+<summary>同包文件与测试（1 份笔记）</summary>
 
 ## 同包的实现与测试
 
 | 文件与逐段笔记 | 行数 | 段数 | 函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cuda-oxide/crates/lean-exporter/src/main.rs](1127-main.rs.md)<br>lean-exporter 命令行 · 出错时能否得到半份程序 | 52 | 4 | 2 |
+
+</details>

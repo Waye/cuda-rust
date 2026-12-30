@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+只看 ELF 魔数会放过截断镜像。检查头部、表和区间后，还要单独确认目标内核存在。　[L1–30](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L1-L30)
+
+<details>
+<summary>逐段核对原文（12 段）</summary>
+
 这里是文件结构检查。把返回 true 解释为有指定入口、能在当前 GPU 上装载或运算正确，都会超出它的范围。对读 [入口核对](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/entries.rs#L24-L56) 与[保留引用的对照](../../link-lab.md)。
 
 ## 按源码顺序
@@ -32,6 +37,13 @@
 
 **[L261–305](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L261-L305)**　对照末尾少一字节、只留空节、内存正好四字节或少一字节、仅魔数等边界。最后枚举多个 ABI 与 e_version，验证 CUDA 12 的兼容分支不会接受相邻版本或其他 ABI 的同一数字。
 
+</details>
+
+<details>
+<summary>按函数名查定义（11 项）</summary>
+
 ## 直接查定义
 
 [`is_valid_cubin` L17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L17-L151) · [`has_supported_cuda_elf_version` L153](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L153-L166) · [`table_bounds` L168](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L168-L183) · [`file_range_is_valid` L185](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L185-L189) · [`read_u16` L191](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L191-L195) · [`read_u32` L197](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L197-L201) · [`read_u64` L203](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L203-L207) · [`tests::minimal_cubin` L213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L213-L235) · [`tests::program_only_cubin` L237](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L237-L259) · [`tests::validates_complete_cuda_elf_and_rejects_truncation` L262](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L262-L273) · [`tests::accepts_cuda_12_runtime_jit_link_versions_without_weakening_other_abis` L276](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/validation.rs#L276-L304)
+
+</details>

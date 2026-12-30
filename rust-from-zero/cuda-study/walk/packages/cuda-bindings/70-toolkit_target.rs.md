@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+交叉编译时按目标架构列出允许的目录。遍历所有子目录可能误用另一套 ABI 的头文件。　[L38–52](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/toolkit_target.rs#L38-L52)
+
+<details>
+<summary>逐段核对原文（5 段）</summary>
+
 ## 按源码顺序
 
 **[L1–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/toolkit_target.rs#L1-L12)**　一份源码同时被 build.rs 与测试文件 include。普通行注释避免内层文档注释放入不合法位置。构建脚本本身没有普通测试入口。
@@ -15,3 +20,5 @@
 **[L53–88](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/toolkit_target.rs#L53-L88)**　有效覆盖只查手选目录，否则先看顶层再追加表中的子目录。`trim` 在这里只用来判断是否全空白，没有自动修剪非空字符串两端的空格。
 
 **[L89–92](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-bindings/toolkit_target.rs#L89-L92)**　`select_include_dir` 取第一个含真实 cuda.h 文件的目录。主次版本在其调用方验证。
+
+</details>

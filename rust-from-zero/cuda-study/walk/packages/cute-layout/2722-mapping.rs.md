@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+要检验左逆，先确认原布局没有把两个坐标映到同一位置，再逐点验证能否还原原坐标。　[L200–222](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L200-L222)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 ## 按源码顺序
 
 **[L1–18](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L1-L18)**　coalesce_examples 用连续、含单点轴、不可合并、全单点四种样本核对表达式。它主要锁定标准化后的写法。
@@ -24,6 +29,13 @@
 
 **[L200–222](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L200-L222)**　left_inverse_is_definitional 先排序去重判断原图是否单射，再逐原坐标验 r(a(i))。左右逆的测试循环上界体现了它们分别承诺什么。
 
+</details>
+
+<details>
+<summary>按函数名查定义（8 项）</summary>
+
 ## 直接查定义
 
 [`coalesce_examples` L12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L12-L17) · [`flatten_is_definitional` L22](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L22-L39) · [`composition_is_definitional` L55](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L55-L98) · [`composition_known_examples` L102](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L102-L119) · [`composition_rejects_walks_that_leave_a_non_dividing_mode` L126](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L126-L142) · [`complement_is_definitional` L147](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L147-L177) · [`right_inverse_is_definitional` L182](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L182-L198) · [`left_inverse_is_definitional` L203](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/tests/mapping.rs#L203-L222)
+
+</details>

@@ -4,6 +4,11 @@
 
 同包　[Cargo.toml](Cargo.md) · [lib.rs](README.md)
 
+词法层保留空白、注释和未知字符。数字、寄存器与操作码可以同属一类，具体语义留到解析阶段判断。　[L1–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L1-L36)
+
+<details>
+<summary>逐段核对原文（9 段）</summary>
+
 ## 按源码顺序
 
 **[L1–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L1-L36)**　`TokenKind` 只分空白、两类注释、字符串、预处理、Word、符号与未知。指令头、数字和寄存器都能是 Word。`is_trivia` 只排除空白和两种注释。
@@ -24,6 +29,13 @@
 
 **[L243–280](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L243-L280)**　续行宏只产生一个预处理 token。两个未闭合反例核对具体偏移，最后区分 `L0:` 和 `wait::ld` 的冒号。
 
+</details>
+
+<details>
+<summary>按函数名查定义（13 项）</summary>
+
 ## 直接查定义
 
 [`TokenKind::is_trivia` L29](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L29-L34) · [`Token::new` L46](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L46-L58) · [`Token::kind` L60](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L60-L62) · [`Token::span` L64](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L64-L66) · [`Token::text` L68](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L68-L70) · [`lex` L73](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L73-L180) · [`is_word_byte` L182](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L182-L184) · [`is_preprocessor_start` L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L186-L193) · [`preprocessor_end` L195](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L195-L212) · [`tests::partitions_every_source_byte_without_normalizing` L219](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L219-L241) · [`tests::keeps_preprocessor_logical_lines_opaque` L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L244-L253) · [`tests::reports_the_start_of_unterminated_regions` L256](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L256-L265) · [`tests::distinguishes_double_colons_from_label_terminators` L268](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/ptx-parse/src/lexer.rs#L268-L279)
+
+</details>

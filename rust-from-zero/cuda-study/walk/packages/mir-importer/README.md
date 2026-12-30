@@ -4,6 +4,13 @@
 
 同包　[Cargo.toml](Cargo.md)
 
+导入器先让各分支向同一个局部槽写值。后续 `mem2reg` 再处理汇合点，避免翻译 MIR 时同时构造 SSA。　[L18–36](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L18-L36)
+
+**接着读**　[降低](../mir-lower/README.md) → [重建实参](../mir-lower/1442-lowering.rs.md) → [导出](../llvm-export/README.md)
+
+<details>
+<summary>逐段核对原文（8 段）</summary>
+
 思考一个 if 的两个分支分别给 x 赋值的例子。直接构造 SSA 需要在汇合点为 x 找到来自每条前驱边的值。先用同一个局部槽记 store，汇合以后读一次 load，可以把这项算法交给现成的 mem2reg。
 
 ## 按源码顺序
@@ -23,3 +30,5 @@
 **[L97–104](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L97-L104)**　translator 仅 crate 内可用。这样可以让 dead_code 真正检查内部实现，并把外部调用收敛到 pipeline，对特殊判定另行挑选导出。
 
 **[L105–118](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/lib.rs#L105-L118)**　重导出后端配置、错误、函数实例、调试全局、外部函数声明、发射边界、提示诊断与 run_pipeline。少数额外入口包括 CuTe hook 识别、KnownDefs、空析构和 panic 识别，方便收集与翻译共享判断。
+
+</details>
