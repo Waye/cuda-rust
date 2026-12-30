@@ -104,7 +104,7 @@
 
 优化专题　[13 常驻调度](optimization.md#step-13) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15)
 
-决策实验　[10 共享内存](decisions.md#step-10)
+决策实验　[10 共享内存](decisions.md#step-10) · [15 量化尺度](decisions.md#step-15)
 
 查源码　[crd2idx · layout.rs L47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77) · [make_layout_tv · thread_value.rs L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79) · [TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new · tiled.rs L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175)
 
@@ -120,7 +120,7 @@
 
 优化专题　[04 识别真实定义](optimization.md#step-04)
 
-决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14)
+决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15)
 
 查源码　[canonical_def_path · identity.rs L136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L136-L144) · [classify_cute_call · identity.rs L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L150-L161) · [try_translate_cute_call · dispatch.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L81-L851)
 
@@ -272,7 +272,7 @@
 
 **cuda-core · 分配与访问**　切片共享底层分配，跨流冲突按分配登记。复制设备地址不会延长分配寿命。主机参数区和设备内存各有释放时机。
 
-决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14)
+决策实验　[11 缓存发布](decisions.md#step-11) · [14 图重放](decisions.md#step-14) · [15 量化尺度](decisions.md#step-15)
 
 查源码　[DeviceBuffer<T>::slice · device_buffer.rs L244](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L244-L263) · [DeviceBuffer<T>::cast_elem · device_buffer.rs L371](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/device_buffer.rs#L371-L380) · [Accesses::register · allocation.rs L43](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/allocation.rs#L43-L76) · [DeviceBox<[DType]>::device_pointer · device_box.rs L114](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/device_box.rs#L114-L117) · [PinnedHostBuffer<T>::allocate · pinned_host_buffer.rs L129](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-core/src/pinned_host_buffer.rs#L129-L157)
 
@@ -300,7 +300,7 @@
 
 **启动前检查 · 运行后核对**　主机检查当前参数与网格，设备运行后还要核对结果。内核没有越界，也可能少写了最后一项。
 
-决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [09 访存顺序](decisions.md#step-09) · [11 缓存发布](decisions.md#step-11) · [12 注意力合并](decisions.md#step-12)
+决策实验　[02 调优复测](decisions.md#step-02) · [06 局部数组代价](decisions.md#step-06) · [07 增量构建](decisions.md#step-07) · [09 访存顺序](decisions.md#step-09) · [11 缓存发布](decisions.md#step-11) · [12 注意力合并](decisions.md#step-12) · [15 量化尺度](decisions.md#step-15)
 
 查源码　[proved_obligation_descriptions · codegen.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/codegen.rs#L79-L133) · [placement_is_outcome_refining · differential_placement.rs L604](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile/tests/differential_placement.rs#L604-L665) · [5070 实机结果](https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md) · [Predicate::eval · predicate.rs L375](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-async/src/predicate.rs#L375-L384) · [CUDATileFunctionCompiler<'m>::discharge_by_block_id_axiom · goals.rs L239](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/goals.rs#L239-L282)
 

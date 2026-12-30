@@ -26,6 +26,7 @@
 | [12 · 注意力合并](#step-12) | 从同一行可见多少个键开始，跟踪每片留下的权重。CuTe 样例保留最大值、分母与加权和，cuTile 预填充保留局部输出和对数权重。两种表示都能把各片还原到同一尺度。 | [H24](H.md#h24) · [E21](E.md#e21) · [F22](F.md#f22) |
 | [13 · 工作线程束](#step-13) | 先看提示属于哪个架构，再按目标字节码版本校验，最后读 cubin 对块尺寸的要求。能序列化的值未必通过编译器校验，能汇编的提示也未必决定空内核的尺寸。 | [E33](E.md#e33) · [E31](E.md#e31) · [G14](G.md#g14) |
 | [14 · 图重放](#step-14) | 图记录的是一段依赖固定地址的工作。把调用者的新输入移到固定缓冲区，完成后把结果移到独立输出，下一帧才能覆盖内部暂存。另两种复用分别保存启动配置和空闲内存，失效条件也各不相同。 | [H23](H.md#h23) · [H22](H.md#h22) · [F34](F.md#f34) |
+| [15 · 量化尺度](#step-15) | 先把量化数值、尺度字节和最后的反缩放放在同一条算式里。两个构造器都返回同一类型，但使用的尺度倍率有差别。余弦只比较方向，不能单独发现统一的幅值偏差。 | [H24](H.md#h24) · [F12](F.md#f12) · [F23](F.md#f23) |
 
 <a id="step-01"></a>
 
@@ -516,3 +517,37 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-14)
 
 [交互推演](index.html#decide/14) · [架构 R3](system.md#r3) · [架构 U2](system.md#u2) · [架构 R2](system.md#r2) · [H23](H.md#h23) · [H22](H.md#h22) · [F34](F.md#f34) · [回到总图](#top)
+
+<a id="step-15"></a>
+
+## 15　FP4 方向相同，幅值会差 64 倍吗？
+
+先把量化数值、尺度字节和最后的反缩放放在同一条算式里。两个构造器都返回同一类型，但使用的尺度倍率有差别。余弦只比较方向，不能单独发现统一的幅值偏差。
+
+[追踪量化单位](../walk/others/3293-nvfp4.rs.md) → [追查构造入口](../walk/others/3289-checkpoint.rs.md) → [分开两种布局](../walk/packages/cute-rs/2788-tensor.rs.md) → [算出两路地址](../walk/packages/cute-rs/2783-__compiler.rs.md) → [验证片段边界](../walk/packages/cute-rs/2784-gemv.rs.md) → [审核比较指标](../walk/others/3288-benchmark.rs.md)
+
+**每边各取 64 个数，全部等于 6。**　放大输入复现这组能精确表示的尺度，核对主机函数的打包和解包。点积按源码末端系数手算，未运行整套 GPU 投影。
+
+| 主机编码与投影公式 | 结果 | 为什么 |
+| --- | --- | --- |
+| 两边都放大 | 点积 2304 | 权重尺度乘 64，激活尺度乘 16。两边相乘多出的 1024 被投影末端的除数抵消，回到 64 × 6 × 6。 |
+| 只放大激活 | 点积 36 | 把倍率为 1 的主机权重直接代入相同公式，只剩激活一侧的 16。若仍除以 1024，结果是原来的六十四分之一。 |
+| 只比较余弦 | 两组输出的相似度为 1 | 把两个结果各复制八次，仓库的余弦函数得到 1。对照实验还应看范数之比、绝对误差与物理尺度字节。 |
+| 只存一行 | 量化后共 544 字节 | 数据占 32 字节，尺度只用 4 字节却要分配 512 字节的完整布局单元。这种小形状下的 BF16 原始行只有 128 字节。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+**审阅结论**　[基准入口](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs#L850-L855)明确采用 GPU 权重构造。需要额外核对的是[主机构造](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/nvfp4.rs#L445-L459)或外部预打包数据与[矩阵投影末端](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/nvfp4.rs#L350-L364)的兼容性。[解码分支](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/nvfp4.rs#L412-L427)同样除以 1024。证据支持一个可独立复现的倍率风险，尚未证明基准或真实模型输出有误。
+
+本批新计 10 项通过。
+
+在 `cuda-oxide/cute-rs-preview/models/qwen3_8b_cute` 运行 `cargo test --offline --locked -j 1 -p qwen3_8b_cute --target-dir ../qwen_decoder_cute/target --lib -- --test-threads=1 e4m3_encoder nvfp4_matrix_`。通过 2 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cute-rs --lib -- --test-threads=1 blockscaled::tests numeric::tests`。通过 8 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-15)
+
+[交互推演](index.html#decide/15) · [架构 U1](system.md#u1) · [架构 U2](system.md#u2) · [架构 R2](system.md#r2) · [架构 R4](system.md#r4) · [H24](H.md#h24) · [F12](F.md#f12) · [F23](F.md#f23) · [回到总图](#top)

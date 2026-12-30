@@ -14623,6 +14623,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="15  FP4 方向相同，幅值会差 64 倍吗？" ID="ID_decide15" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-15" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先把量化数值、尺度字节和最后的反缩放放在同一条算式里。两个构造器都返回同一类型，但使用的尺度倍率有差别。余弦只比较方向，不能单独发现统一的幅值偏差。</p>
+              <p>每边各取 64 个数，全部等于 6。（主机编码与投影公式）</p>
+              <p>两边都放大 → 点积 2304。权重尺度乘 64，激活尺度乘 16。两边相乘多出的 1024 被投影末端的除数抵消，回到 64 × 6 × 6。</p>
+              <p>只放大激活 → 点积 36。把倍率为 1 的主机权重直接代入相同公式，只剩激活一侧的 16。若仍除以 1024，结果是原来的六十四分之一。</p>
+              <p>只比较余弦 → 两组输出的相似度为 1。把两个结果各复制八次，仓库的余弦函数得到 1。对照实验还应看范数之比、绝对误差与物理尺度字节。</p>
+              <p>只存一行 → 量化后共 544 字节。数据占 32 字节，尺度只用 4 字节却要分配 512 字节的完整布局单元。这种小形状下的 BF16 原始行只有 128 字节。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="追踪量化单位  ·  nvfp4.rs" ID="ID_decide15f3293" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3293-nvfp4.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把每 16 个 E2M1 数和一个 E4M3 尺度看成整体。量化时编码的尺度可额外放大，选择四位数时又补偿放大，最终投影必须了解两边采用的倍率。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/nvfp4.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/nvfp4.rs#L56-L75</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="追查构造入口  ·  checkpoint.rs" ID="ID_decide15f3289" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3289-checkpoint.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>两套构造过程都保留归一化参数，把七个投影矩阵改为打包格式。是否放大权重尺度取决于实际调用的构造路径。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/checkpoint.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/checkpoint.rs#L156-L180</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分开两种布局  ·  blockscaled/tensor.rs" ID="ID_decide15f2788" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2788-tensor.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>规范布局与稠密布局都可以表示每 16 项一个尺度。相同的字节数或尺度类型并不保证逻辑坐标到物理偏移一致。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/tensor.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/tensor.rs#L172-L193</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="算出两路地址  ·  blockscaled/__compiler.rs" ID="ID_decide15f2783" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2783-__compiler.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>值切片的行内数据连续，尺度切片的下一组四个字节却位于下一个布局单元。两者各自需要自己的行基址。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/__compiler.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/__compiler.rs#L104-L124</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验证片段边界  ·  blockscaled/gemv.rs" ID="ID_decide15f2784" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2784-gemv.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>视图先定位一行和其中一个块，真正加载时才承担可读范围与对齐义务。矩阵侧和向量侧通过类型区分。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/gemv.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/blockscaled/gemv.rs#L169-L191</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="审核比较指标  ·  benchmark.rs" ID="ID_decide15f3288" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3288-benchmark.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先对齐具体创建方式和测量区间。基准从 GPU 量化生成权重，记录权重字节和预填充输出方向。仅靠这两个指标无法验证所有构造器的数值等价性。</p>
+                <p>cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/benchmark.rs#L824-L837</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15)
 
 <a id="case-01"></a>
 
@@ -1365,3 +1365,101 @@ define void @inc(ptr %buf) {
 </details>
 
 [回到源码路径](../map/decisions.md#step-14) · [回到实验目录](#top)
+
+<a id="case-15"></a>
+
+## 15　单独检查幅值，别只看余弦
+
+用模型自己的 `quantize_matrix_nvfp4`、`dequantize_nvfp4_row` 与 `cosine_similarity_bf16` 做主机实验。先看负载最小的一行，再看跨越尺度布局的 128 行边界。K 均为 64，每行有 4 个有效尺度。
+
+| 行数 | BF16 字节 | 打包值字节 | 尺度分配字节 | 实际使用的尺度字节 | 总计 NVFP4 字节 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 128 | 32 | 512 | 4 | 544 |
+| 128 | 16,384 | 4,096 | 512 | 512 | 4,608 |
+| 129 | 16,512 | 4,128 | 1,024 | 516 | 5,152 |
+
+**再测同样布局下的单位差异。** 取 64 个值全为 6 的一行。为模拟编码后的放大因子，在主机把一行分别乘以 1、16、64 后送给同一函数。这里每个目标值和比例都能精确表示。三种情况下数据字节都是 `0x77`，首个尺度字节依次为 `0x38`、`0x58`、`0x68`。这些结果是主机实测，下面按源码的末端系数做代数对照。
+
+| 权重尺度倍率 | 输入尺度倍率 | 末端除数 | 一行点积 |
+| ---: | ---: | ---: | ---: |
+| 64 | 16 | 1024 | 2,304 |
+| 1 | 16 | 1024 | 36 |
+
+两个值相差 64 倍，将它们分别重复 8 次送进仓库的余弦函数，返回值仍为 1。对相同 BF16 数据比较两条构造路径时，建议同时记录输出范数之比、最大绝对误差和尺度原始字节。可选 1 行和 16 行分别覆盖解码及矩阵乘分支。
+
+**证据范围**　已证实主机编码结果与公式差异。放大主机输入是专为这组可精确表示的数构造的对照，不能代替实际设备转换、近似倒数、分组归约或饱和路径。这里没有调用真实 GPU 投影或导入 8B 权重。仓库基准明确走 GPU 量化权重，风险出在把未放大的主机尺度直接交给同样的投影末端。尚未实测该组合在整条设备链上的输出。
+
+<details>
+<summary>展开仅运行主机函数的复验程序</summary>
+
+在 `cuda-oxide/cute-rs-preview/models/qwen3_8b_cute` 下，沿用[主机测试环境](#case-11)与已锁定依赖。纯主机 Cargo 构建不提供设备产物锚点，直接链接曾报 LNK2001。下面在单独的 PowerShell 进程把设备包所有者限定为测试名，让模型按[宏的选择规则](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/mod.rs#L931-L955)省去设备锚点引用。这个设置只用于此主机实验，不可拿它验证设备模块装载。
+
+```powershell
+$env:CUDA_OXIDE_DEVICE_CODEGEN_CRATE='scale_check'
+$target='../qwen_decoder_cute/target'
+cargo build --offline --locked -j 1 --lib -p qwen3_8b_cute -p cute-rs --target-dir $target
+if ($LASTEXITCODE) { throw "build failed" }
+rustc --edition 2024 scale_check.rs -L "dependency=$target/debug/deps" --extern "cute_rs=$target/debug/libcute_rs.rlib" --extern "qwen3_8b_cute=$target/debug/libqwen3_8b_cute.rlib" -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\scale_check-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\scale_check-$PID.exe"
+```
+
+```rust
+use cute_rs::BFloat16 as B;
+use qwen3_8b_cute::benchmark::cosine_similarity_bf16 as cosine;
+use qwen3_8b_cute::nvfp4::{
+    canonical_scale_offset as off, dequantize_nvfp4_row as unpack, quantize_matrix_nvfp4 as pack,
+};
+fn row(boost: f32) -> Vec<f32> {
+    let input = vec![B::from_f32(6.0 * boost); 64];
+    let (v, s) = pack(&input, 1, 64).unwrap();
+    assert!(v.iter().all(|&b| b == 0x77));
+    let decoded = unpack(&v, &s, 0, 64);
+    assert!(decoded.iter().all(|&x| x == 6.0 * boost));
+    println!(
+        "factor={boost}, value={:02x}, scale={:02x}",
+        v[0],
+        s[off(1, 0, 0)]
+    );
+    decoded
+}
+fn main() {
+    for rows in [1usize, 128, 129] {
+        let k = 64;
+        let input = (0..rows * k)
+            .map(|i| B::from_f32(6.0 * (1u32 << ((i / 16) % 7)) as f32))
+            .collect::<Vec<_>>();
+        let (v, s) = pack(&input, rows, k).unwrap();
+        let mut visited = std::collections::BTreeSet::new();
+        for r in 0..rows {
+            for g in 0..k / 16 {
+                assert!(visited.insert(off(k / 64, r, g)));
+            }
+            for (c, x) in unpack(&v, &s, r, k).into_iter().enumerate() {
+                assert_eq!(x, input[r * k + c].to_f32());
+            }
+        }
+        println!(
+            "rows={rows}: BF16={} values={} scales={} used={}",
+            input.len() * 2,
+            v.len(),
+            s.len(),
+            visited.len()
+        );
+    }
+    let host = row(1.0);
+    let x = row(16.0);
+    let w = row(64.0);
+    let project = |a: &[f32]| a.iter().zip(&x).map(|(a, b)| a * b).sum::<f32>() / 1024.0;
+    let small = project(&host);
+    let reference = project(&w);
+    let cos = cosine(&[B::from_f32(small); 8], &[B::from_f32(reference); 8]);
+    println!("host={small} boosted={reference} cosine={cos}");
+    assert_eq!((small, reference), (36.0, 2304.0));
+    assert!((cos - 1.0).abs() < 1.0e-12);
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-15) · [回到实验目录](#top)
