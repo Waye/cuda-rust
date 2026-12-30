@@ -12189,6 +12189,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="05  一个指针参数为什么占 128 字节？" ID="ID_opt05" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-05" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>TMA 描述符在设备函数中按只读引用使用，启动时按值传入。CUTLASS 路径把大小与对齐写进 MLIR，再从 cubin 的参数记录反查实际布局。</p>
+              <p>把两个 128 字节、64 字节对齐的描述符放在一个 i64 后面会怎样？（参数布局单测）</p>
+              <p>正确布局 → 共 336 字节。五个参数依次从 0、64、192、320、328 开始。最后一项占 8 字节。</p>
+              <p>从偏移 8 开始 → 对齐错误。前一项在 8 处结束，但描述符必须从 64 的倍数开始。</p>
+              <p>只留 8 字节 → 大小错误。设备端可以按指针访问，参数块却要放入完整的 128 字节。</p>
+              <p>标成全局指针 → 参数空间错误。这份 cubin 约定普通全局指针的空间码是 5，按值参数是 0。即使大小和偏移对也要拒绝。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="限定引用  ·  common.rs" ID="ID_opt05f483" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/483-common.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>宏只接受只读引用，且引用的有效期不能伸到这次启动之外。被引用的类型随后还要接受实际布局检查。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/common.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/common.rs#L157-L177</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对照主机  ·  tests/cuda_module.rs" ID="ID_opt05f498" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/498-cuda_module.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用宏展开测试追踪一份 TensorMap。启动器的形参是描述符值，旁边的输出参数仍是设备指针。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/tests/cuda_module.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/tests/cuda_module.rs#L45-L63</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留布局  ·  grid_constant.rs" ID="ID_opt05f885" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/885-grid_constant.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导出器为指针附上 byval 字节数组、显式对齐和 grid_constant 标记。仅保留字节数组会把它的自然对齐误当成描述符的对齐。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/grid_constant.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/grid_constant.rs#L22-L54</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="封装模块  ·  profile.rs" ID="ID_opt05f908" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/908-profile.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导出配置先检查目标和 CuTe 语义，再把设备操作移入固定名称的 GPU 模块。后面的对象提取也依赖这个命名约定。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L135-L144</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="编译对象  ·  cutlass_compiler.rs" ID="ID_opt05f726" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/726-cutlass_compiler.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>编译接口返回带设备镜像的主机对象。只有提取并检查内嵌设备代码之后才能发布 cubin。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_compiler.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_compiler.rs#L343-L368</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对镜像  ·  cutlass_backend.rs" ID="ID_opt05f725" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/725-cutlass_backend.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先用完整签名计算预期值，再按序号对照实际参数记录。主机对象、设备目标、内核代码和参数布局都通过检查后才发布。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L126-L151</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="手算偏移  ·  cutlass/grid_constant.rs" ID="ID_opt05f835" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/835-grid_constant.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>样例把两份 128 字节描述符放在 8 字节标量之后。第一个描述符前有 56 字节填充，单纯把所有参数大小相加会少算。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/tests/cutlass/grid_constant.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/tests/cutlass/grid_constant.rs#L35-L59</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

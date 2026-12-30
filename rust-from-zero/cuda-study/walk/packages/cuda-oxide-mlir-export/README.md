@@ -16,8 +16,10 @@
 
 [03 · 张量内存寿命](../../../map/optimization.md#step-03)　[拆开许可](879-sm100.rs.md) → [归还累加槽](874-sm100.rs.md)
 
+[05 · 按值传描述符](../../../map/optimization.md#step-05)　[保留布局](885-grid_constant.rs.md) → [封装模块](908-profile.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（7 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -26,6 +28,8 @@
 | [cute/mma/sm120.rs](871-sm120.rs.md) | 选读 125 / 1,254 行 | 4 | 15 |
 | [cute/sm100.rs](879-sm100.rs.md) | 选读 57 / 836 行 | 3 | 10 |
 | [cute/pipeline/sm100.rs](874-sm100.rs.md) | 选读 41 / 95 行 | 3 | 1 |
+| [grid_constant.rs](885-grid_constant.rs.md) | 选读 131 / 155 行 | 3 | 2 |
+| [profile.rs](908-profile.rs.md) | 选读 69 / 473 行 | 3 | 25 |
 
 </details>
 

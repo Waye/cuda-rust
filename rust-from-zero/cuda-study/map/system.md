@@ -124,6 +124,8 @@
 
 **目标 MLIR → 对象 → cubin**　这个预览后端先检查请求选项能否兑现，用固定版本编译器生成主机目标文件，从中提取 CUDA 镜像并核实预期入口。Windows 机器上的静态研读没有替代这一步的端到端执行。
 
+优化专题　[05 按值传描述符](optimization.md#step-05)
+
 查源码　[validate_cutlass_compile_policy · pipeline.rs L845](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L845-L873) · [render_live_cutlass_mlir · pipeline.rs L1038](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1038-L1086) · [compile_to_cubin · cutlass_backend.rs L163](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L163-L232) · [official_spec_for · cutlass_toolchain.rs L89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L98)
 
 关联决策　[分别查镜像结构和入口](G.md#g25) · [隔离 Windows 输出路径](H.md#h34)
@@ -135,6 +137,8 @@
 ### U5　核对镜像的参数 ABI
 
 **cubin · 偏移、位宽、地址空间**　后端比较 CUDA 镜像与约定的槽位。发布的 cubin 再沿宿主的设备产物路径装载。运行时还要验证实际参与者、共享内存和对齐。
+
+优化专题　[05 按值传描述符](optimization.md#step-05)
 
 查源码　[validate_kernel_parameter_abi · cutlass_backend.rs L779](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L779-L927) · [load_bundle · embedded.rs L600](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666) · [kernels::blockscale_gemm · main.rs L186](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/blockscale_gemm_cute/src/main.rs#L186-L386)
 

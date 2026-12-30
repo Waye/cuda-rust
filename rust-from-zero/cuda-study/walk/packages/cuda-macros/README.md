@@ -8,6 +8,20 @@
 
 **接着读**　[启动契约](485-contract.rs.md) → [参数展开](488-model.rs.md)
 
+## 优化专题
+
+[05 · 按值传描述符](../../../map/optimization.md#step-05)　[限定引用](483-common.rs.md) → [对照主机](498-cuda_module.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [common.rs](483-common.rs.md) | 选读 51 / 207 行 | 2 | 12 |
+| [tests/cuda_module.rs](498-cuda_module.rs.md) | 选读 30 / 1,721 行 | 2 | 68 |
+
+</details>
+
 ## 编译追踪
 
 [06 · 泛型入口](../../../map/compiler.md#step-06)　[判定特化](491-mod.rs.md) → [保留函数项](490-codegen.rs.md)

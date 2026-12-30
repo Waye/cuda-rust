@@ -14,6 +14,7 @@
 | [02 · 缩放值配对](#step-02) | 一个 warp 负责 2×8 个输出单元。A 的两组缩放值按行复用，B 的八组按列复用。B 每次只加载相邻两片，直到最后一对用完才能覆盖共享内存。 | [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) |
 | [03 · 张量内存寿命](#step-03) | 分配许可、累加槽和整块张量内存各有归还时间。SM100 的双 CTA 路径在分配后立即交还许可，读完后才归还累加槽，最终释放列之前还要等两边会合。 | [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) |
 | [04 · 识别真实定义](#step-04) | 导入器用 rustc 记录的定义路径识别调用。命中表项后还要核对泛型与布局，生成的临时视图只能在允许的 CuTe 操作之间传递。 | [F24](F.md#f24) · [G13](G.md#g13) · [F35](F.md#f35) |
+| [05 · 按值传描述符](#step-05) | TMA 描述符在设备函数中按只读引用使用，启动时按值传入。CUTLASS 路径把大小与对齐写进 MLIR，再从 cubin 的参数记录反查实际布局。 | [G25](G.md#g25) · [C21](C.md#c21) · [G24](G.md#g24) |
 
 <a id="step-01"></a>
 
@@ -39,7 +40,7 @@
 
 </details>
 
-[交互推演](index.html#opt/1) · [所属层次](system.md#u3) · [F32](F.md#f32) · [F31](F.md#f31) · [F34](F.md#f34) · [F35](F.md#f35) · [回到总图](#top)
+[交互推演](index.html#opt/1) · [架构 U3](system.md#u3) · [F32](F.md#f32) · [F31](F.md#f31) · [F34](F.md#f34) · [F35](F.md#f35) · [回到总图](#top)
 
 <a id="step-02"></a>
 
@@ -65,7 +66,7 @@
 
 </details>
 
-[交互推演](index.html#opt/2) · [所属层次](system.md#u3) · [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) · [回到总图](#top)
+[交互推演](index.html#opt/2) · [架构 U3](system.md#u3) · [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) · [回到总图](#top)
 
 <a id="step-03"></a>
 
@@ -91,7 +92,7 @@
 
 </details>
 
-[交互推演](index.html#opt/3) · [所属层次](system.md#u3) · [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) · [回到总图](#top)
+[交互推演](index.html#opt/3) · [架构 U3](system.md#u3) · [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) · [回到总图](#top)
 
 <a id="step-04"></a>
 
@@ -117,4 +118,30 @@
 
 </details>
 
-[交互推演](index.html#opt/4) · [所属层次](system.md#u2) · [F24](F.md#f24) · [G13](G.md#g13) · [F35](F.md#f35) · [回到总图](#top)
+[交互推演](index.html#opt/4) · [架构 U2](system.md#u2) · [F24](F.md#f24) · [G13](G.md#g13) · [F35](F.md#f35) · [回到总图](#top)
+
+<a id="step-05"></a>
+
+## 05　一个指针参数为什么占 128 字节？
+
+TMA 描述符在设备函数中按只读引用使用，启动时按值传入。CUTLASS 路径把大小与对齐写进 MLIR，再从 cubin 的参数记录反查实际布局。
+
+[限定引用](../walk/packages/cuda-macros/483-common.rs.md) → [对照主机](../walk/packages/cuda-macros/498-cuda_module.rs.md) → [保留布局](../walk/packages/cuda-oxide-mlir-export/885-grid_constant.rs.md) → [封装模块](../walk/packages/cuda-oxide-mlir-export/908-profile.rs.md) → [编译对象](../walk/packages/cuda-oxide-codegen/726-cutlass_compiler.rs.md) → [核对镜像](../walk/packages/cuda-oxide-codegen/725-cutlass_backend.rs.md) → [手算偏移](../walk/packages/cuda-oxide-codegen/835-grid_constant.rs.md)
+
+**把两个 128 字节、64 字节对齐的描述符放在一个 i64 后面会怎样？**　末尾再接一根全局指针和一个 i64。参数的累计大小是 280 字节，首个描述符前还要补 56 字节。
+
+| 参数布局单测 | 结果 | 为什么 |
+| --- | --- | --- |
+| 正确布局 | 共 336 字节 | 五个参数依次从 0、64、192、320、328 开始。最后一项占 8 字节。 |
+| 从偏移 8 开始 | 对齐错误 | 前一项在 8 处结束，但描述符必须从 64 的倍数开始。 |
+| 只留 8 字节 | 大小错误 | 设备端可以按指针访问，参数块却要放入完整的 128 字节。 |
+| 标成全局指针 | 参数空间错误 | 这份 cubin 约定普通全局指针的空间码是 5，按值参数是 0。即使大小和偏移对也要拒绝。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下用 `cargo test --offline --locked -j 1 -p 包名 --lib -- --test-threads=1 过滤词`。`cuda-macros` 选 `grid_constant`，`cuda-oxide-mlir-export` 选 `profile::tests::`，`cuda-oxide-codegen` 选 `grid_constant parameterless_kernel cutlass_backend::tests::object_symbol cutlass_backend::tests::extract_kernels cutlass_backend::tests::validation_ cutlass_backend::tests::cubin_parameter`。共 24 项通过，另有 2 项依赖外部 CUTLASS 编译器的测试按默认设置跳过。镜像和参数记录来自测试构造，未用正式编译器生成或执行 cubin。
+
+</details>
+
+[交互推演](index.html#opt/5) · [架构 U5](system.md#u5) · [架构 U4](system.md#u4) · [G25](G.md#g25) · [C21](C.md#c21) · [G24](G.md#g24) · [回到总图](#top)
