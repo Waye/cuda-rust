@@ -12897,6 +12897,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="13  170 个线程块怎样算完 256 块输出？" ID="ID_opt13" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-13" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>每个物理线程块从自己的编号出发，每次加上网格宽度。输出块的编号除以宽度，余数决定谁来算，商决定第几轮算。</p>
+              <p>16×16×1 的网格用 170 个线程块，谁还要跑第二轮？（单测与推演）</p>
+              <p>块 0 到 85 → 各算两块。首轮取自身编号，第二轮取 170 到 255。编号 85 最后处理 255，坐标为 (15, 15, 0)。</p>
+              <p>块 86 到 169 → 各算一块。86 加 170 正好是 256。判断使用严格小于，第二轮直接退出。这 84 个线程块都没有尾部工作。</p>
+              <p>换成 8×32×1 → 总数相同，坐标改变。编号 16 在两个网格分别是 (0, 1, 0) 和 (0, 2, 0)。只改操作携带的网格而沿用旧工作块类型，验证器会拒绝。</p>
+              <p>游标加法溢出 → 维持结束状态。按 64 位无符号数计算，最大值减 2 再加 4 会绕回 1。导出器将这种结果改为最大值，避免重新领取编号 1。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="分配块号  ·  utils/scheduler.rs" ID="ID_opt13f2791" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2791-scheduler.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设物理网格宽度为 W，逻辑编号 i 只会交给编号 i % W 的线程块。各线程块独自按固定步长前进，无需争用全局计数器。代价是工作量按块数均分，慢块的耗时不会自动转给别人。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/utils/scheduler.rs#L163-L179</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留形状  ·  scheduler/mod.rs" ID="ID_opt13f1191" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1191-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>总数足以决定退出时间，却无法还原坐标。要让后续降级还原 M、N 和批次，必须在通用结构体转换之前保留形状。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/scheduler/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/scheduler/mod.rs#L48-L60</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆开状态  ·  scheduler/emit.rs" ID="ID_opt13f1190" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1190-emit.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>调度器在 Rust 中仍是普通的两字段值。只有当前选中的工作块需要特殊类型，循环携带的是下一次判断要用的游标。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/scheduler/emit.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/scheduler/emit.rs#L293-L318</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查类型边界  ·  scheduler/tests.rs" ID="ID_opt13f3041" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3041-tests.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>局部检查负责操作数类型、网格一致性和结果顺序。它无法单独证明一条退出边不会错误地执行取块操作。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/scheduler/tests.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/scheduler/tests.rs#L26-L50</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="沿回边检查  ·  verify/scheduler.rs" ID="ID_opt13f3068" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3068-scheduler.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>验证器既跟踪整数来自哪个初始化操作，也检查实际控制流。文本中先判断再取块，无法排除把工作体接到了退出分支。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/verify/scheduler.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/scheduler.rs#L115-L166</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核实算术  ·  scheduler/sm120.rs" ID="ID_opt13f878" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/878-sm120.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SM120 导出器把调度拆成特殊寄存器读取、无符号比较和常规整数运算。线程块宽度给出步长，逻辑网格给出界限。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/scheduler/sm120.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/scheduler/sm120.rs#L62-L85</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

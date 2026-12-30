@@ -18,8 +18,10 @@
 
 [04 · 识别真实定义](../../../map/optimization.md#step-04)　[限制去向](3063-ghosts.rs.md)
 
+[13 · 常驻调度](../../../map/optimization.md#step-13)　[查类型边界](3041-tests.rs.md) → [沿回边检查](3068-scheduler.rs.md)
+
 <details>
-<summary>文件与研读范围（9 份）</summary>
+<summary>文件与研读范围（11 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -32,6 +34,8 @@
 | [ops/sm100/verify.rs](3047-verify.rs.md) | 选读 114 / 199 行 | 4 | 3 |
 | [ops/sm100/tests.rs](3046-tests.rs.md) | 选读 83 / 395 行 | 3 | 19 |
 | [verify/ghosts.rs](3063-ghosts.rs.md) | 选读 107 / 304 行 | 3 | 12 |
+| [ops/scheduler/tests.rs](3041-tests.rs.md) | 选读 93 / 133 行 | 3 | 7 |
+| [verify/scheduler.rs](3068-scheduler.rs.md) | 选读 159 / 398 行 | 4 | 6 |
 
 </details>
 

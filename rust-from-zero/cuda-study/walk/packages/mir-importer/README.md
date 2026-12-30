@@ -16,8 +16,10 @@
 
 [08 · 合并原子加](../../../map/optimization.md#step-08)　[恢复操作](1227-atomic.rs.md)
 
+[13 · 常驻调度](../../../map/optimization.md#step-13)　[保留形状](1191-mod.rs.md) → [拆开状态](1190-emit.rs.md)
+
 <details>
-<summary>文件与研读范围（8 份）</summary>
+<summary>文件与研读范围（10 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -29,6 +31,8 @@
 | [translator/cute/emit.rs](1180-emit.rs.md) | 选读 133 / 2,308 行 | 4 | 36 |
 | [translator/terminator/intrinsics/wgmma.rs](1319-wgmma.rs.md) | 选读 82 / 483 行 | 3 | 10 |
 | [translator/terminator/intrinsics/atomic.rs](1227-atomic.rs.md) | 选读 80 / 2,058 行 | 3 | 42 |
+| [translator/cute/scheduler/mod.rs](1191-mod.rs.md) | 选读 40 / 133 行 | 3 | 10 |
+| [translator/cute/scheduler/emit.rs](1190-emit.rs.md) | 选读 85 / 556 行 | 3 | 13 |
 
 </details>
 

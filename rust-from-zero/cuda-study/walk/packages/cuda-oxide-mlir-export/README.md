@@ -18,8 +18,10 @@
 
 [05 · 按值传描述符](../../../map/optimization.md#step-05)　[保留布局](885-grid_constant.rs.md) → [封装模块](908-profile.rs.md)
 
+[13 · 常驻调度](../../../map/optimization.md#step-13)　[核实算术](878-sm120.rs.md)
+
 <details>
-<summary>文件与研读范围（7 份）</summary>
+<summary>文件与研读范围（8 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -30,6 +32,7 @@
 | [cute/pipeline/sm100.rs](874-sm100.rs.md) | 选读 41 / 95 行 | 3 | 1 |
 | [grid_constant.rs](885-grid_constant.rs.md) | 选读 131 / 155 行 | 3 | 2 |
 | [profile.rs](908-profile.rs.md) | 选读 69 / 473 行 | 3 | 25 |
+| [cute/scheduler/sm120.rs](878-sm120.rs.md) | 选读 138 / 271 行 | 4 | 5 |
 
 </details>
 

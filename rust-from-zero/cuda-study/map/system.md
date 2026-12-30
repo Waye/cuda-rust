@@ -88,6 +88,8 @@
 
 **cute-layout · cute-rs**　把坐标到地址、线程到元素、操作数到硬件角色分别编码。布局组合本身不搬运数据，访问的宽度、同步和实际参与是下一步要查的条件。
 
+优化专题　[13 常驻调度](optimization.md#step-13)
+
 查源码　[crd2idx · layout.rs L47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77) · [make_layout_tv · thread_value.rs L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79) · [TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new · tiled.rs L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175)
 
 关联决策　[形状解码，步长寻址](F.md#f11) · [构造线程和值的布局](F.md#f21) · [把计划写进类型](F.md#f24)
@@ -114,7 +116,7 @@
 
 **dialect-cute · MLIR 导出**　除了逐条验类型，还把管线、TMA、MMA 的角色和来源连起来检查。导出时选择支持的目标配置，将操作翻译到 CUTLASS 接受的表示。
 
-优化专题　[01 两圈屏障](optimization.md#step-01) · [02 缩放值配对](optimization.md#step-02) · [03 张量内存寿命](optimization.md#step-03)
+优化专题　[01 两圈屏障](optimization.md#step-01) · [02 缩放值配对](optimization.md#step-02) · [03 张量内存寿命](optimization.md#step-03) · [13 常驻调度](optimization.md#step-13)
 
 查源码　[verify_cute_semantics · mod.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344) · [verify_pipeline_story · pipeline.rs L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623) · [MlirConsumerProfile for CutlassFullCuteMlir22::translate_module · profile.rs L193](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L193-L204) · [emit_mxf4_mma · sm120.rs L1098](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs#L1098-L1206)
 

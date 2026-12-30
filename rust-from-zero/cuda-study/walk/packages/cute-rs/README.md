@@ -16,8 +16,10 @@
 
 [03 · 张量内存寿命](../../../map/optimization.md#step-03)　[看分配者](2792-tmem_allocator.rs.md)
 
+[13 · 常驻调度](../../../map/optimization.md#step-13)　[分配块号](2791-scheduler.rs.md)
+
 <details>
-<summary>文件与研读范围（7 份）</summary>
+<summary>文件与研读范围（8 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -28,6 +30,7 @@
 | [nvgpu/warp/block_scaled/fragments.rs](2773-fragments.rs.md) | 选读 74 / 311 行 | 2 | 6 |
 | [nvgpu/warp/block_scaled/tests.rs](2775-tests.rs.md) | 选读 85 / 133 行 | 3 | 3 |
 | [utils/tmem_allocator.rs](2792-tmem_allocator.rs.md) | 选读 52 / 193 行 | 3 | 10 |
+| [utils/scheduler.rs](2791-scheduler.rs.md) | 选读 113 / 601 行 | 5 | 31 |
 
 </details>
 
