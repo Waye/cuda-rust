@@ -22,6 +22,20 @@
 
 [14 · 注意力布局](../../../map/optimization.md#step-14)　[验范围](3042-attention.rs.md)
 
+## 决策实验
+
+[16 · 点积导出](../../../map/decisions.md#step-16)　[验证局部承诺](3025-mod.rs.md) → [跨操作验来源](3062-gemv.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [ops/gemv/mod.rs](3025-mod.rs.md) | 选读 114 / 818 行 | 4 | 35 |
+| [verify/gemv.rs](3062-gemv.rs.md) | 选读 80 / 212 行 | 4 | 5 |
+
+</details>
+
 <details>
 <summary>文件与研读范围（12 份）</summary>
 

@@ -27,6 +27,7 @@
 | [13 · 工作线程束](#step-13) | 先看提示属于哪个架构，再按目标字节码版本校验，最后读 cubin 对块尺寸的要求。能序列化的值未必通过编译器校验，能汇编的提示也未必决定空内核的尺寸。 | [E33](E.md#e33) · [E31](E.md#e31) · [G14](G.md#g14) |
 | [14 · 图重放](#step-14) | 图记录的是一段依赖固定地址的工作。把调用者的新输入移到固定缓冲区，完成后把结果移到独立输出，下一帧才能覆盖内部暂存。另两种复用分别保存启动配置和空闲内存，失效条件也各不相同。 | [H23](H.md#h23) · [H22](H.md#h22) · [F34](F.md#f34) |
 | [15 · 量化尺度](#step-15) | 先把量化数值、尺度字节和最后的反缩放放在同一条算式里。两个构造器都返回同一类型，但使用的尺度倍率有差别。余弦只比较方向，不能单独发现统一的幅值偏差。 | [H24](H.md#h24) · [F12](F.md#f12) · [F23](F.md#f23) |
+| [16 · 点积导出](#step-16) | 沿 GEMV 的一次 K64 点积看 Rust 类型怎样进入中间表示。编译器知道值和尺度的格式、分组、角色、对齐，却没有收到主机或设备量化倍率字段。复核导出时，要跟每一个乘法的实际输入。 | [G32](G.md#g32) · [F23](F.md#f23) · [H13](H.md#h13) |
 
 <a id="step-01"></a>
 
@@ -551,3 +552,39 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-15)
 
 [交互推演](index.html#decide/15) · [架构 U1](system.md#u1) · [架构 U2](system.md#u2) · [架构 R2](system.md#r2) · [架构 R4](system.md#r4) · [H24](H.md#h24) · [F12](F.md#f12) · [F23](F.md#f23) · [回到总图](#top)
+
+<a id="step-16"></a>
+
+## 16　编译器能替权重补回缺失的倍率吗？
+
+沿 GEMV 的一次 K64 点积看 Rust 类型怎样进入中间表示。编译器知道值和尺度的格式、分组、角色、对齐，却没有收到主机或设备量化倍率字段。复核导出时，要跟每一个乘法的实际输入。
+
+[识别尺度格式](../walk/packages/mir-importer/1177-mod.rs.md) → [还原视图操作](../walk/packages/mir-importer/1176-emit.rs.md) → [验证局部承诺](../walk/packages/dialect-cute/3025-mod.rs.md) → [跨操作验来源](../walk/packages/dialect-cute/3062-gemv.rs.md) → [核对乘法来源](../walk/packages/cuda-oxide-mlir-export/881-gemv.rs.md) → [复查测试格式](../walk/others/921-cute_gemv.rs.md)
+
+**把 K64 展开为两半数据与四个尺度。**　这里显示每一项如何找到所属尺度，索引从零开始。两套实测导出共核对 128 个标量项。浮点乘加数属于 MLIR 层，不能拿来估算最终 SASS 数量。
+
+| 第 0 至 63 项的对应关系 | 结果 | 为什么 |
+| --- | --- | --- |
+| 第 15 项 | 前半段第 15 项，尺度 0 | 每 16 项共用一个尺度，矩阵与向量分别取自己的尺度。两边的第一个尺度都用到这里。 |
+| 第 16 项 | 前半段第 16 项，尺度 1 | 仍从同一个 32 项数据向量取数，但已经换了尺度。把一次向量加载当成一整组尺度会读错后半段。 |
+| 第 32 项 | 后半段第 0 项，尺度 2 | 数据改取第二个向量，尺度索引仍按整块 64 项计算。换向量后不能把尺度编号也从零重算。 |
+| 第 63 项 | 后半段第 31 项，尺度 3 | 最后一次加法定义整段结果。所有项直接使用解码后的两侧尺度，导出点积没有自动修正调用者额外的量化倍率。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[Qwen 解码内核](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/nvfp4.rs#L399-L427)调用带 E4M3 尺度的路径。[原有断言](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/tests/cute_gemv.rs#L238-L265)检查的是 UE8M0。我们在临时目录增加 E4M3 变体，核对两种格式的加载类型与整条累积链。结论限于 GEMV 导出，分块矩阵乘走另一条路径。
+
+本批新计 9 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-importer --lib -- --test-threads=1 scaled_types_keep_role_and_selection_stage`。通过 1 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p dialect-cute --lib -- --test-threads=1 gemv::tests gemv_story`。通过 7 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-oxide-mlir-export --test cute_gemv -- --test-threads=1 production_profile`。通过 1 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-16)
+
+[交互推演](index.html#decide/16) · [架构 S2](system.md#s2) · [架构 S3](system.md#s3) · [架构 U2](system.md#u2) · [架构 U4](system.md#u4) · [G32](G.md#g32) · [F23](F.md#f23) · [H13](H.md#h13) · [回到总图](#top)

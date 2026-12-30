@@ -14710,6 +14710,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="16  编译器能替权重补回缺失的倍率吗？" ID="ID_decide16" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-16" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>沿 GEMV 的一次 K64 点积看 Rust 类型怎样进入中间表示。编译器知道值和尺度的格式、分组、角色、对齐，却没有收到主机或设备量化倍率字段。复核导出时，要跟每一个乘法的实际输入。</p>
+              <p>把 K64 展开为两半数据与四个尺度。（第 0 至 63 项的对应关系）</p>
+              <p>第 15 项 → 前半段第 15 项，尺度 0。每 16 项共用一个尺度，矩阵与向量分别取自己的尺度。两边的第一个尺度都用到这里。</p>
+              <p>第 16 项 → 前半段第 16 项，尺度 1。仍从同一个 32 项数据向量取数，但已经换了尺度。把一次向量加载当成一整组尺度会读错后半段。</p>
+              <p>第 32 项 → 后半段第 0 项，尺度 2。数据改取第二个向量，尺度索引仍按整块 64 项计算。换向量后不能把尺度编号也从零重算。</p>
+              <p>第 63 项 → 后半段第 31 项，尺度 3。最后一次加法定义整段结果。所有项直接使用解码后的两侧尺度，导出点积没有自动修正调用者额外的量化倍率。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="识别尺度格式  ·  block_scaled/mod.rs" ID="ID_decide16f1177" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1177-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>四位值的元素标记、尺度类型、分组大小、角色与处理阶段共同决定导入结果。类型组合不支持时尽早报错。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/block_scaled/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/block_scaled/mod.rs#L135-L154</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="还原视图操作  ·  block_scaled/emit.rs" ID="ID_decide16f1176" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1176-emit.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先把两份切片转成显式的地址与长度，再重复使用同一个行数和 K 操作数构造两份二维张量。两条来源到共同视图时才合流。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/block_scaled/emit.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/block_scaled/emit.rs#L236-L268</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验证局部承诺  ·  gemv/mod.rs" ID="ID_decide16f3025" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3025-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>局部规则先检查输入片段的来源类型、对应角色、对齐声明以及累积精度。验证声明内部一致，仍需调用方保证传来的真实地址满足声明。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/gemv/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/gemv/mod.rs#L103-L136</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="跨操作验来源  ·  verify/gemv.rs" ID="ID_decide16f3062" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3062-gemv.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>验证器回溯片段的产生过程，要求同一份形状操作数、一轮选行、一次选块和直接加载。当前实现以限制可接受的程序形态换取简单、明确的证明。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/verify/gemv.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/gemv.rs#L79-L91</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对乘法来源  ·  tensor/gemv.rs" ID="ID_decide16f881" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/881-gemv.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>两侧各取两份数据和一份尺度。按每组 16 个数显式发出三次乘法与一次加法，累积值按固定次序串联。这里能看见数值单位如何穿过导出端。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tensor/gemv.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/tensor/gemv.rs#L314-L337</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="复查测试格式  ·  tests/cute_gemv.rs" ID="ID_decide16f921" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/921-cute_gemv.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>该集成测试明确构造 UE8M0 张量。改成 E4M3 时，必须同时替换构造器和期待的窄向量类型，才能精确对照模型所用格式。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/tests/cute_gemv.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/tests/cute_gemv.rs#L89-L122</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16)
 
 <a id="case-01"></a>
 
@@ -1463,3 +1463,92 @@ fn main() {
 </details>
 
 [回到源码路径](../map/decisions.md#step-15) · [回到实验目录](#top)
+
+<a id="case-16"></a>
+
+## 16　检查每个乘法的真实输入
+
+[原始 GEMV 测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/tests/cute_gemv.rs#L89-L119)为两个尺度输入都构造了 UE8M0。虽然测试说明里写着 NVFP4，直接拿通过结果给 Qwen 的 E4M3 路径作证会漏掉格式选择。第二次在临时测试中把两次构造和相应文本断言一起替换为 E4M3。两次都运行原有导出断言，再沿着导出文本中每一个标量定义回溯操作数。
+
+| 尺度类型 | 尺度第一次扩展 | 整个点积的向量加载 | 浮点乘法 | 浮点加法 | 顺序与来源逐项符合 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| UE8M0 | bf16 | 6 | 192 | 64 | 64 / 64 |
+| E4M3 | f16 | 6 | 192 | 64 | 64 / 64 |
+
+第 `i` 项拿每边的第 `i / 32` 段、第 `i % 32` 个数，对应尺度是同一边第三个向量的第 `i / 16` 项，下标从 0 开始且除法取整。按 `((a × scale_a) × b) × scale_b` 计算，再加到前一项的累积值上。两条导出链都没有为某个权重构造器额外加乘数。这个检查只覆盖交给 CUTLASS 的文本，和[主机倍率对照](#case-15)互补，不能替代最终设备测量。
+
+<details>
+<summary>展开复验脚本</summary>
+
+在 `cuda-oxide` 下沿用 Rust 工作区工具链、libclang 与 CUDA 头文件环境。把下面的脚本存到仓库外，使用 Python 3 运行。依赖路径由 Cargo 逐条提供，临时源码与输出写到系统临时目录。测试从固定快照提取，未修改工作树内的集成测试。
+
+```python
+from pathlib import Path
+import json, subprocess, tempfile, re
+
+env_dir = Path(tempfile.mkdtemp(prefix="cute-shape-"))
+deps = {"cuda_oxide_mlir_export", "dialect_cute", "dialect_mir", "pliron"}
+args = {}
+p = subprocess.Popen(["cargo","test","--offline","--locked","-j","1","-p",
+    "cuda-oxide-mlir-export","--test","cute_gemv","--no-run","--message-format=json"],
+    stdout=subprocess.PIPE, text=True, encoding="utf-8")
+for line in p.stdout:
+    event=json.loads(line)
+    if event["reason"]!="compiler-artifact":
+        continue
+    name=event["target"]["name"]
+    if name in deps:
+        for file in event["filenames"]:
+            if file.endswith(".rlib"):
+                args[name]=file
+assert p.wait()==0 and set(args)==deps
+original=subprocess.check_output(["git","show",
+    "b6464743ab49bf4fc058e22fd180bc52c0556fcd:cuda-oxide/crates/cuda-oxide-mlir-export/tests/cute_gemv.rs"
+    ],encoding="utf-8")
+assert original.count("::new_ue8m0(")==2
+for label,src in [("ue",original),("e4",original.replace("::new_ue8m0(","::new_e4m3(")
+                    .replace("f8E8M0FNU","f8E4M3FN"))]:
+    src=src.replace("let text = translate_gemv(&ctx, &module);",
+        'let text = translate_gemv(&ctx, &module); std::fs::write("result.mlir", &text).unwrap();')
+    source=env_dir/(label+".rs")
+    source.write_text(src,encoding="utf-8")
+    exe=env_dir/(label+".exe")
+    cmd=["rustc","--edition=2024","--test",str(source),"-L","dependency=target/debug/deps","-o",str(exe)]
+    for name,file in args.items():
+        cmd+=["--extern",name+"="+file]
+    subprocess.run(cmd,check=True)
+    run=subprocess.run([str(exe),"--test-threads=1"],cwd=env_dir,stdout=subprocess.PIPE)
+    assert run.returncode==0,run.stdout[:440]
+    text=(env_dir/"result.mlir").read_text("utf-8")
+    print(label,[(k,text.count('"'+k+'"')) for k in ["cute.memref.load_vec","nvgpu.cvt_fpext","arith.mulf","arith.addf","arith.divf"]])
+    # Match definitions and follow the actual operands. Do not rely on SSA numbering.
+    extracts={}
+    for out,op,source,index in re.findall(
+            r'(%\w+) = "(llvm.extractvalue|vector.extract)"\((%\w+)\).*?array<i64: (\d+)>',text):
+        extracts[out]=(source,int(index))
+    arithmetic=re.findall(r'(%\w+) = "arith.(mulf|addf)"\((%\w+), (%\w+)\)',text)
+    assert len(arithmetic)==256
+    previous=left=right=None
+    for i in range(64):
+        a,b,c,d=arithmetic[i*4:(i+1)*4]
+        assert [x[1] for x in [a,b,c,d]]==["mulf","mulf","mulf","addf"]
+        assert (b[2],c[2],d[3])==(a[0],b[0],c[0])
+        assert previous is None or d[2]==previous
+        previous=d[0]
+        for side,value,scale in [(0,a[2],a[3]),(1,b[3],c[3])]:
+            chunk,lane=extracts[value]
+            factors,group=extracts[scale]
+            origin,half=extracts[chunk]
+            assert extracts[factors]==(origin,2)
+            assert (half,lane,group)==(i//32,i%32,i//16)
+            if i==0:
+                if side==0: left=origin
+                else: right=origin
+            assert origin==(left if side==0 else right)
+    assert left!=right and '"arith.divf"' not in text
+    print("ordered terms checked",len(arithmetic)//4)
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-16) · [回到实验目录](#top)

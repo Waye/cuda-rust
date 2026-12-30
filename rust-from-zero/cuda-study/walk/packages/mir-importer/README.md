@@ -54,14 +54,18 @@
 
 [10 · 共享内存](../../../map/decisions.md#step-10)　[区分数据和尺度](1195-mod.rs.md)
 
+[16 · 点积导出](../../../map/decisions.md#step-16)　[识别尺度格式](1177-mod.rs.md) → [还原视图操作](1176-emit.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [translator/terminator/helpers.rs](1225-helpers.rs.md) | 选读 34 / 1,121 行 | 2 | 22 |
 | [translator/terminator/intrinsics/float_math.rs](1232-float_math.rs.md) | 选读 118 / 952 行 | 4 | 19 |
 | [translator/cute/smem_mma/mod.rs](1195-mod.rs.md) | 选读 71 / 278 行 | 4 | 20 |
+| [translator/cute/block_scaled/mod.rs](1177-mod.rs.md) | 选读 74 / 352 行 | 3 | 10 |
+| [translator/cute/block_scaled/emit.rs](1176-emit.rs.md) | 选读 72 / 484 行 | 3 | 11 |
 
 </details>
 
