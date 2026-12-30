@@ -244,6 +244,8 @@ MIR 的 load 核对结果与被指向元素类型，store 核对写入值类型�
 
 ### D34　不要扩大指针偏移承诺
 
+[决策实验 17 · 两个全零指针槽为什么不能合并？](decisions.md#step-17)
+
 [编译追踪 04 · 同样挪动两个元素，为什么 LLVM 标记会不同](compiler.md#step-04)
 
 lowering 从 MIR 结果类型确定元素步长。允许回绕的偏移要显式关闭 inbounds，测试再检查 LLVM GEP。

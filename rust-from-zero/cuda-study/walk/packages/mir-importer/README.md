@@ -56,8 +56,10 @@
 
 [16 · 点积导出](../../../map/decisions.md#step-16)　[识别尺度格式](1177-mod.rs.md) → [还原视图操作](1176-emit.rs.md)
 
+[17 · 指针重定位](../../../map/decisions.md#step-17)　[检查字段来源](1206-const_alloc.rs.md) → [拆出符号记录](1221-statics.rs.md) → [登记依赖目标](1220-static_global.rs.md) → [核定去重条件](1218-promoted.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（9 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -66,6 +68,10 @@
 | [translator/cute/smem_mma/mod.rs](1195-mod.rs.md) | 选读 71 / 278 行 | 4 | 20 |
 | [translator/cute/block_scaled/mod.rs](1177-mod.rs.md) | 选读 74 / 352 行 | 3 | 10 |
 | [translator/cute/block_scaled/emit.rs](1176-emit.rs.md) | 选读 72 / 484 行 | 3 | 11 |
+| [translator/rvalue/const_alloc.rs](1206-const_alloc.rs.md) | 选读 129 / 2,292 行 | 4 | 40 |
+| [translator/rvalue/statics.rs](1221-statics.rs.md) | 选读 193 / 753 行 | 5 | 21 |
+| [translator/rvalue/static_global.rs](1220-static_global.rs.md) | 选读 105 / 634 行 | 4 | 13 |
+| [translator/rvalue/promoted.rs](1218-promoted.rs.md) | 选读 67 / 1,721 行 | 2 | 27 |
 
 </details>
 

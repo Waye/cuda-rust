@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17)
 
 <a id="case-01"></a>
 
@@ -1552,3 +1552,133 @@ for label,src in [("ue",original),("e4",original.replace("::new_ue8m0(","::new_e
 </details>
 
 [回到源码路径](../map/decisions.md#step-16) · [回到实验目录](#top)
+
+<a id="case-17"></a>
+
+## 17　在设备上读一张没有对齐填充的表
+
+最小实验将四个指针和两个标签排成 34 字节。目标 A 存 3、13、23、33，目标 B 存 5、15、25、35。四个指针槽的起点分别是 1、9、17、25。先预测结果，再看 PTX 中 `table[34]` 的初始化式。
+
+| 来源 | 符号表达式 | 设备检查 | 本次读数 |
+| --- | --- | --- | ---: |
+| 开头 | 字节 0 | 标签 | 7 |
+| 槽 1 | A | 读首元素 | 3 |
+| 槽 2 | B | 读首元素 | 5 |
+| 槽 3 | A + 8 字节 | 读下标 2 | 23 |
+| 槽 4 | A + 16 字节 | 只减去槽 1 的地址 | 16 |
+| 结尾 | 字节 33 | 标签 | 9 |
+
+SM120 本次输出的 PTX 使用 `.align 1 .u8 table[34]`，每个指针分成八个字节掩码表达式，依次作用于 `generic(a)`、`generic(b)`、`generic(a)+8`、`generic(a)+16`。随后从同一份 LTO 输入生成 cubin 并加载，核对六项。源槽未对齐，指向的三个可读整数仍按 4 字节对齐。
+
+这里直接输入现代 LLVM 文本，隔离验证后端能否兑现这种表示。配套仓库测试检查 Rust 常量来源、存储类型和导出文本。没有将整个 Rust 示例编译到设备，不能把这两组证据相加当成一次端到端运行。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `addr.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 addr.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\addr-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\addr-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let f = Finalizer::discover()?;
+    let ctx = cuda_core::Context::new(0)?;
+    let s = ctx.new_stream()?;
+    let ir = r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @lookup], section "llvm.metadata"
+@a = addrspace(1) global [4 x i32] [i32 3, i32 13, i32 23, i32 33], align 4
+@b = addrspace(1) global [4 x i32] [i32 5, i32 15, i32 25, i32 35], align 4
+@table = addrspace(1) global <{ i8, i64, i64, i64, i64, i8 }> <{
+  i8 7,
+  i64 ptrtoint (ptr addrspacecast (ptr addrspace(1) @a to ptr) to i64),
+  i64 ptrtoint (ptr addrspacecast (ptr addrspace(1) @b to ptr) to i64),
+  i64 ptrtoint (ptr addrspacecast (ptr addrspace(1) getelementptr (i8, ptr addrspace(1) @a, i64 8) to ptr) to i64),
+  i64 ptrtoint (ptr addrspacecast (ptr addrspace(1) getelementptr (i8, ptr addrspace(1) @a, i64 16) to ptr) to i64),
+  i8 9
+}>, align 1
+define void @lookup(ptr %out) {
+  %tag = load volatile i8, ptr addrspace(1) @table, align 1
+  %t = zext i8 %tag to i32
+  store i32 %t, ptr %out, align 4
+  %slot1 = getelementptr i8, ptr addrspace(1) @table, i64 1
+  %p1 = load volatile ptr, ptr addrspace(1) %slot1, align 1
+  %out1 = getelementptr i32, ptr %out, i64 1
+  %v1 = load volatile i32, ptr %p1, align 4
+  store i32 %v1, ptr %out1, align 4
+  %slot2 = getelementptr i8, ptr addrspace(1) @table, i64 9
+  %p2 = load volatile ptr, ptr addrspace(1) %slot2, align 1
+  %out2 = getelementptr i32, ptr %out, i64 2
+  %v2 = load volatile i32, ptr %p2, align 4
+  store i32 %v2, ptr %out2, align 4
+  %slot3 = getelementptr i8, ptr addrspace(1) @table, i64 17
+  %p3 = load volatile ptr, ptr addrspace(1) %slot3, align 1
+  %out3 = getelementptr i32, ptr %out, i64 3
+  %v3 = load volatile i32, ptr %p3, align 4
+  store i32 %v3, ptr %out3, align 4
+  %slot4 = getelementptr i8, ptr addrspace(1) @table, i64 25
+  %p4 = load volatile ptr, ptr addrspace(1) %slot4, align 1
+  %out4 = getelementptr i32, ptr %out, i64 4
+  %lo = ptrtoint ptr %p1 to i64
+  %hi = ptrtoint ptr %p4 to i64
+  %dist = sub i64 %hi, %lo
+  %v4 = trunc i64 %dist to i32
+  store i32 %v4, ptr %out4, align 4
+  %last = getelementptr i8, ptr addrspace(1) @table, i64 33
+  %tail = load volatile i8, ptr addrspace(1) %last, align 1
+  %u = zext i8 %tail to i32
+  %out5 = getelementptr i32, ptr %out, i64 5
+  store i32 %u, ptr %out5, align 4
+  ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @lookup, !"kernel", i32 1}
+"#;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let a = f
+        .compiler()
+        .compile_nvvm_ir_to_ltoir("lookup.ll", ir.as_bytes(), &opts)?;
+    let inputs = [NamedInput::new("lookup.ltoir", &a)];
+    let ptx = f.link_ltoir(&inputs, &opts, FinalizerOutput::Ptx, &["lookup"])?;
+    for l in String::from_utf8_lossy(&ptx)
+        .lines()
+        .filter(|l| l.contains("table") && l.contains("="))
+    {
+        println!("{l}");
+    }
+    let image = f.link_ltoir(&inputs, &opts, FinalizerOutput::Cubin, &["lookup"])?;
+    let module = ctx.load_module_from_image(&image)?;
+    let fun = module.load_function("lookup")?;
+    let output = cuda_core::DeviceBuffer::from_host(&s, &[u32::MAX; 6])?;
+    let mut out = output.cu_deviceptr();
+    let mut args = [std::ptr::from_mut(&mut out).cast()];
+    // SAFETY: Only one lane writes the six allocated words. Slot four is never dereferenced.
+    unsafe {
+        cuda_core::launch_kernel_on_stream(&fun, (1, 1, 1), (1, 1, 1), 0, &s, &mut args)?;
+    }
+    s.synchronize()?;
+    let got = output.to_host_vec(&s)?;
+    println!("{got:?}");
+    assert_eq!(got, [7, 3, 5, 23, 16, 9]);
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-17) · [回到实验目录](#top)

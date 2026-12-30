@@ -14797,6 +14797,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="17  两个全零指针槽为什么不能合并？" ID="ID_decide17" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-17" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>看一张静态指针表从 Rust 走到设备。槽里记录相对目标的字节偏移，目标身份由重定位另行保存。只比较初始字节会让不同权重表读到同一块数据。</p>
+              <p>把四个八字节指针塞到一个字节的标签之后。（对齐为 1 的 34 字节表）</p>
+              <p>偏移 1 → A 加 0，读到 3。1 是表内槽位，0 是相对 A 的偏移。槽从奇数字节开始，取出指针时不能承诺八字节对齐。</p>
+              <p>偏移 9 → B 加 0，读到 5。换成另一个符号，初始偏移仍为零。去重时忽略目标会把这两个值错误地变成相同。</p>
+              <p>偏移 17 → A 加 8，读到 23。相对目标的偏移量以字节为单位。每项四字节，前进 8 字节得到下标 2，不能再乘元素宽度。</p>
+              <p>偏移 25 → A 加 16，只求差值。恰好到数组末尾后一位。允许表示这个地址，若再从这里读取一个整数就越过分配范围。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="定位两个偏移  ·  main.rs" ID="ID_decide17f1816" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/1816-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先画出放指针的表，再画它指向的数组。只有前一张图决定从哪里加载指针。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/examples/device_global/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/device_global/src/main.rs#L30-L42</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查字段来源  ·  rvalue/const_alloc.rs" ID="ID_decide17f1206" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1206-const_alloc.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把重叠、来源起点和加数解码分开检查。范围相交只证明有冲突的可能，不能直接归属给当前字段。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/rvalue/const_alloc.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/const_alloc.rs#L401-L414</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆出符号记录  ·  rvalue/statics.rs" ID="ID_decide17f1221" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1221-statics.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>指针的加数要先从原分配读取。扁平字节、对齐要求、重定位清单是三个独立输入。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/rvalue/statics.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/statics.rs#L357-L381</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="登记依赖目标  ·  rvalue/static_global.rs" ID="ID_decide17f1220" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1220-static_global.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先把自身放进按键索引的集合，再沿每条引用追查目标与大小。名字能查到和偏移可表示是两道检查。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/rvalue/static_global.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/static_global.rs#L71-L102</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核定去重条件  ·  rvalue/promoted.rs" ID="ID_decide17f1218" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1218-promoted.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>提升对象用内容构造键，必须把指针身份和对齐也纳入内容。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/rvalue/promoted.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/promoted.rs#L916-L952</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="还原存储布局  ·  memory/device_global.rs" ID="ID_decide17f1412" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1412-device_global.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>字面字节和符号地址需要不同的 LLVM 常量表达式。显式分段既给符号留出位置，又要保证布局与 rustc 一致。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/memory/device_global.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/device_global.rs#L377-L410</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对导出常量  ·  export_test/globals.rs" ID="ID_decide17f1160" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/1160-globals.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>查看整数的产生式和用到的符号。现代与旧版指针语法不同，依赖关系必须一致。</p>
+                <p>cuda-oxide/crates/llvm-export/tests/export_test/globals.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/tests/export_test/globals.rs#L318-L345</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>
