@@ -27,6 +27,7 @@
 | [13 · 常驻调度](#step-13) | 每个物理线程块从自己的编号出发，每次加上网格宽度。输出块的编号除以宽度，余数决定谁来算，商决定第几轮算。 | [F25](F.md#f25) · [F35](F.md#f35) · [F22](F.md#f22) |
 | [14 · 注意力布局](#step-14) | TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 MN 主序，换坐标就能读到转置视图。概率 P 已经打包在张量内存，寻址时又换了一套单位。 | [F15](F.md#f15) · [F24](F.md#f24) · [F33](F.md#f33) |
 | [15 · 在线 softmax](#step-15) | 分两路累加时，每路只继承一半旧分母，最后相加正好计入一次。最大值变大后，旧输出分子也要同比缩小。另一组线程要等旧分数读完，才能在重叠的列里写新概率。 | [F34](F.md#f34) · [F31](F.md#f31) · [F33](F.md#f33) · [H31](H.md#h31) |
+| [16 · 枚举判别值](#step-16) | 枚举的声明值、变体序号和物理编码各有用途。借用载荷中原本无效的位模式时，先按物理位宽判断是否命中，再按逻辑位宽算出编号。 | [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) |
 
 <a id="step-01"></a>
 
@@ -429,3 +430,31 @@ TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 M
 </details>
 
 [交互推演](index.html#opt/15) · [架构 U3](system.md#u3) · [架构 U1](system.md#u1) · [架构 U4](system.md#u4) · [F34](F.md#f34) · [F31](F.md#f31) · [F33](F.md#f33) · [H31](H.md#h31) · [回到总图](#top)
+
+<a id="step-16"></a>
+
+## 16　一个字节怎样表示编号 299 的变体？
+
+枚举的声明值、变体序号和物理编码各有用途。借用载荷中原本无效的位模式时，先按物理位宽判断是否命中，再按逻辑位宽算出编号。
+
+[辨三种值](../walk/packages/mir-importer/1321-types.rs.md) → [读常量](../walk/packages/mir-importer/1208-const_enum.rs.md) → [检查类型](../walk/packages/dialect-mir/957-enum_ops.rs.md) → [定位字节](../walk/packages/mir-lower/1429-enum_layout.rs.md) → [编码变体](../walk/packages/mir-lower/1398-enum_layout.rs.md) → [还原编号](../walk/packages/mir-lower/1399-enums.rs.md)
+
+**八位存储从 255 起，给变体 298、299 各留一个编码，会发生什么？**　把两个回归测试的边界合在一起。设只有变体 0、298、299 可构造。变体 0 直接存载荷，另两种占用 255 和 0 两个保留值。逻辑判别值宽 16 位。
+
+| 组合推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 读到 255 | 返回 298 | 减去起点 255 后为 0，在保留区间。将 0 扩到 16 位再加 298。 |
+| 读到 0 | 返回 299 | 八位无符号减法中，0 减 255 回绕为 1。1 仍在范围内，结果为 298 加 1。 |
+| 读到 1 | 返回 0 | 相对值为 2，越过两个保留位置，属于直接存载荷的变体。数字 1 是载荷的一部分。 |
+| 用八位做最后加法 | 错误地得到 43 | 当相对值为 1，299 截成低八位等于 43。即使前面的范围判断正确，错误的加法宽度仍破坏结果。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下用 `cargo test --offline --locked -j 1 -p 包名 测试目标 -- --test-threads=1 过滤词`。`mir-importer --lib` 选 `const_enum::`，`dialect-mir --test ops_test` 选 `enums::`，`mir-lower --lib` 选 `::enum_layout::tests:: ::aggregate::enums::tests:: ::memory::tests::enums:: transmute_between_integer_and_niche_enum transmute_between_pointer_and_reference_niche_enum`。合计 73 项通过。
+
+上表联合了[八位回绕](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/const_enum.rs#L643-L650)和[逻辑编号达到 299](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/enums.rs#L1996-L2032)两种情形。另按公式检查 256 个八位起点与两个相对值的 512 次编码与解码，均回到原编号。这里构造的是 IR 布局，不能据此预测某个 Rust 源枚举必定只占一字节。
+
+</details>
+
+[交互推演](index.html#opt/16) · [架构 S2](system.md#s2) · [架构 S3](system.md#s3) · [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) · [回到总图](#top)

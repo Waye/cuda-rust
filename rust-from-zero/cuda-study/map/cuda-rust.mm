@@ -13182,6 +13182,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="16  一个字节怎样表示编号 299 的变体？" ID="ID_opt16" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-16" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>枚举的声明值、变体序号和物理编码各有用途。借用载荷中原本无效的位模式时，先按物理位宽判断是否命中，再按逻辑位宽算出编号。</p>
+              <p>八位存储从 255 起，给变体 298、299 各留一个编码，会发生什么？（组合推演）</p>
+              <p>读到 255 → 返回 298。减去起点 255 后为 0，在保留区间。将 0 扩到 16 位再加 298。</p>
+              <p>读到 0 → 返回 299。八位无符号减法中，0 减 255 回绕为 1。1 仍在范围内，结果为 298 加 1。</p>
+              <p>读到 1 → 返回 0。相对值为 2，越过两个保留位置，属于直接存载荷的变体。数字 1 是载荷的一部分。</p>
+              <p>用八位做最后加法 → 错误地得到 43。当相对值为 1，299 截成低八位等于 43。即使前面的范围判断正确，错误的加法宽度仍破坏结果。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="辨三种值  ·  translator/types.rs" ID="ID_opt16f1321" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1321-types.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>有些枚举显式存整数标签，有些借用载荷中不能表示合法值的编码，这种空位称为 niche。导入器要把两者都还原为 MIR 能查询的判别值。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/types.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/types.rs#L939-L951</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="读常量  ·  rvalue/const_enum.rs" ID="ID_opt16f1208" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1208-const_enum.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>主机的索引位宽可能小于被解析的存储。先截断再比较会把本该落在区间外的值误认成某个变体。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/rvalue/const_enum.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/const_enum.rs#L319-L338</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查类型  ·  ops/enum_ops.rs" ID="ID_opt16f957" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/957-enum_ops.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>指针指向的枚举决定哪些变体能实际构造，也决定应在哪个位置存什么。地址仍有类型时就要核对这些信息。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/ops/enum_ops.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/enum_ops.rs#L113-L153</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="定位字节  ·  types/enum_layout.rs" ID="ID_opt16f1429" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1429-enum_layout.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>字段在源代码中的顺序与 rustc 记录的物理顺序可以不同。LLVM 槽位要保留真实地址、对齐以及指针的类型信息。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/types/enum_layout.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/enum_layout.rs#L328-L361</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="编码变体  ·  aggregate/enum_layout.rs" ID="ID_opt16f1398" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1398-enum_layout.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>选择直接保存载荷的变体时，载荷本身已经决定类别。向其编码位置再写一个数字可能直接毁掉有效数据。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/enum_layout.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/enum_layout.rs#L26-L52</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="还原编号  ·  aggregate/enums.rs" ID="ID_opt16f1399" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1399-enums.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>范围比较和逻辑编号加法使用两套位宽。前者保留存储的回绕行为，后者必须能表示高编号变体。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/enums.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/enums.rs#L293-L312</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

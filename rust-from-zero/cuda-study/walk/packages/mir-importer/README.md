@@ -20,8 +20,10 @@
 
 [14 · 注意力布局](../../../map/optimization.md#step-14)　[还原计划](1193-sm100_attention.rs.md)
 
+[16 · 枚举判别值](../../../map/optimization.md#step-16)　[辨三种值](1321-types.rs.md) → [读常量](1208-const_enum.rs.md)
+
 <details>
-<summary>文件与研读范围（11 份）</summary>
+<summary>文件与研读范围（13 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -36,6 +38,8 @@
 | [translator/cute/scheduler/mod.rs](1191-mod.rs.md) | 选读 40 / 133 行 | 3 | 10 |
 | [translator/cute/scheduler/emit.rs](1190-emit.rs.md) | 选读 85 / 556 行 | 3 | 13 |
 | [translator/cute/sm100_attention.rs](1193-sm100_attention.rs.md) | 选读 84 / 246 行 | 4 | 7 |
+| [translator/types.rs](1321-types.rs.md) | 选读 114 / 1,466 行 | 4 | 13 |
+| [translator/rvalue/const_enum.rs](1208-const_enum.rs.md) | 选读 57 / 651 行 | 3 | 15 |
 
 </details>
 

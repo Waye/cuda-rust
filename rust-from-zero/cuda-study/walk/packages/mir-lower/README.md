@@ -14,14 +14,19 @@
 
 [08 · 合并原子加](../../../map/optimization.md#step-08)　[保留顺序](1367-atomic.rs.md)
 
+[16 · 枚举判别值](../../../map/optimization.md#step-16)　[定位字节](1429-enum_layout.rs.md) → [编码变体](1398-enum_layout.rs.md) → [还原编号](1399-enums.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（6 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [wgmma_deferred_accumulator.rs](1446-wgmma_deferred_accumulator.rs.md) | 选读 193 / 2,570 行 | 4 | 57 |
 | [convert/intrinsics/wgmma.rs](1389-wgmma.rs.md) | 选读 104 / 1,178 行 | 4 | 43 |
 | [convert/intrinsics/atomic.rs](1367-atomic.rs.md) | 选读 80 / 801 行 | 3 | 20 |
+| [convert/types/enum_layout.rs](1429-enum_layout.rs.md) | 选读 102 / 2,698 行 | 5 | 50 |
+| [convert/ops/aggregate/enum_layout.rs](1398-enum_layout.rs.md) | 选读 92 / 220 行 | 3 | 5 |
+| [convert/ops/aggregate/enums.rs](1399-enums.rs.md) | 选读 145 / 2,205 行 | 5 | 24 |
 
 </details>
 

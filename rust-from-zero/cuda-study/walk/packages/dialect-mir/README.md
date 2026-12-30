@@ -8,6 +8,19 @@ MIR 方言同时描述操作、类型和副作用。后续优化能否删除或�
 
 **接着读**　[导入](../mir-importer/README.md) → [优化](../mir-transforms/README.md) → [降低](../mir-lower/README.md)
 
+## 优化专题
+
+[16 · 枚举判别值](../../../map/optimization.md#step-16)　[检查类型](957-enum_ops.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [ops/enum_ops.rs](957-enum_ops.rs.md) | 选读 128 / 566 行 | 3 | 9 |
+
+</details>
+
 ## 编译追踪
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[分开记录](945-attributes.rs.md) → [校验标记](958-function.rs.md)
