@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12)
 
 <a id="case-01"></a>
 
@@ -967,3 +967,58 @@ cargo test --offline --locked -j 1 -p qwen_decoder_cute -- --test-threads=1 cach
 本批实际运行 5 项测试。它们验证游标、跨层一致性、发布约束与注意力分片几何。未测试 `erf` 的数值行为，未加载模型权重，未用 CUTLASS 编译或运行整个解码器。
 
 [回到源码路径](../map/decisions.md#step-11) · [回到实验目录](#top)
+
+<a id="case-12"></a>
+
+## 12　不同分片存不同中间值，为什么能得到同一个答案
+
+让分数已转换成以 2 为底的指数。第一片的分数为 `[0, 0]`，值为 `[1, 3]`，第二片分数为 `[2]`，值为 `[10]`，第三片为空。
+
+- 直接算的权重比是 1、1、4，结果为 `(1 + 3 + 40) / 6 = 22/3`。
+- 第一片与第二片的局部答案分别为 2 和 10，直接平均得到 6。这时局部归一化已经抹掉两片的总权重。
+- 保留最大值、分母和加权和时，三元组是 `(0, 2, 4)` 与 `(2, 1, 10)`。把第一片的分子和分母都乘以四分之一，合并得到 `(1 + 10) / (0.5 + 1)`。
+- 保留局部答案和权重和的以 2 为底对数时，两片对数是 1 和 2。减去 2 再取幂，权重比是 0.5 比 1，同样得到 `22/3`。
+
+下面的 Python 3.11+ 脚本在主机做了 6000 次对照。枚举 125 组分数、4 个切分点、含空片的 6 个排列和 2 种合并法。这里只验证有限分数的合并恒等式，直接跳过空片。程序没有模拟 f16 中间舍入、BF16 写回、硬件指数近似和具体掩码哨兵。
+
+<details>
+<summary>展开无依赖的标量对照</summary>
+
+```python
+from itertools import product, permutations
+from math import exp2, log2, fsum, isclose, inf
+
+def combine(data, use_lse):
+    # Scores already include the conversion to base 2.
+    pieces = []
+    for part in data:
+        if not part:
+            continue
+        m = max(s for s, _ in part)
+        d = fsum(exp2(s - m) for s, _ in part)
+        a = fsum(exp2(s - m) * v for s, v in part)
+        pieces.append((m + log2(d), 1.0, a / d) if use_lse else (m, d, a))
+    if not pieces:
+        raise ValueError("At least one visible key is required")
+    m = max(x[0] for x in pieces)
+    return (fsum(a * exp2(t - m) for t, d, a in pieces)
+            / fsum(d * exp2(t - m) for t, d, a in pieces))
+
+n = 0
+for scores in product((-1000, -1, 0, 2, 1000), repeat=3):
+    full = list(zip(scores, (1, 3, 10)))
+    top = max(scores)
+    target = (fsum(v * exp2(s - top) for s, v in full)
+              / fsum(exp2(s - top) for s in scores))
+    for split in (0, 1, 2, 3):
+        for order in permutations((full[:split], full[split:], [])):
+            for use_lse in (True, False):
+                assert isclose(combine(order, use_lse), target, rel_tol=2e-13)
+                n += 1
+print("checks", n)
+print("example", combine([[(0, 1), (0, 3)], [(2, 10)], []], False))
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-12) · [回到实验目录](#top)

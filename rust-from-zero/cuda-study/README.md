@@ -48,7 +48,7 @@
 
 ## 按文件继续读
 
-[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 219 份选读，含[决策实验](map/decisions.md)的 60 份、[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 115 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
+[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 225 份选读，含[决策实验](map/decisions.md)的 66 份、[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 115 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
 
 <details>
 <summary>更多实验、包依赖与原始讲义</summary>

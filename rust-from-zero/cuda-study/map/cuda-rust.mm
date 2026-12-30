@@ -14350,6 +14350,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="12  分片注意力为什么不能平均局部答案？" ID="ID_decide12" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-12" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>从同一行可见多少个键开始，跟踪每片留下的权重。CuTe 样例保留最大值、分母与加权和，cuTile 预填充保留局部输出和对数权重。两种表示都能把各片还原到同一尺度。</p>
+              <p>第一片有两个等权的值 1 和 3，第二片只有一个值 10，但它的权重是前两项各自的四倍。（三键一行的最小例子）</p>
+              <p>直接平均 → 得到 6，丢失总权重。两个局部答案是 2 和 10。平均等于假设两片总权重相同。真实权重分别为 2 和 4。</p>
+              <p>合并分子分母 → 结果为 22/3。第一片以 0 为局部最大值，第二片以 2 为最大值。把第一片分子 4 和分母 2 都乘四分之一，再分别加上 10 和 1。</p>
+              <p>按对数加权 → 结果也为 22/3。两片总权重的以 2 为底对数分别是 1、2。扣去共同最大值再取幂，得到 0.5 和 1。归一化得到三分之一与三分之二。</p>
+              <p>再放入空片 → 结果仍为 22/3。CuTe 跳过分母为零的片，cuTile 预填充给空片极小的对数权重。假定至少有一片有效，不把空片当第三票。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="先定可见窗口  ·  common/attention_metadata.rs" ID="ID_decide12f3108" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3108-attention_metadata.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先确认查询头能均分给 KV 头，再用查询起始位置确定可见键数。窗口使用有效前缀，不能按缓存容量构造因果范围。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/common/attention_metadata.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/common/attention_metadata.rs#L117-L128</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="估算临时区  ·  attention.rs" ID="ID_decide12f3205" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3205-attention.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>单独的 CuTe 注意力入口把每个查询行、每个头作为合并单位，再按总键数切分。逻辑查询为空时省掉启动。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/attention.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/attention.rs#L32-L42</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留未归一化量  ·  attention_kernel.rs" ID="ID_decide12f3206" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3206-attention_kernel.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每片留下原始最大分数、平移指数的总和与 128 个加权分量。合并时用同一个系数调整该片分母和所有分量，最后统一除一次。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/attention_kernel.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/attention_kernel.rs#L159-L179</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="构建独立参照  ·  attention_reference.rs" ID="ID_decide12f3207" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3207-attention_reference.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>主机逐行遍历可见前缀，用更高精度直接求值。测试把不可见的值设成 NaN，让错误访问更容易显现。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/attention_reference.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/rope_cache_cute/src/attention_reference.rs#L47-L66</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保存对数权重  ·  tileir/attention_scheduled.rs" ID="ID_decide12f5308" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-kernels/5308-attention_scheduled.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>分片先把归一化结果写成 f16，只把以 2 为底的对数权重保存为 f32。合并可沿输出宽度再切块，代价是局部结果已经经历一次舍入。</p>
+                <p>cutile-rs/cutile-kernels/tileir/attention_scheduled.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/tileir/attention_scheduled.rs#L1239-L1251</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="识别步长误读  ·  tests/gpu.rs" ID="ID_decide12f5302" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/5302-gpu.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>用不能整除块宽的序列、分组头、不同的 K 和 V 容量并预填异常值。输出若有漏写，也应该能被参照发现。</p>
+                <p>cutile-rs/cutile-kernels/tests/gpu.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/tests/gpu.rs#L122-L161</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

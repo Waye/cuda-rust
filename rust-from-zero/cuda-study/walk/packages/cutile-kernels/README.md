@@ -6,6 +6,19 @@
 
 预热表覆盖首次调用的开销。GEMM 和 GEMV 在这里经过 cuBLAS，因此预热项数不能用来推算自研内核数量。　[L35–61](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-kernels/src/lib.rs#L35-L61)
 
+## 决策实验
+
+[12 · 注意力合并](../../../map/decisions.md#step-12)　[保存对数权重](5308-attention_scheduled.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [tileir/attention_scheduled.rs](5308-attention_scheduled.rs.md) | 选读 143 / 1,654 行 | 6 | 8 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（6 段）</summary>
 

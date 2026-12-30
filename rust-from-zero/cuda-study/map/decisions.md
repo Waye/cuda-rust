@@ -23,6 +23,7 @@
 | [09 · 访存顺序](#step-09) | 单线程能否用宽访存看类型、地址与长度。一个 warp 的线程一起触及多少行看各自的地址。用同一内核交换方阵行列的部分位，可以只改变后一个条件。 | [F23](F.md#f23) · [H23](H.md#h23) · [H13](H.md#h13) |
 | [10 · 共享内存](#step-10) | 把全局读写保持连续，在共享内存里把行换成列。补列靠步长把各行错开，异或靠地址计算分散各行。进入矩阵指令后，还得让搬运方和使用方描述同一份物理布局。 | [F15](F.md#f15) · [F23](F.md#f23) · [F33](F.md#f33) |
 | [11 · 缓存发布](#step-11) | 跟住两个值。一个是设备可能写到的末端，一个是调用者可见的有效长度。预检失败、写入途中失败、已经发布后输出头失败，对下一次调用的含义都不同。 | [H15](H.md#h15) · [H13](H.md#h13) · [F34](F.md#f34) |
+| [12 · 注意力合并](#step-12) | 从同一行可见多少个键开始，跟踪每片留下的权重。CuTe 样例保留最大值、分母与加权和，cuTile 预填充保留局部输出和对数权重。两种表示都能把各片还原到同一尺度。 | [H24](H.md#h24) · [E21](E.md#e21) · [F22](F.md#f22) |
 
 <a id="step-01"></a>
 
@@ -405,3 +406,37 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-11)
 
 [交互推演](index.html#decide/11) · [架构 R2](system.md#r2) · [架构 R3](system.md#r3) · [架构 U2](system.md#u2) · [架构 R4](system.md#r4) · [H15](H.md#h15) · [H13](H.md#h13) · [F34](F.md#f34) · [回到总图](#top)
+
+<a id="step-12"></a>
+
+## 12　分片注意力为什么不能平均局部答案？
+
+从同一行可见多少个键开始，跟踪每片留下的权重。CuTe 样例保留最大值、分母与加权和，cuTile 预填充保留局部输出和对数权重。两种表示都能把各片还原到同一尺度。
+
+[先定可见窗口](../walk/others/3108-attention_metadata.rs.md) → [估算临时区](../walk/others/3205-attention.rs.md) → [保留未归一化量](../walk/others/3206-attention_kernel.rs.md) → [构建独立参照](../walk/others/3207-attention_reference.rs.md) → [保存对数权重](../walk/packages/cutile-kernels/5308-attention_scheduled.rs.md) → [识别步长误读](../walk/others/5302-gpu.rs.md)
+
+**第一片有两个等权的值 1 和 3，第二片只有一个值 10，但它的权重是前两项各自的四倍。**　已把分数转换到以 2 为底的尺度。这里用精确数学推演，具体内核还有中间格式和舍入差别。
+
+| 三键一行的最小例子 | 结果 | 为什么 |
+| --- | --- | --- |
+| 直接平均 | 得到 6，丢失总权重 | 两个局部答案是 2 和 10。平均等于假设两片总权重相同。真实权重分别为 2 和 4。 |
+| 合并分子分母 | 结果为 22/3 | 第一片以 0 为局部最大值，第二片以 2 为最大值。把第一片分子 4 和分母 2 都乘四分之一，再分别加上 10 和 1。 |
+| 按对数加权 | 结果也为 22/3 | 两片总权重的以 2 为底对数分别是 1、2。扣去共同最大值再取幂，得到 0.5 和 1。归一化得到三分之一与三分之二。 |
+| 再放入空片 | 结果仍为 22/3 | CuTe 跳过分母为零的片，cuTile 预填充给空片极小的对数权重。假定至少有一片有效，不把空片当第三票。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+主机测试沿用[第 11 批环境](../walk/decision-lab.md#case-11)，其中 11 项覆盖注意力参考与网格，另 1 项匹配到声码器的滑动窗口。cuTile 沿用[第 3 批工具链](../walk/decision-lab.md#case-03)。两项 GPU 测试都实际运行通过，包括保留额外前缀容量的分片预填充。两者的头宽、类型和舍入路径不同，核对各自的 CPU 参照，不能要求两套实现按位相同。
+
+本批新计 14 项通过。
+
+在 `cuda-oxide/cute-rs-preview/models/qwen_decoder_cute` 运行 `cargo test --offline --locked -j 1 -p qwen_decoder_cute -- --test-threads=1 attention_reference::tests attention::tests`。通过 12 项。
+
+在 `cutile-rs` 运行 `cargo test --offline --locked -j 1 -p cutile-kernels --test gpu -- --test-threads=1 --ignored query_grid_attention_masks_partial_rows_and_keys prefill_matches_cpu_with_reserved_cache_strides_and_empty_splits`。通过 2 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-12)
+
+[交互推演](index.html#decide/12) · [架构 U3](system.md#u3) · [架构 T1](system.md#t1) · [架构 R4](system.md#r4) · [H24](H.md#h24) · [E21](E.md#e21) · [F22](F.md#f22) · [回到总图](#top)
