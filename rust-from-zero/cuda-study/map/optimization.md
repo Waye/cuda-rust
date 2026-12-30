@@ -4,7 +4,7 @@
 
 [系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#opt) · [完整矢量图](optimization.svg) · [分批计数与复验](../walk/checks.md#optimization)
 
-[只看 CuTe](index.html#opt/cute) · [只看 SIMT](index.html#opt/simt) · [只看 cuTile](index.html#opt/tile)
+[按自测选起点](index.html#opt/start) · [只看 CuTe](index.html#opt/cute) · [只看 SIMT](index.html#opt/simt) · [只看 cuTile](index.html#opt/tile)
 
 **从一个问题入手**　看一次注意力计算，可按[分配工作](#step-13) → [读 Q、K、V](#step-14) → [更新 softmax](#step-15)串起三道问题。第 13 题讲通用调度，第 15 题的内核直接写了步进循环。排查编译结果时，从[循环展开](#step-06)、[目标架构](#step-09)或[cuTile 边界检查](#step-10)进入。每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
 
@@ -29,6 +29,7 @@
 | [15 · 在线 softmax](#step-15) | 分两路累加时，每路只继承一半旧分母，最后相加正好计入一次。最大值变大后，旧输出分子也要同比缩小。另一组线程要等旧分数读完，才能在重叠的列里写新概率。 | [F34](F.md#f34) · [F31](F.md#f31) · [F33](F.md#f33) · [H31](H.md#h31) |
 | [16 · 枚举判别值](#step-16) | 枚举的声明值、变体序号和物理编码各有用途。借用载荷中原本无效的位模式时，先按物理位宽判断是否命中，再按逻辑位宽算出编号。 | [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) |
 | [17 · 保留断言](#step-17) | 编译器要把条件与受验证的那次访问配对，才能在证明成功后移除断言。控制流简化可以消去跳转，仍要保留可达的失败行为。 | [H12](H.md#h12) · [D21](D.md#d21) · [H13](H.md#h13) |
+| [18 · 跨模块链接](#step-18) | 外部声明让调用方先通过类型检查。PTX 可以留下待解析的函数，直接生成 cubin 时要补上实现。链接后还要查入口表，只有设备函数名不足以证明它能被启动。 | [G21](G.md#g21) · [G24](G.md#g24) · [G25](G.md#g25) |
 
 <a id="step-01"></a>
 
@@ -487,3 +488,35 @@ TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 M
 </details>
 
 [交互推演](index.html#opt/17) · [架构 S3](system.md#s3) · [架构 S2](system.md#s2) · [架构 U4](system.md#u4) · [H12](H.md#h12) · [D21](D.md#d21) · [H13](H.md#h13) · [回到总图](#top)
+
+<a id="step-18"></a>
+
+## 18　能导出 PTX，外部函数就都找到了吗？
+
+外部声明让调用方先通过类型检查。PTX 可以留下待解析的函数，直接生成 cubin 时要补上实现。链接后还要查入口表，只有设备函数名不足以证明它能被启动。
+
+[标记外部](../walk/packages/cuda-macros/489-device.rs.md) → [先立声明](../walk/packages/cuda-oxide-codegen/817-lower.rs.md) → [解析调用](../walk/packages/mir-lower/1404-call.rs.md) → [保留签名](../walk/packages/llvm-export/1143-externs.rs.md) → [交付中间码](../walk/packages/cargo-oxide/181-ltoir.rs.md) → [核对入口](../walk/packages/cargo-oxide/179-interop.rs.md)
+
+**调用方 A 计算 from_b(25)，另一个模块 B 定义加 17。去掉 B 会怎样？**　两份手写 NVVM IR 各自编译成 LTOIR。预期入口只有 entry_sum。下列字节数是本机 CUDA Toolkit 13.0 的观察值，不是格式约束。
+
+| SM120 实机对照 | 结果 | 为什么 |
+| --- | --- | --- |
+| 只有 A，输出 PTX | 795 字节，外部引用仍在 | 文本里保留 from_b 的外部函数声明。能得到文本，尚未验证缺少定义的模块能直接运行。 |
+| 只有 A，输出 cubin | 链接失败 | 完成链接时 ptxas 报 from_b 未解析。此处要提供实际定义，仅有相符的函数签名仍不够。 |
+| 同时提供 A 和 B | 两次都读回 42 | PTX 为 550 字节，cubin 为 5,176 字节。两种镜像分别装载、各启动一个线程，输出都从 −777 变为 42。 |
+| 要求启动 from_b | 两种产物都报缺少入口 | 它只是辅助函数。两份入口表都只有 entry_sum，不能把普通设备函数也列为应当保留的内核。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+见[双模块实测和可运行程序](../walk/checks.md#two-modules)。RTX 5070 Laptop GPU 上只测试了这一条加法。另以 sm_86 为目标做编译对照，单独 A 仍可导出带外部引用的 PTX（812 字节），直接生成 cubin 失败。A 与 B 一同链接得到 536 字节的 PTX 和 3,240 字节的 cubin。未启动 sm_86 镜像。
+
+在 `cuda-oxide` 下执行 `cargo test --offline --locked -j 1 -p 包名 测试目标 -- --test-threads=1 过滤词`。`mir-lower --lib` 选 `resolve_device_extern_symbol`，`llvm-export --lib` 选 `externs::tests::`，`llvm-export --test export_test` 选 `device_externs:: --skip small_type_extern_module_parses_with_llvm_as`。未计依赖独立 llvm-as 的解析用例。
+
+`cuda-artifact-finalizer --lib` 先选 `entries::tests:: link::tests:: validation::tests:: nvvm::tests::nvvm_digest options::tests::`，再选 `--ignored live_link_fails_when_nvjitlink_drops_an_expected_kernel live_ptx_pipeline_compiles_acquire_load_to_cubin live_compile_accepts_atomic_load_and_rejects_malformed_ir live_pipeline_accepts_toolkit_cubins_and_emits_ptx_for_both_fma_policies`。这五组与下一组命令合计 42 项通过，含 4 项显式启用的工具链测试。[去掉入口保留标记的反例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/lib.rs#L480-L510)在两种输出中都检测到入口数为零。
+
+另用 `cargo-oxide --bin cargo-oxide` 选 `emit_ltoir_paths_use_normalized_crate_stem emit_ltoir_preserves_fma_and_debug_policy_for_libnvvm interop_metadata_declares_cubin_and_source_identity interop_identity_target_is_read_from_the_emitted_artifact`。下游沿用已有的[逐份编译](../walk/packages/cuda-artifact-finalizer/202-nvvm.rs.md)、[链接](../walk/packages/cuda-artifact-finalizer/201-link.rs.md)和[入口清点](../walk/packages/cuda-artifact-finalizer/199-entries.rs.md)笔记。
+
+</details>
+
+[交互推演](index.html#opt/18) · [架构 S4](system.md#s4) · [架构 S3](system.md#s3) · [架构 S5](system.md#s5) · [G21](G.md#g21) · [G24](G.md#g24) · [G25](G.md#g25) · [回到总图](#top)

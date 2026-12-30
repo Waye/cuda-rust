@@ -27,7 +27,174 @@
 | [15 在线 softmax](../map/optimization.md#step-15) | 6 | 570 | 24 | 23 |
 | [16 枚举判别值](../map/optimization.md#step-16) | 6 | 638 | 23 | 73 |
 | [17 保留断言](../map/optimization.md#step-17) | 7 | 614 | 25 | 15 |
-| 合计（文件去重） | 109 | 9,662 | 353 | 583 |
+| [18 跨模块链接](../map/optimization.md#step-18) | 6 | 513 | 22 | 42 |
+| 合计（文件去重） | 115 | 10,175 | 375 | 625 |
+
+<a id="two-modules"></a>
+
+### 双模块实验　能导出 PTX，是否已经能运行？
+
+对应[第 18 题](../map/optimization.md#step-18)。模块 A 含一个内核 `entry_sum`，调用另一个模块 B 内的普通设备函数 `from_b(x) = x + 17`。保留入口和传参方式，只改变链接时是否提供 B。A 与 B 分别编译成 LTOIR，再交给同一个链接器。
+
+本机使用 Windows、CUDA Toolkit 13.0 和 RTX 5070 Laptop GPU。以 `sm_120` 为目标，A 和 B 分别得到 2,356 和 2,100 字节的 LTOIR。下表记录本机输出，大小可能受工具版本影响。
+
+| 提供的模块 | 要求的产物 | 实际观察 | 能下的结论 |
+| --- | --- | --- | --- |
+| 只有 A | PTX | 795 字节，包含 `.extern .func` 和 `from_b` | 外部符号仍待解析。这里只检查文本。 |
+| 只有 A | cubin | 在链接完成阶段报告 `Unresolved extern function 'from_b'` | 此时没有可以直接装载的 cubin。 |
+| A 与 B | PTX | 550 字节，只含一个入口。能看到加 17 和全局写回 | 通过驱动装载这份 PTX，输入 25，读回 42。 |
+| A 与 B | cubin | 5,176 字节，镜像结构通过检查，入口表只有 `entry_sum` | 直接装载，输入 25，也读回 42。 |
+| A 与 B | 两种产物 | 把 `from_b` 也列为预期入口，均返回 `MissingKernels`，存在的入口数为 1 | 函数定义能供链接器使用，不代表它可独立启动。 |
+
+只启动一个线程，给一个 i32 的输出缓冲区预写 −777。两种完整产物各自装载、查找函数、启动、同步再读取。这个实验从手写 NVVM IR 开始，覆盖模块编译、链接、入口检查和设备执行。Rust 前端的名称还原由另一组测试覆盖。这里没有测量吞吐，也没有在该设备上运行 SM100 注意力内核。实验不计入上表的测试数。
+
+<details>
+<summary>展开 SM120 复验程序和 Windows 命令</summary>
+
+在含本页的学习分支中进入 `cuda-oxide` 目录执行。本实验用到的库源码与 `b6464743` 一致。下方命令从本页提取 Rust 代码到新临时目录。需要本机已缓存两个工作区的 Cargo 依赖，`CUDA_PATH` 指向 CUDA 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录，0 号设备能运行该目标。`cuda-core` 属于上层工作区，所以分别构建两个库，共用 `cuda-oxide/target`。单独链接 A 为 cubin 时报错是预期的对照，程序会核对其中的函数名。
+
+```powershell
+$work = Join-Path ([IO.Path]::GetTempPath()) ("cuda-pair-" + [guid]::NewGuid().ToString("N"))
+[void][IO.Directory]::CreateDirectory($work)
+$page = Get-Content -Encoding utf8 -Raw -LiteralPath "../rust-from-zero/cuda-study/walk/checks.md"
+$sample = [regex]::Match($page, '(?s)<!-- pair-sm120 -->\s*\x60{3}rust\s*\r?\n(.*?)\r?\n\x60{3}')
+if (-not $sample.Success) { throw "Missing Rust example" }
+[IO.File]::WriteAllText("$work\pair_sm120.rs", $sample.Groups[1].Value, [Text.UTF8Encoding]::new($false))
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 "$work\pair_sm120.rs" -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$work\pair_sm120.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$work\pair_sm120.exe"
+if ($LASTEXITCODE) { throw "Unexpected link or launch result" }
+```
+
+<!-- pair-sm120 -->
+```rust
+use cuda_artifact_finalizer::{
+    cubin_entry_names, is_valid_cubin, ptx_entry_names, FinalizationOptions, Finalizer,
+    FinalizerError, FinalizerOutput, NamedInput,
+};
+fn module(text: &str) -> String {
+    format!(
+        r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+{text}
+!nvvmir.version = !{{!0}}
+!0 = !{{i32 2, i32 0, i32 3, i32 2}}
+"#
+    )
+}
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let caller = module(
+        r#"
+@llvm.used = appending global [1 x ptr] [ptr @entry_sum], section "llvm.metadata"
+declare i32 @from_b(i32)
+define void @entry_sum(ptr %out, i32 %x) {
+  %y = call i32 @from_b(i32 %x)
+  store i32 %y, ptr %out, align 4
+  ret void
+}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @entry_sum, !"kernel", i32 1}
+"#,
+    );
+    let provider = module(
+        r#"
+define i32 @from_b(i32 %x) {
+  %y = add i32 %x, 17
+  ret i32 %y
+}
+"#,
+    );
+    let f = Finalizer::discover()?;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let a = f
+        .compiler()
+        .compile_nvvm_ir_to_ltoir("a.ll", caller.as_bytes(), &opts)?;
+    let b = f
+        .compiler()
+        .compile_nvvm_ir_to_ltoir("b.ll", provider.as_bytes(), &opts)?;
+    let modules = [
+        NamedInput::new("a.ltoir", &a),
+        NamedInput::new("b.ltoir", &b),
+    ];
+    println!("A and B LTOIR: {} {} bytes", a.len(), b.len());
+    let ctx = cuda_core::Context::new(0)?;
+    let stream = ctx.new_stream()?;
+    for output in [FinalizerOutput::Cubin, FinalizerOutput::Ptx] {
+        let image = f.link_ltoir(&modules, &opts, output, &["entry_sum"])?;
+        let names = match output {
+            FinalizerOutput::Ptx => {
+                let s = std::str::from_utf8(&image)?;
+                for line in s.lines().filter(|s| {
+                    s.contains(".entry")
+                        || s.contains("from_b")
+                        || s.contains("17;")
+                        || s.contains("st.global")
+                }) {
+                    println!("{}", line.trim());
+                }
+                ptx_entry_names(&image)
+            }
+            FinalizerOutput::Cubin => {
+                assert!(is_valid_cubin(&image));
+                cubin_entry_names(&image)
+            }
+        };
+        assert_eq!(names.as_deref(), Some(&[String::from("entry_sum")][..]));
+        println!("{output:?} linked {} bytes {names:?}", image.len());
+        let m = ctx.load_module_from_image(&image)?;
+        let fun = m.load_function("entry_sum")?;
+        let buffer = cuda_core::DeviceBuffer::from_host(&stream, &[-777_i32])?;
+        let mut ptr = buffer.cu_deviceptr();
+        let mut x = 25_i32;
+        let mut args = [
+            std::ptr::from_mut(&mut ptr).cast(),
+            std::ptr::from_mut(&mut x).cast(),
+        ];
+        // SAFETY: 同一上下文，只发一个线程。两个槽分别存设备地址和 i32。
+        // 输出缓冲区保留到流完成，一次写入一个 i32。
+        unsafe {
+            cuda_core::launch_kernel_on_stream(&fun, (1, 1, 1), (1, 1, 1), 0, &stream, &mut args)?;
+        }
+        stream.synchronize()?;
+        let result = buffer.to_host_vec(&stream)?;
+        println!("{output:?} input {x} output {result:?}");
+        assert_eq!(result, [42]);
+        let missing = f
+            .link_ltoir(&modules, &opts, output, &["entry_sum", "from_b"])
+            .unwrap_err();
+        assert!(
+            matches!(missing, FinalizerError::MissingKernels{ref missing,present:1,..} if missing==&["from_b"])
+        );
+        println!("{output:?} helper as kernel: rejected");
+        let alone = f.link_ltoir(&modules[..1], &opts, output, &["entry_sum"]);
+        match output {
+            FinalizerOutput::Cubin => {
+                let error = alone.unwrap_err();
+                println!("A alone: {error}");
+                assert!(error.to_string().contains("from_b"));
+            }
+            FinalizerOutput::Ptx => {
+                let blob = alone?;
+                let ptx = std::str::from_utf8(&blob)?;
+                println!("A alone: {} bytes", blob.len());
+                assert!(ptx
+                    .lines()
+                    .any(|line| line.contains(".extern") && line.contains("from_b")));
+            }
+        }
+    }
+    Ok(())
+}
+```
+
+</details>
 
 <a id="compiler-trace"></a>
 

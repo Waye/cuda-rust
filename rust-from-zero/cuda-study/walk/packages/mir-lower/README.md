@@ -18,8 +18,10 @@
 
 [17 · 保留断言](../../../map/optimization.md#step-17)　[拆失败块](1407-control_flow.rs.md) → [截断后继](1373-debug.rs.md)
 
+[18 · 跨模块链接](../../../map/optimization.md#step-18)　[解析调用](1404-call.rs.md)
+
 <details>
-<summary>文件与研读范围（8 份）</summary>
+<summary>文件与研读范围（9 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -31,6 +33,7 @@
 | [convert/ops/aggregate/enums.rs](1399-enums.rs.md) | 选读 145 / 2,205 行 | 5 | 24 |
 | [convert/ops/control_flow.rs](1407-control_flow.rs.md) | 选读 91 / 1,315 行 | 4 | 28 |
 | [convert/intrinsics/debug.rs](1373-debug.rs.md) | 选读 66 / 147 行 | 3 | 2 |
+| [convert/ops/call.rs](1404-call.rs.md) | 选读 82 / 1,590 行 | 4 | 26 |
 
 </details>
 

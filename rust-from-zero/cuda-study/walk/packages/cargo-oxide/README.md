@@ -8,6 +8,20 @@
 
 **接着读**　[编译参数](184-passthrough.rs.md) → [设备产物](190-tilelib.rs.md)
 
+## 优化专题
+
+[18 · 跨模块链接](../../../map/optimization.md#step-18)　[交付中间码](181-ltoir.rs.md) → [核对入口](179-interop.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [commands/ltoir.rs](181-ltoir.rs.md) | 选读 114 / 221 行 | 4 | 4 |
+| [commands/interop.rs](179-interop.rs.md) | 选读 98 / 992 行 | 4 | 28 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（42 段）</summary>
 

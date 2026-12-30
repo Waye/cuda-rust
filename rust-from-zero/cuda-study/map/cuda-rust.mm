@@ -13368,6 +13368,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="18  能导出 PTX，外部函数就都找到了吗？" ID="ID_opt18" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-18" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>外部声明让调用方先通过类型检查。PTX 可以留下待解析的函数，直接生成 cubin 时要补上实现。链接后还要查入口表，只有设备函数名不足以证明它能被启动。</p>
+              <p>调用方 A 计算 from_b(25)，另一个模块 B 定义加 17。去掉 B 会怎样？（SM120 实机对照）</p>
+              <p>只有 A，输出 PTX → 795 字节，外部引用仍在。文本里保留 from_b 的外部函数声明。能得到文本，尚未验证缺少定义的模块能直接运行。</p>
+              <p>只有 A，输出 cubin → 链接失败。完成链接时 ptxas 报 from_b 未解析。此处要提供实际定义，仅有相符的函数签名仍不够。</p>
+              <p>同时提供 A 和 B → 两次都读回 42。PTX 为 550 字节，cubin 为 5,176 字节。两种镜像分别装载、各启动一个线程，输出都从 −777 变为 42。</p>
+              <p>要求启动 from_b → 两种产物都报缺少入口。它只是辅助函数。两份入口表都只有 entry_sum，不能把普通设备函数也列为应当保留的内核。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="标记外部  ·  device.rs" ID="ID_opt18f489" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/489-device.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>源码仍可按原名调用，设备收集器又需要可靠地识别外部声明。宏把对外的包装函数与收集器看到的名字拆开，最终链接时再对齐。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/device.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/device.rs#L336-L359</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="先立声明  ·  lower.rs" ID="ID_opt18f817" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/817-lower.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>降低调用时需要知道每个形参属于哪个地址空间。先插入没有函数体的 LLVM 声明，就能在设备链接之前核对实参。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/lower.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/lower.rs#L57-L67</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="解析调用  ·  ops/call.rs" ID="ID_opt18f1404" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1404-call.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>外部函数的调用名在 MIR 里带身份标记。降级时先恢复对方提供的符号名，还要根据声明准备类型正确的参数。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/call.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/call.rs#L1294-L1317</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留签名  ·  export/externs.rs" ID="ID_opt18f1143" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/llvm-export/1143-externs.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>旧版 LLVM 文本需要写出所指类型。现代方言使用 ptr，地址空间仍是签名的一部分。窄整数还要保留调用边界的扩展方式。</p>
+                <p>cuda-oxide/crates/llvm-export/src/export/externs.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/externs.rs#L10-L32</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="交付中间码  ·  commands/ltoir.rs" ID="ID_opt18f181" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/181-ltoir.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>单个 SIMT crate 可以先交付 LTOIR，后续再组合多个模块。目标和编译选项随中间产物一起保存，让下一步知道如何处理。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/commands/ltoir.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/ltoir.rs#L39-L57</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对入口  ·  commands/interop.rs" ID="ID_opt18f179" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/179-interop.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这里对照另一条命令行路径。请求直接生成 cubin 时，后端写出的目标、选项和内核清单都要读回，再把期望名字传给最终处理库。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/commands/interop.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/commands/interop.rs#L431-L455</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

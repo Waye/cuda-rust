@@ -2,7 +2,7 @@
 
 从 `c[i] = a[i] + b[i]` 追一次内核调用。**先看谁生成设备代码，再看谁传参，最后看 GPU 跑完前谁持有显存。**
 
-[架构全景](map/system.md) · [编译追踪](map/compiler.md) · [优化专题](map/optimization.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
+[按自测选起点](#learning-path) · [架构全景](map/system.md) · [编译追踪](map/compiler.md) · [优化专题](map/optimization.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
 
 | 先弄懂这四件事 | 关键判断 | 看哪里 |
 | --- | --- | --- |
@@ -12,6 +12,29 @@
 | 丢掉 Future 后谁负责 | 如果流仍忙，提交对象会把资源交给完成事件托管。取消等待的时刻与显存可以释放的时刻不同。 | [取消路径](map/B.md#b25) · [提交对象](walk/packages/cuda-async/51-submission.rs.md) |
 
 **换一种编程模型**　[cuTile](map/E.md#e35) 按实际形状选择编译结果，命中缓存仍要验参。[CuTe](walk/packages/cute-layout/README.md) 先描述坐标、线程和物理地址的映射。
+
+<a id="learning-path"></a>
+
+## 先做一道题，再选起点
+
+按每周 5 小时估算，下面是从 Rust 基础起步的累计时间。每关先自己写出答案，再点链接核对。能解释原因、还能改一个数字重算，就跳到下一关。完整的[十天练习](../README.md)另有约 15 至 25 小时的安排，想先读内核可以选做第 2、3、6、7、8 天。
+
+| 目标 | 先独立回答 | 卡住时看这里 |
+| --- | --- | --- |
+| 第 2–3 周，跟完一次调用 | 1,025 个元素，每块 256 个线程。只发 4 块会发生什么？发 5 块又要防什么？ | [切片传参](map/compiler.md#step-02) → [线程覆盖](lab/experiment.md) |
+| 第 3–4 周，分清异步资源的寿命 | 启动函数返回后，主机上的参数指针表和 GPU 正在读取的分配，哪个可以先回收？丢弃 Future 会怎样？ | [参数与分配](map/runtime-support.md#host-launch) → [取消路径](map/B.md#b25) |
+| 第 4–6 周，独立追一次编译 | A 声明外部函数，B 提供实现。去掉 B 后仍能生成 PTX，能否直接交付 cubin？怎样检查真正的内核入口？ | [后端选择](map/compiler.md#step-05) → [双模块实测](walk/checks.md#two-modules) |
+| 第 8–12 周，解释并核对一个 CuTe 优化 | 一行分两批计算，第二批最大值升高。旧分母、旧输出和前一批存储分别要怎样处理？ | [常驻调度](map/optimization.md#step-13) → [V 的布局](map/optimization.md#step-14) → [在线 softmax](map/optimization.md#step-15) |
+
+<details>
+<summary>展开核对答案和一个变化题</summary>
+
+1. 4 块只覆盖下标 0 至 1,023。第 5 块有 255 个多余线程，应在读写前排除。把长度改成 1,024，重新计算所需块数。
+2. 驱动取完参数后，主机指针表可以先释放。设备分配要活到最后一次使用完成。这里的异步提交在等待者消失后仍可由完成事件托管资源。试着画出等待者先消失时的时间线。
+3. 本轮实验中，PTX 仍能携带未解析的外部函数，直接生成 cubin 会失败。补上 B 后，核对入口表，再用一次写回确认结果。试着把辅助函数也列为预期内核。
+4. 旧分子和分母都要换到新的指数尺度。两路累加时旧分母各占一半。还要确认原分数已读完、旧概率已用完，才能覆盖重叠区域。把第二批分数改成与第一批相同，判断哪一个缩放系数仍要保留。
+
+</details>
 
 ## 系统设计思维导图
 
@@ -23,7 +46,7 @@
 
 ## 按文件继续读
 
-[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 153 份选读，含[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 109 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
+[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 159 份选读，含[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 115 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
 
 <details>
 <summary>更多实验、包依赖与原始讲义</summary>

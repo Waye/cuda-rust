@@ -12,13 +12,16 @@
 
 [05 · 按值传描述符](../../../map/optimization.md#step-05)　[限定引用](483-common.rs.md) → [对照主机](498-cuda_module.rs.md)
 
+[18 · 跨模块链接](../../../map/optimization.md#step-18)　[标记外部](489-device.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（3 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [common.rs](483-common.rs.md) | 选读 51 / 207 行 | 2 | 12 |
 | [tests/cuda_module.rs](498-cuda_module.rs.md) | 选读 30 / 1,721 行 | 2 | 68 |
+| [device.rs](489-device.rs.md) | 选读 91 / 442 行 | 4 | 6 |
 
 </details>
 

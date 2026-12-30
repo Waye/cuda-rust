@@ -16,8 +16,10 @@
 
 [09 · 目标架构交集](../../../map/optimization.md#step-09)　[抽查产物](810-warp_match.rs.md) → [收集约束](729-generated.rs.md) → [求交集](828-select.rs.md) → [换架构](832-generated_floors.rs.md)
 
+[18 · 跨模块链接](../../../map/optimization.md#step-18)　[先立声明](817-lower.rs.md)
+
 <details>
-<summary>文件与研读范围（9 份）</summary>
+<summary>文件与研读范围（10 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -30,6 +32,7 @@
 | [generated.rs](729-generated.rs.md) | 选读 125 / 2,378 行 | 3 | 53 |
 | [target/select.rs](828-select.rs.md) | 选读 115 / 325 行 | 4 | 9 |
 | [target/tests/generated_floors.rs](832-generated_floors.rs.md) | 选读 65 / 989 行 | 2 | 20 |
+| [lower.rs](817-lower.rs.md) | 选读 67 / 198 行 | 3 | 4 |
 
 </details>
 
