@@ -11545,6 +11545,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="06  跨包调用一个泛型内核，主机怎样找到正确的入口" ID="ID_trace06" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-06" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>主机和后端分别从同一个具体函数项算入口名。收集顺序、去重和运行时查找各有各的依据。</p>
+              <p>设备模块里只有 scale 的另一种特化，会怎样（推演）</p>
+              <p>同名异号 → 报告两个名字。找到相同基本名与不同合法后缀，诊断会提示主机和设备的类型标识不一致。若模块只装了另一种特化，名字比较本身无法排除漏打包。</p>
+              <p>只有助手 → 保留原错误。即使 .func 也有同名的类型后缀，登记时只收集 .entry，不会把辅助函数当成另一个可启动入口。</p>
+              <p>后缀不合格 → 保留原错误。只接受非空基本名和严格的 32 位小写十六进制后缀。名字偶然含有 _TID_ 不足以触发诊断。</p>
+              <p>不能登记 → 保留原错误。驱动已装载而解析器读不懂，或者模块没有经合并入口登记，均无名称证据可用。登记失败不影响已完成的装载。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="判定特化  ·  kernel/mod.rs" ID="ID_trace06f491" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/491-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>类型参数和常量参数会参与生成代码。仅有生命周期时无需为每个借用时长生成不同的入口。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/kernel/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/mod.rs#L239-L271</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留函数项  ·  kernel/codegen.rs" ID="ID_trace06f490" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/490-codegen.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>生成代码要同时让编译器收集这个实例、让主机算出设备入口名。取地址负责前一件事，具体函数项的类型负责后一件事。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/codegen.rs#L75-L105</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="收集设备实例  ·  collector.rs" ID="ID_trace06f2576" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/rustc_codegen_cuda/2576-collector.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导出名需与主机一致。去重须区分不同实例。访问顺序还要尽量不受 rustc 代码生成单元和元数据变化影响。代码分别使用导出名、修饰符号和结构排序键。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L152-L223</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对合并要求  ·  materialize.rs" ID="ID_trace06f2580" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/rustc_codegen_cuda/2580-materialize.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>严格预生成只能处理当前产物能独立完成的情况。实例还分散在多个 PTX 包时，单独固定其中一份会遗漏运行时才合并的入口。</p>
+                <p>cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L123-L172</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="诊断入口缺失  ·  entry_registry.rs" ID="ID_trace06f355" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-host/355-entry_registry.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>它是有用的线索，仍需核对实际打包的实例。登记表只认识模块和入口名，没有保存每个名字对应的 Rust 实参，无法证明两个名字理应指向同一实例。</p>
+                <p>cuda-oxide/crates/cuda-host/src/entry_registry.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/entry_registry.rs#L82-L124</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

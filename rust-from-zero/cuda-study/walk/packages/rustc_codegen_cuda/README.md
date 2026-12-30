@@ -8,6 +8,20 @@ rustc 完成前端分析后，设备函数交给 GPU 编译链，主机代码仍
 
 **接着读**　[rustc 桥接](2577-device_codegen.rs.md) → [MIR 导入](../mir-importer/README.md) → [设备包](../oxide-artifacts/README.md)
 
+## 编译追踪
+
+[06 · 泛型入口](../../../map/compiler.md#step-06)　[收集设备实例](2576-collector.rs.md) → [核对合并要求](2580-materialize.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [collector.rs](2576-collector.rs.md) | 选读 473 / 4,262 行 | 8 | 93 |
+| [materialize.rs](2580-materialize.rs.md) | 选读 84 / 425 行 | 3 | 19 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（48 段）</summary>
 

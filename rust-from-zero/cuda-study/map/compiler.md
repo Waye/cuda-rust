@@ -15,6 +15,7 @@
 | [03 · 消除局部槽](#step-03) | 先证明读写可以用值替代，再决定合流时如何传值。仍需要地址的局部变量还可以另行调整分配位置。 | [D23](D.md#d23) · [D22](D.md#d22) · [D24](D.md#d24) · [D25](D.md#d25) |
 | [04 · 指针偏移](#step-04) | 元素类型决定一步有多大，源操作决定能否声称计算始终在界内。这两项信息要分别保留到 LLVM。 | [D34](D.md#d34) · [D32](D.md#d32) · [D33](D.md#d33) |
 | [05 · 后端选择](#step-05) | 先问谁负责解析外部符号，再选内建函数的调用约定。PTX 和 NVVM IR 都会经过 LLVM 表示，交给下一层的产物不同。 | [G15](G.md#g15) · [G14](G.md#g14) · [D35](D.md#d35) · [G24](G.md#g24) |
+| [06 · 泛型入口](#step-06) | 主机和后端分别从同一个具体函数项算入口名。收集顺序、去重和运行时查找各有各的依据。 | [D13](D.md#d13) · [D12](D.md#d12) · [D14](D.md#d14) · [D15](D.md#d15) |
 
 <a id="step-01"></a>
 
@@ -152,3 +153,31 @@
 </details>
 
 [交互推演](index.html#trace/5) · [所属层次](system.md#s4) · [G15](G.md#g15) · [G14](G.md#g14) · [D35](D.md#d35) · [G24](G.md#g24) · [回到总图](#top)
+
+<a id="step-06"></a>
+
+## 06　跨包调用一个泛型内核，主机怎样找到正确的入口
+
+主机和后端分别从同一个具体函数项算入口名。收集顺序、去重和运行时查找各有各的依据。
+
+[判定特化](../walk/packages/cuda-macros/491-mod.rs.md) → [保留函数项](../walk/packages/cuda-macros/490-codegen.rs.md) → [收集设备实例](../walk/packages/rustc_codegen_cuda/2576-collector.rs.md) → [核对合并要求](../walk/packages/rustc_codegen_cuda/2580-materialize.rs.md) → [诊断入口缺失](../walk/packages/cuda-host/355-entry_registry.rs.md)
+
+**设备模块里只有 scale 的另一种特化，会怎样**　假定泛型查找已失败，模块由 [PTX 合并加载器](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L135-L149)登记。用 scale 的不同特化模拟，主机能查到的只有名字。先确认请求的类型和常量实参确实被打包，再检查工具链。
+
+| 推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 同名异号 | 报告两个名字 | 找到相同基本名与不同合法后缀，诊断会提示主机和设备的类型标识不一致。若模块只装了另一种特化，名字比较本身无法排除漏打包。 |
+| 只有助手 | 保留原错误 | 即使 `.func` 也有同名的类型后缀，登记时只收集 `.entry`，不会把辅助函数当成另一个可启动入口。 |
+| 后缀不合格 | 保留原错误 | 只接受非空基本名和严格的 32 位小写十六进制后缀。名字偶然含有 `_TID_` 不足以触发诊断。 |
+| 不能登记 | 保留原错误 | 驱动已装载而解析器读不懂，或者模块没有经合并入口登记，均无名称证据可用。登记失败不影响已完成的装载。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下用 `cargo test --offline --locked -j 1 -p 包名 --lib -- --test-threads=1 过滤词`。`cuda-macros` 的 `generic_kernel_routes_entry_directives_without_losing_cfg generic_expansion_confines_grid_constant_marker_to_entry generic_kernel_forwards_only_exact_top_level_configuration_markers` 通过 3 项。`cuda-host` 的 `entry_registry::tests:: generic_kernel_names_are_allocated_once_per_specialization` 通过 9 项。本机给构建进程指定现有工具包和 libclang 路径。
+
+后端有独立工作区。仍在 `cuda-oxide` 执行 `cargo test --offline --locked -j 1 --manifest-path crates/rustc-codegen-cuda/Cargo.toml --target-dir target --lib -- --test-threads=1 generic_kernel_roots_follow_argument_order closure_generic_kernel_roots_ignore_metadata closures_inside_kernel_bodies_are_not_entry_points unsupported_collection_models_fail_without_tools`，通过 4 项。前两项在内存中让 rustc 收集两组元数据下的单态实例，另两项检验闭包入口识别和预生成限制。没有触发真实驱动的缺失入口错误。
+
+</details>
+
+[交互推演](index.html#trace/6) · [所属层次](system.md#s2) · [D13](D.md#d13) · [D12](D.md#d12) · [D14](D.md#d14) · [D15](D.md#d15) · [回到总图](#top)

@@ -8,6 +8,20 @@
 
 **接着读**　[启动契约](485-contract.rs.md) → [参数展开](488-model.rs.md)
 
+## 编译追踪
+
+[06 · 泛型入口](../../../map/compiler.md#step-06)　[判定特化](491-mod.rs.md) → [保留函数项](490-codegen.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [kernel/mod.rs](491-mod.rs.md) | 选读 57 / 296 行 | 2 | 6 |
+| [kernel/codegen.rs](490-codegen.rs.md) | 选读 135 / 718 行 | 4 | 11 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（38 段）</summary>
 

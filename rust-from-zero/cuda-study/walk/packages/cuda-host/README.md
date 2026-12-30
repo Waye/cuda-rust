@@ -8,6 +8,19 @@
 
 **接着读**　[选择实例](362-type_id.rs.md) → [选择载荷](359-ltoir.rs.md)
 
+## 编译追踪
+
+[06 · 泛型入口](../../../map/compiler.md#step-06)　[诊断入口缺失](355-entry_registry.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [entry_registry.rs](355-entry_registry.rs.md) | 选读 206 / 413 行 | 4 | 22 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（13 段）</summary>
 
