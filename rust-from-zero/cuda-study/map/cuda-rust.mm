@@ -11384,6 +11384,92 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="04  同样挪动两个元素，为什么 LLVM 标记会不同" ID="ID_trace04" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-04" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>元素类型决定一步有多大，源操作决定能否声称计算始终在界内。这两项信息要分别保留到 LLVM。</p>
+              <p>给一个 i32 指针加 2，在哪看出差异（推演）</p>
+              <p>普通偏移 → 相差 8 字节。以 i32 为单位计算。MIR 没有显式标记时默认允许发出 inbounds。这个标记将前提交给优化器，不产生运行时边界检查。</p>
+              <p>允许回绕 → 步长仍为 4。arith_offset 明确关闭 inbounds。步长保持不变，GEP 的无回绕标记为空。允许算出一个地址并不保证能在该处读取。</p>
+              <p>共享内存 → 另按字节计。动态共享内存用例直接检查导出文本里是普通的 getelementptr i8。这里的偏移单位就是字节。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="普通偏移  ·  rvalue/expr.rs" ID="ID_trace04f1210" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1210-expr.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导入器保留基址和元素个数，结果沿用左侧指针类型。后面构造 GEP 时，元素类型才决定缩放比例。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/rvalue/expr.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/rvalue/expr.rs#L87-L97</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="回绕偏移  ·  intrinsics/memory.rs" ID="ID_trace04f1315" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1315-memory.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>arith_offset 和普通偏移最终使用同一种 MIR 操作。两者的分界在创建操作时显式写入的布尔属性。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/memory.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/memory.rs#L300-L350</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="限制类型变化  ·  types.rs" ID="ID_trace04f964" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/964-types.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>*mut T 与 &amp;mut T 都能表示可变地址。保留来源种类可以区分它们，给 LLVM 增加别名保证仍需要独立证据。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/types.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/types.rs#L190-L219</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对偏移  ·  ops/memory.rs" ID="ID_trace04f959" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/959-memory.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>MirPtrOffsetOp 对缺省标记返回真。合法的类型组合与允许的地址运算是两道独立检查。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/ops/memory.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L918-L951</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="确定步长  ·  memory/access.rs" ID="ID_trace04f1409" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1409-access.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>只改变种类的转换可能直接转发原值，使操作数的历史类型断开。此时结果还保留 MIR 指针类型，正好能用来计算步长。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/memory/access.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/access.rs#L264-L299</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对 LLVM  ·  export/ops.rs" ID="ID_trace04f1151" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/llvm-export/1151-ops.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>读 GEP 时看源元素类型、地址空间和运算标记。旧格式额外出现的指针转换只负责表示形式。</p>
+                <p>cuda-oxide/crates/llvm-export/src/export/ops.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/ops.rs#L1155-L1200</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

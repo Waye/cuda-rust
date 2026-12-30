@@ -10,12 +10,15 @@
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[写出属性](1144-function.rs.md)
 
+[04 · 指针偏移](../../../map/compiler.md#step-04)　[核对 LLVM](1151-ops.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（2 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [export/function.rs](1144-function.rs.md) | 选读 74 / 1,629 行 | 3 | 19 |
+| [export/ops.rs](1151-ops.rs.md) | 选读 91 / 2,341 行 | 3 | 56 |
 
 </details>
 

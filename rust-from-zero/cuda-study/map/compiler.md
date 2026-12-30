@@ -13,6 +13,7 @@
 | [01 · 分支选择](#step-01) | 先按目标缩小候选边，再核对每个实例的控制流。保留所有块号，只填充可达块。 | [D21](D.md#d21) · [D15](D.md#d15) |
 | [02 · 切片与别名](#step-02) | 先按 Rust 源参数证明引用属性。切片拆开后，只有数据指针能继承这些保证，长度只是整数。 | [D31](D.md#d31) · [C25](C.md#c25) · [D33](D.md#d33) |
 | [03 · 消除局部槽](#step-03) | 先证明读写可以用值替代，再决定合流时如何传值。仍需要地址的局部变量还可以另行调整分配位置。 | [D23](D.md#d23) · [D22](D.md#d22) · [D24](D.md#d24) · [D25](D.md#d25) |
+| [04 · 指针偏移](#step-04) | 元素类型决定一步有多大，源操作决定能否声称计算始终在界内。这两项信息要分别保留到 LLVM。 | [D34](D.md#d34) · [D32](D.md#d32) · [D33](D.md#d33) |
 
 <a id="step-01"></a>
 
@@ -93,3 +94,30 @@
 </details>
 
 [交互推演](index.html#trace/3) · [所属层次](system.md#s2) · [D23](D.md#d23) · [D22](D.md#d22) · [D24](D.md#d24) · [D25](D.md#d25) · [回到总图](#top)
+
+<a id="step-04"></a>
+
+## 04　同样挪动两个元素，为什么 LLVM 标记会不同
+
+元素类型决定一步有多大，源操作决定能否声称计算始终在界内。这两项信息要分别保留到 LLVM。
+
+[普通偏移](../walk/packages/mir-importer/1210-expr.rs.md) → [回绕偏移](../walk/packages/mir-importer/1315-memory.rs.md) → [限制类型变化](../walk/packages/dialect-mir/964-types.rs.md) → [核对偏移](../walk/packages/dialect-mir/959-memory.rs.md) → [确定步长](../walk/packages/mir-lower/1409-access.rs.md) → [核对 LLVM](../walk/packages/llvm-export/1151-ops.rs.md)
+
+**给一个 i32 指针加 2，在哪看出差异**　假定索引为 2，普通偏移满足自身前提。两种写法都按 i32 的步长计算，差别要看生成的 getelementptr（GEP）标记。作为对照，再看按字节计数的动态共享内存。
+
+| 推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 普通偏移 | 相差 8 字节 | 以 i32 为单位计算。MIR 没有显式标记时默认允许发出 inbounds。这个标记将前提交给优化器，不产生运行时边界检查。 |
+| 允许回绕 | 步长仍为 4 | arith_offset 明确关闭 inbounds。步长保持不变，GEP 的无回绕标记为空。允许算出一个地址并不保证能在该处读取。 |
+| 共享内存 | 另按字节计 | [动态共享内存用例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/tests/shared.rs#L983-L1013)直接检查导出文本里是普通的 `getelementptr i8`。这里的偏移单位就是字节。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 用 `cargo test --offline --locked -j 1 -p dialect-mir --test ops_test -- --test-threads=1 test_mir_ptr_offset_verify test_pointer_kind_laundering_requires_explicit_authority test_mir_pointer_kind_mutability_consistency_verify` 核对标记与类型规则，3 项通过。
+
+同样的串行参数，`-p mir-lower --lib` 用 `convert_ptr_offset_ convert_wrapping_ptr_offset_ extern_shared_byte_offset_gep_` 通过 3 项。`-p llvm-export --test export_test` 用 `legacy_gep_rejects_a_result_address_space_different_from_its_base` 通过 1 项。偏移测试从构造的 MIR 起跑，数字 2 是演算示例。
+
+</details>
+
+[交互推演](index.html#trace/4) · [所属层次](system.md#s3) · [D34](D.md#d34) · [D32](D.md#d32) · [D33](D.md#d33) · [回到总图](#top)

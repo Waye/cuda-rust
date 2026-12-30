@@ -14,14 +14,17 @@ MIR 方言同时描述操作、类型和副作用。后续优化能否删除或�
 
 [03 · 消除局部槽](../../../map/compiler.md#step-03)　[替换直接读写](959-memory.rs.md)
 
+[04 · 指针偏移](../../../map/compiler.md#step-04)　[限制类型变化](964-types.rs.md) → [核对偏移](959-memory.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（4 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [attributes.rs](945-attributes.rs.md) | 选读 27 / 241 行 | 1 | 11 |
 | [ops/function.rs](958-function.rs.md) | 选读 87 / 405 行 | 2 | 14 |
-| [ops/memory.rs](959-memory.rs.md) | 选读 75 / 1,669 行 | 2 | 74 |
+| [ops/memory.rs](959-memory.rs.md) | 选读 175 / 1,669 行 | 4 | 74 |
+| [types.rs](964-types.rs.md) | 选读 65 / 2,477 行 | 2 | 120 |
 
 </details>
 

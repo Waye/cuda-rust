@@ -14,8 +14,10 @@
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[对齐源参数](1175-body.rs.md) → [查证引用](1199-facts.rs.md)
 
+[04 · 指针偏移](../../../map/compiler.md#step-04)　[普通偏移](1210-expr.rs.md) → [回绕偏移](1315-memory.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（7 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -24,6 +26,8 @@
 | [translator/body.rs](1175-body.rs.md) | 选读 399 / 4,461 行 | 10 | 64 |
 | [translator/block.rs](1174-block.rs.md) | 全文 131 / 131 行 | 6 | 1 |
 | [translator/terminator/mod.rs](1320-mod.rs.md) | 选读 196 / 3,727 行 | 6 | 38 |
+| [translator/rvalue/expr.rs](1210-expr.rs.md) | 选读 29 / 1,155 行 | 3 | 4 |
+| [translator/terminator/intrinsics/memory.rs](1315-memory.rs.md) | 选读 100 / 1,702 行 | 2 | 25 |
 
 </details>
 
