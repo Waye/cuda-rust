@@ -13461,7 +13461,7 @@
         <html>
           <head />
           <body>
-            <p>先选一个问题，打开备注对照条件。沿子节点查对应的源码和笔记。</p>
+            <p>先选一个问题，打开备注对照条件。入门可走 03 → 01 → 13，数值排查看 08 → 15 → 16，注意力看 19 → 20 → 21。沿子节点查源码和笔记。</p>
           </body>
         </html>
       </richcontent>
@@ -15164,6 +15164,93 @@
                 <p>这里单独对照经典 NVVM 方言的两种降低方式。与 CuTe 导出共用设备指令语义，进入后端的中间表示不同。</p>
                 <p>cuda-oxide/crates/mir-lower/tests/lowering_test/matrix_memory.rs</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/tests/lowering_test/matrix_memory.rs#L755-L783</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="21  注意力内核为什么先算最后一块？" ID="ID_decide21" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-21" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>从第 64 行查询开始推演。逆序遍历先遇到因果对角块，只需在第一轮屏蔽未来的键。用当前 K 算分数时可以预取 V，用 V 累加时可以预取下一块 K。能这样安排的前提是明确每份共享存储最后一次被谁读取。</p>
+              <p>预测各块的有效键数。（按块倒序遍历）</p>
+              <p>因果行 63 → 只读块 0，共 64 个键。首块就是对角块。局部行号 63，整行都可见。没有下一个 K，V 的搬运可以和计算分数重叠。</p>
+              <p>因果行 64 → 先块 1，再块 0，共 65 个键。先只留下块 1 的局部列 0，再加入块 0 的全部 64 列。若每轮都套同一个三角掩码，只能看到两个键。</p>
+              <p>因果行 130 → 按 2、1、0 读，共 131 个键。第一轮保留局部列 0 至 2，后两轮各有 64 列。新块抬高最大值时，历史分母和历史加权输出要一起缩放。</p>
+              <p>单行非因果 → 一行查询读三块，共 192 个键。这里选 Sq=1、Sk=192。查询的其余行补零，输出只写有效行。所有线程仍要参加矩阵加载和屏障，不能让其余线程直接退出。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="确定运行形状  ·  runner.rs" ID="ID_decide21f3158" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3158-runner.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先选单独运行或双实现比较，再区分因果特化与形状特化。要同时检查输出、重复性和耗时。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/runner.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/runner.rs#L137-L150</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="还原交错时序  ·  kernel.rs" ID="ID_decide21f3156" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3156-kernel.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先使 Q 常驻，交错使用 K 与 V。每轮最后一次读取 K 后才能覆盖 K，下一轮开始前保证上轮的 V 已用完。收尾复用 Q 存输出。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/kernel.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/kernel.rs#L24-L50</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分等待范围  ·  arch.rs" ID="ID_decide21f2749" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2749-arch.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每线程等待、四线程归约和块内会合分别解决不同问题。把它们替换为同一种同步会丢掉所需的顺序或参与范围。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/arch.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/arch.rs#L111-L135</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="构造独立参考  ·  fixture.rs" ID="ID_decide21f3155" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3155-fixture.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>主机直接按整行求稳定 softmax，避免照抄设备的分块与重排。把长度从 64 扩到 128 才能检验跨块状态。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/fixture.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/fixture.rs#L39-L60</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对比较入口  ·  comparison.rs" ID="ID_decide21f3154" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3154-comparison.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>默认比较依赖另一个 Python 进程。区分选择解释器、找到环境、调用两个实现和实际输出核验，能缩小失败范围。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/comparison.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/comparison.rs#L44-L82</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查编译平台  ·  cutlass_toolchain.rs" ID="ID_decide21f193" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cargo-oxide/193-cutlass_toolchain.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设备能力、主机构建工具和对照所需的 Python 包要分开判断。仓库托管的 CUTLASS 工具包按主机系统和架构选择。</p>
+                <p>cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L102</p>
               </body>
             </html>
           </richcontent>

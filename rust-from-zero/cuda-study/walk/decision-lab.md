@@ -6,7 +6,7 @@
 
 设备实验使用 Windows 和 RTX 5070 Laptop GPU。主机工具包为 CUDA 13.0。cuTile 另用 tileiras 13.5.79，环境设置见[第 03 题](#case-03)。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17) · [18 专家分组](#case-18) · [19 异步补零](#case-19) · [20 片段顺序](#case-20)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08) · [09 访存顺序](#case-09) · [10 共享内存](#case-10) · [11 缓存发布](#case-11) · [12 注意力合并](#case-12) · [13 工作线程束](#case-13) · [14 图重放](#case-14) · [15 量化尺度](#case-15) · [16 点积导出](#case-16) · [17 指针重定位](#case-17) · [18 专家分组](#case-18) · [19 异步补零](#case-19) · [20 片段顺序](#case-20) · [21 预填充时序](#case-21)
 
 <a id="case-01"></a>
 
@@ -2324,3 +2324,462 @@ FILL:
 </details>
 
 [回到源码路径](../map/decisions.md#step-20) · [回到实验目录](#top)
+
+<a id="case-21"></a>
+
+## 21　哪些错误要等到第二个键块才看得见
+
+**先做手算。** 每块 64 行，行列从零计。因果查询第 64 行先访问键块 1，只能保留下标 64。再访问键块 0 时，全部 64 项都有效。如果第二轮重复使用对角块的局部三角掩码，就只剩下标 0 和 64。所有读写地址都可以合法，注意力却只在两个键之间分配权重。
+
+| 时机 | 发出的复制 | 同时可做的工作 | 下一个同步点要确认什么 |
+| --- | --- | --- | --- |
+| 开始 | Q 与最晚可见的 K | 准备累积器 | Q、K 都已写好 |
+| 本轮前半 | 当前 V | 用 Q 和当前 K 算分数 | V 可读，全部线程读完旧 K |
+| 本轮后半 | 若有更早的块，预取它的 K | 掩码、重标度、概率乘 V | 下一轮可读新 K，也可覆盖旧 V |
+| 最后一轮结束 | 不再预取 | 把输出片段写入 Q 的存储区 | 全块会合后按另一套线程布局写回 |
+
+**证据范围。** [原例循环](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/kernel.rs#L298-L328)来自固定快照。仓库的官方 CUTLASS 编译器安装项只提供[两种 Linux 平台](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L102)。在这台 Windows 机器上运行的是原例的 Rust 主机测试和下面的**独立 GPU 对照**。对照用 NVRTC 13.0 将随附的 CUDA C++ 编译成 PTX，Rust 使用 cuda-core 发射，直接复用仓库的 [FP64 参考与逐项检查](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/fixture.rs#L124-L212)。没有运行原版 CuTe 的 CUTLASS 编译产物或 CuTeDSL 对比基准。
+
+独立内核每块 128 线程，使用三块 8192 字节的共享存储，沿用 16 字节异步复制、共享重排、两种矩阵加载、FP16 乘法输入与 FP32 累加。主机切换同一设备函数的等待位置。提前版在提交 V 和下一块 K 后立即等待，延后版把等待移到使用它们之前。两版都保留块屏障。独立实现以静态共享数组代替原例的动态共享分配，形状和因果开关均为运行时参数，指令调度也可能不同。
+
+#### 输出检查
+
+每组以 NaN 初始化输出和末尾 32 个保护字，按延后、提前、延后、提前执行四遍。每遍都检查尾部、每个 FP16 结果和整份输出的逐位重复性。十组一共 987392 个输出位置，四遍共 3949568 次数值对照。下表记录每组第一遍的最大绝对误差与最大容限比。上限按 `0.0002 + 0.002 × |参考值|` 逐项计算，容限比不超过 1 才能通过。
+
+| Sq × Sk | 头数 | 掩码 | Q、K 放大倍数 | 最大绝对误差 | 最大容限比 |
+| --- | ---: | --- | --- | ---: | ---: |
+| 1 × 128 | 2 | 无 | 1，Q 全零 | 0 | 0 |
+| 1 × 192 | 2 | 无 | 4 | 0.000011152 | 0.0472 |
+| 64 × 64 | 1 | 因果 | 1 | 0.000082578 | 0.1623 |
+| 128 × 128 | 2 | 因果 | 4 | 0.000076159 | 0.1694 |
+| 192 × 192 | 2 | 因果 | 16 | 0.000084721 | 0.1674 |
+| 64 × 192 | 2 | 无 | 4 | 0.000022858 | 0.0853 |
+| 128 × 128 | 2 | 无 | 1 | 0.000017739 | 0.0668 |
+| 256 × 256 | 8 | 无 | 1 | 0.000011829 | 0.0511 |
+| 512 × 512 | 8 | 无 | 1 | 0.000010442 | 0.0445 |
+| 1024 × 1024 | 8 | 无 | 1 | 0.000008959 | 0.0387 |
+
+**故意改错一次。** 在独立实验的临时副本只改一处，再从头运行。两种写法都通过了前三组，随后在 128 × 128 的下标 8192 首次失败。按 BSHD 换算，正好是查询第 64 行、头 0、通道 0。该位置参考值约为 0.02914324，允许误差约为 0.00025829。
+
+| 独立变体 | 实际值 | 绝对误差 |
+| --- | ---: | ---: |
+| 从掩码条件中去掉 `b==first`，所有块都套三角掩码 | −0.02279663 | 0.05193987 |
+| 只把历史输出乘数 `factor` 换成 1，分母仍重标度 | 0.02812195 | 0.00102129 |
+
+#### 等待放在哪里
+
+在 RTX 5070 Laptop GPU 上测非因果、8 头、单头宽 64。每轮交替发射次序，每个条件用同流事件包住 16 次发射，平均到一次。每次运行预热 20 次，再取 40 对。重复三次，共 120 对，所有输出误差在三次运行中一致。下表先算每一对提前版耗时除以延后版耗时，再取中位数。比值大于 1 表示延后等待较快。
+
+| 序列长度 | 三次运行各自的比值中位数 | 合并 120 对的中位数 | 延后版更快 | 按延后先跑、提前先跑拆开看 |
+| ---: | --- | ---: | ---: | --- |
+| 256 | 1.062、0.586、0.783 | 0.979 | 59 / 120 | 1.045、0.895 |
+| 512 | 1.105、1.117、1.108 | 1.107 | 84 / 120 | 1.108、1.106 |
+| 1024 | 1.112、1.124、1.439 | 1.148 | 90 / 120 | 1.256、1.124 |
+
+长度 256 时换顺序就能改变中位数方向，暂时无法判断哪个等待位置更好。512 和 1024 的六次分开测量都偏向延后等待。这个观察符合复制可与运算交错的设计，但没有采集硬件指令时间线。事件区间包含可能的调度空隙，不能据此给出原例的加速比或实际重叠百分比。
+
+<details>
+<summary>复验独立内核和两种等待位置</summary>
+
+在 `cuda-oxide` 工作区启动新的 PowerShell 7 进程，CUDA Toolkit 13.0 需包含 NVRTC，沿用仓库的 Rust 工具链与 libclang。把下方两段代码分别另存为临时目录里的 `attend.cu` 和 `attend.rs`。命令将原样提取仓库的主机参考函数。程序逐行打印 `pair`、长度、轮次、延后和提前的单次平均微秒数。
+
+```powershell
+$d = Join-Path $env:TEMP ("attend-check-" + [guid]::NewGuid().ToString("N"))
+New-Item -Path $d -ItemType Directory | Out-Null
+Copy-Item -LiteralPath "$env:TEMP\attend.rs","$env:TEMP\attend.cu" -Destination $d
+python -c "import sys,subprocess,pathlib; pathlib.Path(sys.argv[1]).write_bytes(subprocess.check_output(['git','show','b6464743:cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/fixture.rs']))" "$d\fixture.rs"
+if ($LASTEXITCODE) { throw "fixture missing" }
+$env:RUSTC_BOOTSTRAP = "1"
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;" + $env:PATH
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "cargo build failed" }
+rustc --edition=2024 -O "$d\attend.rs" -L dependency=target/debug/deps --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$d\attend.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+foreach ($i in 1..3) {
+  & "$d\attend.exe" | Tee-Object -FilePath "$d\pass$i.log"
+  if ($LASTEXITCODE) { throw "output comparison failed" }
+}
+```
+
+用 `python report.py "$d"` 汇总三次运行。末两项分别按轮次奇偶分组。
+
+```python
+from pathlib import Path
+import sys
+from statistics import median
+for n in [256,512,1024]:
+    rows=[]
+    for f in sorted(Path(sys.argv[1]).glob("pass*.log")):
+        for s in f.read_text("utf-8-sig").splitlines():
+            if s.startswith(f"pair,{n},"):
+                a,b=map(float,s.split(",")[3:])
+                rows.append(b/a)
+    assert len(rows)==120
+    print(n,median(rows),sum(x>1 for x in rows),median(rows[::2]),median(rows[1::2]))
+```
+
+```rust
+#![feature(f16)]
+#[allow(dead_code)]
+mod fixture;
+use cuda_core::{Context, DeviceBuffer, launch_kernel_on_stream};
+use fixture::{Shape, make_inputs, reference, verify};
+use std::{
+    ffi::{CString, c_char, c_void},
+    ptr,
+};
+type Prog = *mut c_void;
+#[link(name = "nvrtc")]
+unsafe extern "C" {
+    fn nvrtcCreateProgram(
+        p: *mut Prog,
+        src: *const c_char,
+        name: *const c_char,
+        n: i32,
+        headers: *const *const c_char,
+        names: *const *const c_char,
+    ) -> i32;
+    fn nvrtcCompileProgram(p: Prog, n: i32, options: *const *const c_char) -> i32;
+    fn nvrtcGetProgramLogSize(p: Prog, n: *mut usize) -> i32;
+    fn nvrtcGetProgramLog(p: Prog, buf: *mut c_char) -> i32;
+    fn nvrtcGetPTXSize(p: Prog, n: *mut usize) -> i32;
+    fn nvrtcGetPTX(p: Prog, buf: *mut c_char) -> i32;
+    fn nvrtcDestroyProgram(p: *mut Prog) -> i32;
+}
+fn compile() -> String {
+    let mut p = ptr::null_mut();
+    let src = CString::new(include_str!("attend.cu")).unwrap();
+    let options = [
+        c"--gpu-architecture=compute_120".as_ptr(),
+        c"--std=c++17".as_ptr(),
+    ];
+    // SAFETY: program and C strings outlive the calls. All buffers use NVRTC's reported sizes.
+    unsafe {
+        assert_eq!(
+            nvrtcCreateProgram(
+                &mut p,
+                src.as_ptr(),
+                c"attend.cu".as_ptr(),
+                0,
+                ptr::null(),
+                ptr::null()
+            ),
+            0
+        );
+        let result = nvrtcCompileProgram(p, 2, options.as_ptr());
+        let mut n = 0;
+        assert_eq!(nvrtcGetProgramLogSize(p, &mut n), 0);
+        let mut b = vec![0u8; n];
+        assert_eq!(nvrtcGetProgramLog(p, b.as_mut_ptr().cast()), 0);
+        if n > 1 {
+            println!("{}", String::from_utf8_lossy(&b[..n - 1]));
+        }
+        assert_eq!(result, 0);
+        assert_eq!(nvrtcGetPTXSize(p, &mut n), 0);
+        let mut b = vec![0u8; n];
+        assert_eq!(nvrtcGetPTX(p, b.as_mut_ptr().cast()), 0);
+        assert_eq!(nvrtcDestroyProgram(&mut p), 0);
+        assert_eq!(b.pop(), Some(0));
+        String::from_utf8(b).unwrap()
+    }
+}
+fn median(mut y: Vec<f32>) -> f32 {
+    y.sort_by(f32::total_cmp);
+    let n = y.len();
+    (y[n / 2 - 1] + y[n / 2]) * 0.5
+}
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let ptx = compile();
+    for s in [
+        "cp.async.ca",
+        "ldmatrix.sync",
+        "mma.sync",
+        "bar.sync 1",
+        "cp.async.wait_group",
+    ] {
+        println!("{s} PTX matches: {}", ptx.matches(s).count());
+    }
+    let ctx = Context::new(0)?;
+    let stream = ctx.new_stream()?;
+    let module = ctx.load_module_from_ptx_src(&ptx)?;
+    let fun = module.load_function("attend")?;
+    println!(
+        "registers {} local {}",
+        fun.num_registers()?,
+        fun.local_size_bytes()?
+    );
+    let mut total = 0usize;
+    for (seq_q, seq_k, heads, causal, boost, z) in [
+        (1, 128, 2, false, 1, true),
+        (1, 192, 2, false, 4, false),
+        (64, 64, 1, true, 1, false),
+        (128, 128, 2, true, 4, false),
+        (192, 192, 2, true, 16, false),
+        (64, 192, 2, false, 4, false),
+        (128, 128, 2, false, 1, false),
+        (256, 256, 8, false, 1, false),
+        (512, 512, 8, false, 1, false),
+        (1024, 1024, 8, false, 1, false),
+    ] {
+        let shape = Shape {
+            seq_q,
+            seq_k,
+            heads,
+            causal,
+        };
+        shape.validate()?;
+        let (q, k, v) = make_inputs(shape, boost, z);
+        let expected = reference(shape, &q, &k, &v);
+        let bits = |x: &[f16]| x.iter().map(|v| v.to_bits()).collect::<Vec<u16>>();
+        let aq = DeviceBuffer::from_host(&stream, &bits(&q))?;
+        let ak = DeviceBuffer::from_host(&stream, &bits(&k))?;
+        let av = DeviceBuffer::from_host(&stream, &bits(&v))?;
+        let poison = vec![f16::NAN.to_bits(); q.len() + 32];
+        let mut ao = DeviceBuffer::from_host(&stream, &poison)?;
+        let mut qd = aq.cu_deviceptr();
+        let mut kd = ak.cu_deviceptr();
+        let mut vd = av.cu_deviceptr();
+        let mut od = ao.cu_deviceptr();
+        for p in [qd, kd, vd, od] {
+            assert_eq!(p % 16, 0);
+        }
+        let (mut sq, mut sk, mut h, mut mask) =
+            (seq_q as u32, seq_k as u32, heads as u32, causal as u32);
+        let grid = (seq_q.div_ceil(64) * heads) as u32;
+        let mut run = |mut early: u32| {
+            let mut args = [
+                ptr::from_mut(&mut qd).cast(),
+                ptr::from_mut(&mut kd).cast(),
+                ptr::from_mut(&mut vd).cast(),
+                ptr::from_mut(&mut od).cast(),
+                ptr::from_mut(&mut sq).cast(),
+                ptr::from_mut(&mut sk).cast(),
+                ptr::from_mut(&mut h).cast(),
+                ptr::from_mut(&mut mask).cast(),
+                ptr::from_mut(&mut early).cast(),
+            ];
+            // SAFETY: validated contiguous FP16 tensors, one 128-thread CTA per head/query tile.
+            // The stream is synchronized before any buffer is released.
+            unsafe {
+                launch_kernel_on_stream(&fun, (grid, 1, 1), (128, 1, 1), 0, &stream, &mut args)
+            }
+        };
+        let mut first = Vec::<u16>::new();
+        for early in [0, 1, 0, 1] {
+            ao.copy_from_host(&stream, &poison)?;
+            run(early)?;
+            stream.synchronize()?;
+            let got = ao.to_host_vec(&stream)?;
+            assert_eq!(got[q.len()..], poison[q.len()..]);
+            let actual: Vec<f16> = got[..q.len()].iter().map(|&w| f16::from_bits(w)).collect();
+            let stats = verify(&actual, &expected)?;
+            total += stats.elements;
+            if first.is_empty() {
+                println!(
+                    "q={seq_q} k={seq_k} h={heads} c={causal} scale={boost} zero={z} n={} err={:.9} ratio={:.6}",
+                    stats.elements, stats.max_abs_error, stats.max_tolerance_ratio
+                );
+                first = got;
+            } else {
+                assert!(got == first);
+            }
+        }
+        if seq_q >= 256 {
+            for i in 0..20 {
+                run(i & 1)?;
+            }
+            stream.synchronize()?;
+            let start = ctx.new_event_with_flags(Some(0))?;
+            let end = ctx.new_event_with_flags(Some(0))?;
+            let mut obs = vec![[0f32; 2]; 40];
+            for (j, row) in obs.iter_mut().enumerate() {
+                for i in [j % 2, 1 - j % 2] {
+                    start.record(&stream)?;
+                    for _ in 0..16 {
+                        run(i as u32)?;
+                    }
+                    end.record(&stream)?;
+                    end.synchronize()?;
+                    row[i] = start.elapsed_ms(&end)? * 1000.0 / 16.0;
+                    assert!(row[i] > 0.0 && row[i].is_finite());
+                }
+                println!("pair,{seq_q},{j},{:.4},{:.4}", row[0], row[1]);
+            }
+            assert!(ao.to_host_vec(&stream)? == first);
+            println!(
+                "medians {:.4} {:.4} early/late {:.5} early slower {}",
+                median(obs.iter().map(|x| x[0]).collect()),
+                median(obs.iter().map(|x| x[1]).collect()),
+                median(obs.iter().map(|x| x[1] / x[0]).collect()),
+                obs.iter().filter(|x| x[1] > x[0]).count()
+            );
+        }
+    }
+    println!("checked {total} output elements");
+    Ok(())
+}
+```
+
+```cpp
+using U=unsigned;
+using H=unsigned short;
+struct F{float x[4];};
+struct R{U x[4];};
+#define D __device__ __forceinline__
+D U at(U r,U c){U i=r*64+c;return i^((i>>3)&56);}
+D U pack(float x,float y){
+ U v;asm("cvt.rn.f16x2.f32 %0,%1,%2;":"=r"(v):"f"(y),"f"(x));return v;
+}
+D float exp2ftz(float x){float f;asm("ex2.approx.ftz.f32 %0,%1;":"=f"(f):"f"(x));return f;}
+D float reciprocal(float x){float f;asm("rcp.approx.ftz.f32 %0,%1;":"=f"(f):"f"(x));return f;}
+D void commit(){asm volatile("cp.async.commit_group;":::"memory");}
+D void waitcopy(){asm volatile("cp.async.wait_group 0;":::"memory");}
+D void syncblock(){asm volatile("bar.sync 1,128;":::"memory");}
+D void stage(U base,const H* src,U block,U stride,U len,U tid){
+ #pragma unroll
+ for(U group=0;group<4;group++){
+   U r=group*16+tid/8,c=(tid%8)*8,y=block*64+r;
+   const H *p=(y<len)?src+y*stride+c:src;
+   U n=y<len?16:0;
+   asm volatile("cp.async.ca.shared.global [%0],[%1],16,%2;"::"r"(base+2*at(r,c)),"l"(p),"r"(n):"memory");
+ }
+}
+template<int role>
+D R load4(U base,U row,U col,U l){
+ U r=row*16+(role==1?l%8+l/16*8:l%16);
+ U c=col*16+(role==1?(l/8%2)*8:l/16*8);
+ U addr=base+2*at(r,c);R v;
+ #define REGS "=r"(v.x[0]),"=r"(v.x[1]),"=r"(v.x[2]),"=r"(v.x[3])
+ if(role==2)asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%0,%1,%2,%3},[%4];":REGS:"r"(addr):"memory");
+ else asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3},[%4];":REGS:"r"(addr):"memory");
+ return v;
+}
+D void mma(F &z,R a,U b0,U b1){
+ asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {%0,%1,%2,%3},{%4,%5,%6,%7},{%8,%9},{%0,%1,%2,%3};"
+  :"+f"(z.x[0]),"+f"(z.x[1]),"+f"(z.x[2]),"+f"(z.x[3])
+  :"r"(a.x[0]),"r"(a.x[1]),"r"(a.x[2]),"r"(a.x[3]),"r"(b0),"r"(b1));
+}
+D float quadmax(float m){
+ m=fmaxf(m,__shfl_xor_sync(0xffffffff,m,2));
+ return fmaxf(m,__shfl_xor_sync(0xffffffff,m,1));
+}
+D float quadsum(float m){
+ m+=__shfl_xor_sync(0xffffffff,m,2);
+ return m+__shfl_xor_sync(0xffffffff,m,1);
+}
+extern "C" __global__ __launch_bounds__(128)
+void attend(const H*Q,const H*K,const H*V,H*O,U sq,U sk,U heads,U causal,U early){
+ __shared__ __align__(1024) H mem[3*4096];
+ U q=__cvta_generic_to_shared(mem), k=q+8192, v=k+8192;
+ U tid=threadIdx.x,l=tid%32,w=tid/32,nq=(sq+63)/64;
+ U qb=blockIdx.x%nq,head=blockIdx.x/nq,stride=64*heads;
+ U first=causal?qb:sk/64-1;
+ stage(q,Q+64*head,qb,stride,sq,tid);
+ stage(k,K+64*head,first,stride,sk,tid);
+ commit();
+ F out[8]={};float hi[2]={}, sum[2]={};
+ const float neg=-__int_as_float(0x7f800000);
+ const float scale=0.18033688011112042f;
+ for(int b=(int)first;b>=0;b--){
+   if(!early||b==first)waitcopy();
+   syncblock();
+   stage(v,V+64*head,b,stride,sk,tid);commit();
+   if(early)waitcopy();
+   F score[8]={};
+   #pragma unroll
+   for(U d=0;d<4;d++){
+     R a=load4<0>(q,w,d,l);
+     #pragma unroll
+     for(U n=0;n<4;n++){
+       R key=load4<1>(k,n,d,l);
+       mma(score[n*2],a,key.x[0],key.x[1]);
+       mma(score[n*2+1],a,key.x[2],key.x[3]);
+     }
+   }
+   if(!early)waitcopy();
+   syncblock();
+   if(b){stage(k,K+64*head,b-1,stride,sk,tid);commit();if(early)waitcopy();}
+   #pragma unroll
+   for(U r=0;r<2;r++){
+     U row=16*w+l/4+r*8;
+     float m=neg;
+     #pragma unroll
+     for(U n=0;n<8;n++){
+       #pragma unroll
+       for(U t=0;t<2;t++){
+         float &x=score[n].x[2*r+t];
+         if(causal&&b==first&&n*8+(l%4)*2+t>row)x=neg;
+         m=fmaxf(x,m);
+       }
+     }
+     m=quadmax(m);
+     if(b!=first)m=fmaxf(m,hi[r]);
+     float factor=b==first?0.f:exp2ftz(hi[r]*scale-m*scale);
+     float cur=0;
+     #pragma unroll
+     for(U n=0;n<8;n++){
+       #pragma unroll
+       for(U t=0;t<2;t++){
+         float &x=score[n].x[2*r+t];
+         x=exp2ftz(x*scale-m*scale);
+         cur+=x;out[n].x[2*r+t]*=factor;
+       }
+     }
+     sum[r]=cur+sum[r]*factor;hi[r]=m;
+   }
+   #pragma unroll
+   for(U d=0;d<4;d++){
+     F x=score[d*2], y=score[d*2+1];
+     R a={{pack(x.x[0],x.x[1]),pack(x.x[2],x.x[3]),pack(y.x[0],y.x[1]),pack(y.x[2],y.x[3])}};
+     #pragma unroll
+     for(U n=0;n<4;n++){
+       R val=load4<2>(v,d,n,l);
+       mma(out[n*2],a,val.x[0],val.x[1]);
+       mma(out[n*2+1],a,val.x[2],val.x[3]);
+     }
+   }
+ }
+ #pragma unroll
+ for(U r=0;r<2;r++){
+    float f=reciprocal(quadsum(sum[r]));
+    #pragma unroll
+    for(U n=0;n<8;n++){
+      U i=at(w*16+l/4+r*8,n*8+l%4*2);
+      U p=pack(out[n].x[r*2]*f,out[n].x[r*2+1]*f);
+      asm volatile("st.shared.u32 [%0],%1;"::"r"(q+2*i),"r"(p):"memory");
+    }
+ }
+ asm volatile("bar.sync 1,128;":::"memory");
+ #pragma unroll
+ for(U g=0;g<4;g++){
+   U r=g*16+tid/8,c=tid%8*8,y=qb*64+r;
+   if(y<sq){
+     uint4 val;
+     asm volatile("ld.shared.v4.u32 {%0,%1,%2,%3},[%4];"
+       :"=r"(val.x),"=r"(val.y),"=r"(val.z),"=r"(val.w):"r"(q+2*at(r,c)):"memory");
+     reinterpret_cast<uint4*>(O+y*stride+head*64+c)[0]=val;
+   }
+ }
+}
+```
+
+</details>
+
+<details>
+<summary>原仓库主机测试范围和 Windows 复验条件</summary>
+
+- 原例的 14 项 Rust 测试与 1 项工具包平台测试计入[本批记录](checks.md#decisions)。解释器优先级测试临时调用 `python3`。本机这个名字起初指向 Windows 商店占位程序，返回 9009。在临时目录把现有 Python 3.11 的 `python.exe` 复制为 `python3.exe`，仅在测试进程把目录放到 PATH 前面并设置对应的 PYTHONHOME，复跑通过。
+- 在示例的 `reference` 目录中，使用已有的 CPU Torch 环境运行参考脚本测试。Windows 首次清理临时目录时 SQLite 文件尚被占用，复跑时在删除前触发 Python 垃圾回收。29 项均通过，包括 Torch 和标量参考对照。
+- 在示例目录中，默认比较脚本的环境预检因缺少完整 CuTeDSL 依赖而失败。仅针对已模拟子进程的主机单测，另用 `unittest.mock` 隔离该环境预检，12 项通过。它们只证明比较报告的处理逻辑。这两组 Python 结果均不并入 Rust 计数。
+
+```powershell
+# In the example's reference directory
+python -B -c "import unittest,sys,gc; sys.addaudithook(lambda event,args: gc.collect() if event=='shutil.rmtree' else None); unittest.main(module=None,argv=['host','-v','test_fixture','test_compare'])"
+# In the example directory
+python -B -c "import unittest,test_default_compare as t; from unittest.mock import patch; m=patch.object(t.comparison,'require_reference_environment',return_value=None); m.start(); unittest.main(module=t, verbosity=1)"
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-21) · [回到实验目录](#top)

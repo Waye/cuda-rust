@@ -6,7 +6,17 @@
 
 [独立实验与复验代码](../walk/decision-lab.md) · [基础编译追踪](compiler.md) · [上一轮优化专题](optimization.md)
 
-**从一个问题入手**　先看[线程块形状](#step-01)。比较访存和调度时看[调优复测](#step-02)。排查编译差异时看[字段与填充](#step-04)。下图每行可以单独阅读。点彩色节点核对判断，点文件节点查源码行号。
+**先选一个问题，能独立算对就跳过。** 每条路线只读三处。下图的彩色节点进入问题，文件节点进入固定行号笔记。
+
+| 想解决的问题 | 先走这三步 | 合上笔记，自己检验 |
+| --- | --- | --- |
+| 主机说能启动，为什么设备还拒绝 | [入口参数](#step-03) → [线程块形状](#step-01) → [最终块尺寸](#step-13) | 64 个线程改成另一种形状，哪个约束会失效？ |
+| 改完代码，编译器还能保留什么 | [字段重排](#step-04) → [共享指针](#step-05) → [静态指针表](#step-17) | 解释为什么两个零偏移需要指向不同的符号。 |
+| 优化真的有效吗 | [配对复测](#step-02) → [访存顺序](#step-09) → [专家分组](#step-18) | 把 8 个专家的 256 条路由重新分配，从 16 组变出 23 组。 |
+| 模型输出方向相同，数值却错了 | [乘加舍入](#step-08) → [量化倍率](#step-15) → [点积导出](#step-16) | 余弦为 1，还要看哪两个数才能发现 64 倍差异？ |
+| 从一次搬运读懂注意力 | [补零](#step-19) → [片段次序](#step-20) → [等待位置](#step-21) | 画出因果查询第 64 行的两个键块，标出哪一次屏障允许覆盖 K。 |
+
+**复查证据**　[量化倍率](../walk/decision-lab.md#case-15)给出主机对照，并指出还要验证的模型分支。[预填充](../walk/decision-lab.md#case-21)用独立内核核对原参考算法。读到速度数字时，先核实设备、输入和计时区间。
 
 [![决策与关键源码](decisions.svg)](decisions.svg)
 
@@ -32,6 +42,7 @@
 | [18 · 专家分组](#step-18) | MoE 让一个词元交给多个专家。每个专家的最后一组都要单独补齐。先算真实组数，再看网格分工、组内有效行和还原结果的索引。给模型多分配专家并不保证测试会用到它们。 | [F25](F.md#f25) · [H23](H.md#h23) · [F22](F.md#f22) |
 | [19 · 异步补零](#step-19) | 经典 cp.async 把目标写入宽度和有效源字节数分开。沿一条补零操作看生成器如何限定组合，导入器如何区分运行时值和立即数，两条后端又怎样表达相同的地址空间要求。 | [G11](G.md#g11) · [G14](G.md#g14) · [D31](D.md#d31) · [F32](F.md#f32) |
 | [20 · 片段顺序](#step-20) | 注意力里，K 和 V 都能从 16×16 窗口装成四个寄存器。关键是每八个线程提供哪个子矩阵的地址、加载时是否转置，以及接下来怎么算一对 B 片段。只数寄存器会漏掉中间两个的次序。 | [F23](F.md#f23) · [F15](F.md#f15) · [G32](G.md#g32) · [H13](H.md#h13) |
+| [21 · 预填充时序](#step-21) | 从第 64 行查询开始推演。逆序遍历先遇到因果对角块，只需在第一轮屏蔽未来的键。用当前 K 算分数时可以预取 V，用 V 累加时可以预取下一块 K。能这样安排的前提是明确每份共享存储最后一次被谁读取。 | [F34](F.md#f34) · [F23](F.md#f23) · [H13](H.md#h13) · [H23](H.md#h23) |
 
 <a id="step-01"></a>
 
@@ -736,3 +747,37 @@ MoE 让一个词元交给多个专家。每个专家的最后一组都要单独�
 [实测数据和复验程序](../walk/decision-lab.md#case-20)
 
 [交互推演](index.html#decide/20) · [架构 U1](system.md#u1) · [架构 U2](system.md#u2) · [架构 U4](system.md#u4) · [架构 S3](system.md#s3) · [F23](F.md#f23) · [F15](F.md#f15) · [G32](G.md#g32) · [H13](H.md#h13) · [回到总图](#top)
+
+<a id="step-21"></a>
+
+## 21　注意力内核为什么先算最后一块？
+
+从第 64 行查询开始推演。逆序遍历先遇到因果对角块，只需在第一轮屏蔽未来的键。用当前 K 算分数时可以预取 V，用 V 累加时可以预取下一块 K。能这样安排的前提是明确每份共享存储最后一次被谁读取。
+
+[确定运行形状](../walk/others/3158-runner.rs.md) → [还原交错时序](../walk/others/3156-kernel.rs.md) → [区分等待范围](../walk/packages/cute-rs/2749-arch.rs.md) → [构造独立参考](../walk/others/3155-fixture.rs.md) → [核对比较入口](../walk/others/3154-comparison.rs.md) → [检查编译平台](../walk/packages/cargo-oxide/193-cutlass_toolchain.rs.md)
+
+**预测各块的有效键数。**　行号从零开始。每块 128 个线程，每行有 64 个通道。切换形状或查询行，观察实际访问的键块、可见键数和当前可以覆盖的缓冲区。下面说的是源码中的依赖顺序，硬件能重叠多少需要单独测。
+
+| 按块倒序遍历 | 结果 | 为什么 |
+| --- | --- | --- |
+| 因果行 63 | 只读块 0，共 64 个键 | 首块就是对角块。局部行号 63，整行都可见。没有下一个 K，V 的搬运可以和计算分数重叠。 |
+| 因果行 64 | 先块 1，再块 0，共 65 个键 | 先只留下块 1 的局部列 0，再加入块 0 的全部 64 列。若每轮都套同一个三角掩码，只能看到两个键。 |
+| 因果行 130 | 按 2、1、0 读，共 131 个键 | 第一轮保留局部列 0 至 2，后两轮各有 64 列。新块抬高最大值时，历史分母和历史加权输出要一起缩放。 |
+| 单行非因果 | 一行查询读三块，共 192 个键 | 这里选 Sq=1、Sk=192。查询的其余行补零，输出只写有效行。所有线程仍要参加矩阵加载和屏障，不能让其余线程直接退出。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[复制边界](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/cooperative.rs#L82-L127)与[寄存器次序](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/ldmatrix.rs#L204-L225)接到这条循环。Windows 主机跑了 Rust 参考、参数与比较入口测试。另用 NVRTC 写独立设备实现，十组输入逐项对照原仓库 FP64 参考，两种等待位置逐位一致。原生 CUTLASS 路径受官方安装包平台限制，未把独立实验算成 CuTe 原例实测。
+
+本批新计 15 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 --manifest-path cute-rs-preview/examples/fmha_prefill_sm120a_cute/Cargo.toml --target-dir target -- --test-threads=1`。通过 14 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cargo-oxide --bin cargo-oxide -- --test-threads=1 official_specs_cover_linux_x86_64_and_aarch64_only`。通过 1 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-21)
+
+[交互推演](index.html#decide/21) · [架构 U1](system.md#u1) · [架构 U2](system.md#u2) · [架构 U3](system.md#u3) · [架构 U4](system.md#u4) · [架构 S5](system.md#s5) · [架构 R4](system.md#r4) · [F34](F.md#f34) · [F23](F.md#f23) · [H13](H.md#h13) · [H23](H.md#h23) · [回到总图](#top)

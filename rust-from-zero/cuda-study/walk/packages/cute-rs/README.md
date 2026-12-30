@@ -28,8 +28,10 @@
 
 [20 · 片段顺序](../../../map/decisions.md#step-20)　[理解片段含义](2778-mod.rs.md)
 
+[21 · 预填充时序](../../../map/decisions.md#step-21)　[区分等待范围](2749-arch.rs.md)
+
 <details>
-<summary>文件与研读范围（4 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -37,6 +39,7 @@
 | [utils/blockscaled/__compiler.rs](2783-__compiler.rs.md) | 选读 78 / 194 行 | 4 | 10 |
 | [utils/blockscaled/gemv.rs](2784-gemv.rs.md) | 选读 61 / 233 行 | 3 | 8 |
 | [nvgpu/warp/mod.rs](2778-mod.rs.md) | 选读 83 / 214 行 | 4 | 7 |
+| [arch.rs](2749-arch.rs.md) | 选读 86 / 1,017 行 | 4 | 97 |
 
 </details>
 

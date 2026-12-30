@@ -36,6 +36,8 @@
 
 </details>
 
+**最后一关**　能手算因果查询第 64 行了，就用[异步补零](map/decisions.md#step-19) → [寄存器顺序](map/decisions.md#step-20) → [预填充循环](map/decisions.md#step-21)检查自己的推导。试着说出哪次屏障后可以改写 K，再用[两个错误版本](walk/decision-lab.md#case-21)核对。对其他方向感兴趣，可以[按问题选三篇](map/decisions.md)。
+
 ## 系统设计思维导图
 
 [![点击查看三条编译路径如何共享主机运行时](map/system.svg)](map/system.md)
@@ -48,7 +50,7 @@
 
 ## 按文件继续读
 
-[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 276 份选读，含[决策实验](map/decisions.md)的 117 份、[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 115 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
+[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 282 份选读，含[决策实验](map/decisions.md)的 123 份、[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 115 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
 
 <details>
 <summary>更多实验、包依赖与原始讲义</summary>

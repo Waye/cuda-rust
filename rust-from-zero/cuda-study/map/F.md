@@ -248,6 +248,8 @@ TiledCopy 用类型参数携带指令单元和多个布局，运行时 get_slice
 
 ### F34　最后一次读完才能释放
 
+[决策实验 21 · 注意力内核为什么先算最后一块？](decisions.md#step-21)
+
 [优化专题 15 · 在线 softmax 为何把历史分母乘一半？](optimization.md#step-15)
 
 [优化专题 03 · 交还分配许可就能回收 TMEM 吗？](optimization.md#step-03)

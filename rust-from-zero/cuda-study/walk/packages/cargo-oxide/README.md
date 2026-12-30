@@ -16,8 +16,10 @@
 
 [07 · 增量构建](../../../map/decisions.md#step-07)　[确定依赖来源](168-backend_source.rs.md) → [判断可复用](167-backend.rs.md) → [汇总有效配置](176-fingerprint.rs.md) → [区分失效范围](172-codegen_env.rs.md) → [追溯产物](166-artifact_identity.rs.md)
 
+[21 · 预填充时序](../../../map/decisions.md#step-21)　[检查编译平台](193-cutlass_toolchain.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（6 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -26,6 +28,7 @@
 | [commands/fingerprint.rs](176-fingerprint.rs.md) | 选读 131 / 473 行 | 4 | 14 |
 | [commands/codegen_env.rs](172-codegen_env.rs.md) | 选读 42 / 1,142 行 | 3 | 52 |
 | [artifact_identity.rs](166-artifact_identity.rs.md) | 选读 120 / 365 行 | 5 | 16 |
+| [cutlass_toolchain.rs](193-cutlass_toolchain.rs.md) | 选读 65 / 1,134 行 | 5 | 50 |
 
 </details>
 
