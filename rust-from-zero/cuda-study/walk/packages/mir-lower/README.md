@@ -41,8 +41,10 @@
 
 [04 · 字段与填充](../../../map/decisions.md#step-04)　[求跨度](1432-layout.rs.md) → [建立槽表](1436-struct_layout.rs.md) → [按槽构造](1397-construct.rs.md) → [还原字段](1400-fields.rs.md) → [计算地址](1392-addressing.rs.md)
 
+[05 · 共享指针宽度](../../../map/decisions.md#step-05)　[限定形状](1434-packed_shared_shape.rs.md) → [替换存储类型](1426-target_stable_storage.rs.md) → [追踪局部地址](1443-packed_shared_local_storage.rs.md) → [定位字段](1395-carrier_field_addr.rs.md) → [核对数组](1394-carrier_array_element_addr.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（10 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -51,6 +53,11 @@
 | [convert/ops/aggregate/construct.rs](1397-construct.rs.md) | 选读 57 / 1,001 行 | 3 | 14 |
 | [convert/ops/aggregate/fields.rs](1400-fields.rs.md) | 选读 103 / 675 行 | 4 | 10 |
 | [convert/ops/aggregate/addressing.rs](1392-addressing.rs.md) | 选读 125 / 2,066 行 | 5 | 29 |
+| [convert/types/packed_shared_shape.rs](1434-packed_shared_shape.rs.md) | 选读 49 / 71 行 | 3 | 2 |
+| [convert/target_stable_storage.rs](1426-target_stable_storage.rs.md) | 选读 134 / 335 行 | 5 | 3 |
+| [packed_shared_local_storage.rs](1443-packed_shared_local_storage.rs.md) | 选读 155 / 1,466 行 | 5 | 37 |
+| [convert/ops/aggregate/carrier_field_addr.rs](1395-carrier_field_addr.rs.md) | 选读 78 / 130 行 | 3 | 1 |
+| [convert/ops/aggregate/carrier_array_element_addr.rs](1394-carrier_array_element_addr.rs.md) | 选读 50 / 83 行 | 3 | 1 |
 
 </details>
 

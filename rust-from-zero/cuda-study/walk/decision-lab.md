@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05)
 
 <a id="case-01"></a>
 
@@ -240,3 +240,84 @@ fn main() {
 </details>
 
 [回到源码路径](../map/decisions.md#step-04) · [回到实验目录](#top)
+
+<a id="case-05"></a>
+
+## 05　只改一个指针类型，为什么两个结构的步长相差 4 字节？
+
+编译一份显式声明 `p:64:64:64-p3:32:32:32` 的 NVVM IR。在同一个内核内分别求两种紧凑结构向前走一个元素的字节数。计算位移时使用没有 `inbounds` 的 GEP，以零为起点，只转整数，不读写这些地址。实际写入的只有主机提供的两个 u64 输出槽。
+
+| 字段 | 指针宽度 | 从设备读回的步长 |
+| --- | ---: | ---: |
+| i8、`ptr addrspace(3)` | 32 位 | 5 |
+| i8、`ptr` | 64 位 | 9 |
+
+主机把输出初始化为两个零，经 libNVVM 编译和 nvJitLink 链接后，启动一个线程，读回 `[5, 9]`。这里验证的是编译器对给定布局的计算，常数可在编译期算出。没有测量指针转换耗时，没有通过通用指针去访问共享数据，也没有启动旧版后端。仓库的形状筛选、地址用途和投影由单元测试覆盖。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `footprint.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 footprint.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\footprint-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\footprint-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let ir = br#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @spans], section "llvm.metadata"
+define void @spans(ptr %out) {
+  %a = getelementptr <{i8, ptr addrspace(3)}>, ptr null, i64 1
+  %b = getelementptr <{i8, ptr}>, ptr null, i64 1
+  %sa = ptrtoint ptr %a to i64
+  %sb = ptrtoint ptr %b to i64
+  %next = getelementptr i64, ptr %out, i64 1
+  store i64 %sa, ptr %out, align 8
+  store i64 %sb, ptr %next, align 8
+  ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @spans, !"kernel", i32 1}
+"#;
+    let f = Finalizer::discover()?;
+    let opts = FinalizationOptions::new("sm_120".parse()?);
+    let a = f.compiler().compile_nvvm_ir_to_ltoir("spans.ll", ir, &opts)?;
+    let cubin = f.link_ltoir(&[NamedInput::new("spans.ltoir", &a)], &opts,
+        FinalizerOutput::Cubin, &["spans"])?;
+    let ctx = cuda_core::Context::new(0)?;
+    let stream = ctx.new_stream()?;
+    let module = ctx.load_module_from_image(&cubin)?;
+    let fun = module.load_function("spans")?;
+    let output = cuda_core::DeviceBuffer::from_host(&stream, &[0u64; 2])?;
+    let mut address = output.cu_deviceptr();
+    let mut args = [std::ptr::from_mut(&mut address).cast()];
+    // SAFETY: One thread writes two u64s into live, aligned storage on this stream.
+    unsafe {
+        cuda_core::launch_kernel_on_stream(&fun, (1,1,1), (1,1,1), 0, &stream, &mut args)?;
+    }
+    stream.synchronize()?;
+    let sizes = output.to_host_vec(&stream)?;
+    println!("packed strides = {sizes:?}");
+    assert_eq!(sizes, [5,9]);
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-05) · [回到实验目录](#top)

@@ -16,6 +16,7 @@
 | [02 · 调优复测](#step-02) | 搜索器决定接下来测谁，初筛决定谁能参加复测，最终替换还要和现用配置成对比较。分开看这三处，才能解释初筛记录与实际选择为何不同。 | [H24](H.md#h24) · [H21](H.md#h21) · [E31](E.md#e31) |
 | [03 · 张量与指针](#step-03) | 传张量时，生成器要为视图和分区准备维度与步长。直接传指针时，调用方把三组形状约束收紧成同一个长度、同一条连续步长。运算相同，负责保证条件的人变了。 | [E13](E.md#e13) · [E33](E.md#e33) · [E35](E.md#e35) · [A11](A.md#a11) |
 | [04 · 字段与填充](#step-04) | 声明编号用来指明要读哪个字段，LLVM 槽号用来从值里取，字节偏移用来从内存里找。编译器得分别保存这三种信息，才能处理重排、填充和零大小类型。 | [D22](D.md#d22) · [D25](D.md#d25) · [D31](D.md#d31) |
+| [05 · 共享指针宽度](#step-05) | 在短共享指针模式下，直接存放共享地址会缩小某些紧凑结构。编译器在允许的位置用通用指针保存字段，在值的边界换回共享地址。是否能改写，还取决于局部地址会被谁使用。 | [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) |
 
 <a id="step-01"></a>
 
@@ -156,3 +157,37 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-04)
 
 [交互推演](index.html#decide/4) · [架构 S3](system.md#s3) · [架构 S2](system.md#s2) · [D22](D.md#d22) · [D25](D.md#d25) · [D31](D.md#d31) · [回到总图](#top)
+
+<a id="step-05"></a>
+
+## 05　指针占 4 还是 8 字节，谁来保住字段位置？
+
+在短共享指针模式下，直接存放共享地址会缩小某些紧凑结构。编译器在允许的位置用通用指针保存字段，在值的边界换回共享地址。是否能改写，还取决于局部地址会被谁使用。
+
+[限定形状](../walk/packages/mir-lower/1434-packed_shared_shape.rs.md) → [替换存储类型](../walk/packages/mir-lower/1426-target_stable_storage.rs.md) → [追踪局部地址](../walk/packages/mir-lower/1443-packed_shared_local_storage.rs.md) → [定位字段](../walk/packages/mir-lower/1395-carrier_field_addr.rs.md) → [核对数组](../walk/packages/mir-lower/1394-carrier_array_element_addr.rs.md)
+
+**一个字节的标签后面接共享内存指针。**　指定普通指针 64 位、地址空间 3 的指针 32 位。前两项是实际生成的布局结果，后两项由编译器测试覆盖。
+
+| 同一 NVVM 布局 | 结果 | 为什么 |
+| --- | --- | --- |
+| 直接存共享指针 | 紧凑步长 5 字节 | 标签 1 字节，地址 4 字节。若数组寻址的另一端仍按 9 字节移动，第一项起点相同，第二项就开始错位。 |
+| 改用通用指针存放 | 紧凑步长 9 字节 | 标签 1 字节，通用地址 8 字节。持久表示统一后，做共享内存操作前仍要转换回正确的地址空间。 |
+| 16 项换成 17 项 | 超过数组展开上限 | 在标签加单个指针数组的测试里，16 个共享指针能走专门的局部存储路径。17 个不再符合条件。这个数限制编译器展开量，与设备上的线程或硬件容量无关。 |
+| 把局部地址传给函数 | 停止这条降低路径 | 被跟踪的是保存该结构的局部地址。它跨调用、强制转换或分支参数继续传播时，当前分析无法确保所有读写都采用同一份物理布局。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+见[同一内核读回的两种步长](../walk/decision-lab.md#case-05)。[判定规则](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/func_abi.rs#L220-L281)先核对形状、按值布局和紧凑表示，再核对数组中的共享指针总数及物理大小。[16 和 17 的边界](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/packed_shared_local_storage.rs#L923-L954)使用标签和一个指针数组。不是所有结构字段加起来只能有 16 个。
+
+注意与[上一题](#step-04)的关系。上一题处理相同类型的槽号与地址，这一题还会改变存储字段的类型。对共享指针的值做地址空间转换，与让装有这些值的局部地址传播出去，是两个独立的决定。
+
+本批新计 28 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-lower --lib -- --test-threads=1 packed_shared_local_storage::tests:: packed_shared_internal_abi packed_shared_pointer_predicate packed_struct_construction_with packed_struct_whole_value_load_with_shared_pointer`。通过 28 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-05)
+
+[交互推演](index.html#decide/5) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) · [回到总图](#top)

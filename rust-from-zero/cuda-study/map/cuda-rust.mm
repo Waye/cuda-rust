@@ -13789,6 +13789,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="05  指针占 4 还是 8 字节，谁来保住字段位置？" ID="ID_decide05" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-05" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>在短共享指针模式下，直接存放共享地址会缩小某些紧凑结构。编译器在允许的位置用通用指针保存字段，在值的边界换回共享地址。是否能改写，还取决于局部地址会被谁使用。</p>
+              <p>一个字节的标签后面接共享内存指针。（同一 NVVM 布局）</p>
+              <p>直接存共享指针 → 紧凑步长 5 字节。标签 1 字节，地址 4 字节。若数组寻址的另一端仍按 9 字节移动，第一项起点相同，第二项就开始错位。</p>
+              <p>改用通用指针存放 → 紧凑步长 9 字节。标签 1 字节，通用地址 8 字节。持久表示统一后，做共享内存操作前仍要转换回正确的地址空间。</p>
+              <p>16 项换成 17 项 → 超过数组展开上限。在标签加单个指针数组的测试里，16 个共享指针能走专门的局部存储路径。17 个不再符合条件。这个数限制编译器展开量，与设备上的线程或硬件容量无关。</p>
+              <p>把局部地址传给函数 → 停止这条降低路径。被跟踪的是保存该结构的局部地址。它跨调用、强制转换或分支参数继续传播时，当前分析无法确保所有读写都采用同一份物理布局。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="限定形状  ·  types/packed_shared_shape.rs" ID="ID_decide05f1434" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1434-packed_shared_shape.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先查看类型树能否递归拆开。这个判断只回答是否认识各个组成部分，不能替代大小、展开量和使用位置的核验。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/types/packed_shared_shape.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/packed_shared_shape.rs#L19-L37</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="替换存储类型  ·  convert/target_stable_storage.rs" ID="ID_decide05f1426" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1426-target_stable_storage.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>保留计算所需的类型树，另生成一棵用于存储的类型树。结构本身仍按原先的紧凑或自然方式排列。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/target_stable_storage.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/target_stable_storage.rs#L6-L14</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="追踪局部地址  ·  packed_shared_local_storage.rs" ID="ID_decide05f1443" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1443-packed_shared_local_storage.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先在 MIR 中收集编译器拥有的局部分配，沿字段和数组地址传播已知布局。确认全部用途以后再写回转换所需的信息。</p>
+                <p>cuda-oxide/crates/mir-lower/src/packed_shared_local_storage.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/packed_shared_local_storage.rs#L195-L234</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="定位字段  ·  aggregate/carrier_field_addr.rs" ID="ID_decide05f1395" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1395-carrier_field_addr.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>源字段按原始聚合布局解释，真正取地址时使用已确定的存储类型和已证明的对齐。两份信息都不能缺。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/carrier_field_addr.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/carrier_field_addr.rs#L43-L70</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对数组  ·  aggregate/carrier_array_element_addr.rs" ID="ID_decide05f1394" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1394-carrier_array_element_addr.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>数组索引只给出了第几项，实际跨多少字节由元素的物理表示决定。相邻两个元素比只看第一个更容易暴露问题。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/carrier_array_element_addr.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/carrier_array_element_addr.rs#L28-L51</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>
