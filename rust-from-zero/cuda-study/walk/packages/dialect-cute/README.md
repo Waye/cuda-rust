@@ -20,7 +20,7 @@
 
 [13 · 常驻调度](../../../map/optimization.md#step-13)　[查类型边界](3041-tests.rs.md) → [沿回边检查](3068-scheduler.rs.md)
 
-[14 · 注意力布局](../../../map/optimization.md#step-14)　[核对合法性](3042-attention.rs.md)
+[14 · 注意力布局](../../../map/optimization.md#step-14)　[验范围](3042-attention.rs.md)
 
 <details>
 <summary>文件与研读范围（12 份）</summary>

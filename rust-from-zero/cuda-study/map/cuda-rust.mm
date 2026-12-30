@@ -12889,7 +12889,7 @@
             <html>
               <head />
               <body>
-                <p>在这个快照里，操作数估算直接返回函数体的字节长度。一次编码变短就会让数字变小，即使实际操作数目不变。</p>
+                <p>在这个快照里，操作条数的估算直接返回函数体的字节长度。一次编码变短就会让数字变小，即使实际操作数目不变。</p>
                 <p>cutile-rs/cutile-ir/src/bytecode/decoder.rs</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/decoder.rs#L6-L12</p>
               </body>
@@ -13058,7 +13058,7 @@
             </html>
           </richcontent>
         </node>
-        <node TEXT="核对合法性  ·  sm100/attention.rs" ID="ID_opt14f3042" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3042-attention.rs.md">
+        <node TEXT="验范围  ·  sm100/attention.rs" ID="ID_opt14f3042" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3042-attention.rs.md">
           <richcontent TYPE="NOTE">
             <html>
               <head />
@@ -13070,7 +13070,7 @@
             </html>
           </richcontent>
         </node>
-        <node TEXT="看完成信号  ·  copy/sm100_attention.rs" ID="ID_opt14f860" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/860-sm100_attention.rs.md">
+        <node TEXT="看信号  ·  copy/sm100_attention.rs" ID="ID_opt14f860" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/860-sm100_attention.rs.md">
           <richcontent TYPE="NOTE">
             <html>
               <head />
@@ -13082,7 +13082,7 @@
             </html>
           </richcontent>
         </node>
-        <node TEXT="换地址单位  ·  mma/sm100_attention.rs" ID="ID_opt14f870" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/870-sm100_attention.rs.md">
+        <node TEXT="换单位  ·  mma/sm100_attention.rs" ID="ID_opt14f870" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/870-sm100_attention.rs.md">
           <richcontent TYPE="NOTE">
             <html>
               <head />
@@ -13090,6 +13090,93 @@
                 <p>每条指令沿 K 推进 16 个元素。前一条留下的部分和要保留，因此只有第一条读取外部的累加开关。</p>
                 <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm100_attention.rs</p>
                 <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm100_attention.rs#L57-L83</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+      <node TEXT="15  在线 softmax 为何把历史分母乘一半？" ID="ID_opt15" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-15" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>分两路累加时，每路只继承一半旧分母，最后相加正好计入一次。最大值变大后，旧输出分子也要同比缩小。另一组线程要等旧分数读完，才能在重叠的列里写新概率。</p>
+              <p>四个分数分两批读，怎样算出与整行相同的结果？（标量推演）</p>
+              <p>两边都修正 → 21 ÷ 3 = 7。两路各以 2 × 1/2 × 1/2 = 0.5 起步，各加一个新权重 1，合计 3。旧分子 6 减半，再加 8 和 10 得 21。</p>
+              <p>删掉额外的 0.5 → 21 ÷ 4 = 5.25。两路各继承整份修正后的旧分母 1。合并后历史项被计算了两次。</p>
+              <p>只修正分母 → 24 ÷ 3 = 8。旧分子仍是 6，没有随最大值变化。归一化无法弥补分子与分母所用尺度不同。</p>
+              <p>只放行前两个键 → 6 ÷ 2 = 3。后两个分数在归约前就应被屏蔽。若只抹去对应的 V，键仍占据分母，结果会偏小。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="算一行  ·  kernel.rs" ID="ID_opt15f3224" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3224-kernel.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这里的 P 存放尚未除以行和的指数权重。分子由乘加与校正线程维护，分母由 softmax 线程维护。两边必须采用同一轮最大值，最后才能相除。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/sm100_fmha_prefill_cute/src/kernel.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/sm100_fmha_prefill_cute/src/kernel.rs#L127-L144</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分信号  ·  pipeline/sm100.rs" ID="ID_opt15f2780" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2780-sm100.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>P 槽的空闲信号只说明旧概率已用完。P 的物理列也属于另一组的 S，需要额外的交接信号。两件事用不同的屏障记录。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/sm100.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/sm100.rs#L711-L743</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查等待位置  ·  tcgen05/copy.rs" ID="ID_opt15f2765" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2765-copy.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>延迟接口把等待时机留给调用方。依赖刚读到的寄存器值、允许其他线程覆写存储、确认整组写入完成，分别需要不同依据。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/tcgen05/copy.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/tcgen05/copy.rs#L54-L68</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查导出结果  ·  nvvm/tcgen05.rs" ID="ID_opt15f905" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/905-tcgen05.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>读写指令和等待指令独立导出。计算有多少条读写，推不出等待的数量或方向。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/nvvm/tcgen05.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/nvvm/tcgen05.rs#L765-L779</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="辨数值模式  ·  nvvm/attention.rs" ID="ID_opt15f898" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/898-attention.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>近似程度和次正规数处理方式都影响实际指令。标量算例只说明更新公式，不能判断设备会在哪些值上舍入到零。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/nvvm/attention.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/nvvm/attention.rs#L70-L104</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验算再计时  ·  main.rs" ID="ID_opt15f3225" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3225-main.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>示例先排查数值异常，计时后还比较首尾两次的 FP16 位模式。一次在容差内的结果无法保证重复执行一致。</p>
+                <p>cuda-oxide/cute-rs-preview/examples/sm100_fmha_prefill_cute/src/main.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/sm100_fmha_prefill_cute/src/main.rs#L102-L125</p>
               </body>
             </html>
           </richcontent>

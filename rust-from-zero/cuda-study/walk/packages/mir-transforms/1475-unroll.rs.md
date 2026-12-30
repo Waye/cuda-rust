@@ -13,7 +13,7 @@
 
 ## 选读依据
 
-**[L203–230](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/unroll.rs#L203-L230)**　对[复制数、块数和操作数的上限](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/unroll.rs#L101-L114)分别计费。即使循环体只有一个大块也可能因操作太多被拒绝。
+**[L203–230](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/unroll.rs#L203-L230)**　对[复制数、块数和操作条数的上限](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/unroll.rs#L101-L114)分别计费。即使循环体只有一个大块也可能因操作太多被拒绝。
 
 **[L1229–1264](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/unroll.rs#L1229-L1264)**　计数器和带常量偏移的退出条件都要验证取值范围。先算出所有常量再改控制流，避免失败后留下半个变换。
 

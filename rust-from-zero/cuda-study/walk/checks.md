@@ -24,7 +24,8 @@
 | [12 字节码验证](../map/optimization.md#step-12) | 6 | 438 | 20 | 69 |
 | [13 常驻调度](../map/optimization.md#step-13) | 6 | 628 | 22 | 19 |
 | [14 注意力布局](../map/optimization.md#step-14) | 8 | 489 | 24 | 20 |
-| 合计（文件去重） | 90 | 7,840 | 281 | 472 |
+| [15 在线 softmax](../map/optimization.md#step-15) | 6 | 570 | 24 | 23 |
+| 合计（文件去重） | 96 | 8,410 | 305 | 495 |
 
 <a id="compiler-trace"></a>
 

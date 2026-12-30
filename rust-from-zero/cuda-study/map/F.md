@@ -240,6 +240,8 @@ TiledCopy 用类型参数携带指令单元和多个布局，运行时 get_slice
 
 ### F34　最后一次读完才能释放
 
+[优化专题 15 · 在线 softmax 为何把历史分母乘一半？](optimization.md#step-15)
+
 [优化专题 03 · 交还分配许可就能回收 TMEM 吗？](optimization.md#step-03)
 
 每个消费 warp 由 lane 0 贡献一次释放通知。生产者收尾时再等待一圈，确保在途槽全部可复用。

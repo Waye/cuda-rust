@@ -20,8 +20,10 @@
 
 [14 · 注意力布局](../../../map/optimization.md#step-14)　[拆物理列](2761-sm100_host.rs.md) → [对齐坐标](2760-sm100.rs.md) → [保留基址](2768-shared.rs.md) → [分清输入](2766-mma.rs.md)
 
+[15 · 在线 softmax](../../../map/optimization.md#step-15)　[区分信号](2780-sm100.rs.md) → [查等待位置](2765-copy.rs.md)
+
 <details>
-<summary>文件与研读范围（12 份）</summary>
+<summary>文件与研读范围（14 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -37,6 +39,8 @@
 | [nvgpu/cpasync/sm100.rs](2760-sm100.rs.md) | 选读 43 / 82 行 | 2 | 3 |
 | [nvgpu/tcgen05/shared.rs](2768-shared.rs.md) | 选读 52 / 250 行 | 3 | 12 |
 | [nvgpu/tcgen05/mma.rs](2766-mma.rs.md) | 选读 64 / 519 行 | 3 | 19 |
+| [pipeline/sm100.rs](2780-sm100.rs.md) | 选读 74 / 945 行 | 3 | 62 |
+| [nvgpu/tcgen05/copy.rs](2765-copy.rs.md) | 选读 59 / 289 行 | 4 | 12 |
 
 </details>
 

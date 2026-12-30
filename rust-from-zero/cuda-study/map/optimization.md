@@ -6,7 +6,7 @@
 
 [只看 CuTe](index.html#opt/cute) · [只看 SIMT](index.html#opt/simt) · [只看 cuTile](index.html#opt/tile)
 
-**从一个问题入手**　从[同一个槽的两圈屏障](#step-01)看异步复制。再看[缩放值怎样配对](#step-02)和[张量内存何时可回收](#step-03)。研究普通 SIMT 内核可从[循环展开](#step-06)读起。cuTile 另看[移动边界检查](#step-10)。 每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
+**从一个问题入手**　看一次注意力计算，可按[分配工作](#step-13) → [读 Q、K、V](#step-14) → [更新 softmax](#step-15)串起三道问题。第 13 题讲通用调度，第 15 题的内核直接写了步进循环。排查编译结果时，从[循环展开](#step-06)、[目标架构](#step-09)或[cuTile 边界检查](#step-10)进入。每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
 
 [![优化条件与关键源码](optimization.svg)](optimization.svg)
 
@@ -26,6 +26,7 @@
 | [12 · 字节码验证](#step-12) | 解码器能显示名称、签名和区段，但没有重建函数体。要验证编译结果，还要分别查值的可见性、目标能力和每个操作的字节布局。 | [E33](E.md#e33) · [E15](E.md#e15) · [G35](G.md#g35) |
 | [13 · 常驻调度](#step-13) | 每个物理线程块从自己的编号出发，每次加上网格宽度。输出块的编号除以宽度，余数决定谁来算，商决定第几轮算。 | [F25](F.md#f25) · [F35](F.md#f35) · [F22](F.md#f22) |
 | [14 · 注意力布局](#step-14) | TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 MN 主序，换坐标就能读到转置视图。概率 P 已经打包在张量内存，寻址时又换了一套单位。 | [F15](F.md#f15) · [F24](F.md#f24) · [F33](F.md#f33) |
+| [15 · 在线 softmax](#step-15) | 分两路累加时，每路只继承一半旧分母，最后相加正好计入一次。最大值变大后，旧输出分子也要同比缩小。另一组线程要等旧分数读完，才能在重叠的列里写新概率。 | [F34](F.md#f34) · [F31](F.md#f31) · [F33](F.md#f33) · [H31](H.md#h31) |
 
 <a id="step-01"></a>
 
@@ -379,7 +380,7 @@ cuTile 用源码所在模块解析函数，用表达式编号保存选定的方�
 
 TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 MN 主序，换坐标就能读到转置视图。概率 P 已经打包在张量内存，寻址时又换了一套单位。
 
-[拆物理列](../walk/packages/cute-rs/2761-sm100_host.rs.md) → [对齐坐标](../walk/packages/cute-rs/2760-sm100.rs.md) → [保留基址](../walk/packages/cute-rs/2768-shared.rs.md) → [分清输入](../walk/packages/cute-rs/2766-mma.rs.md) → [还原计划](../walk/packages/mir-importer/1193-sm100_attention.rs.md) → [核对合法性](../walk/packages/dialect-cute/3042-attention.rs.md) → [看完成信号](../walk/packages/cuda-oxide-mlir-export/860-sm100_attention.rs.md) → [换地址单位](../walk/packages/cuda-oxide-mlir-export/870-sm100_attention.rs.md)
+[拆物理列](../walk/packages/cute-rs/2761-sm100_host.rs.md) → [对齐坐标](../walk/packages/cute-rs/2760-sm100.rs.md) → [保留基址](../walk/packages/cute-rs/2768-shared.rs.md) → [分清输入](../walk/packages/cute-rs/2766-mma.rs.md) → [还原计划](../walk/packages/mir-importer/1193-sm100_attention.rs.md) → [验范围](../walk/packages/dialect-cute/3042-attention.rs.md) → [看信号](../walk/packages/cuda-oxide-mlir-export/860-sm100_attention.rs.md) → [换单位](../walk/packages/cuda-oxide-mlir-export/870-sm100_attention.rs.md)
 
 **同样向前走 16 个 K 元素，指令的地址加多少？**　取单 CTA 的 128×128×128 FP16 计划，连续跨度 64 个元素。只算第一步从 k=0 到 k=16。共享描述符用 16 字节为一格，张量内存以 32 位列计。
 
@@ -400,3 +401,31 @@ TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 M
 </details>
 
 [交互推演](index.html#opt/14) · [架构 U1](system.md#u1) · [架构 U3](system.md#u3) · [架构 U4](system.md#u4) · [F15](F.md#f15) · [F24](F.md#f24) · [F33](F.md#f33) · [回到总图](#top)
+
+<a id="step-15"></a>
+
+## 15　在线 softmax 为何把历史分母乘一半？
+
+分两路累加时，每路只继承一半旧分母，最后相加正好计入一次。最大值变大后，旧输出分子也要同比缩小。另一组线程要等旧分数读完，才能在重叠的列里写新概率。
+
+[算一行](../walk/others/3224-kernel.rs.md) → [区分信号](../walk/packages/cute-rs/2780-sm100.rs.md) → [查等待位置](../walk/packages/cute-rs/2765-copy.rs.md) → [查导出结果](../walk/packages/cuda-oxide-mlir-export/905-tcgen05.rs.md) → [辨数值模式](../walk/packages/cuda-oxide-mlir-export/898-attention.rs.md) → [验算再计时](../walk/others/3225-main.rs.md)
+
+**四个分数分两批读，怎样算出与整行相同的结果？**　用已经换到底数 2 的分数 (0,0) 和 (1,1)，对应 V 为 (2,4) 和 (8,10)。第一批的分母是 2，分子是 6。第二批最大值从 0 变成 1，历史权重应乘 1/2。
+
+| 标量推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 两边都修正 | 21 ÷ 3 = 7 | 两路各以 2 × 1/2 × 1/2 = 0.5 起步，各加一个新权重 1，合计 3。旧分子 6 减半，再加 8 和 10 得 21。 |
+| 删掉额外的 0.5 | 21 ÷ 4 = 5.25 | 两路各继承整份修正后的旧分母 1。合并后历史项被计算了两次。 |
+| 只修正分母 | 24 ÷ 3 = 8 | 旧分子仍是 6，没有随最大值变化。归一化无法弥补分子与分母所用尺度不同。 |
+| 只放行前两个键 | 6 ÷ 2 = 3 | 后两个分数在归约前就应被屏蔽。若只抹去对应的 V，键仍占据分母，结果会偏小。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下运行 `cargo test --offline --locked -j 1 -p cuda-oxide-mlir-export --test attention_primitives --test nvvm_attention -- --test-threads=1` 和 `cargo test --offline --locked -j 1 -p cuda-oxide-mlir-export --lib -- --test-threads=1 attention_tmem_memory_preserves_width_pack_and_explicit_waits`。导出与指令检查 15 项。在 `cute-rs-preview/examples/sm100_fmha_prefill_cute` 下运行 `python -B -m unittest -v test_compare.py`，另有 8 项 CPU 检查，含[掩码与大分数](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/sm100_fmha_prefill_cute/test_compare.py#L43-L52)。合计 23 项通过。
+
+独立以双精度标量核对公式。固定随机种子 123，取 11 个长度（1 至 513，含 127、128、129 和 257），每个长度 16 组分数与 V，各取 4 种有效前缀。按 128 个键分块，用两路分母与一份分子递推。704 次与整行稳定 softmax 比较，绝对误差均不超过 1e-12。此对照不计入测试数，也没有模拟 FP16 舍入、近似指令、并行屏障或设备计时。
+
+</details>
+
+[交互推演](index.html#opt/15) · [架构 U3](system.md#u3) · [架构 U1](system.md#u1) · [架构 U4](system.md#u4) · [F34](F.md#f34) · [F31](F.md#f31) · [F33](F.md#f33) · [H31](H.md#h31) · [回到总图](#top)

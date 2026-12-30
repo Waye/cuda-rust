@@ -4,7 +4,7 @@
 
 [同包入口](README.md) · [优化专题](../../../map/optimization.md)
 
-在这个快照里，操作数估算直接返回函数体的字节长度。一次编码变短就会让数字变小，即使实际操作数目不变。
+在这个快照里，操作条数的估算直接返回函数体的字节长度。一次编码变短就会让数字变小，即使实际操作数目不变。
 
 [地图 12 · 字节码验证](../../../map/optimization.md#step-12)　·　[L6–12](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-ir/src/bytecode/decoder.rs#L6-L12)
 

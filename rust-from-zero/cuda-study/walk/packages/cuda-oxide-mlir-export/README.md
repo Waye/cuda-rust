@@ -20,10 +20,12 @@
 
 [13 · 常驻调度](../../../map/optimization.md#step-13)　[核实算术](878-sm120.rs.md)
 
-[14 · 注意力布局](../../../map/optimization.md#step-14)　[看完成信号](860-sm100_attention.rs.md) → [换地址单位](870-sm100_attention.rs.md)
+[14 · 注意力布局](../../../map/optimization.md#step-14)　[看信号](860-sm100_attention.rs.md) → [换单位](870-sm100_attention.rs.md)
+
+[15 · 在线 softmax](../../../map/optimization.md#step-15)　[查导出结果](905-tcgen05.rs.md) → [辨数值模式](898-attention.rs.md)
 
 <details>
-<summary>文件与研读范围（10 份）</summary>
+<summary>文件与研读范围（12 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -37,6 +39,8 @@
 | [cute/scheduler/sm120.rs](878-sm120.rs.md) | 选读 138 / 271 行 | 4 | 5 |
 | [cute/copy/sm100_attention.rs](860-sm100_attention.rs.md) | 选读 36 / 105 行 | 2 | 1 |
 | [cute/mma/sm100_attention.rs](870-sm100_attention.rs.md) | 选读 72 / 203 行 | 4 | 3 |
+| [nvvm/tcgen05.rs](905-tcgen05.rs.md) | 选读 60 / 1,677 行 | 3 | 26 |
+| [nvvm/attention.rs](898-attention.rs.md) | 选读 56 / 216 行 | 2 | 6 |
 
 </details>
 

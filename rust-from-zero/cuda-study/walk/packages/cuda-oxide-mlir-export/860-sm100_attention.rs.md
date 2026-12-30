@@ -6,7 +6,7 @@
 
 普通双 CTA 加载让每个 CTA 填自己的共享块，完成信号送到组内编号 0 的屏障。目的数据和通知对象要分开追踪。
 
-[地图 14 · 注意力布局](../../../map/optimization.md#step-14)　·　[L65–81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/sm100_attention.rs#L65-L81)　·　[下一处 · 换地址单位](870-sm100_attention.rs.md)
+[地图 14 · 注意力布局](../../../map/optimization.md#step-14)　·　[L65–81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/sm100_attention.rs#L65-L81)　·　[下一处 · 换单位](870-sm100_attention.rs.md)
 
 ## 选读依据
 

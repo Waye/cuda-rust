@@ -6,7 +6,7 @@
 
 它会拒绝复用同一个 IR 值作为源和目标。两个不同表达式仍可能指向相交区间，调用方需要按列数和生存时间安排空间。
 
-[地图 14 · 注意力布局](../../../map/optimization.md#step-14)　·　[L95–121](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/attention.rs#L95-L121)　·　[下一处 · 看完成信号](../cuda-oxide-mlir-export/860-sm100_attention.rs.md)
+[地图 14 · 注意力布局](../../../map/optimization.md#step-14)　·　[L95–121](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/attention.rs#L95-L121)　·　[下一处 · 看信号](../cuda-oxide-mlir-export/860-sm100_attention.rs.md)
 
 ## 选读依据
 

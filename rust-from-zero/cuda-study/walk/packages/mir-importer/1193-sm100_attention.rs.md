@@ -6,7 +6,7 @@
 
 同一输入位置在 QK 中是共享指针，在 PV 中却是张量内存的整数地址。操作类别决定哪些值应转换地址空间。
 
-[地图 14 · 注意力布局](../../../map/optimization.md#step-14)　·　[L83–99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/sm100_attention.rs#L83-L99)　·　[下一处 · 核对合法性](../dialect-cute/3042-attention.rs.md)
+[地图 14 · 注意力布局](../../../map/optimization.md#step-14)　·　[L83–99](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/sm100_attention.rs#L83-L99)　·　[下一处 · 验范围](../dialect-cute/3042-attention.rs.md)
 
 <details>
 <summary>展开关键代码与边界（4 段）</summary>

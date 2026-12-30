@@ -13,7 +13,7 @@
 
 ## 选读依据
 
-**[L86–105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/auto_unroll.rs#L86-L105)**　自动路径把局部数组、复制次数和预计复制操作数分别限于 512 字节、64 份、4,096 条。它们是这版编译器的策略阈值。
+**[L86–105](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/auto_unroll.rs#L86-L105)**　自动路径把局部数组、复制次数和预计复制的操作条数分别限于 512 字节、64 份、4,096 条。它们是这版编译器的策略阈值。
 
 **[L323–347](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/auto_unroll.rs#L323-L347)**　跳过禁止或部分展开标记，要求单一循环外入口、可知次数和主计数器。估计代码量时做饱和乘法，超预算就退出候选集。
 
@@ -21,6 +21,6 @@
 
 **[L443–502](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/auto_unroll.rs#L443-L502)**　沿指针用途追踪。遇到 volatile、无法解释的用途或不能折叠的下标就放弃。还得确实有一次下标依赖目标循环计数器，常量访问本身无法触发展开。
 
-**[L504–534](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/auto_unroll.rs#L504-L534)**　多维访问把相关嵌套循环的次数相乘。8×8 恰好用满 64 份额度，8×9 超限。前者还要继续过操作数预算。
+**[L504–534](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/auto_unroll.rs#L504-L534)**　多维访问把相关嵌套循环的次数相乘。8×8 恰好用满 64 份额度，8×9 超限。前者还要继续检查操作条数预算。
 
 </details>

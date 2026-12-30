@@ -1,4 +1,4 @@
-# dialect-cute · 为什么 512 列又对应 77,824 字节？
+# dialect-cute · 为什么要分开算 512 列和 77,824 字节？
 
 [逐段目录](../../README.md) · [`cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/plans.rs`](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/plans.rs) · 选读 68 / 347 行 · 3 段 · 全文件 9 个 Rust 函数或声明
 
