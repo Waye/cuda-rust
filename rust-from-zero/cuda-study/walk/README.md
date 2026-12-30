@@ -10,9 +10,9 @@
 | 51 个主要包的入口，含单独的三个 `main.rs` | 51 / 51 | 24,799 / 24,799 |
 | 51 个主要包各自的 Cargo.toml | 51 / 51 | 1,269 / 1,269 |
 | 根、Oxide、cuTile 三个工作区清单 | 3 / 3 | 306 / 306 |
-| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 240 / 2,412 | 97,548 / 1,263,409 |
+| 全仓 Rust 文件，含测试、生成文件、示例及教学副本 | 242 / 2,412 | 98,456 / 1,263,409 |
 
-各行有交集。以上范围内实际收录 **336 份文件、101,068 行、3,539 个连续区间**。这些文件含 3,780 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
+各行有交集。以上范围内实际收录 **340 份文件、102,529 行、3,599 个连续区间**。这些文件含 3,810 个 Rust 函数或无体声明。与此前 903 条批注有交集。行段脚本只核对路径、边界、连续性和链接，不能代替语义判断。动机若非原文明确给出，按可用反例检验的设计解释阅读。
 
 ## 带着三个问题读
 
@@ -242,7 +242,9 @@
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/cpp/tile_caller_parametric.cu](others/2491-tile_caller_parametric.cu.md)<br>Tile C++ · 同一个名字为什么得到两个符号 | 141 | 6 | 0 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/python/call_from_cutile.py](others/2492-call_from_cutile.py.md)<br>cuTile Python · 怎样避免只搜字符串产生的假阳性 | 242 | 11 | 0 |
 | [cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs](others/2493-main.rs.md)<br>tilelib_relu · 从五个小函数逆推一套跨语言 ABI | 646 | 24 | 20 |
+| [cuda-oxide/cuda-oxide-book/advanced/tile-libraries.md](others/2613-tile-libraries.md.md)<br>Oxide 手册 · 从导出者角度审视 Tile 库 | 150 | 8 | 0 |
 | [cuda-oxide/scripts/check-device-only-build.sh](others/4925-check-device-only-build.sh.md)<br>设备独立构建守卫 · 为什么清单和实际依赖图都要查 | 136 | 8 | 0 |
+| [cutile-rs/cutile-book/guide/tile-libraries.md](others/5125-tile-libraries.md.md)<br>cuTile 手册 · 对照宿主配置、调用声明与内存义务 | 403 | 17 | 0 |
 | [rust-from-zero/module/Cargo.toml](others/5594-Cargo.toml.md)<br>pair-layout 的清单 · 隔离教学包 | 9 | 2 | 0 |
 | [rust-from-zero/module/src/main.rs](others/5597-main.rs.md)<br>四位布局示范 · 固定数据，改变每行宽度 | 12 | 2 | 1 |
 | [rust-from-zero/module/tests/layout.rs](others/5598-layout.rs.md)<br>四位布局测试 · 为什么只测往返不够 | 43 | 5 | 5 |
