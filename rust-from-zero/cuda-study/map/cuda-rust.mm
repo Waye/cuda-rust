@@ -13269,6 +13269,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="17  同样检查小于 256，哪一条可以删？" ID="ID_opt17" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-17" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>编译器要把条件与受验证的那次访问配对，才能在证明成功后移除断言。控制流简化可以消去跳转，仍要保留可达的失败行为。</p>
+              <p>两个共享数组各有一次读和一次写，候选数如何变化？（翻译测试）</p>
+              <p>验证 A 和 B → 4 个候选。对两个数组分别跟踪读和写。每次实际访问都配上对应的下标检查。</p>
+              <p>再加同界限断言 → 仍为 4 个。即使在同一个基本块里又判断了一次小于 256，多出的检查没有配对访问，必须留下。</p>
+              <p>仅验证 A → 减至 2 个。B 使用相同上界，仍不在指定的验证范围内。不能顺带删除它的两条检查。</p>
+              <p>只计算一个额外指针 → 仍为 4 个。如果从来没有经这个指针读写，便没有对应的访问证明可用。原来的断言却可能失败。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="界定语义  ·  ops/control_flow.rs" ID="ID_opt17f955" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/955-control_flow.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Rust MIR 的断言终结符在这里拆成一个有副作用的检查和一个普通跳转。检查通过才继续执行，失败必须陷入终止路径。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/ops/control_flow.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/control_flow.rs#L365-L387</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="配对访问  ·  translate/program.rs" ID="ID_opt17f1133" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/lean-exporter/1133-program.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从条件出发跟踪到指针，再跟到真正访问它的操作。共享内存路径要求下标值、声明长度、数组身份和实际使用共同匹配。</p>
+                <p>cuda-oxide/crates/lean-exporter/src/translate/program.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/translate/program.rs#L1376-L1382</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查证明  ·  runner.rs" ID="ID_opt17f1128" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/lean-exporter/1128-runner.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>运行器先准备所有带验证属性的内核，再核查各组证明。整组成功后才统一修改 IR，避免部分成功时已经改掉前面的函数。</p>
+                <p>cuda-oxide/crates/lean-exporter/src/runner.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/runner.rs#L111-L136</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆失败块  ·  ops/control_flow.rs" ID="ID_opt17f1407" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1407-control_flow.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每次动态条件都需要保留。若源位置相同，多个条件可以共享同一个终止块，仍能把错误定位到原行。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/control_flow.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/control_flow.rs#L232-L263</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对导出  ·  mir/memory.rs" ID="ID_opt17f894" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/894-memory.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CUTLASS 路径把 Rust 检查的失败行为显式写成条件区域，绕开下游可以关闭的断言操作。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/mir/memory.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/mir/memory.rs#L1099-L1115</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="传递诊断  ·  intrinsics/debug.rs" ID="ID_opt17f1230" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1230-debug.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设备的断言失败调用有单独的五参数接口。普通的条件陷阱只需一个布尔值，两者的调试信息不能混为一谈。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/debug.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/debug.rs#L37-L65</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="截断后继  ·  intrinsics/debug.rs" ID="ID_opt17f1373" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1373-debug.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>LLVM 降级明确声明设备函数不返回，才能删除失败调用之后同一基本块的内容，收束为一条终止路径。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/intrinsics/debug.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/intrinsics/debug.rs#L36-L60</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

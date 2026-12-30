@@ -24,8 +24,10 @@
 
 [15 · 在线 softmax](../../../map/optimization.md#step-15)　[查导出结果](905-tcgen05.rs.md) → [辨数值模式](898-attention.rs.md)
 
+[17 · 保留断言](../../../map/optimization.md#step-17)　[核对导出](894-memory.rs.md)
+
 <details>
-<summary>文件与研读范围（12 份）</summary>
+<summary>文件与研读范围（13 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -41,6 +43,7 @@
 | [cute/mma/sm100_attention.rs](870-sm100_attention.rs.md) | 选读 72 / 203 行 | 4 | 3 |
 | [nvvm/tcgen05.rs](905-tcgen05.rs.md) | 选读 60 / 1,677 行 | 3 | 26 |
 | [nvvm/attention.rs](898-attention.rs.md) | 选读 56 / 216 行 | 2 | 6 |
+| [mir/memory.rs](894-memory.rs.md) | 选读 97 / 2,090 行 | 4 | 50 |
 
 </details>
 

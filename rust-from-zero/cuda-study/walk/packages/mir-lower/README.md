@@ -16,8 +16,10 @@
 
 [16 · 枚举判别值](../../../map/optimization.md#step-16)　[定位字节](1429-enum_layout.rs.md) → [编码变体](1398-enum_layout.rs.md) → [还原编号](1399-enums.rs.md)
 
+[17 · 保留断言](../../../map/optimization.md#step-17)　[拆失败块](1407-control_flow.rs.md) → [截断后继](1373-debug.rs.md)
+
 <details>
-<summary>文件与研读范围（6 份）</summary>
+<summary>文件与研读范围（8 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -27,6 +29,8 @@
 | [convert/types/enum_layout.rs](1429-enum_layout.rs.md) | 选读 102 / 2,698 行 | 5 | 50 |
 | [convert/ops/aggregate/enum_layout.rs](1398-enum_layout.rs.md) | 选读 92 / 220 行 | 3 | 5 |
 | [convert/ops/aggregate/enums.rs](1399-enums.rs.md) | 选读 145 / 2,205 行 | 5 | 24 |
+| [convert/ops/control_flow.rs](1407-control_flow.rs.md) | 选读 91 / 1,315 行 | 4 | 28 |
+| [convert/intrinsics/debug.rs](1373-debug.rs.md) | 选读 66 / 147 行 | 3 | 2 |
 
 </details>
 

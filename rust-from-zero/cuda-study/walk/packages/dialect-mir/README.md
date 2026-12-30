@@ -12,12 +12,15 @@ MIR 方言同时描述操作、类型和副作用。后续优化能否删除或�
 
 [16 · 枚举判别值](../../../map/optimization.md#step-16)　[检查类型](957-enum_ops.rs.md)
 
+[17 · 保留断言](../../../map/optimization.md#step-17)　[界定语义](955-control_flow.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（2 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [ops/enum_ops.rs](957-enum_ops.rs.md) | 选读 128 / 566 行 | 3 | 9 |
+| [ops/control_flow.rs](955-control_flow.rs.md) | 选读 51 / 564 行 | 2 | 28 |
 
 </details>
 

@@ -6,6 +6,20 @@
 
 证明针对指定阶段的 SSA 表示。核对导出的函数和规格，才能判断证明覆盖到哪一步，后续机器码仍需另外验证。　[L1–21](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/src/lib.rs#L1-L21)
 
+## 优化专题
+
+[17 · 保留断言](../../../map/optimization.md#step-17)　[配对访问](1133-program.rs.md) → [检查证明](1128-runner.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [translate/program.rs](1133-program.rs.md) | 选读 95 / 4,380 行 | 5 | 10 |
+| [runner.rs](1128-runner.rs.md) | 选读 123 / 704 行 | 4 | 14 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（12 段）</summary>
 

@@ -26,7 +26,8 @@
 | [14 注意力布局](../map/optimization.md#step-14) | 8 | 489 | 24 | 20 |
 | [15 在线 softmax](../map/optimization.md#step-15) | 6 | 570 | 24 | 23 |
 | [16 枚举判别值](../map/optimization.md#step-16) | 6 | 638 | 23 | 73 |
-| 合计（文件去重） | 102 | 9,048 | 328 | 568 |
+| [17 保留断言](../map/optimization.md#step-17) | 7 | 614 | 25 | 15 |
+| 合计（文件去重） | 109 | 9,662 | 353 | 583 |
 
 <a id="compiler-trace"></a>
 

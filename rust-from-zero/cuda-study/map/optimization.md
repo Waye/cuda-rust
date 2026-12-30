@@ -28,6 +28,7 @@
 | [14 · 注意力布局](#step-14) | TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 MN 主序，换坐标就能读到转置视图。概率 P 已经打包在张量内存，寻址时又换了一套单位。 | [F15](F.md#f15) · [F24](F.md#f24) · [F33](F.md#f33) |
 | [15 · 在线 softmax](#step-15) | 分两路累加时，每路只继承一半旧分母，最后相加正好计入一次。最大值变大后，旧输出分子也要同比缩小。另一组线程要等旧分数读完，才能在重叠的列里写新概率。 | [F34](F.md#f34) · [F31](F.md#f31) · [F33](F.md#f33) · [H31](H.md#h31) |
 | [16 · 枚举判别值](#step-16) | 枚举的声明值、变体序号和物理编码各有用途。借用载荷中原本无效的位模式时，先按物理位宽判断是否命中，再按逻辑位宽算出编号。 | [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) |
+| [17 · 保留断言](#step-17) | 编译器要把条件与受验证的那次访问配对，才能在证明成功后移除断言。控制流简化可以消去跳转，仍要保留可达的失败行为。 | [H12](H.md#h12) · [D21](D.md#d21) · [H13](H.md#h13) |
 
 <a id="step-01"></a>
 
@@ -458,3 +459,31 @@ TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 M
 </details>
 
 [交互推演](index.html#opt/16) · [架构 S2](system.md#s2) · [架构 S3](system.md#s3) · [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) · [回到总图](#top)
+
+<a id="step-17"></a>
+
+## 17　同样检查小于 256，哪一条可以删？
+
+编译器要把条件与受验证的那次访问配对，才能在证明成功后移除断言。控制流简化可以消去跳转，仍要保留可达的失败行为。
+
+[界定语义](../walk/packages/dialect-mir/955-control_flow.rs.md) → [配对访问](../walk/packages/lean-exporter/1133-program.rs.md) → [检查证明](../walk/packages/lean-exporter/1128-runner.rs.md) → [拆失败块](../walk/packages/mir-lower/1407-control_flow.rs.md) → [核对导出](../walk/packages/cuda-oxide-mlir-export/894-memory.rs.md) → [传递诊断](../walk/packages/mir-importer/1230-debug.rs.md) → [截断后继](../walk/packages/mir-lower/1373-debug.rs.md)
+
+**两个共享数组各有一次读和一次写，候选数如何变化？**　这组测试只数翻译器选中的操作。即使变量名里写了 proven，候选列表也不能当成 Lean 证明通过的记录。
+
+| 翻译测试 | 结果 | 为什么 |
+| --- | --- | --- |
+| 验证 A 和 B | 4 个候选 | 对两个数组分别跟踪读和写。每次实际访问都配上对应的下标检查。 |
+| 再加同界限断言 | 仍为 4 个 | 即使在同一个基本块里又判断了一次小于 256，多出的检查没有配对访问，必须留下。 |
+| 仅验证 A | 减至 2 个 | B 使用相同上界，仍不在指定的验证范围内。不能顺带删除它的两条检查。 |
+| 只计算一个额外指针 | 仍为 4 个 | 如果从来没有经这个指针读写，便没有对应的访问证明可用。原来的断言却可能失败。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下使用 `cargo test --offline --locked -j 1 -p 包名 测试目标 -- --test-threads=1 过滤词`。运行 `mir-transforms --test assert_preservation` 全组，`mir-lower --lib` 选 `convert_assert consecutive_asserts cloned_asserts assertfail`，`mir-lower --test lowering_test` 选 `assertfail`，`cuda-oxide-mlir-export --lib` 选 `assertion_remains_an_effectful_check`，`lean-exporter --test export` 选 `elides_only_proven_shared_array_bounds_checks`。共 15 项通过。
+
+对照[计数方法](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/tests/export.rs#L1082-L1088)、[共享数组的五个变体](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/lean-exporter/tests/export.rs#L1090-L1158)以及[展开四次后的真假序列](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/tests/assert_preservation.rs#L229-L255)。本机未执行 Lean 证明。另有一条不同的路径，[显式选择 unchecked indexing](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/mod.rs#L392-L403)会在导入时[直接跳过相应的索引检查](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/mod.rs#L426-L430)，此时越界是未定义行为，其他种类的断言仍在。
+
+</details>
+
+[交互推演](index.html#opt/17) · [架构 S3](system.md#s3) · [架构 S2](system.md#s2) · [架构 U4](system.md#u4) · [H12](H.md#h12) · [D21](D.md#d21) · [H13](H.md#h13) · [回到总图](#top)

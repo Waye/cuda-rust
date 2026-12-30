@@ -22,8 +22,10 @@
 
 [16 · 枚举判别值](../../../map/optimization.md#step-16)　[辨三种值](1321-types.rs.md) → [读常量](1208-const_enum.rs.md)
 
+[17 · 保留断言](../../../map/optimization.md#step-17)　[传递诊断](1230-debug.rs.md)
+
 <details>
-<summary>文件与研读范围（13 份）</summary>
+<summary>文件与研读范围（14 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -40,6 +42,7 @@
 | [translator/cute/sm100_attention.rs](1193-sm100_attention.rs.md) | 选读 84 / 246 行 | 4 | 7 |
 | [translator/types.rs](1321-types.rs.md) | 选读 114 / 1,466 行 | 4 | 13 |
 | [translator/rvalue/const_enum.rs](1208-const_enum.rs.md) | 选读 57 / 651 行 | 3 | 15 |
+| [translator/terminator/intrinsics/debug.rs](1230-debug.rs.md) | 选读 91 / 230 行 | 3 | 2 |
 
 </details>
 

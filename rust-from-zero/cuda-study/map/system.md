@@ -28,7 +28,7 @@
 
 编译追踪　[01 分支选择](compiler.md#step-01) · [03 消除局部槽](compiler.md#step-03) · [06 泛型入口](compiler.md#step-06)
 
-优化专题　[16 枚举判别值](optimization.md#step-16)
+优化专题　[16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17)
 
 查源码　[CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [collect_device_functions · collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448) · [run_pipeline · pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750)
 
@@ -44,7 +44,7 @@
 
 编译追踪　[02 切片与别名](compiler.md#step-02) · [04 指针偏移](compiler.md#step-04)
 
-优化专题　[06 循环展开](optimization.md#step-06) · [07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [16 枚举判别值](optimization.md#step-16)
+优化专题　[06 循环展开](optimization.md#step-06) · [07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17)
 
 查源码　[prepare_mir_module · prep.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298) · [lower_mir_to_llvm_with_options · lib.rs L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [export_module_with_externs_impl · module.rs L570](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752)
 
@@ -132,7 +132,7 @@
 
 **目标 MLIR → 对象 → cubin**　这个预览后端先检查请求选项能否兑现，用固定版本编译器生成主机目标文件，从中提取 CUDA 镜像并核实预期入口。Windows 机器上的静态研读没有替代这一步的端到端执行。
 
-优化专题　[05 按值传描述符](optimization.md#step-05) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15)
+优化专题　[05 按值传描述符](optimization.md#step-05) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15) · [17 保留断言](optimization.md#step-17)
 
 查源码　[validate_cutlass_compile_policy · pipeline.rs L845](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L845-L873) · [render_live_cutlass_mlir · pipeline.rs L1038](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1038-L1086) · [compile_to_cubin · cutlass_backend.rs L163](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L163-L232) · [official_spec_for · cutlass_toolchain.rs L89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L98)
 
