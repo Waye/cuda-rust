@@ -12,13 +12,16 @@
 
 [07 · 异步累加器](../../../map/optimization.md#step-07)　[证明轮转](1446-wgmma_deferred_accumulator.rs.md) → [核指令顺序](1389-wgmma.rs.md)
 
+[08 · 合并原子加](../../../map/optimization.md#step-08)　[保留顺序](1367-atomic.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（3 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [wgmma_deferred_accumulator.rs](1446-wgmma_deferred_accumulator.rs.md) | 选读 193 / 2,570 行 | 4 | 57 |
 | [convert/intrinsics/wgmma.rs](1389-wgmma.rs.md) | 选读 104 / 1,178 行 | 4 | 43 |
+| [convert/intrinsics/atomic.rs](1367-atomic.rs.md) | 选读 80 / 801 行 | 3 | 20 |
 
 </details>
 

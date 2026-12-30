@@ -12,12 +12,15 @@
 
 [07 · 异步累加器](../../../map/optimization.md#step-07)　[划时间段](284-wgmma.rs.md)
 
+[08 · 合并原子加](../../../map/optimization.md#step-08)　[读接口](211-atomic.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（2 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [wgmma.rs](284-wgmma.rs.md) | 选读 41 / 404 行 | 2 | 9 |
+| [atomic.rs](211-atomic.rs.md) | 选读 28 / 633 行 | 2 | 0 |
 
 </details>
 

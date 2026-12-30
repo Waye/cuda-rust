@@ -12,14 +12,18 @@
 
 [05 · 按值传描述符](../../../map/optimization.md#step-05)　[编译对象](726-cutlass_compiler.rs.md) → [核对镜像](725-cutlass_backend.rs.md) → [手算偏移](835-grid_constant.rs.md)
 
+[08 · 合并原子加](../../../map/optimization.md#step-08)　[看开关](818-mir_pass_registry.rs.md) → [按地址分组](840-warp_aggregate_constant_fp_atomics.rs.md)
+
 <details>
-<summary>文件与研读范围（3 份）</summary>
+<summary>文件与研读范围（5 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [cutlass_compiler.rs](726-cutlass_compiler.rs.md) | 选读 50 / 895 行 | 2 | 35 |
 | [cutlass_backend.rs](725-cutlass_backend.rs.md) | 选读 231 / 1,681 行 | 6 | 50 |
 | [tests/cutlass/grid_constant.rs](835-grid_constant.rs.md) | 选读 81 / 190 行 | 3 | 8 |
+| [mir_pass_registry.rs](818-mir_pass_registry.rs.md) | 选读 43 / 340 行 | 2 | 22 |
+| [warp_aggregate_constant_fp_atomics.rs](840-warp_aggregate_constant_fp_atomics.rs.md) | 选读 231 / 583 行 | 7 | 18 |
 
 </details>
 

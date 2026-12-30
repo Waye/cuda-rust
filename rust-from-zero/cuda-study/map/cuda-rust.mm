@@ -12450,6 +12450,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="08  没人用返回值，原子加就能合并吗？" ID="ID_opt08" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-08" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>同一 warp 中更新同一地址的线程可以推选一名代表，但合并会改变舍入和中途可观察的更新次数。这项变换默认关闭，调用方还要确认程序能接受这些差别。</p>
+              <p>两个 lane 对同一个 f32 各加 1，会得到相同结果吗？（主机算例与变换单测）</p>
+              <p>分别加 1 → 16,777,216。相邻可表示值间距为 2。每次加 1 都落在中点，舍回原值。</p>
+              <p>合并加 2 → 16,777,218。把人数乘增量后只做一次加法，正好到达下一个可表示值。最终数值也会变化。</p>
+              <p>程序读取旧值 → 跳过合并。一次原子更新只产生一个旧值，无法为多名参与者恢复逐次更新各自的返回值。</p>
+              <p>改成 Release → 跳过合并。只匹配设备范围的 Relaxed 浮点加。更强顺序需要保留各线程原来的同步行为。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="读接口  ·  atomic.rs" ID="ID_opt08f211" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-device/211-atomic.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>作用域由原子类型表达，顺序由调用参数表达，返回值是本次写入前的旧值。即使不接收旧值，其他线程也可能观察到中间状态。</p>
+                <p>cuda-oxide/crates/cuda-device/src/atomic.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-device/src/atomic.rs#L13-L31</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="恢复操作  ·  intrinsics/atomic.rs" ID="ID_opt08f1227" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1227-atomic.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>整数和浮点共享方法名，只有结合接收者的元素类型，才能得到整数 Add 或浮点 FAdd。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/atomic.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/atomic.rs#L196-L214</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="验原子语义  ·  ops/atomic.rs" ID="ID_opt08f980" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-nvvm/980-atomic.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>地址和增量是两个输入，旧值是一个结果。操作种类、顺序和作用域各有显式属性，供后面的改写逐项判断。</p>
+                <p>cuda-oxide/crates/dialect-nvvm/src/ops/atomic.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-nvvm/src/ops/atomic.rs#L529-L544</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="看开关  ·  mir_pass_registry.rs" ID="ID_opt08f818" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/818-mir_pass_registry.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>合并是一个按名称选择的 MIR 变换，注册位置在 mem2reg 之后。空配置不会因为注册表中有它就自动执行。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/mir_pass_registry.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/mir_pass_registry.rs#L90-L123</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="按地址分组  ·  warp_aggregate_constant_fp_atomics.rs" ID="ID_opt08f840" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/840-warp_aggregate_constant_fp_atomics.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按活跃线程的目标地址分组。每组编号最小的 lane 执行一次原子加，其余 lane 直接进入后继。三个不同地址可以产生三个代表。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/warp_aggregate_constant_fp_atomics.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/warp_aggregate_constant_fp_atomics.rs#L6-L16</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留顺序  ·  intrinsics/atomic.rs" ID="ID_opt08f1367" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1367-atomic.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>共享的读改写路径保留作用域，按顺序在 LLVM 原子指令前后补围栏。判断最终语义要连同周围指令一起看。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/intrinsics/atomic.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/intrinsics/atomic.rs#L89-L123</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

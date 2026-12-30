@@ -17,6 +17,7 @@
 | [05 · 按值传描述符](#step-05) | TMA 描述符在设备函数中按只读引用使用，启动时按值传入。CUTLASS 路径把大小与对齐写进 MLIR，再从 cubin 的参数记录反查实际布局。 | [G25](G.md#g25) · [C21](C.md#c21) · [G24](G.md#g24) |
 | [06 · 循环展开](#step-06) | 自动展开优先处理能让小型局部数组下标全部变成常量的循环。循环外的一次动态访问也能让这个收益落空。显式要求展开时，编译器仍要核对回绕和代码增长。 | [D23](D.md#d23) · [D21](D.md#d21) · [D24](D.md#d24) |
 | [07 · 异步累加器](#step-07) | 部分等待只给下一次轮转腾出累加槽。原生 BF16 路径把整段异步操作合成一个值操作，最后等到零个未完成组，普通代码才可以读结果。 | [D35](D.md#d35) · [F34](F.md#f34) · [G14](G.md#g14) |
+| [08 · 合并原子加](#step-08) | 同一 warp 中更新同一地址的线程可以推选一名代表，但合并会改变舍入和中途可观察的更新次数。这项变换默认关闭，调用方还要确认程序能接受这些差别。 | [H13](H.md#h13) · [H24](H.md#h24) · [G15](G.md#g15) |
 
 <a id="step-01"></a>
 
@@ -199,3 +200,31 @@ TMA 描述符在设备函数中按只读引用使用，启动时按值传入。C
 </details>
 
 [交互推演](index.html#opt/7) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [D35](D.md#d35) · [F34](F.md#f34) · [G14](G.md#g14) · [回到总图](#top)
+
+<a id="step-08"></a>
+
+## 08　没人用返回值，原子加就能合并吗？
+
+同一 warp 中更新同一地址的线程可以推选一名代表，但合并会改变舍入和中途可观察的更新次数。这项变换默认关闭，调用方还要确认程序能接受这些差别。
+
+[读接口](../walk/packages/cuda-device/211-atomic.rs.md) → [恢复操作](../walk/packages/mir-importer/1227-atomic.rs.md) → [验原子语义](../walk/packages/dialect-nvvm/980-atomic.rs.md) → [看开关](../walk/packages/cuda-oxide-codegen/818-mir_pass_registry.rs.md) → [按地址分组](../walk/packages/cuda-oxide-codegen/840-warp_aggregate_constant_fp_atomics.rs.md) → [保留顺序](../walk/packages/mir-lower/1367-atomic.rs.md)
+
+**两个 lane 对同一个 f32 各加 1，会得到相同结果吗？**　初值为 2²⁴，采用通常的最近偶数舍入。前两项只演示浮点运算。后两项核对编译器是否接纳这个候选。
+
+| 主机算例与变换单测 | 结果 | 为什么 |
+| --- | --- | --- |
+| 分别加 1 | 16,777,216 | 相邻可表示值间距为 2。每次加 1 都落在中点，舍回原值。 |
+| 合并加 2 | 16,777,218 | 把人数乘增量后只做一次加法，正好到达下一个可表示值。最终数值也会变化。 |
+| 程序读取旧值 | 跳过合并 | 一次原子更新只产生一个旧值，无法为多名参与者恢复逐次更新各自的返回值。 |
+| 改成 Release | 跳过合并 | 只匹配设备范围的 Relaxed 浮点加。更强顺序需要保留各线程原来的同步行为。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下运行 `cargo test --offline --locked -j 1 -p cuda-oxide-codegen --lib -- --test-threads=1 warp_aggregate_constant_fp_atomics::tests mir_pass_registry::tests` 及 `cargo test --offline --locked -j 1 -p mir-lower --test lowering_test -- --test-threads=1 atomic`。共 31 项通过。
+
+另在主机用 Rust 的 f32 核对 `x = 16_777_216f32`，`(x + 1.0) + 1.0` 和 `x + (1.0 * 2.0)` 的结果位模式分别为 `0x4b800000` 和 `0x4b800001`。算例未计入 Cargo 测试数。未测 GPU 竞争、吞吐或指令选择。
+
+</details>
+
+[交互推演](index.html#opt/8) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [H13](H.md#h13) · [H24](H.md#h24) · [G15](G.md#g15) · [回到总图](#top)

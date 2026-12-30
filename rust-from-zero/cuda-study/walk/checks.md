@@ -17,7 +17,8 @@
 | [05 按值传描述符](../map/optimization.md#step-05) | 7 | 643 | 21 | 24 |
 | [06 循环展开](../map/optimization.md#step-06) | 6 | 674 | 22 | 78 |
 | [07 异步累加器](../map/optimization.md#step-07) | 5 | 488 | 16 | 56 |
-| 合计（文件去重） | 45 | 3,830 | 134 | 208 |
+| [08 合并原子加](../map/optimization.md#step-08) | 6 | 513 | 19 | 31 |
+| 合计（文件去重） | 51 | 4,343 | 153 | 239 |
 
 <a id="compiler-trace"></a>
 

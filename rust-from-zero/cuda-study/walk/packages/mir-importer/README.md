@@ -14,8 +14,10 @@
 
 [07 · 异步累加器](../../../map/optimization.md#step-07)　[导入指针](1319-wgmma.rs.md)
 
+[08 · 合并原子加](../../../map/optimization.md#step-08)　[恢复操作](1227-atomic.rs.md)
+
 <details>
-<summary>文件与研读范围（7 份）</summary>
+<summary>文件与研读范围（8 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -26,6 +28,7 @@
 | [translator/cute/static_config.rs](1196-static_config.rs.md) | 选读 56 / 818 行 | 2 | 27 |
 | [translator/cute/emit.rs](1180-emit.rs.md) | 选读 133 / 2,308 行 | 4 | 36 |
 | [translator/terminator/intrinsics/wgmma.rs](1319-wgmma.rs.md) | 选读 82 / 483 行 | 3 | 10 |
+| [translator/terminator/intrinsics/atomic.rs](1227-atomic.rs.md) | 选读 80 / 2,058 行 | 3 | 42 |
 
 </details>
 
