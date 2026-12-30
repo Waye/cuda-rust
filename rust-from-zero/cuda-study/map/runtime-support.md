@@ -1,6 +1,6 @@
 # CUDA Rust · 运行时支撑层
 
-[架构全景](system.md#r1) · [主机资源](A.md) · [异步调度](B.md) · [逐段索引](../walk/README.md)
+[架构全景](system.md#r1) · [主机资源](A.md) · [异步调度](B.md) · [逐段索引](../walk/README.md) · [第 6–7 周 · 提交和回收](../../roadmap/README.md#week-06)
 
 | 需要判断什么 | 先看结论 | 证据 |
 | --- | --- | --- |

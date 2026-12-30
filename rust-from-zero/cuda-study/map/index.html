@@ -1968,7 +1968,7 @@ function studyPlot(){
  const m=plot(860,555,'从哪一步开始'),r='A',c=colors[r][0];
  label(m.front,32,42,'从哪一步开始',28,ink,700,'start');
  label(m.front,825,40,'右侧自测，点路线查看依据',16,dim,500,'end');
- label(m.front,32,81,'按每周 5 小时估算累计进度。换一个条件，还能独立算对就跳过。',18,dim,500,'start');
+ label(m.front,32,81,'已有 Rust 基础，每周 5 小时。换一个条件还能独立算对，就跳过。',18,dim,500,'start');
  for(const [i,[title,go,detail]] of studyRefs.entries()){
    const y=157+108*i;
    if(i)line(m.back,'M68 '+(y-67)+'v26m-5 -5 5 5 5-5',c,2);
@@ -1985,7 +1985,8 @@ function studyPlot(){
  return m;
 }
 function studyPanel(){
- heading('先试一题，再选起点','四道自测  ·  每周 5 小时的参考进度');
+ heading('先试一题，再选起点','已有 Rust 基础  ·  每周 5 小时的参考进度');
+ courseLink();
  par('先预测结果，再展开答案。能说清原因，也能换个条件重算，就继续下一题。',info,'lead');
  const d=node('div','demo traceCase studyCheck',info);
  const buttons=node('div','',d),area=node('section','',d);
@@ -3213,10 +3214,34 @@ function footNav(prev,next,first,last){
  const a=btn(more,first||'上一项',prev,'','left');a.disabled=!prev;
  const b=btn(more,last||'下一项',next);icon('right',b,16);b.disabled=!next;
 }
+const courseWeeks={
+ 'C1':4, 'C3':4,
+ 'h31':5,
+ 'A2':6,
+ 'B1':7, 'B2':7, 'file/39':7, 'file/51':7,
+ 'C2':8, 'trace/2':8, 'trace/7':8,
+ 'sys/S2':9, 'trace/1':9, 'trace/5':9, 'sys/S5':9,
+ 'F1':10,
+ 'H2':11, 'decide/9':11, 'decide/10':11, 'decide/2':11,
+ 'opt/13':12, 'opt/14':12,
+ 'opt/15':13,
+ 'F2':14, 'decide/19':14, 'decide/20':14,
+ 'F3':15, 'decide/21':15, 'file/3156':15,
+};
+function courseLink(week=0,p=info){
+ const local=/\/cuda-study\/map\/(?:index\.html)?$/.test(location.pathname);
+ const anchor=week?'week-'+String(week).padStart(2,'0'):'roadmap';
+ const href=local?'../../index.html#'+anchor:new URL('../roadmap/README.md'+(week?'#'+anchor:''),D.link).href;
+ const title='15 周学习计划'+(week?' · 第 '+week+' 周':'与切片练习')+(local?'':' · GitHub');
+ const a=external(title,href,p);
+ if(local)a.removeAttribute('target');
+ return a;
+}
 function guided(){
  const p=$('guideText');p.replaceChildren();
  heading('先选问题，再看证据','CUDA Rust  ·  '+D.rev.slice(0,9),p);
  par('从中心向外读。第一圈是八个设计领域，第二圈是 24 个问题，再往下是 120 个决策。每个决策都附了取舍、反例和源码依据。',p);
+ courseLink(0,p);
  sec('先跟一次调用',p);
  row('编译追踪','点开判断，切换条件，查看对应的源码片段。','trace','D',p);
  row('优化专题','从 CuTe 的异步复制追到指令，核对优化成立的条件。','opt','F',p);
@@ -3466,7 +3491,7 @@ function planView(key){
       };
       seg(modes,'主要包','repo');seg(modes,'根目录','dir',kind==='dir'&&!i);
       if(kind==='sym'||kind==='type')opened=true;
-      if(kind==='file'&&!symsByFile[i])opened=true;
+      if(kind==='file'&&(!symsByFile[i]||courseWeeks[key]))opened=true;
       blurb='按本地路径和源码行号定位';
     }
  }
@@ -3502,6 +3527,11 @@ function draw(key,restore=false){
  if(small){const switcher=btn($('modes'),list?'画布':'列表',()=>{phoneCanvas=!phoneCanvas;draw(current);if(canDetail)togglePanel(true)});switcher.id='phoneCanvas'}
  if(canDetail){
    v.panelFn();
+   if(courseWeeks[key]){
+     const a=courseLink(courseWeeks[key]);
+     const intro=info.querySelector(':scope > p.meta')||info.querySelector(':scope > h2');
+     if(intro)intro.after(a);
+   }
    const a=btn($('modes'),'节点说明',()=>togglePanel(!collapsed));
    a.id='panelButton';a.setAttribute('aria-controls','detail');
  }

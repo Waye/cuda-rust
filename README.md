@@ -9,6 +9,8 @@ CUDA Rust is NVIDIA's CUDA platform for Rust. It provides
 host-side crates for working with the CUDA driver and device-side crates and
 tools for writing GPU kernels in idiomatic Rust.
 
+> 中文自学资料 · [Rust 零基础 15 周学习计划](rust-from-zero/roadmap/README.md) · [十天 CPU 练习](rust-from-zero/README.md) · [CUDA Rust 系统导图](rust-from-zero/cuda-study/map/README.md)
+
 * [cuda-oxide](./cuda-oxide) ([book](./cuda-oxide/cuda-oxide-book)): A custom rustc
   codegen backend, cargo helper utility, and crates to help users target the
   traditional CUDA **SIMT** (Single Instruction, Multiple Threads) kernel

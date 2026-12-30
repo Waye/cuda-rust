@@ -2,7 +2,7 @@
 
 # 跨层设计、性能优化与编译决策
 
-[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#decide) · [完整矢量图](decisions.svg) · [分批计数与复验](../walk/checks.md#decisions)
+[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#decide) · [完整矢量图](decisions.svg) · [分批计数与复验](../walk/checks.md#decisions) · [第 11 周 · 访存与计时](../../roadmap/README.md#week-11) · [第 14–15 周 · CuTe 注意力](../../roadmap/README.md#week-14)
 
 [独立实验与复验代码](../walk/decision-lab.md) · [基础编译追踪](compiler.md) · [上一轮优化专题](optimization.md)
 

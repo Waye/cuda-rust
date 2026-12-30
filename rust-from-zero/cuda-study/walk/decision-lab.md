@@ -2,7 +2,7 @@
 
 # 跨层判断的独立实验
 
-[决策实验](../map/decisions.md) · [笔记目录](README.md) · [逐批测试](checks.md#decisions)
+[决策实验](../map/decisions.md) · [笔记目录](README.md) · [逐批测试](checks.md#decisions) · [第 15 周 · 跨块验收](../../roadmap/README.md#week-15)
 
 设备实验使用 Windows 和 RTX 5070 Laptop GPU。主机工具包为 CUDA 13.0。cuTile 另用 tileiras 13.5.79，环境设置见[第 03 题](#case-03)。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 

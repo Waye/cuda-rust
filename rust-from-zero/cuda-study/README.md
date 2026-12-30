@@ -2,7 +2,7 @@
 
 从 `c[i] = a[i] + b[i]` 追一次内核调用。**先看谁生成设备代码，再看谁传参，最后看 GPU 跑完前谁持有显存。**
 
-[按自测选起点](#learning-path) · [架构全景](map/system.md) · [编译追踪](map/compiler.md) · [优化专题](map/optimization.md) · [决策实验](map/decisions.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
+[零基础 15 周计划](../roadmap/README.md) · [按自测选起点](#learning-path) · [架构全景](map/system.md) · [编译追踪](map/compiler.md) · [优化专题](map/optimization.md) · [决策实验](map/decisions.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
 
 | 先弄懂这四件事 | 关键判断 | 看哪里 |
 | --- | --- | --- |
@@ -17,7 +17,9 @@
 
 ## 先做一道题，再选起点
 
-按每周 5 小时估算，下面是从 Rust 基础起步的累计时间。每关先自己写出答案，再点链接核对。能解释原因、还能改一个数字重算，就跳到下一关。完整的[十天练习](../README.md)另有约 15 至 25 小时的安排，想先读内核可以选做第 2、3、6、7、8 天。
+**第一次写 Rust**　先做[前四课和切片自测](../roadmap/README.md#week-01)。从[第 4 周](../roadmap/README.md#week-04)开始跟线程，再按[第 8–9 周](../roadmap/README.md#week-08)追编译，最后用[第 15 周](../roadmap/README.md#week-15)的注意力案例验收。
+
+**已有 Rust 基础**　下表从能独立写出切片加法开始计时，每周按 5 小时估算。每关先自己写出答案，再点链接核对。能解释原因、还能改一个数字重算，就跳到下一关。完整的[十天练习](../README.md)另有约 15 至 25 小时的安排，想先读内核可以选做第 2、3、6、7、8 天。
 
 | 目标 | 先独立回答 | 卡住时看这里 |
 | --- | --- | --- |

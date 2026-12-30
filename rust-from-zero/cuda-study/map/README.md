@@ -2,6 +2,8 @@
 
 [先看架构全景](system.md) · [重点源码](../walk/README.md) · [交互版](index.html) · [主机运行时](runtime-support.md)
 
+**Rust 从零开始**　[15 周学习计划](../../roadmap/README.md)从[第 3 周切片自测](../../roadmap/README.md#week-03)接到 C1、C3 和 H31。[离线周计划](../../index.html#roadmap)可直接进入对应节点。XMind 的「15 周学习计划」工作表和 FreeMind 同名分支也按周列出阅读入口。
+
 **换一个条件**　[决策实验](decisions.md)从一个可复验的问题进入，沿[代码路线](decisions.svg)找出哪个环节改变了结果。[交互版](index.html#decide)可以切换输入条件，[独立实验](../walk/decision-lab.md)列出设备和主机对照。
 
 **核对优化条件**　[优化专题](optimization.md)从 CuTe 的异步搬运出发。在[交互版](index.html#opt)选择 [CuTe](index.html#opt/cute)、[SIMT](index.html#opt/simt) 或 [cuTile](index.html#opt/tile) 筛选问题并切换条件，或用[矢量图](optimization.svg)查找实现。每条路线都标出实测范围。

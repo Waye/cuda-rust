@@ -2,7 +2,7 @@
 
 # CuTe 高级优化与编译器核心
 
-[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#opt) · [完整矢量图](optimization.svg) · [分批计数与复验](../walk/checks.md#optimization)
+[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#opt) · [完整矢量图](optimization.svg) · [分批计数与复验](../walk/checks.md#optimization) · [第 12–13 周 · 调度、布局和在线 softmax](../../roadmap/README.md#week-12)
 
 [按自测选起点](index.html#opt/start) · [只看 CuTe](index.html#opt/cute) · [只看 SIMT](index.html#opt/simt) · [只看 cuTile](index.html#opt/tile)
 

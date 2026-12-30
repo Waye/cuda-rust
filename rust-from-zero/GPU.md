@@ -1,5 +1,7 @@
 # 从 CPU 练习到第一次真实启动
 
+[第 5 周 · 跟一次向量加法](roadmap/README.md#week-05) · [第 10 周 · 对比分块](roadmap/README.md#week-10) · [实验讲义](cuda-study/lab/README.md)
+
 ## 从一个下标开始看框架
 
 先读 [cuda-oxide 的 vecadd](upstream/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs)。CPU 上负责准备、发出工作和读回结果的代码叫 host。GPU 上执行的代码叫 device。交给 GPU 并行执行的函数叫 kernel。一次调用可以让很多线程执行同一段代码，每个线程得到自己的下标。

@@ -1,6 +1,6 @@
 ﻿# 三条设备编程路径
 
-[总览](README.md) · [查看大图](system.svg) · [怎样从一次写入反推架构](../atlas/architecture.md)
+[总览](README.md) · [查看大图](system.svg) · [怎样从一次写入反推架构](../atlas/architecture.md) · [15 周计划](../../roadmap/README.md) · [第 9 周追 S2–S5](../../roadmap/README.md#week-09)
 
 ![SIMT、CuTe 与 cuTile 的编译和装载阶段](system.svg)
 

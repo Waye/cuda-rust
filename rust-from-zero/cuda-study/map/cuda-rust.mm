@@ -15257,5 +15257,665 @@
         </node>
       </node>
     </node>
+    <node TEXT="15 周学习计划" ID="ID_planCourse" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md" FOLDED="true">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>从切片加法到 CuTe 注意力。每周按 5 小时安排。点周标题看任务，点下一级打开阅读材料。第 3 周的综合练习用选天菜单里的 w 测试。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="第 1–3 周　写出可靠的 Rust 函数" ID="ID_planP01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-01" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>本阶段约 12–18 小时。每周先独立预测，再从下一级打开讲义、源码笔记或决策实验。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="第 1 周　从一个函数到两列数" ID="ID_planW01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-01" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>课 01 函数 → 课 02 向量加法。理解 let、mut、返回值、Vec、&amp;[f32]。把两个只读输入相加，自己补一个含负数的测试。能说出谁拥有新向量。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="课 01 函数" ID="ID_planW01R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/01/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>给两列数逐项相加，加一组负数。说清楚谁拥有返回的向量。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="课 02 向量" ID="ID_planW01R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/02/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>给两列数逐项相加，加一组负数。说清楚谁拥有返回的向量。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 2 周　让调用者保留所有权" ID="ID_planW02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-02" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>课 03 原地修改 → 课 04 长度错误。先用只读切片尝试写入，读懂第一条编译错误，再用 &amp;mut。用 match 接住 Result。只交换两组不等长输入，两个方向都该拒绝。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="课 03 借用" ID="ID_planW02R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/03/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用可变切片原地改写。交换两组长度不同的输入，确认两次都能报告错误。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="课 04 错误处理" ID="ID_planW02R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/04/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用可变切片原地改写。交换两组长度不同的输入，确认两次都能报告错误。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 3 周　独立写出 add_into" ID="ID_planW03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-03" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>打开 week03.rs。让调用者提供输出切片，长度不匹配时不能写入任何位置。先看函数签名自己写，再看测试。除了通过六项测试，还要解释为什么 zip 不能替你报告短输入，以及为什么只能改动借来的窗口。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="week03.rs · 六项测试" ID="ID_planW03R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/week03.rs">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>由调用者提供输出切片。输入太短或输出长度不对时，证明没有任何一项被改动。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="回看第 4 课" ID="ID_planW03R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/04/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>由调用者提供输出切片。输入太短或输出长度不对时，证明没有任何一项被改动。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+      <node TEXT="第 4–5 周　跟完一次 GPU 调用" ID="ID_planP04" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-04" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>本阶段约 8–12 小时。每周先独立预测，再从下一级打开讲义、源码笔记或决策实验。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="第 4 周　把循环分给不同线程" ID="ID_planW04" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-04" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>课 06 线程与边界 → C1 谁负责写 → C3 覆盖。先画 5 个元素、每块 4 个线程，再算 1,025 个元素、每块 256 个线程。用 Option 表示某个线程是否有任务。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="课 06 边界" ID="ID_planW04R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/06/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>先画 5 项、每块 4 个线程，再算 1,025 项、每块 256 个线程。哪些线程应该跳过？</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="C1 写入权" ID="ID_planW04R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c1">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>先画 5 项、每块 4 个线程，再算 1,025 项、每块 256 个线程。哪些线程应该跳过？</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="C3 网格覆盖" ID="ID_planW04R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c3">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>先画 5 项、每块 4 个线程，再算 1,025 项、每块 256 个线程。哪些线程应该跳过？</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 5 周　找出一次没有越界的漏写" ID="ID_planW05" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-05" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>GPU 导读的第一节 → 实验讲义第 01、04、05 节 → H31 实测。在 vecadd 原例 标出输入、启动、写回和读回。分两次改条件，第一次只缩短输入 b，第二次只减少一块。解释哪个检查能发现各自的错误。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="向量加法" ID="ID_planW05R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/GPU.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>分别缩短输入 b 和少发一块。解释哪个问题会在启动前暴露，哪个要靠检查结果才能发现。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="H31 末项哨兵" ID="ID_planW05R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h31">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>分别缩短输入 b 和少发一块。解释哪个问题会在启动前暴露，哪个要靠检查结果才能发现。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="设备日志" ID="ID_planW05R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/evidence.md#memcheck">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>分别缩短输入 b 和少发一块。解释哪个问题会在启动前暴露，哪个要靠检查结果才能发现。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+      <node TEXT="第 6–7 周　理解提交与显存回收" ID="ID_planP06" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-06" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>本阶段约 8–12 小时。每周先独立预测，再从下一级打开讲义、源码笔记或决策实验。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="第 6 周　画出显存的使用时间" ID="ID_planW06" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-06" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>课 08 → A2 显存归属 → 运行时的参数表。画出任务 7 收到任务 6 通知时的状态。给主机参数表、输入显存、输出显存各画一条生命线。遇到 Arc 看谁共享所有权，遇到 Drop 看谁负责收尾。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="课 08 状态机" ID="ID_planW06R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/08/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>收到旧任务的通知时，当前缓冲区能回收吗？分别标出主机参数表和设备分配的最后一次使用。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="A2 显存归属" ID="ID_planW06R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a2">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>收到旧任务的通知时，当前缓冲区能回收吗？分别标出主机参数表和设备分配的最后一次使用。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="参数与分配" ID="ID_planW06R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/runtime-support.md#host-launch">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>收到旧任务的通知时，当前缓冲区能回收吗？分别标出主机参数表和设备分配的最后一次使用。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 7 周　取消等待后谁来收尾" ID="ID_planW07" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-07" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>讲义第 07 节 → B1 何时开始 → B2 提交后取消。对照首次轮询和提交对象的开头。解释提交前丢弃和已经入队后丢弃的区别。普通 vecadd 直接走 cuda-core，这里单独比较 cuda-async。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="B1 提交" ID="ID_planW07R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b1">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对比首次轮询前和任务入队后丢掉 Future 的两种情况。画出完成事件怎样保留资源。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="B2 取消" ID="ID_planW07R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b2">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对比首次轮询前和任务入队后丢掉 Future 的两种情况。画出完成事件怎样保留资源。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="首次轮询" ID="ID_planW07R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-async/39-device_future.rs.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对比首次轮询前和任务入队后丢掉 Future 的两种情况。画出完成事件怎样保留资源。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="提交对象" ID="ID_planW07R03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-async/51-submission.rs.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对比首次轮询前和任务入队后丢掉 Future 的两种情况。画出完成事件怎样保留资源。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+      <node TEXT="第 8–9 周　追完 Rust 编译主线" ID="ID_planP08" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-08" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>本阶段约 8–12 小时。每周先独立预测，再从下一级打开讲义、源码笔记或决策实验。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="第 8 周　三个切片怎样变成六个参数槽" ID="ID_planW08" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-08" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>讲义第 03 节 → C2 切片传参 → 编译追踪 02 切片拆分 和 07 主机打包。并排写下设备函数的 3 个形参、主机方法的 5 个显式实参和这份 PTX 的 6 个槽。标出元素个数和字节数。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="C2 切片" ID="ID_planW08R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c2">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对照设备形参、主机实参和 PTX，指出长度是按字节还是元素传递。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="编译 02 拆分" ID="ID_planW08R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-02">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对照设备形参、主机实参和 PTX，指出长度是按字节还是元素传递。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="编译 07 打包" ID="ID_planW08R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-07">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对照设备形参、主机实参和 PTX，指出长度是按字节还是元素传递。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="PTX 入口" ID="ID_planW08R03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/device.md#ptx">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对照设备形参、主机实参和 PTX，指出长度是按字节还是元素传递。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 9 周　从 Rust 签名追到设备入口" ID="ID_planW09" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-09" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>讲义第 06 节 → 全景 S2 到 S5 → 编译追踪 01 设备分支 和 05 后端选择。从一行加法画到实际 PTX，再画出主机何时装载它。说清宏、导入器和降低阶段各知道哪些信息。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="全景 S2" ID="ID_planW09R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#s2">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>画出从 MIR 到 PTX 以及主机装载的顺序。说明宏、导入器、后端各自知道什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="编译 01 分支" ID="ID_planW09R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-01">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>画出从 MIR 到 PTX 以及主机装载的顺序。说明宏、导入器、后端各自知道什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="编译 05 后端" ID="ID_planW09R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-05">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>画出从 MIR 到 PTX 以及主机装载的顺序。说明宏、导入器、后端各自知道什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="全景 S5" ID="ID_planW09R03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/system.md#s5">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>画出从 MIR 到 PTX 以及主机装载的顺序。说明宏、导入器、后端各自知道什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+      <node TEXT="第 10–11 周　核对布局和性能" ID="ID_planP10" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-10" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>本阶段约 8–12 小时。每周先独立预测，再从下一级打开讲义、源码笔记或决策实验。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="第 10 周　同一块矩阵的两种读法" ID="ID_planW10" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-10" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>回到课 07 尾块，再看 GPU 导读的 SAXPY 和 F1 物理地址。用 5 个数、宽度 4 画出两块。对同一张 2 × 3 矩阵分别取步幅 (3,1) 和 (1,2)，手算坐标 (1,0) 的偏移。cuTile 例子看如何切数据，CuTe 看线程和值如何映射。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="课 07 尾块" ID="ID_planW10R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/07/README.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把 5 个值按宽度 4 切块，再给 2 × 3 矩阵换一组步幅，算出坐标 (1, 0) 的物理偏移。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="SAXPY" ID="ID_planW10R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/GPU.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把 5 个值按宽度 4 切块，再给 2 × 3 矩阵换一组步幅，算出坐标 (1, 0) 的物理偏移。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="F1 地址" ID="ID_planW10R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f1">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>把 5 个值按宽度 4 切块，再给 2 × 3 矩阵换一组步幅，算出坐标 (1, 0) 的物理偏移。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 11 周　只改变布局，怎样比较速度" ID="ID_planW11" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-11" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>H2 计时 → 决策 09 访存顺序 → 10 共享内存 → 02 配对复测。画出同一组线程访问的地址，写一个只改变布局的 A/B 计划。列出输入、正确性检查、预热、发射顺序和计时边界。能解释一次最快为什么不够。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="H2 计时" ID="ID_planW11R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h2">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>写出输入、数值检查、预热、执行顺序和计时边界，指出一次最快值会漏掉什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="决策 09 访存" ID="ID_planW11R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-09">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>写出输入、数值检查、预热、执行顺序和计时边界，指出一次最快值会漏掉什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="10 共享内存" ID="ID_planW11R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-10">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>写出输入、数值检查、预热、执行顺序和计时边界，指出一次最快值会漏掉什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="02 复测" ID="ID_planW11R03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-02">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>写出输入、数值检查、预热、执行顺序和计时边界，指出一次最快值会漏掉什么。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+      <node TEXT="第 12–15 周　推演 CuTe 注意力内核" ID="ID_planP12" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-12" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>本阶段约 16–24 小时。每周先独立预测，再从下一级打开讲义、源码笔记或决策实验。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="第 12 周　分配输出块，追踪矩阵 V" ID="ID_planW12" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-12" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>优化 13 调度 → 14 读 V 的布局。先画 3 个线程块处理 8 块输出的分工。再画同一份数据在两种读法下的坐标，区分改变读法和实际搬运。两篇各讲一种机制，不要求对应同一内核。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="优化 13 调度" ID="ID_planW12R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-13">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>画出 3 个线程块处理 8 块输出的分工，再解释如何改变坐标读法来省掉一次转置。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="14 注意力布局" ID="ID_planW12R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-14">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>画出 3 个线程块处理 8 块输出的分工，再解释如何改变坐标读法来省掉一次转置。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 13 周　手算两次更新的 softmax" ID="ID_planW13" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-13" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>优化 15 在线 softmax。先用纸笔做两个键的例子。分数为 0 和 ln 2，对应值为 2 和 8。先算整行结果，再每次只处理一个键。新最大值出现后，旧分母和旧加权和要同时改变。先做单路，再看笔记中双路各继承一半的原因。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="优化 15 在线 softmax" ID="ID_planW13R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-15">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>分数取 0 和 ln 2，值取 2 和 8。先整行算，再分两次算。旧加权和与旧分母怎样改变？</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 14 周　跟一个值走到寄存器" ID="ID_planW14" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-14" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>F2 线程分工 → 决策 19 异步补零 → 20 寄存器顺序。跟一个值从显存走到共享内存，再进入寄存器。预测漏做一次重排会让哪个乘数出错。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="F2 线程分工" ID="ID_planW14R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f2">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从显存跟到共享内存和寄存器，预测末尾字节不足、漏掉一次重排会怎样影响结果。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="决策 19 补零" ID="ID_planW14R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-19">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从显存跟到共享内存和寄存器，预测末尾字节不足、漏掉一次重排会怎样影响结果。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="20 片段顺序" ID="ID_planW14R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-20">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从显存跟到共享内存和寄存器，预测末尾字节不足、漏掉一次重排会怎样影响结果。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="第 15 周　推演因果查询的第 64 行" ID="ID_planW15" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-15" FOLDED="true">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>F3 协作 → 决策 21 预填充 → 独立实验。用零起始行号 63、64、130，逐行画出可见的键块。标出哪时能覆盖旧 K 和 V，再看错误版本和 256、512、1024 三组计时。写一页复盘，分清源码时序、独立 GPU 实验和原版模型性能。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="F3 协作" ID="ID_planW15R00" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f3">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从零编号。对比行 63、64 和 130，逐块数有效键，标出能覆盖 K 与 V 的屏障。用两个错误版本核对。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="决策 21 预填充" ID="ID_planW15R01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-21">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从零编号。对比行 63、64 和 130，逐块数有效键，标出能覆盖 K 与 V 的屏障。用两个错误版本核对。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="内核笔记" ID="ID_planW15R02" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/others/3156-kernel.rs.md">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从零编号。对比行 63、64 和 130，逐块数有效键，标出能覆盖 K 与 V 的屏障。用两个错误版本核对。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="独立对照" ID="ID_planW15R03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-21">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从零编号。对比行 63、64 和 130，逐块数有效键，标出能覆盖 K 与 V 的屏障。用两个错误版本核对。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+      </node>
+    </node>
   </node>
 </map>

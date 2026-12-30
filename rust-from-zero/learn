@@ -24,6 +24,7 @@ os.environ["PATH"] = (
 )
 os.environ["RUSTUP_TOOLCHAIN"] = "stable"
 os.environ["CARGO_NET_OFFLINE"] = "true"
+WEEK03 = "roadmap/week03.rs"
 LESSONS = [
     "函数与第一次测试",
     "数组与向量加法",
@@ -81,6 +82,29 @@ def show(day):
     print((day_path(day) / "README.md").read_text(encoding="utf-8"))
 
 
+def run_rust(src, is_test):
+    with tempfile.TemporaryDirectory(prefix="rust-day-") as td:
+        out = Path(td) / ("lab.exe" if os.name == "nt" else "lab")
+        args = ["rustc", "--edition=2021", "--color=auto", src, "-o", out]
+        if is_test:
+            args.append("--test")
+        code = cmd(args)
+        if code:
+            print(f"先看第一条 error 和下面的行号，再改 {src}。")
+            return code
+        return cmd([out] + (["--test-threads=1"] if is_test else []))
+
+
+def check_week03():
+    print(f"第 3 周自测 · 切片原地相加 · {WEEK03}", flush=True)
+    code = run_rust(WEEK03, True)
+    if code:
+        print(f"起始程序故意拒绝全部输入。修改 {WEEK03} 里的 add_into 后再测试。")
+    else:
+        print("第 3 周自测通过。长度不同时，为什么要在第一次写入前返回？")
+    return code
+
+
 def execute(day, action):
     if action == "read":
         show(day)
@@ -108,33 +132,13 @@ def execute(day, action):
     print(
         f"第 {day} 天 · {LESSONS[int(day) - 1]} · {src.relative_to(ROOT)}", flush=True
     )
-    with tempfile.TemporaryDirectory(prefix="rust-day-") as td:
-        for is_test in [False, True] if action == "answer" else [action == "check"]:
-            out = Path(td) / (
-                "lab" + str(is_test) + (".exe" if os.name == "nt" else "")
-            )
-            args = [
-                "rustc",
-                "--edition=2021",
-                "--color=auto",
-                src.relative_to(ROOT),
-                "-o",
-                out,
-            ]
-            if is_test:
-                args.append("--test")
-            code = cmd(args)
-            if code:
-                print("先看第一条 error 和下面的行号，再改 starter.rs。")
-                return code
-            code = cmd([out] + (["--test-threads=1"] if is_test else []))
-            if code:
-                if action == "check":
-                    print(
-                        "第一次失败是预期的。用测试里的 left（实际）和 right（期望）找差异。"
-                    )
-                    print(f"保存 days/{day}/starter.rs 后再选 4 测试")
-                return code
+    for is_test in [False, True] if action == "answer" else [action == "check"]:
+        code = run_rust(src.relative_to(ROOT), is_test)
+        if code:
+            if action == "check":
+                print("第一次失败是预期的。用测试里的 left（实际）和 right（期望）找差异。")
+                print(f"保存 days/{day}/starter.rs 后再选 4 测试")
+            return code
     if action == "check":
         p = ROOT / ".progress"
         p.mkdir(exist_ok=True)
@@ -153,6 +157,7 @@ def archive_answers(path):
             f = ROOT / ".progress" / day
             if f.exists():
                 z.write(f, f".progress/{day}")
+        z.write(ROOT / WEEK03, WEEK03)
     print("已保存", path)
 
 
@@ -173,7 +178,7 @@ def transfer(action):
         answers = {}
         with zipfile.ZipFile(path) as z:
             names = z.namelist()
-            if len(names) != len(set(names)) or len(names) > 20:
+            if len(names) != len(set(names)) or len(names) > 21:
                 raise ValueError("重复或额外的文件")
             for n in range(1, 11):
                 d = f"{n:02}"
@@ -188,9 +193,15 @@ def transfer(action):
                     ):
                         raise ValueError("进度格式有误")
                     answers[name] = data
+            # Older ten-day exports do not include the independent week 3 exercise.
+            if WEEK03 in names:
+                if z.getinfo(WEEK03).file_size > 100_000:
+                    raise ValueError("单个文件过大")
+                answers[WEEK03] = z.read(WEEK03).decode("utf-8")
             if set(names) != set(answers):
                 raise ValueError("存在额外文件")
-        print("将恢复十天练习和进度，当前内容会先备份。只导入自己写的源码。")
+        extra = "，含第 3 周自测" if WEEK03 in answers else "，保留本机第 3 周自测"
+        print(f"将恢复十天练习和进度{extra}。当前内容会先备份。只导入自己写的源码。")
         if input("输入 yes 确认 > ").strip() != "yes":
             print("已取消。")
             return 1
@@ -214,11 +225,14 @@ def menu():
     status()
     while True:
         try:
-            day = input("\n输入第几天，回车选下一关，e 导出，i 导入，q 退出 > ").strip()
+            day = input("\n输入第几天，回车选下一关，w 第 3 周自测，e 导出，i 导入，q 退出 > ").strip()
         except EOFError:
             return 0
         if day.lower() == "q":
             return 0
+        if day.lower() == "w":
+            check_week03()
+            continue
         if day.lower() in ("e", "i"):
             transfer("export" if day.lower() == "e" else "import")
             continue
@@ -256,6 +270,8 @@ def main(args):
         return menu()
     if args[0] in ("export", "import"):
         return transfer(args[0])
+    if args[0] == "week03":
+        return check_week03()
     if args[0] == "status":
         status()
         return 0

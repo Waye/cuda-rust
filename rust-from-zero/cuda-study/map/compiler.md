@@ -2,7 +2,7 @@
 
 # 从 Rust 函数追到设备代码
 
-[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#trace) · [完整矢量图](compiler.svg) · [分批计数与复验](../walk/checks.md#compiler-trace)
+[系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#trace) · [完整矢量图](compiler.svg) · [分批计数与复验](../walk/checks.md#compiler-trace) · [第 8–9 周 · 从切片到 PTX](../../roadmap/README.md#week-08)
 
 **只看主线**　先看[为什么只收部分分支](#step-01)，再把[编译器拆分切片](#step-02)与[主机打包切片](#step-07)对起来，最后看[交付 PTX 还是 NVVM IR](#step-05)。研究 cuTile 可直接跳到[磁盘缓存](#step-08)。图中箭头表示建议阅读顺序。
 

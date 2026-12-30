@@ -2,6 +2,8 @@
 
 从一个漏算的数字出发，跟着向量加法读懂编译、启动和显存管理。源码引用定位到学习分支的固定提交，实验链接指向对应的材料。初学 Rust 可以先读第 1、3、4、5 章，再回头看架构。
 
+[15 周计划](../../roadmap/README.md) · [第 5 周跟一次启动](../../roadmap/README.md#week-05) · [第 7 周看回收](../../roadmap/README.md#week-07) · [第 8 周数参数](../../roadmap/README.md#week-08)
+
 ## 01 / 从漏算的一个数开始
 
 **内存检查通过，答案却可能少一项。** 这个问题能把整个代码库串起来。打开[官方 kernel](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L36-L48)，先认清三件事。`a` 和 `b` 只读，`c` 要写，许多线程执行相同的函数。第 3 号线程计算 `3 + 6`，目标是把 9 写进第 4 个位置。所有下标从 0 开始。

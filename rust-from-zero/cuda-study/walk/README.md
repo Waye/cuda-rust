@@ -2,6 +2,8 @@
 
 [返回学习目录](../README.md) · [架构全景](../map/system.md) · [分层实验](checks.md) · [函数批注](../atlas/README.md)
 
+**按周查笔记**　[切片自测](../../roadmap/README.md#week-03) → [显存回收](../../roadmap/README.md#week-06) → [编译追踪](../../roadmap/README.md#week-08) → [布局与访存](../../roadmap/README.md#week-10) → [注意力](../../roadmap/README.md#week-12)。完整顺序见 [15 周学习计划](../../roadmap/README.md)。
+
 ## 跟一次内核调用
 
 | 想知道什么 | 先看这几处 | 读到什么就可以停 |
