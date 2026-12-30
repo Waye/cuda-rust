@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | [01 · 分支选择](#step-01) | 先按目标缩小候选边，再核对每个实例的控制流。保留所有块号，只填充可达块。 | [D21](D.md#d21) · [D15](D.md#d15) |
 | [02 · 切片与别名](#step-02) | 先按 Rust 源参数证明引用属性。切片拆开后，只有数据指针能继承这些保证，长度只是整数。 | [D31](D.md#d31) · [C25](C.md#c25) · [D33](D.md#d33) |
+| [03 · 消除局部槽](#step-03) | 先证明读写可以用值替代，再决定合流时如何传值。仍需要地址的局部变量还可以另行调整分配位置。 | [D23](D.md#d23) · [D22](D.md#d22) · [D24](D.md#d24) · [D25](D.md#d25) |
 
 <a id="step-01"></a>
 
@@ -65,3 +66,30 @@
 </details>
 
 [交互推演](index.html#trace/2) · [所属层次](system.md#s3) · [D31](D.md#d31) · [C25](C.md#c25) · [D33](D.md#d33) · [回到总图](#top)
+
+<a id="step-03"></a>
+
+## 03　局部变量何时可以直接传值
+
+先证明读写可以用值替代，再决定合流时如何传值。仍需要地址的局部变量还可以另行调整分配位置。
+
+[选择优化时机](../walk/packages/cuda-oxide-codegen/821-prep.rs.md) → [证明只读](../walk/packages/mir-transforms/1474-scalarize_borrowed_aggregate_reads.rs.md) → [替换直接读写](../walk/packages/dialect-mir/959-memory.rs.md) → [拆开合流值](../walk/packages/mir-lower/1444-scalarize_block_args.rs.md) → [安放剩余槽](../walk/packages/mir-lower/1439-entry_allocas.rs.md)
+
+**局部数组的一次读取能省掉吗**　假定数组字段来自按值传入的结构体。比较读写方式，每次只改变一个条件。这里检查 MIR 操作是否还存在，最终物理寄存器数要由后端决定。
+
+| 测试 | 结果 | 为什么 |
+| --- | --- | --- |
+| 只有读取 | 从值中取元素 | 初始化后只有可识别的投影与普通读取，改用字段和元素提取。即使数组很大，索引候选很少时仍有机会。 |
+| 再写一次 | 保留读取 | 再写入整个结构或经派生指针写入，都会让初始值失去代表性。整个候选槽退出这项重写。 |
+| 易失读 | 保留访问 | 即使算得出值，volatile 也要求执行这次访问。用一个已知值替换会删掉必须保留的行为。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 使用 `cargo test --offline --locked -j 1 -p 包名 --lib -- --test-threads=1 过滤词`。`cuda-oxide-codegen` 的 `second_mem2reg_promotes_slot_exposed_by_pointer_slot_promotion debug_mode_rejects_ full_variable_debug_rejects_high_level_tensor_operations_early` 通过 4 项。`mir-transforms` 的 `additional_store_rejects_the_entire_slot volatile_load_rejects_the_entire_slot store_through_derived_pointer_rejects_the_entire_slot bounded_rem_rewrites_large_array_with_small_candidate_set same_block_argument_snapshot_reads_are_forwarded_only_after_unique_initialization` 通过 5 项。
+
+`mir-lower` 用 `scalarize_block_args::tests:: mem2reg_salvages_` 通过 7 项。再将 `--lib` 换成 `--test entry_allocas`，不加过滤词，6 项通过。涵盖重复边、调试值、拆分上限，以及循环中的地址能否复用。
+
+</details>
+
+[交互推演](index.html#trace/3) · [所属层次](system.md#s2) · [D23](D.md#d23) · [D22](D.md#d22) · [D24](D.md#d24) · [D25](D.md#d25) · [回到总图](#top)

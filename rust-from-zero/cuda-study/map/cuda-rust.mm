@@ -11310,6 +11310,80 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="03  局部变量何时可以直接传值" ID="ID_trace03" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-03" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先证明读写可以用值替代，再决定合流时如何传值。仍需要地址的局部变量还可以另行调整分配位置。</p>
+              <p>局部数组的一次读取能省掉吗（测试）</p>
+              <p>只有读取 → 从值中取元素。初始化后只有可识别的投影与普通读取，改用字段和元素提取。即使数组很大，索引候选很少时仍有机会。</p>
+              <p>再写一次 → 保留读取。再写入整个结构或经派生指针写入，都会让初始值失去代表性。整个候选槽退出这项重写。</p>
+              <p>易失读 → 保留访问。即使算得出值，volatile 也要求执行这次访问。用一个已知值替换会删掉必须保留的行为。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="选择优化时机  ·  prep.rs" ID="ID_trace03f821" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/821-prep.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把内存槽提升为单赋值形式（SSA）后，读操作可以直接使用沿当前路径传来的值。高层 CuTe 模块多做一轮，处理第一轮才显露出来的内层槽。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L122</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="证明只读  ·  scalarize_borrowed_aggregate_reads.rs" ID="ID_trace03f1474" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1474-scalarize_borrowed_aggregate_reads.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>想直接读取入口参数，必须保证这次读取仍应看见初值。证明要覆盖派生地址的全部用途。声明一个不可变指针无法代替这项检查。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/scalarize_borrowed_aggregate_reads.rs#L129-L169</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="替换直接读写  ·  ops/memory.rs" ID="ID_trace03f959" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-mir/959-memory.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把值写到某个槽，可以更新这个槽当前代表的值。将槽的地址存到别处，则让其他操作有机会间接访问它。</p>
+                <p>cuda-oxide/crates/dialect-mir/src/ops/memory.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/dialect-mir/src/ops/memory.rs#L309-L346</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆开合流值  ·  scalarize_block_args.rs" ID="ID_trace03f1444" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1444-scalarize_block_args.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>合流处的结构体已经成了块参数，依赖栈槽的优化难再拆它。拆成标量后，同一前驱送来的重复边必须给出同一个 SSA 值。</p>
+                <p>cuda-oxide/crates/mir-lower/src/scalarize_block_args.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/scalarize_block_args.rs#L59-L64</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="安放剩余槽  ·  entry_allocas.rs" ID="ID_trace03f1439" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1439-entry_allocas.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>分配提到入口后，初始化仍留在原来的分支。循环中复用一块存储会改变逐次分配的地址身份，必须先证明这一差异不可观察。</p>
+                <p>cuda-oxide/crates/mir-lower/src/entry_allocas.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/entry_allocas.rs#L1-L17</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

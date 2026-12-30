@@ -136,6 +136,8 @@ translate_body 先检查块和可达边，再扫描配置和类型。translate_b
 
 ### D23　逐个认定可提升操作
 
+[编译追踪 03 · 局部变量何时可以直接传值](compiler.md#step-03)
+
 load 和 store 通过 PromotableOpInterface 报告自己是否直接且非 volatile 地访问候选槽。
 
 **要留意的边界**　间接地址和必须真实发生的读写无法只靠前一个值替代。优化要在不确定时放弃。

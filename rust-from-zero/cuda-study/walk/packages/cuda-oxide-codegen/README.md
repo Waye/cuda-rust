@@ -8,6 +8,19 @@
 
 **接着读**　[MIR 来源](../mir-importer/README.md) → [降低](../mir-lower/README.md) → [导出](../llvm-export/README.md)
 
+## 编译追踪
+
+[03 · 消除局部槽](../../../map/compiler.md#step-03)　[选择优化时机](821-prep.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [prep.rs](821-prep.rs.md) | 选读 99 / 1,039 行 | 3 | 22 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（11 段）</summary>
 

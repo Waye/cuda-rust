@@ -12,12 +12,16 @@
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[拆分参数](1430-func_abi.rs.md)
 
+[03 · 消除局部槽](../../../map/compiler.md#step-03)　[拆开合流值](1444-scalarize_block_args.rs.md) → [安放剩余槽](1439-entry_allocas.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（3 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [convert/types/func_abi.rs](1430-func_abi.rs.md) | 选读 99 / 1,055 行 | 2 | 24 |
+| [scalarize_block_args.rs](1444-scalarize_block_args.rs.md) | 选读 142 / 731 行 | 4 | 12 |
+| [entry_allocas.rs](1439-entry_allocas.rs.md) | 全文 153 / 153 行 | 6 | 3 |
 
 </details>
 

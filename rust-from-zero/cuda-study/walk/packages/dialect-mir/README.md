@@ -12,13 +12,16 @@ MIR 方言同时描述操作、类型和副作用。后续优化能否删除或�
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[分开记录](945-attributes.rs.md) → [校验标记](958-function.rs.md)
 
+[03 · 消除局部槽](../../../map/compiler.md#step-03)　[替换直接读写](959-memory.rs.md)
+
 <details>
-<summary>文件与研读范围（2 份）</summary>
+<summary>文件与研读范围（3 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [attributes.rs](945-attributes.rs.md) | 选读 27 / 241 行 | 1 | 11 |
 | [ops/function.rs](958-function.rs.md) | 选读 87 / 405 行 | 2 | 14 |
+| [ops/memory.rs](959-memory.rs.md) | 选读 75 / 1,669 行 | 2 | 74 |
 
 </details>
 
