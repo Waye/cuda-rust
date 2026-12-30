@@ -96,6 +96,8 @@
 
 **Oxide · mir-importer**　共享 Oxide 的 Rust 入口与收集框架。导入器查看真实定义路径，区分注册操作、允许展开的源码抽象与不能识别的定义。
 
+优化专题　[04 识别真实定义](optimization.md#step-04)
+
 查源码　[canonical_def_path · identity.rs L136](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L136-L144) · [classify_cute_call · identity.rs L150](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L150-L161) · [try_translate_cute_call · dispatch.rs L81](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L81-L851)
 
 关联决策　[只遍历可达的设备分支](D.md#d14) · [跨操作核对来源和顺序](F.md#f35)

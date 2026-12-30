@@ -12090,6 +12090,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="04  改了导入名还会认出 CuTe 原语吗？" ID="ID_opt04" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-04" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>导入器用 rustc 记录的定义路径识别调用。命中表项后还要核对泛型与布局，生成的临时视图只能在允许的 CuTe 操作之间传递。</p>
+              <p>同名函数和同名类型，在什么情况下能走专门的翻译路径？（单测与推演）</p>
+              <p>改公开别名 → 定义身份不变。诊断打印可以显示模块别名，DefPath 仍能还原原始的函数、类型与父模块。</p>
+              <p>其他包同名 → 留给普通翻译。只有命中 CuTe 所属包的识别条件才继续查表。仅靠末尾的函数名无法触发这条路径。</p>
+              <p>未知原语 → 拒绝导入。在 CuTe 包内，既未注册又不在批准的源码模块中时，不能把占位函数当普通函数编译。</p>
+              <p>视图藏进指针 → 验证拒绝。普通操作的指针所指类型也要递归检查。即使模块里没有 CuTe 操作，嵌套的编译期视图仍会被查出。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="还原定义  ·  cute/identity.rs" ID="ID_opt04f1183" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1183-identity.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>rustc 生成诊断时会选用公开别名。把它和真实父模块拼起来，可能得到一个源码里根本不存在的路径。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity.rs#L89-L121</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="改别名  ·  identity/definition_tests.rs" ID="ID_opt04f1184" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1184-definition_tests.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>测试单独构造库和调用者，要求诊断名确实经过重导出，再检查真实路径。这能发现无意中改回诊断名的实现。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/identity/definition_tests.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/identity/definition_tests.rs#L21-L51</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查注册表  ·  cute/registry.rs" ID="ID_opt04f1189" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1189-registry.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>完整表项保存包名，供外部判断路径的辅助函数则收以双冒号开头的包内路径。两处参数格式不同。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/registry.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/registry.rs#L190-L201</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="决定分派  ·  cute/dispatch.rs" ID="ID_opt04f1179" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1179-dispatch.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>返回空值意味着普通导入器可以继续。返回带错误的结果说明 CuTe 已接管该调用，不能再次尝试普通翻译。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/dispatch.rs#L34-L71</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="解出对齐  ·  cute/static_config.rs" ID="ID_opt04f1196" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1196-static_config.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导入器还要读出元素字节数和共享布局，借布局库推导 swizzle 相位要求。得到的是地址必须满足的条件。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/static_config.rs#L604-L637</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="建立视图  ·  cute/emit.rs" ID="ID_opt04f1180" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1180-emit.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>行列元组拆成两个标量。描述符变成源视图，目标的基址和容量合成共享视图，屏障沿用原值。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs#L241-L280</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="限制去向  ·  verify/ghosts.rs" ID="ID_opt04f3063" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3063-ghosts.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>视图用来让编译器核对语义。普通指针、聚合字段和控制流的块参数都不能充当它的隐藏通道。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/verify/ghosts.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/ghosts.rs#L184-L234</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

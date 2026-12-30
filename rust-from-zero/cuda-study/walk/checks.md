@@ -13,7 +13,8 @@
 | [01 两圈屏障](../map/optimization.md#step-01) | 7 | 472 | 16 | 3 |
 | [02 缩放值配对](../map/optimization.md#step-02) | 7 | 561 | 20 | 10 |
 | [03 张量内存寿命](../map/optimization.md#step-03) | 6 | 415 | 19 | 16 |
-| 合计（文件去重） | 20 | 1,448 | 55 | 29 |
+| [04 识别真实定义](../map/optimization.md#step-04) | 7 | 577 | 20 | 21 |
+| 合计（文件去重） | 27 | 2,025 | 75 | 50 |
 
 <a id="compiler-trace"></a>
 

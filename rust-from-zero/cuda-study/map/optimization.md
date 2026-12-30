@@ -13,6 +13,7 @@
 | [01 · 两圈屏障](#step-01) | 生产者承诺这个槽要接收的总字节数。消费者按 warp 归还空槽。两圈屏障各自计数。 | [F32](F.md#f32) · [F31](F.md#f31) · [F34](F.md#f34) · [F35](F.md#f35) |
 | [02 · 缩放值配对](#step-02) | 一个 warp 负责 2×8 个输出单元。A 的两组缩放值按行复用，B 的八组按列复用。B 每次只加载相邻两片，直到最后一对用完才能覆盖共享内存。 | [F33](F.md#f33) · [F24](F.md#f24) · [F35](F.md#f35) |
 | [03 · 张量内存寿命](#step-03) | 分配许可、累加槽和整块张量内存各有归还时间。SM100 的双 CTA 路径在分配后立即交还许可，读完后才归还累加槽，最终释放列之前还要等两边会合。 | [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) |
+| [04 · 识别真实定义](#step-04) | 导入器用 rustc 记录的定义路径识别调用。命中表项后还要核对泛型与布局，生成的临时视图只能在允许的 CuTe 操作之间传递。 | [F24](F.md#f24) · [G13](G.md#g13) · [F35](F.md#f35) |
 
 <a id="step-01"></a>
 
@@ -91,3 +92,29 @@
 </details>
 
 [交互推演](index.html#opt/3) · [所属层次](system.md#u3) · [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) · [回到总图](#top)
+
+<a id="step-04"></a>
+
+## 04　改了导入名还会认出 CuTe 原语吗？
+
+导入器用 rustc 记录的定义路径识别调用。命中表项后还要核对泛型与布局，生成的临时视图只能在允许的 CuTe 操作之间传递。
+
+[还原定义](../walk/packages/mir-importer/1183-identity.rs.md) → [改别名](../walk/packages/mir-importer/1184-definition_tests.rs.md) → [查注册表](../walk/packages/mir-importer/1189-registry.rs.md) → [决定分派](../walk/packages/mir-importer/1179-dispatch.rs.md) → [解出对齐](../walk/packages/mir-importer/1196-static_config.rs.md) → [建立视图](../walk/packages/mir-importer/1180-emit.rs.md) → [限制去向](../walk/packages/dialect-cute/3063-ghosts.rs.md)
+
+**同名函数和同名类型，在什么情况下能走专门的翻译路径？**　跟踪第 1 题的 copy_tma_2d。先确定定义，再看参数，最后看视图去向。重导出用独立的小型 Rust 库验证。
+
+| 单测与推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| 改公开别名 | 定义身份不变 | 诊断打印可以显示模块别名，DefPath 仍能还原原始的函数、类型与父模块。 |
+| 其他包同名 | 留给普通翻译 | 只有命中 CuTe 所属包的识别条件才继续查表。仅靠末尾的函数名无法触发这条路径。 |
+| 未知原语 | 拒绝导入 | 在 CuTe 包内，既未注册又不在批准的源码模块中时，不能把占位函数当普通函数编译。 |
+| 视图藏进指针 | 验证拒绝 | 普通操作的指针所指类型也要递归检查。即使模块里没有 CuTe 操作，嵌套的编译期视图仍会被查出。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下用 `cargo test --offline --locked -j 1 -p mir-importer --lib -- --test-threads=1` 分两次加过滤词 `translator::cute::identity:: translator::cute::registry:: translator::cute::static_config::` 和 `tma_boundary_recovers tma_importer_connects`。另运行 `cargo test --offline --locked -j 1 -p dialect-cute --lib -- --test-threads=1 rejects_a_ghost_`。共 21 项通过，含实际编译重导出样例的测试。
+
+</details>
+
+[交互推演](index.html#opt/4) · [所属层次](system.md#u2) · [F24](F.md#f24) · [G13](G.md#g13) · [F35](F.md#f35) · [回到总图](#top)

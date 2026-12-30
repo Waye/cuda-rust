@@ -8,6 +8,24 @@
 
 **接着读**　[降低](../mir-lower/README.md) → [重建实参](../mir-lower/1442-lowering.rs.md) → [导出](../llvm-export/README.md)
 
+## 优化专题
+
+[04 · 识别真实定义](../../../map/optimization.md#step-04)　[还原定义](1183-identity.rs.md) → [改别名](1184-definition_tests.rs.md) → [查注册表](1189-registry.rs.md) → [决定分派](1179-dispatch.rs.md) → [解出对齐](1196-static_config.rs.md) → [建立视图](1180-emit.rs.md)
+
+<details>
+<summary>文件与研读范围（6 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [translator/cute/identity.rs](1183-identity.rs.md) | 选读 68 / 589 行 | 3 | 19 |
+| [translator/cute/identity/definition_tests.rs](1184-definition_tests.rs.md) | 选读 61 / 164 行 | 2 | 1 |
+| [translator/cute/registry.rs](1189-registry.rs.md) | 选读 48 / 876 行 | 3 | 4 |
+| [translator/cute/dispatch.rs](1179-dispatch.rs.md) | 选读 104 / 851 行 | 3 | 2 |
+| [translator/cute/static_config.rs](1196-static_config.rs.md) | 选读 56 / 818 行 | 2 | 27 |
+| [translator/cute/emit.rs](1180-emit.rs.md) | 选读 133 / 2,308 行 | 4 | 36 |
+
+</details>
+
 ## 编译追踪
 
 [01 · 分支选择](../../../map/compiler.md#step-01)　[收下实例](1172-pipeline.rs.md) → [核对身份](1199-facts.rs.md) → [筛选可达块](1175-body.rs.md) → [填充基本块](1174-block.rs.md) → [生成跳转或陷阱](1320-mod.rs.md)

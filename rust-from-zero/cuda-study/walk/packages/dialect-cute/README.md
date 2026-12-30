@@ -16,8 +16,10 @@
 
 [03 · 张量内存寿命](../../../map/optimization.md#step-03)　[分清单位](3045-plans.rs.md) → [核生命周期](3047-verify.rs.md) → [改单项](3046-tests.rs.md)
 
+[04 · 识别真实定义](../../../map/optimization.md#step-04)　[限制去向](3063-ghosts.rs.md)
+
 <details>
-<summary>文件与研读范围（8 份）</summary>
+<summary>文件与研读范围（9 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -29,6 +31,7 @@
 | [ops/sm100/plans.rs](3045-plans.rs.md) | 选读 68 / 347 行 | 3 | 9 |
 | [ops/sm100/verify.rs](3047-verify.rs.md) | 选读 114 / 199 行 | 4 | 3 |
 | [ops/sm100/tests.rs](3046-tests.rs.md) | 选读 83 / 395 行 | 3 | 19 |
+| [verify/ghosts.rs](3063-ghosts.rs.md) | 选读 107 / 304 行 | 3 | 12 |
 
 </details>
 
