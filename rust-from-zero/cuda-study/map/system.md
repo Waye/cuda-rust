@@ -58,7 +58,7 @@
 
 编译追踪　[05 后端选择](compiler.md#step-05)
 
-优化专题　[07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08)
+优化专题　[07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [09 目标架构交集](optimization.md#step-09)
 
 查源码　[compile_translated_module · pipeline.rs L249](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L249-L816) · [materialize_artifact_for_embedding · lib.rs L1213](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L1213-L1264) · [validate_collection · materialize.rs L176](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/materialize.rs#L176-L191) · [build_artifact_blob · lib.rs L445](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/oxide-artifacts/src/lib.rs#L445-L531)
 

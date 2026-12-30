@@ -18,6 +18,7 @@
 | [06 · 循环展开](#step-06) | 自动展开优先处理能让小型局部数组下标全部变成常量的循环。循环外的一次动态访问也能让这个收益落空。显式要求展开时，编译器仍要核对回绕和代码增长。 | [D23](D.md#d23) · [D21](D.md#d21) · [D24](D.md#d24) |
 | [07 · 异步累加器](#step-07) | 部分等待只给下一次轮转腾出累加槽。原生 BF16 路径把整段异步操作合成一个值操作，最后等到零个未完成组，普通代码才可以读结果。 | [D35](D.md#d35) · [F34](F.md#f34) · [G14](G.md#g14) |
 | [08 · 合并原子加](#step-08) | 同一 warp 中更新同一地址的线程可以推选一名代表，但合并会改变舍入和中途可观察的更新次数。这项变换默认关闭，调用方还要确认程序能接受这些差别。 | [H13](H.md#h13) · [H24](H.md#h24) · [G15](G.md#g15) |
+| [09 · 目标架构交集](#step-09) | 会。第 8 题引入的 64 位地址匹配要求至少 SM 70 和 PTX 6.0。编译器要把生成指令与模块原有特性一起检查，遇到只支持特定型号的指令还得求共同目标。 | [G15](G.md#g15) · [G11](G.md#g11) · [G14](G.md#g14) |
 
 <a id="step-01"></a>
 
@@ -228,3 +229,29 @@ TMA 描述符在设备函数中按只读引用使用，启动时按值传入。C
 </details>
 
 [交互推演](index.html#opt/8) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [H13](H.md#h13) · [H24](H.md#h24) · [G15](G.md#g15) · [回到总图](#top)
+
+<a id="step-09"></a>
+
+## 09　优化新增的指令会改变目标架构吗？
+
+会。第 8 题引入的 64 位地址匹配要求至少 SM 70 和 PTX 6.0。编译器要把生成指令与模块原有特性一起检查，遇到只支持特定型号的指令还得求共同目标。
+
+[定指令身份](../walk/packages/cuda-intrinsics-gen/455-warp.rs.md) → [拆开门槛](../walk/packages/cuda-intrinsics-gen/461-targets.rs.md) → [生成表项](../walk/packages/cuda-intrinsics-gen/397-collector_targets.rs.md) → [抽查产物](../walk/packages/cuda-oxide-codegen/810-warp_match.rs.md) → [收集约束](../walk/packages/cuda-oxide-codegen/729-generated.rs.md) → [求交集](../walk/packages/cuda-oxide-codegen/828-select.rs.md) → [换架构](../walk/packages/cuda-oxide-codegen/832-generated_floors.rs.md)
+
+**只提高 SM 数字能解决所有冲突吗？**　前两项只看 match_any 的指令门槛，后两项换成测试中同一个 TCGEN_F16 目标表，观察硬件与 PTX 版本之间的配对。
+
+| 目标选择单测与推演 | 结果 | 为什么 |
+| --- | --- | --- |
+| SM 61 | 不满足地址匹配要求 | 生成表规定至少 SM 70。提高 PTX 版本也不能替代缺少的硬件条件。 |
+| SM 70 | 还要满足 PTX 6.0 | 该指令的两项下限要同时满足。整个模块的其他操作还可能要求更高版本。 |
+| sm_103a | 该测试要求 PTX 8.8 | 表项整体下限为 8.6，但选定这个架构后需要按对应分支取 8.8。 |
+| sm_120a | 该测试无匹配项 | 测试的 TCGEN_F16 目标表没有这个目标。架构数字比 103 大，仍不在对应的硬件集合内。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下运行 `cargo test --offline --locked -j 1 -p cuda-intrinsics-gen -- --test-threads=1 warp_match target_contracts_keep_selector reviewed_target_floors_equal` 和 `cargo test --offline --locked -j 1 -p cuda-oxide-codegen --lib -- --test-threads=1 generated_intrinsic_targets::tests::warp_match generated_floors:: generated::tests::`。共 54 项通过，包含生成记录与目录一致性、错误标记和架构配对。只抽查一份生成文件，没有重新生成整个目录。
+
+</details>
+
+[交互推演](index.html#opt/9) · [架构 S4](system.md#s4) · [G15](G.md#g15) · [G11](G.md#g11) · [G14](G.md#g14) · [回到总图](#top)

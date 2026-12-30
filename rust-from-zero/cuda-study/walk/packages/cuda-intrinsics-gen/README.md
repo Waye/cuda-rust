@@ -8,6 +8,21 @@
 
 **接着读**　[反查生成目录](371-generate.rs.md)
 
+## 优化专题
+
+[09 · 目标架构交集](../../../map/optimization.md#step-09)　[定指令身份](455-warp.rs.md) → [拆开门槛](461-targets.rs.md) → [生成表项](397-collector_targets.rs.md)
+
+<details>
+<summary>文件与研读范围（3 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [resolve/families/warp.rs](455-warp.rs.md) | 选读 97 / 1,702 行 | 3 | 10 |
+| [resolve/targets.rs](461-targets.rs.md) | 选读 104 / 923 行 | 3 | 14 |
+| [render/collector_targets.rs](397-collector_targets.rs.md) | 选读 50 / 1,263 行 | 2 | 18 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（17 段）</summary>
 

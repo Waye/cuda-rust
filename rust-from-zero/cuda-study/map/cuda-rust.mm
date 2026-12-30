@@ -12537,6 +12537,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="09  优化新增的指令会改变目标架构吗？" ID="ID_opt09" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-09" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>会。第 8 题引入的 64 位地址匹配要求至少 SM 70 和 PTX 6.0。编译器要把生成指令与模块原有特性一起检查，遇到只支持特定型号的指令还得求共同目标。</p>
+              <p>只提高 SM 数字能解决所有冲突吗？（目标选择单测与推演）</p>
+              <p>SM 61 → 不满足地址匹配要求。生成表规定至少 SM 70。提高 PTX 版本也不能替代缺少的硬件条件。</p>
+              <p>SM 70 → 还要满足 PTX 6.0。该指令的两项下限要同时满足。整个模块的其他操作还可能要求更高版本。</p>
+              <p>sm_103a → 该测试要求 PTX 8.8。表项整体下限为 8.6，但选定这个架构后需要按对应分支取 8.8。</p>
+              <p>sm_120a → 该测试无匹配项。测试的 TCGEN_F16 目标表没有这个目标。架构数字比 103 大，仍不在对应的硬件集合内。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="定指令身份  ·  families/warp.rs" ID="ID_opt09f455" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-intrinsics-gen/455-warp.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>比较掩码同为 u32，比较的键却有 32 和 64 位两种。做地址分组时要保留完整的 64 位键。</p>
+                <p>cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/families/warp.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/families/warp.rs#L594-L640</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="拆开门槛  ·  resolve/targets.rs" ID="ID_opt09f461" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-intrinsics-gen/461-targets.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>普通条目可直接写 SM 和 PTX 的下限。带选择条件的条目须把每种硬件与对应 PTX 要求保留在一起。</p>
+                <p>cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/targets.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/resolve/targets.rs#L18-L58</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="生成表项  ·  render/collector_targets.rs" ID="ID_opt09f397" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-intrinsics-gen/397-collector_targets.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每条记录携带版本化标记、ABI 身份、目标约束和指令选择。带后端差异的条目另列各自的要求。</p>
+                <p>cuda-oxide/crates/cuda-intrinsics-gen/src/render/collector_targets.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-intrinsics-gen/src/render/collector_targets.rs#L399-L417</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="抽查产物  ·  generated_intrinsic_targets/warp_match.rs" ID="ID_opt09f810" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/810-warp_match.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>查 v1:i0046。该记录把 match_any_i64_sync 与 nvvm.match_any_sync_i64 连接起来，也保存了指令选择条件。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/generated_intrinsic_targets/warp_match.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/generated_intrinsic_targets/warp_match.rs#L92-L104</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="收集约束  ·  generated.rs" ID="ID_opt09f729" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/729-generated.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从 Rust 来源进入严格模式时，操作必须携带精确标记。允许直接输入方言时才尝试按属性恢复，并且要求候选唯一。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/generated.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/generated.rs#L181-L222</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="求交集  ·  target/select.rs" ID="ID_opt09f828" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/828-select.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>显式目标须同时满足原有特性和生成指令条件，失败就返回诊断。自动探测到的设备只是候选。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/target/select.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/target/select.rs#L76-L115</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="换架构  ·  tests/generated_floors.rs" ID="ID_opt09f832" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/832-generated_floors.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这组测试固定一份 TCGEN_F16 需求，只换 GPU 名称。可把指令目录下限和最终按目标计算的下限分开观察。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/target/tests/generated_floors.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/target/tests/generated_floors.rs#L20-L60</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

@@ -18,7 +18,8 @@
 | [06 循环展开](../map/optimization.md#step-06) | 6 | 674 | 22 | 78 |
 | [07 异步累加器](../map/optimization.md#step-07) | 5 | 488 | 16 | 56 |
 | [08 合并原子加](../map/optimization.md#step-08) | 6 | 513 | 19 | 31 |
-| 合计（文件去重） | 51 | 4,343 | 153 | 239 |
+| [09 目标架构交集](../map/optimization.md#step-09) | 7 | 618 | 19 | 54 |
+| 合计（文件去重） | 58 | 4,961 | 172 | 293 |
 
 <a id="compiler-trace"></a>
 
