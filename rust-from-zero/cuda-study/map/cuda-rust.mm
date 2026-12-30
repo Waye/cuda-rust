@@ -12288,6 +12288,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="06  固定八次的循环为什么还留着？" ID="ID_opt06" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-06" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>自动展开优先处理能让小型局部数组下标全部变成常量的循环。循环外的一次动态访问也能让这个收益落空。显式要求展开时，编译器仍要核对回绕和代码增长。</p>
+              <p>把同一个八次循环改一处，自动展开还会执行吗？（自动展开单测）</p>
+              <p>循环用 a[i] → 展开，零警告。计数器可替换为常量，退出后只读取固定位置。整块数组的访问都能通过检查。</p>
+              <p>循环外读 a[p] → 保留，零警告。p 来自运行时。只展开循环内的访问仍不能消除数组的动态寻址。</p>
+              <p>循环只用 a[0] → 保留，零警告。下标本来就是常量，复制八份循环体不会让它进一步简化。</p>
+              <p>加 nounroll → 保留循环。自动策略尊重显式禁止标记。后续还要把标记定位到循环的回边。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="认回边  ·  analyses/loop_info.rs" ID="ID_opt06f1467" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1467-loop_info.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>从控制流的支配关系识别回边，按共同的循环头分组。回到同一个头的两条边可以属于同一循环。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/analyses/loop_info.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/analyses/loop_info.rs#L97-L116</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="合并回边  ·  canonicalize.rs" ID="ID_opt06f1470" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1470-canonicalize.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>合并时记录终结指令的具体后继槽位。新块接收各条边携带的参数，统一转发给循环头。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/canonicalize.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/canonicalize.rs#L305-L354</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="算迭代数  ·  analyses/induction.rs" ID="ID_opt06f1466" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1466-induction.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>结合计数器初值、步长、界限和比较方向。无法证明次数时保留未知状态，与已证明执行零次分开处理。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/analyses/induction.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/analyses/induction.rs#L288-L326</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查全数组  ·  auto_unroll.rs" ID="ID_opt06f1469" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1469-auto_unroll.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>候选收益来自消除这块数组上的动态下标。只看到循环里有可折叠下标，还不足以证明整个分配能被拆开。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/auto_unroll.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/auto_unroll.rs#L86-L105</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="克隆循环  ·  unroll.rs" ID="ID_opt06f1475" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1475-unroll.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>完整展开会把计数器换成一串常量。必须先排除源整数类型回绕、循环外使用失效和代码增长过大。部分展开则保留原循环处理余数。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/unroll.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/unroll.rs#L203-L230</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="传递禁令  ·  nounroll.rs" ID="ID_opt06f1473" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-transforms/1473-nounroll.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把循环体中的标记解析成唯一回跳指令。这样后续阶段可精确找到该循环，无需保留额外的提示操作。</p>
+                <p>cuda-oxide/crates/mir-transforms/src/nounroll.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/nounroll.rs#L43-L61</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

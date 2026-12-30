@@ -4,7 +4,7 @@
 
 [系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#opt) · [完整矢量图](optimization.svg) · [分批计数与复验](../walk/checks.md#optimization)
 
-**从一个问题入手**　从[同一个槽的两圈屏障](#step-01)看异步复制。再看[缩放值怎样配对](#step-02)和[张量内存何时可回收](#step-03)。 每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
+**从一个问题入手**　从[同一个槽的两圈屏障](#step-01)看异步复制。再看[缩放值怎样配对](#step-02)和[张量内存何时可回收](#step-03)。研究普通 SIMT 内核可从[循环展开](#step-06)读起。 每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
 
 [![优化条件与关键源码](optimization.svg)](optimization.svg)
 
@@ -15,6 +15,7 @@
 | [03 · 张量内存寿命](#step-03) | 分配许可、累加槽和整块张量内存各有归还时间。SM100 的双 CTA 路径在分配后立即交还许可，读完后才归还累加槽，最终释放列之前还要等两边会合。 | [F34](F.md#f34) · [F33](F.md#f33) · [F35](F.md#f35) |
 | [04 · 识别真实定义](#step-04) | 导入器用 rustc 记录的定义路径识别调用。命中表项后还要核对泛型与布局，生成的临时视图只能在允许的 CuTe 操作之间传递。 | [F24](F.md#f24) · [G13](G.md#g13) · [F35](F.md#f35) |
 | [05 · 按值传描述符](#step-05) | TMA 描述符在设备函数中按只读引用使用，启动时按值传入。CUTLASS 路径把大小与对齐写进 MLIR，再从 cubin 的参数记录反查实际布局。 | [G25](G.md#g25) · [C21](C.md#c21) · [G24](G.md#g24) |
+| [06 · 循环展开](#step-06) | 自动展开优先处理能让小型局部数组下标全部变成常量的循环。循环外的一次动态访问也能让这个收益落空。显式要求展开时，编译器仍要核对回绕和代码增长。 | [D23](D.md#d23) · [D21](D.md#d21) · [D24](D.md#d24) |
 
 <a id="step-01"></a>
 
@@ -145,3 +146,29 @@ TMA 描述符在设备函数中按只读引用使用，启动时按值传入。C
 </details>
 
 [交互推演](index.html#opt/5) · [架构 U5](system.md#u5) · [架构 U4](system.md#u4) · [G25](G.md#g25) · [C21](C.md#c21) · [G24](G.md#g24) · [回到总图](#top)
+
+<a id="step-06"></a>
+
+## 06　固定八次的循环为什么还留着？
+
+自动展开优先处理能让小型局部数组下标全部变成常量的循环。循环外的一次动态访问也能让这个收益落空。显式要求展开时，编译器仍要核对回绕和代码增长。
+
+[认回边](../walk/packages/mir-transforms/1467-loop_info.rs.md) → [合并回边](../walk/packages/mir-transforms/1470-canonicalize.rs.md) → [算迭代数](../walk/packages/mir-transforms/1466-induction.rs.md) → [检查全数组](../walk/packages/mir-transforms/1469-auto_unroll.rs.md) → [克隆循环](../walk/packages/mir-transforms/1475-unroll.rs.md) → [传递禁令](../walk/packages/mir-transforms/1473-nounroll.rs.md)
+
+**把同一个八次循环改一处，自动展开还会执行吗？**　以八元素局部数组为例。测试记录剩余循环数和警告数，检查 MIR 变换是否发生。最后能否全部留在寄存器还取决于后端。
+
+| 自动展开单测 | 结果 | 为什么 |
+| --- | --- | --- |
+| 循环用 a[i] | 展开，零警告 | 计数器可替换为常量，退出后只读取固定位置。整块数组的访问都能通过检查。 |
+| 循环外读 a[p] | 保留，零警告 | p 来自运行时。只展开循环内的访问仍不能消除数组的动态寻址。 |
+| 循环只用 a[0] | 保留，零警告 | 下标本来就是常量，复制八份循环体不会让它进一步简化。 |
+| 加 nounroll | 保留循环 | 自动策略尊重显式禁止标记。后续还要把标记定位到循环的回边。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下运行 `cargo test --offline --locked -j 1 -p mir-transforms --test auto_unroll --test nounroll --test induction --test loop_info --test unroll -- --test-threads=1`。78 项通过。可直接核对[八次循环基线](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/tests/auto_unroll.rs#L227-L277)、[动态下标与逃逸反例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/tests/auto_unroll.rs#L351-L412)和[复制预算及禁止标记](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/tests/auto_unroll.rs#L614-L660)。没有据此推断最终 GPU 的寄存器数或执行时间。
+
+</details>
+
+[交互推演](index.html#opt/6) · [架构 S3](system.md#s3) · [D23](D.md#d23) · [D21](D.md#d21) · [D24](D.md#d24) · [回到总图](#top)

@@ -15,7 +15,8 @@
 | [03 张量内存寿命](../map/optimization.md#step-03) | 6 | 415 | 19 | 16 |
 | [04 识别真实定义](../map/optimization.md#step-04) | 7 | 577 | 20 | 21 |
 | [05 按值传描述符](../map/optimization.md#step-05) | 7 | 643 | 21 | 24 |
-| 合计（文件去重） | 34 | 2,668 | 96 | 74 |
+| [06 循环展开](../map/optimization.md#step-06) | 6 | 674 | 22 | 78 |
+| 合计（文件去重） | 40 | 3,342 | 118 | 152 |
 
 <a id="compiler-trace"></a>
 

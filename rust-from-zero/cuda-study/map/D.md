@@ -138,6 +138,8 @@ translate_body 先检查块和可达边，再扫描配置和类型。translate_b
 
 ### D23　逐个认定可提升操作
 
+[优化专题 06 · 固定八次的循环为什么还留着？](optimization.md#step-06)
+
 [编译追踪 03 · 局部变量何时可以直接传值](compiler.md#step-03)
 
 load 和 store 通过 PromotableOpInterface 报告自己是否直接且非 volatile 地访问候选槽。

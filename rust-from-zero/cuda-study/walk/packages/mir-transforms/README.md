@@ -6,6 +6,24 @@
 
 显式展开提示和自动判断由不同步骤负责。要解释循环为何展开，先查前端有没有留下指示。　[L10–17](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-transforms/src/lib.rs#L10-L17)
 
+## 优化专题
+
+[06 · 循环展开](../../../map/optimization.md#step-06)　[认回边](1467-loop_info.rs.md) → [合并回边](1470-canonicalize.rs.md) → [算迭代数](1466-induction.rs.md) → [检查全数组](1469-auto_unroll.rs.md) → [克隆循环](1475-unroll.rs.md) → [传递禁令](1473-nounroll.rs.md)
+
+<details>
+<summary>文件与研读范围（6 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [analyses/loop_info.rs](1467-loop_info.rs.md) | 选读 83 / 316 行 | 3 | 9 |
+| [canonicalize.rs](1470-canonicalize.rs.md) | 选读 107 / 1,146 行 | 3 | 22 |
+| [analyses/induction.rs](1466-induction.rs.md) | 选读 69 / 779 行 | 3 | 18 |
+| [auto_unroll.rs](1469-auto_unroll.rs.md) | 选读 169 / 654 行 | 5 | 17 |
+| [unroll.rs](1475-unroll.rs.md) | 选读 170 / 2,145 行 | 5 | 42 |
+| [nounroll.rs](1473-nounroll.rs.md) | 选读 76 / 174 行 | 3 | 5 |
+
+</details>
+
 ## 编译追踪
 
 [03 · 消除局部槽](../../../map/compiler.md#step-03)　[证明只读](1474-scalarize_borrowed_aggregate_reads.rs.md)
