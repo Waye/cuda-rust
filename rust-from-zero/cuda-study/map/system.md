@@ -108,6 +108,8 @@
 
 **dialect-cute · MLIR 导出**　除了逐条验类型，还把管线、TMA、MMA 的角色和来源连起来检查。导出时选择支持的目标配置，将操作翻译到 CUTLASS 接受的表示。
 
+优化专题　[01 两圈屏障](optimization.md#step-01)
+
 查源码　[verify_cute_semantics · mod.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344) · [verify_pipeline_story · pipeline.rs L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623) · [MlirConsumerProfile for CutlassFullCuteMlir22::translate_module · profile.rs L193](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L193-L204) · [emit_mxf4_mma · sm120.rs L1098](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs#L1098-L1206)
 
 关联决策　[先等空槽再承诺字节](F.md#f32) · [等数据就绪再执行 MMA](F.md#f33) · [跨操作核对来源和顺序](F.md#f35)

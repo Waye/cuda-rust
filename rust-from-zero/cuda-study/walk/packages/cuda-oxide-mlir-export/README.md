@@ -8,6 +8,20 @@
 
 **接着读**　[边界复制](856-cooperative.rs.md) → [地址对照](883-cooperative.rs.md)
 
+## 优化专题
+
+[01 · 两圈屏障](../../../map/optimization.md#step-01)　[分两圈](875-sm120.rs.md) → [发起复制](861-tma.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [cute/pipeline/sm120.rs](875-sm120.rs.md) | 选读 112 / 627 行 | 3 | 14 |
+| [cute/copy/tma.rs](861-tma.rs.md) | 选读 55 / 207 行 | 2 | 5 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（5 段）</summary>
 

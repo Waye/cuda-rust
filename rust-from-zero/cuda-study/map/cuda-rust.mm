@@ -11796,5 +11796,114 @@
         </node>
       </node>
     </node>
+    <node TEXT="优化专题" ID="ID_optoverview" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md" FOLDED="true">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>先选一个问题，打开备注对照条件。沿子节点查对应的源码和笔记。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="01  同一个 TMA 槽要数几次？" ID="ID_opt01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-01" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>生产者承诺这个槽要接收的总字节数。消费者按 warp 归还空槽。两圈屏障各自计数。</p>
+              <p>复制 16 字节时改一个条件会怎样？（单测与推演）</p>
+              <p>承诺 8 B → 验证失败。一份 1×16 的 u8 视图就需要 16 字节。少报一半，不能按这份声明等待。</p>
+              <p>换同型指针 → 验证失败。指针有共享地址空间，但缺少当前作用域内 expect_tx 的直接定义。</p>
+              <p>承诺 16 B → 字节检查通过。还要证明每一份复制都经过该屏障，且在生产者推进槽号前执行。</p>
+              <p>归还空槽 → 共 8 次到达。每个消费者 warp 只有 lane 0 发出 arrive。这里的 8 既不随字节数变化，也不乘 32。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="算字节  ·  cpasync/mod.rs" ID="ID_opt01f2759" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2759-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一块稠密 1×16 的 u8 数据占 16 字节。给行步长加空隙后，按形状相乘可能低估所需空间。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/mod.rs#L219-L245</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="报总量  ·  pipeline/mod.rs" ID="ID_opt01f2779" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2779-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一个参数描述每槽的传输字节数，另一个描述读完后应有几个 warp 归还槽位。生产者与消费者还持有不同角色的游标。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/pipeline/mod.rs#L502-L518</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查来源  ·  verify/tma.rs" ID="ID_opt01f3071" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3071-tma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>验证器从复制反查源视图、目标视图和完成屏障的定义。只把裸指针改成匹配的类型无法建立这条关系。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tma.rs#L88-L117</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核总量  ·  verify/pipeline.rs" ID="ID_opt01f3066" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3066-pipeline.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>验证器先把所有直接使用者的字节相加，再要求每次复制都支配游标推进。两条分支各自搬一半、汇合后推进，会在第二关被拒绝。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L128-L165</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分两圈  ·  pipeline/sm120.rs" ID="ID_opt01f875" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/875-sm120.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>SM120 在同一块屏障存储中按槽寻址。前半圈接收生产者的传输承诺，后半圈等待每个消费者 warp 的代表。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/pipeline/sm120.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/pipeline/sm120.rs#L112-L127</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="发起复制  ·  copy/tma.rs" ID="ID_opt01f861" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/861-tma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>加载端复用上一步返回的屏障指针。行列索引先分别乘块高和块宽，再按列、行顺序传给指令。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/tma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/tma.rs#L77-L113</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="读反例  ·  verify/tests.rs" ID="ID_opt01f3070" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3070-tests.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>两个用例分别改动来源和传输承诺。对照诊断文字可以确认验证器在哪一层发现问题。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tests.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/tests.rs#L718-L760</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
   </node>
 </map>

@@ -8,6 +8,20 @@
 
 **接着读**　[边界信息](2750-cooperative.rs.md) → [生成复制指令](../cuda-oxide-mlir-export/856-cooperative.rs.md)
 
+## 优化专题
+
+[01 · 两圈屏障](../../../map/optimization.md#step-01)　[算字节](2759-mod.rs.md) → [报总量](2779-mod.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [nvgpu/cpasync/mod.rs](2759-mod.rs.md) | 选读 61 / 326 行 | 2 | 10 |
+| [pipeline/mod.rs](2779-mod.rs.md) | 选读 34 / 829 行 | 2 | 56 |
+
+</details>
+
 <details>
 <summary>逐段核对原文（10 段）</summary>
 
