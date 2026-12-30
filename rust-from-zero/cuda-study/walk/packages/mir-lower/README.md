@@ -37,6 +37,23 @@
 
 </details>
 
+## 决策实验
+
+[04 · 字段与填充](../../../map/decisions.md#step-04)　[求跨度](1432-layout.rs.md) → [建立槽表](1436-struct_layout.rs.md) → [按槽构造](1397-construct.rs.md) → [还原字段](1400-fields.rs.md) → [计算地址](1392-addressing.rs.md)
+
+<details>
+<summary>文件与研读范围（5 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [convert/types/layout.rs](1432-layout.rs.md) | 选读 69 / 691 行 | 3 | 17 |
+| [convert/types/struct_layout.rs](1436-struct_layout.rs.md) | 选读 140 / 619 行 | 5 | 13 |
+| [convert/ops/aggregate/construct.rs](1397-construct.rs.md) | 选读 57 / 1,001 行 | 3 | 14 |
+| [convert/ops/aggregate/fields.rs](1400-fields.rs.md) | 选读 103 / 675 行 | 4 | 10 |
+| [convert/ops/aggregate/addressing.rs](1392-addressing.rs.md) | 选读 125 / 2,066 行 | 5 | 29 |
+
+</details>
+
 ## 编译追踪
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[拆分参数](1430-func_abi.rs.md)

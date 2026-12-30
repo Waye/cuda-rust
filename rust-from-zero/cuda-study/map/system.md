@@ -30,7 +30,7 @@
 
 优化专题　[16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17)
 
-决策实验　[01 线程块形状](decisions.md#step-01)
+决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04)
 
 查源码　[CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [collect_device_functions · collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448) · [run_pipeline · pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750)
 
@@ -48,7 +48,7 @@
 
 优化专题　[06 循环展开](optimization.md#step-06) · [07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17) · [18 跨模块链接](optimization.md#step-18)
 
-决策实验　[01 线程块形状](decisions.md#step-01)
+决策实验　[01 线程块形状](decisions.md#step-01) · [04 字段与填充](decisions.md#step-04)
 
 查源码　[prepare_mir_module · prep.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298) · [lower_mir_to_llvm_with_options · lib.rs L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [export_module_with_externs_impl · module.rs L570](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752)
 

@@ -13714,6 +13714,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="04  第二个字段一定能从第 1 号槽取吗？" ID="ID_decide04" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-04" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>声明编号用来指明要读哪个字段，LLVM 槽号用来从值里取，字节偏移用来从内存里找。编译器得分别保存这三种信息，才能处理重排、填充和零大小类型。</p>
+              <p>标签 u8 后面放一个 u32，所有编号从零开始。（主机布局与降低测试）</p>
+              <p>C 布局 → 偏移 4，步长 8。标签后面要留 3 字节。本实现给这段填充单独一个槽，声明编号 1 对应 LLVM 槽 2。</p>
+              <p>packed → 偏移 1，步长 5。没有填充，值的声明编号和槽号恰好都为 1。不能仅凭字段类型是 u32 就让加载指令宣称 4 字节对齐。</p>
+              <p>packed(2) → 偏移 2，步长 6。标签与数值之间保留 1 字节，值在槽 2。数组前四项的这个字段从字节 2、8、14、20 开始。</p>
+              <p>夹入零大小字段 → 没有对应的实体槽。零大小字段有合法的声明编号，取值时直接构造对应类型的空值表示。字段编号超界则应报错，不能把两种情况一起吞掉。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="求跨度  ·  types/layout.rs" ID="ID_decide04f1432" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1432-layout.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>优先沿用前端记录的完整对象尺寸，包括末尾填充。降到另一套类型后再数可见字段，可能已经丢掉原先的步长。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/types/layout.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/layout.rs#L284-L315</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="建立槽表  ·  types/struct_layout.rs" ID="ID_decide04f1436" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1436-struct_layout.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先按内存次序安排字段和显式空隙，再比较自然布局与前端记录。只有逐字段和总大小都能对上，才使用紧凑的 LLVM 结构来修正差异。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/types/struct_layout.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/struct_layout.rs#L153-L181</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="按槽构造  ·  aggregate/construct.rs" ID="ID_decide04f1397" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1397-construct.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>地址路径能退到字节偏移，构造完整值还要确认整体表示。前者成功不能作为后者的凭据。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/construct.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/construct.rs#L62-L81</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="还原字段  ·  aggregate/fields.rs" ID="ID_decide04f1400" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1400-fields.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>字段提取和字段插入必须与构造使用同一张表。能证明下标映射恒等的少数类型才允许省略。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/fields.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/fields.rs#L49-L83</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="计算地址  ·  aggregate/addressing.rs" ID="ID_decide04f1392" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1392-addressing.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>按值取槽与通过指针找地址是两条路径。后者还要保证指令携带的对齐信息不会强于可证明的地址条件。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/addressing.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/aggregate/addressing.rs#L65-L76</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

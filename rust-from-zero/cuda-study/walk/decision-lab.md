@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04)
 
 <a id="case-01"></a>
 
@@ -191,3 +191,52 @@ cargo test --offline --locked -j 1 -p cutile --test gpu -- --test-threads=1 --no
 </details>
 
 [回到源码路径](../map/decisions.md#step-03) · [回到实验目录](#top)
+
+<a id="case-04"></a>
+
+## 04　字段编号、物理槽和字节偏移
+
+在本机 Rust 目标上测量一份 `u8` 后接 `u32` 的结构。下面每格一字节，`t` 是标签，`v` 是值，点为填充。这里选择显式表示，不能外推到允许重排的默认 Rust 表示。
+
+```text
+字节下标       0 1 2 3 4 5 6 7
+C              t . . . v v v v     步长 8
+C, packed      t v v v v           步长 5
+C, packed(2)   t . v v v v         步长 6
+```
+
+以最后一行为例，按源码从零计数，`value` 是字段 1。在[该用例的 LLVM 槽表](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/types/struct_layout.rs#L405-L433)中，标签、填充、值依次占槽 0、1、2。第二个元素的 `value` 地址相对数组头为 `1 × 6 + 2 = 8`。第一个元素相对数组头只有 2 字节。若数组头有 16 字节对齐，一次访问正好落在 8 的倍数，不能证明其他下标也都能按 8 对齐读取。
+
+<details>
+<summary>用 Rust 独立核对三个布局</summary>
+
+另存为 `offset.rs`，在 `cuda-oxide` 目录选定的 Rust 工具链中运行 `rustc --edition=2021 offset.rs` 和 `.\offset.exe`。输出三元组依次为值字段起点、总大小和类型对齐。这里只做主机布局实验，LLVM 投影和对齐由另列的降低测试检查。
+
+```rust
+use std::mem::{align_of, offset_of, size_of};
+#[repr(C)]
+struct Natural { tag: u8, value: u32 }
+#[repr(C, packed)]
+struct Tight { tag: u8, value: u32 }
+#[repr(C, packed(2))]
+struct Pair { tag: u8, value: u32 }
+macro_rules! check {
+    ($t:ty, $want:expr) => {{
+        let got = (offset_of!($t, value), size_of::<$t>(), align_of::<$t>());
+        println!("{}: {:?}", stringify!($t), got);
+        assert_eq!(got, $want);
+    }};
+}
+fn main() {
+    check!(Natural, (4, 8, 4));
+    check!(Tight, (1, 5, 1));
+    check!(Pair, (2, 6, 2));
+    let offsets = [0usize, 1, 2, 3].map(|i| i * size_of::<Pair>() + offset_of!(Pair, value));
+    println!("{offsets:?}");
+    assert_eq!(offsets, [2, 8, 14, 20]);
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-04) · [回到实验目录](#top)

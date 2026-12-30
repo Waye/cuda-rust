@@ -6,7 +6,7 @@
 
 [独立实验与复验代码](../walk/decision-lab.md) · [基础编译追踪](compiler.md) · [上一轮优化专题](optimization.md)
 
-**从一个问题入手**　先看[线程块形状](#step-01)。比较访存和调度时看[调优复测](#step-02)。每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
+**从一个问题入手**　先看[线程块形状](#step-01)。比较访存和调度时看[调优复测](#step-02)。排查编译差异时看[字段与填充](#step-04)。每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
 
 [![决策与关键源码](decisions.svg)](decisions.svg)
 
@@ -15,6 +15,7 @@
 | [01 · 线程块形状](#step-01) | 只限制线程总数时可以。指定三轴形状后，即使乘积没有变，驱动也会拒绝。两者同时出现时，导入器先查矛盾，导出器再保留更强的约束。 | [C32](C.md#c32) · [D35](D.md#d35) · [G24](G.md#g24) |
 | [02 · 调优复测](#step-02) | 搜索器决定接下来测谁，初筛决定谁能参加复测，最终替换还要和现用配置成对比较。分开看这三处，才能解释初筛记录与实际选择为何不同。 | [H24](H.md#h24) · [H21](H.md#h21) · [E31](E.md#e31) |
 | [03 · 张量与指针](#step-03) | 传张量时，生成器要为视图和分区准备维度与步长。直接传指针时，调用方把三组形状约束收紧成同一个长度、同一条连续步长。运算相同，负责保证条件的人变了。 | [E13](E.md#e13) · [E33](E.md#e33) · [E35](E.md#e35) · [A11](A.md#a11) |
+| [04 · 字段与填充](#step-04) | 声明编号用来指明要读哪个字段，LLVM 槽号用来从值里取，字节偏移用来从内存里找。编译器得分别保存这三种信息，才能处理重排、填充和零大小类型。 | [D22](D.md#d22) · [D25](D.md#d25) · [D31](D.md#d31) |
 
 <a id="step-01"></a>
 
@@ -123,3 +124,35 @@
 [实测数据和复验程序](../walk/decision-lab.md#case-03)
 
 [交互推演](index.html#decide/3) · [架构 T1](system.md#t1) · [架构 T3](system.md#t3) · [架构 T4](system.md#t4) · [架构 T5](system.md#t5) · [E13](E.md#e13) · [E33](E.md#e33) · [E35](E.md#e35) · [A11](A.md#a11) · [回到总图](#top)
+
+<a id="step-04"></a>
+
+## 04　第二个字段一定能从第 1 号槽取吗？
+
+声明编号用来指明要读哪个字段，LLVM 槽号用来从值里取，字节偏移用来从内存里找。编译器得分别保存这三种信息，才能处理重排、填充和零大小类型。
+
+[求跨度](../walk/packages/mir-lower/1432-layout.rs.md) → [建立槽表](../walk/packages/mir-lower/1436-struct_layout.rs.md) → [按槽构造](../walk/packages/mir-lower/1397-construct.rs.md) → [还原字段](../walk/packages/mir-lower/1400-fields.rs.md) → [计算地址](../walk/packages/mir-lower/1392-addressing.rs.md)
+
+**标签 u8 后面放一个 u32，所有编号从零开始。**　下列前三种布局分别在本机用 Rust 核对。槽位由当前编译器插入显式填充的规则推算，零大小字段另看 IR 测试。
+
+| 主机布局与降低测试 | 结果 | 为什么 |
+| --- | --- | --- |
+| C 布局 | 偏移 4，步长 8 | 标签后面要留 3 字节。本实现给这段填充单独一个槽，声明编号 1 对应 LLVM 槽 2。 |
+| packed | 偏移 1，步长 5 | 没有填充，值的声明编号和槽号恰好都为 1。不能仅凭字段类型是 u32 就让加载指令宣称 4 字节对齐。 |
+| packed(2) | 偏移 2，步长 6 | 标签与数值之间保留 1 字节，值在槽 2。数组前四项的这个字段从字节 2、8、14、20 开始。 |
+| 夹入零大小字段 | 没有对应的实体槽 | 零大小字段有合法的声明编号，取值时直接构造对应类型的空值表示。字段编号超界则应报错，不能把两种情况一起吞掉。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+见[主机布局示意与复算](../walk/decision-lab.md#case-04)。[取地址和载入的对照](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/tests/alignment.rs#L73-L90)分别验证偏移为零与非零时的对齐。[未知步长用例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/memory/tests/alignment.rs#L794-L806)核对不能证明的情况。主机实验没有读取未对齐引用。
+
+本批新计 21 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-lower --lib -- --test-threads=1 struct_layout::tests:: construct_struct_uses_layout_slots_and_skips_zst packed_struct_construction_by_value extract_zst_field sibling_zst_field field_addr_tuple_pointee packed_field_addr packed_two_field_addr packed_trailing_byte_field_addr packed_array_element_addressing convert_load_inherits_overaligned_field_alignment convert_load_narrows_field_alignment convert_load_claims_address_alignment convert_array_element_addr_declines`。通过 21 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-04)
+
+[交互推演](index.html#decide/4) · [架构 S3](system.md#s3) · [架构 S2](system.md#s2) · [D22](D.md#d22) · [D25](D.md#d25) · [D31](D.md#d31) · [回到总图](#top)
