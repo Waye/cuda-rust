@@ -28,12 +28,21 @@
 | [cuda-core/src/api.rs](79-api.rs.md)<br>cuda-core · 原始调用能保证到哪一刻 | 526 | 28 | 33 |
 | [cuda-core/src/completion.rs](80-completion.rs.md)<br>cuda-core · 让事件决定何时析构 | 107 | 9 | 4 |
 | [cuda-core/src/context.rs](81-context.rs.md)<br>cuda-core · 查询硬件能力与调整上下文状态 | 548 | 19 | 28 |
+| [cuda-core/src/cudarc_shim.rs](82-cudarc_shim.rs.md)<br>cuda-core · 私有驱动垫片与只在测试里记录的栅栏 | 861 | 17 | 67 |
 | [cuda-core/src/device_buffer.rs](83-device_buffer.rs.md)<br>cuda-core · 从 DeviceBuffer 的字段追到拷贝与释放 | 1276 | 39 | 55 |
+| [cuda-core/src/dtype.rs](84-dtype.rs.md)<br>cuda-core · 元素类型的位模式承诺与运行时编号 | 493 | 10 | 19 |
+| [cuda-core/src/embedded.rs](85-embedded.rs.md)<br>cuda-core · 从可执行文件里取回嵌入的模块 | 281 | 7 | 19 |
+| [cuda-core/src/error.rs](86-error.rs.md)<br>cuda-core · 把驱动返回码变成能行动的错误 | 247 | 9 | 16 |
+| [cuda-core/src/event.rs](87-event.rs.md)<br>cuda-core · 计时事件的创建与同步顺序 | 62 | 4 | 4 |
 | [cuda-core/src/launch.rs](88-launch.rs.md)<br>cuda-core · 怎样把几何和资源验证摊到多次启动 | 1895 | 51 | 70 |
 | [cuda-core/src/launch_raw.rs](89-launch_raw.rs.md)<br>cuda-core · 给一次提交补上流、集群与协作约定 | 407 | 14 | 7 |
+| [cuda-core/src/memory.rs](91-memory.rs.md)<br>cuda-core · 裸指针显存操作的同步与顺序 | 225 | 10 | 11 |
 | [cuda-core/src/module.rs](92-module.rs.md)<br>cuda-core · 模块归属、常量更新与函数资源 | 501 | 21 | 23 |
+| [cuda-core/src/peer.rs](93-peer.rs.md)<br>cuda-core · 一个方向上的 P2P 访问 | 75 | 4 | 3 |
+| [cuda-core/src/pinned_host_buffer.rs](94-pinned_host_buffer.rs.md)<br>cuda-core · 页锁定主机的对齐、所有权与释放 | 242 | 10 | 20 |
 | [cuda-core/src/runtime.rs](95-runtime.rs.md)<br>cuda-core · 句柄的关系如何决定回收次序 | 1296 | 37 | 80 |
 | [cuda-core/src/stream.rs](96-stream.rs.md)<br>cuda-core · 读懂 fork 和 join 的方向 | 70 | 5 | 5 |
+| [cuda-core/src/vmm.rs](97-vmm.rs.md)<br>cuda-core · 虚拟内存的三份所有权与多播团队 | 511 | 9 | 31 |
 | [cuda-core/tests/derive_device_copy/fail_enum.rs](101-fail_enum.rs.md)<br>枚举判别值的最小反例 | 19 | 2 | 1 |
 | [cuda-core/tests/derive_device_copy/fail_enum.stderr](102-fail_enum.stderr.md)<br>枚举负例诊断落在什么地方 | 5 | 1 | 0 |
 | [cuda-core/tests/derive_device_copy/fail_non_device_copy_field.rs](103-fail_non_device_copy_field.rs.md)<br>为什么静态引用仍不能随结构体搬上 GPU | 11 | 1 | 1 |

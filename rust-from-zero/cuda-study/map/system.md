@@ -1,4 +1,4 @@
-# 三条设备编程路径
+﻿# 三条设备编程路径
 
 [总览](README.md) · [查看大图](system.svg) · [怎样从一次写入反推架构](../atlas/architecture.md)
 
@@ -241,3 +241,7 @@
 关联决策　[区分索引、互斥和覆盖](H.md#h11) · [用差分检查优化前后](H.md#h13) · [漏一个位置也能零报错](H.md#h31)
 
 回到主包　[lean-exporter](../walk/packages/lean-exporter/Cargo.md) · [fuzzer](../walk/packages/fuzzer/Cargo.md) · [ptx-schedule](../walk/packages/ptx-schedule/Cargo.md) · [cutile-benchmarks](../walk/packages/cutile-benchmarks/Cargo.md)
+
+## 主图之外：运行时支撑层
+
+第二轮补读的 9 个 `cuda-core` 文件在 [运行时支撑层补充图](runtime-support.md) 中另画一棵树：错误诊断、DType、页锁定内存、VMM 与多播、P2P、事件、嵌入产物、私有驱动垫片。它们补的是 R1 与 R2 周围的支撑面，不改变本页的三条主路径。
