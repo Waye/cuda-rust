@@ -19,7 +19,8 @@
 | [07 异步累加器](../map/optimization.md#step-07) | 5 | 488 | 16 | 56 |
 | [08 合并原子加](../map/optimization.md#step-08) | 6 | 513 | 19 | 31 |
 | [09 目标架构交集](../map/optimization.md#step-09) | 7 | 618 | 19 | 54 |
-| 合计（文件去重） | 58 | 4,961 | 172 | 293 |
+| [10 移动边界检查](../map/optimization.md#step-10) | 5 | 697 | 21 | 36 |
+| 合计（文件去重） | 63 | 5,658 | 193 | 329 |
 
 <a id="compiler-trace"></a>
 

@@ -12636,6 +12636,81 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="10  边界检查能移到循环外吗？" ID="ID_opt10" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-10" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先证明访问合法，再尝试放到启动时检查。仍要在设备执行的检查，只有在不会改变哪些访问受检查时才能移出循环。空循环、条件分支和整数回绕都会影响判断。</p>
+              <p>视图只有三个分片，循环变量直接作下标，哪次访问会报错？（整数推演）</p>
+              <p>0..3 → 全部通过。最小下标是 0，最大是 2。没有分支时检查两端就够。</p>
+              <p>0..4 → 下标 3 越界。循环最后一次确实访问第 4 个分片，而合法下标最大为 2。</p>
+              <p>跳过 3 → 不能无条件提前检查。在 0..4 中遇到 3 就 continue，实际只访问 0、1、2。提前用 3 判错会误报。</p>
+              <p>4..4 → 不执行访问。循环上界不大于下界。外移后的检查要允许这一情况，不能单独用起点 4 判越界。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="定策略  ·  check_optimizations.rs" ID="ID_opt10f5152" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5152-check_optimizations.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>静态证明、移到主机和移到循环入口是三个独立开关。设备调试只关闭最后一种，让仍需执行的设备检查留在源码位置。</p>
+                <p>cutile-rs/cutile-compiler/src/check_optimizations.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/check_optimizations.rs#L17-L43</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="算范围  ·  bounds.rs" ID="ID_opt10f5151" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5151-bounds.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>除法和判等有各自的例外。给出未知结果可以保留后续检查，给出错误的确定结果则可能让编译器删除有效分支。</p>
+                <p>cutile-rs/cutile-compiler/src/bounds.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/bounds.rs#L99-L112</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="跟踪下标  ·  value_facts.rs" ID="ID_opt10f5207" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5207-value_facts.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个值可以同时携带闭区间和符号表达式。能把表达式还原成单变量仿射形式时，可以结合循环变量范围计算极值。</p>
+                <p>cutile-rs/cutile-compiler/src/value_facts.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/value_facts.rs#L101-L115</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="选择检查时机  ·  checks/mod.rs" ID="ID_opt10f5161" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5161-mod.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>下标恒为零、轴长动态时，判断退化为该轴非空，启动时即可判定。依赖设备值的普通访问要继续选择设备内的检查位置。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/checks/mod.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L153-L197</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对外移  ·  checks/placement.rs" ID="ID_opt10f5162" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5162-placement.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先确认访问是否一定执行，再找操作数都可见的循环入口。不能证明每次都访问时保留原位判断，外移后还要处理迭代次数为零的情况。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/checks/placement.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L103-L135</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

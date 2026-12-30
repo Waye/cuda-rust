@@ -8,6 +8,23 @@
 
 **接着读**　[选择特化](5199-specialization.rs.md) → [编译](5153-compile_api.rs.md) → [加载与校验](../cutile/5347-tile_kernel.rs.md)
 
+## 优化专题
+
+[10 · 移动边界检查](../../../map/optimization.md#step-10)　[定策略](5152-check_optimizations.rs.md) → [算范围](5151-bounds.rs.md) → [跟踪下标](5207-value_facts.rs.md) → [选择检查时机](5161-mod.rs.md) → [核对外移](5162-placement.rs.md)
+
+<details>
+<summary>文件与研读范围（5 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [check_optimizations.rs](5152-check_optimizations.rs.md) | 选读 80 / 170 行 | 3 | 7 |
+| [bounds.rs](5151-bounds.rs.md) | 选读 60 / 728 行 | 3 | 36 |
+| [value_facts.rs](5207-value_facts.rs.md) | 选读 90 / 274 行 | 4 | 12 |
+| [compiler/checks/mod.rs](5161-mod.rs.md) | 选读 140 / 402 行 | 3 | 3 |
+| [compiler/checks/placement.rs](5162-placement.rs.md) | 选读 327 / 655 行 | 8 | 4 |
+
+</details>
+
 ## 编译追踪
 
 [08 · cuTile 缓存](../../../map/compiler.md#step-08)　[生成读取操作](5166-compile_cuda_tile_op.rs.md) → [完成模块](5156-_function.rs.md) → [核对缓存键](5186-jit_cache.rs.md) → [命中与恢复](5180-cuda_tile_runtime_utils.rs.md)

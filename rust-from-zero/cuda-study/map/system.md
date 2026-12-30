@@ -182,6 +182,8 @@
 
 **cutile-compiler · cutile-ir**　编译器按轴推导访问目标。静态可证的条件当场消解，能交给启动器的条件保留下来，其余按策略放置设备检查或拒绝。
 
+优化专题　[10 移动边界检查](optimization.md#step-10)
+
 查源码　[KernelCompiler<F>::compile_resolved · compile_api.rs L277](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compile_api.rs#L277-L332) · [CUDATileFunctionCompiler<'m>::compile_check_partition_access · mod.rs L78](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/mod.rs#L78-L250) · [CUDATileFunctionCompiler<'m>::place_residual_check · placement.rs L331](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/checks/placement.rs#L331-L654)
 
 关联决策　[独立编译出 IR 与启动规则](E.md#e15) · [用视图边界约束网格](E.md#e24) · [安排剩余检查的位置](E.md#e25)
