@@ -23,7 +23,8 @@
 | [11 嵌套分派](../map/optimization.md#step-11) | 7 | 627 | 22 | 35 |
 | [12 字节码验证](../map/optimization.md#step-12) | 6 | 438 | 20 | 69 |
 | [13 常驻调度](../map/optimization.md#step-13) | 6 | 628 | 22 | 19 |
-| 合计（文件去重） | 82 | 7,351 | 257 | 452 |
+| [14 注意力布局](../map/optimization.md#step-14) | 8 | 489 | 24 | 20 |
+| 合计（文件去重） | 90 | 7,840 | 281 | 472 |
 
 <a id="compiler-trace"></a>
 

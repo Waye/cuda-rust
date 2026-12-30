@@ -20,8 +20,10 @@
 
 [13 · 常驻调度](../../../map/optimization.md#step-13)　[查类型边界](3041-tests.rs.md) → [沿回边检查](3068-scheduler.rs.md)
 
+[14 · 注意力布局](../../../map/optimization.md#step-14)　[核对合法性](3042-attention.rs.md)
+
 <details>
-<summary>文件与研读范围（11 份）</summary>
+<summary>文件与研读范围（12 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -36,6 +38,7 @@
 | [verify/ghosts.rs](3063-ghosts.rs.md) | 选读 107 / 304 行 | 3 | 12 |
 | [ops/scheduler/tests.rs](3041-tests.rs.md) | 选读 93 / 133 行 | 3 | 7 |
 | [verify/scheduler.rs](3068-scheduler.rs.md) | 选读 159 / 398 行 | 4 | 6 |
+| [ops/sm100/attention.rs](3042-attention.rs.md) | 选读 94 / 405 行 | 3 | 8 |
 
 </details>
 

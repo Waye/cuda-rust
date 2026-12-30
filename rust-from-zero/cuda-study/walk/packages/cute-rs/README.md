@@ -18,8 +18,10 @@
 
 [13 · 常驻调度](../../../map/optimization.md#step-13)　[分配块号](2791-scheduler.rs.md)
 
+[14 · 注意力布局](../../../map/optimization.md#step-14)　[拆物理列](2761-sm100_host.rs.md) → [对齐坐标](2760-sm100.rs.md) → [保留基址](2768-shared.rs.md) → [分清输入](2766-mma.rs.md)
+
 <details>
-<summary>文件与研读范围（8 份）</summary>
+<summary>文件与研读范围（12 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -31,6 +33,10 @@
 | [nvgpu/warp/block_scaled/tests.rs](2775-tests.rs.md) | 选读 85 / 133 行 | 3 | 3 |
 | [utils/tmem_allocator.rs](2792-tmem_allocator.rs.md) | 选读 52 / 193 行 | 3 | 10 |
 | [utils/scheduler.rs](2791-scheduler.rs.md) | 选读 113 / 601 行 | 5 | 31 |
+| [nvgpu/cpasync/sm100_host.rs](2761-sm100_host.rs.md) | 选读 44 / 116 行 | 3 | 2 |
+| [nvgpu/cpasync/sm100.rs](2760-sm100.rs.md) | 选读 43 / 82 行 | 2 | 3 |
+| [nvgpu/tcgen05/shared.rs](2768-shared.rs.md) | 选读 52 / 250 行 | 3 | 12 |
+| [nvgpu/tcgen05/mma.rs](2766-mma.rs.md) | 选读 64 / 519 行 | 3 | 19 |
 
 </details>
 

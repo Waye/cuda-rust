@@ -18,8 +18,10 @@
 
 [13 · 常驻调度](../../../map/optimization.md#step-13)　[保留形状](1191-mod.rs.md) → [拆开状态](1190-emit.rs.md)
 
+[14 · 注意力布局](../../../map/optimization.md#step-14)　[还原计划](1193-sm100_attention.rs.md)
+
 <details>
-<summary>文件与研读范围（10 份）</summary>
+<summary>文件与研读范围（11 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -33,6 +35,7 @@
 | [translator/terminator/intrinsics/atomic.rs](1227-atomic.rs.md) | 选读 80 / 2,058 行 | 3 | 42 |
 | [translator/cute/scheduler/mod.rs](1191-mod.rs.md) | 选读 40 / 133 行 | 3 | 10 |
 | [translator/cute/scheduler/emit.rs](1190-emit.rs.md) | 选读 85 / 556 行 | 3 | 13 |
+| [translator/cute/sm100_attention.rs](1193-sm100_attention.rs.md) | 选读 84 / 246 行 | 4 | 7 |
 
 </details>
 

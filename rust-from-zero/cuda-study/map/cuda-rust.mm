@@ -12984,6 +12984,117 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="14  V 为什么能换个读法，省掉一次转置？" ID="ID_opt14" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-14" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 MN 主序，换坐标就能读到转置视图。概率 P 已经打包在张量内存，寻址时又换了一套单位。</p>
+              <p>同样向前走 16 个 K 元素，指令的地址加多少？（算例与导出测试）</p>
+              <p>Q 或 K → 共享描述符加 2。K 主序的连续方向走 16 个 FP16 元素，共 32 字节。跨越 64 元素的分段边界时还须重算所在段。</p>
+              <p>V → 共享描述符加 128。MN 主序先跨过 16 行，每行在当前段占 64 个元素。16 × 64 × 2 字节，换成 16 字节单位得到 128。</p>
+              <p>P → 张量内存地址加 8。每列容纳两个 FP16 概率，16 个概率占 8 列。这里没有共享内存描述符。</p>
+              <p>切换整块 V → 共享描述符加 2,048。128 × 128 × 2 字节除以 16。整块位移与块内 K 偏移分开计算，前者必须保持重排的相位。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="拆物理列  ·  cpasync/sm100_host.rs" ID="ID_opt14f2761" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2761-sm100_host.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>把长行拆成若干连续小段，让 TMA 的最内层恰好覆盖一次重排所用的跨度。MN 主序改变块的解释方式，物理矩阵仍按原来的行距寻址。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/sm100_host.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/sm100_host.rs#L46-L64</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对齐坐标  ·  cpasync/sm100.rs" ID="ID_opt14f2760" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2760-sm100.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>设备调用接收物理行列，沿用主机确定的跨度。主机拆维度，设备拆坐标，二者必须约定相同的轴顺序。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/sm100.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/cpasync/sm100.rs#L38-L66</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="保留基址  ·  tcgen05/shared.rs" ID="ID_opt14f2768" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2768-shared.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>TMA 需要当前块的指针，MMA 可以复用一份分配的描述符。将整块偏移另存，两条路径就能共享同一份地址信息。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/tcgen05/shared.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/tcgen05/shared.rs#L155-L182</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="分清输入  ·  tcgen05/mma.rs" ID="ID_opt14f2766" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cute-rs/2766-mma.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>Q 和 K 都由共享内存提供。PV 直接读取张量内存中的 P，只有 V 需要共享描述符。两条路径的可选形状也不同。</p>
+                <p>cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/tcgen05/mma.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/tcgen05/mma.rs#L296-L305</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="还原计划  ·  cute/sm100_attention.rs" ID="ID_opt14f1193" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1193-sm100_attention.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>同一输入位置在 QK 中是共享指针，在 PV 中却是张量内存的整数地址。操作类别决定哪些值应转换地址空间。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/cute/sm100_attention.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/cute/sm100_attention.rs#L83-L99</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="核对合法性  ·  sm100/attention.rs" ID="ID_opt14f3042" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/dialect-cute/3042-attention.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>它会拒绝复用同一个 IR 值作为源和目标。两个不同表达式仍可能指向相交区间，调用方需要按列数和生存时间安排空间。</p>
+                <p>cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/attention.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/ops/sm100/attention.rs#L95-L121</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="看完成信号  ·  copy/sm100_attention.rs" ID="ID_opt14f860" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/860-sm100_attention.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>普通双 CTA 加载让每个 CTA 填自己的共享块，完成信号送到组内编号 0 的屏障。目的数据和通知对象要分开追踪。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/sm100_attention.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/copy/sm100_attention.rs#L65-L81</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="换地址单位  ·  mma/sm100_attention.rs" ID="ID_opt14f870" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/870-sm100_attention.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每条指令沿 K 推进 16 个元素。前一条留下的部分和要保留，因此只有第一条读取外部的累加开关。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm100_attention.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm100_attention.rs#L57-L83</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

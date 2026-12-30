@@ -25,6 +25,7 @@
 | [11 · 嵌套分派](#step-11) | cuTile 用源码所在模块解析函数，用表达式编号保存选定的方法。改写嵌套调用时先替换外层，再访问新节点的参数，否则刚改好的内层会被旧副本覆盖。 | [E14](E.md#e14) · [E12](E.md#e12) · [E15](E.md#e15) |
 | [12 · 字节码验证](#step-12) | 解码器能显示名称、签名和区段，但没有重建函数体。要验证编译结果，还要分别查值的可见性、目标能力和每个操作的字节布局。 | [E33](E.md#e33) · [E15](E.md#e15) · [G35](G.md#g35) |
 | [13 · 常驻调度](#step-13) | 每个物理线程块从自己的编号出发，每次加上网格宽度。输出块的编号除以宽度，余数决定谁来算，商决定第几轮算。 | [F25](F.md#f25) · [F35](F.md#f35) · [F22](F.md#f22) |
+| [14 · 注意力布局](#step-14) | TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 MN 主序，换坐标就能读到转置视图。概率 P 已经打包在张量内存，寻址时又换了一套单位。 | [F15](F.md#f15) · [F24](F.md#f24) · [F33](F.md#f33) |
 
 <a id="step-01"></a>
 
@@ -371,3 +372,31 @@ cuTile 用源码所在模块解析函数，用表达式编号保存选定的方�
 </details>
 
 [交互推演](index.html#opt/13) · [架构 U1](system.md#u1) · [架构 U3](system.md#u3) · [F25](F.md#f25) · [F35](F.md#f35) · [F22](F.md#f22) · [回到总图](#top)
+
+<a id="step-14"></a>
+
+## 14　V 为什么能换个读法，省掉一次转置？
+
+TMA 按原矩阵的物理行列搬 V。乘法把同一份共享存储解释为 MN 主序，换坐标就能读到转置视图。概率 P 已经打包在张量内存，寻址时又换了一套单位。
+
+[拆物理列](../walk/packages/cute-rs/2761-sm100_host.rs.md) → [对齐坐标](../walk/packages/cute-rs/2760-sm100.rs.md) → [保留基址](../walk/packages/cute-rs/2768-shared.rs.md) → [分清输入](../walk/packages/cute-rs/2766-mma.rs.md) → [还原计划](../walk/packages/mir-importer/1193-sm100_attention.rs.md) → [核对合法性](../walk/packages/dialect-cute/3042-attention.rs.md) → [看完成信号](../walk/packages/cuda-oxide-mlir-export/860-sm100_attention.rs.md) → [换地址单位](../walk/packages/cuda-oxide-mlir-export/870-sm100_attention.rs.md)
+
+**同样向前走 16 个 K 元素，指令的地址加多少？**　取单 CTA 的 128×128×128 FP16 计划，连续跨度 64 个元素。只算第一步从 k=0 到 k=16。共享描述符用 16 字节为一格，张量内存以 32 位列计。
+
+| 算例与导出测试 | 结果 | 为什么 |
+| --- | --- | --- |
+| Q 或 K | 共享描述符加 2 | K 主序的连续方向走 16 个 FP16 元素，共 32 字节。跨越 64 元素的分段边界时还须重算所在段。 |
+| V | 共享描述符加 128 | MN 主序先跨过 16 行，每行在当前段占 64 个元素。16 × 64 × 2 字节，换成 16 字节单位得到 128。 |
+| P | 张量内存地址加 8 | 每列容纳两个 FP16 概率，16 个概率占 8 列。这里没有共享内存描述符。 |
+| 切换整块 V | 共享描述符加 2,048 | 128 × 128 × 2 字节除以 16。整块位移与块内 K 偏移分开计算，前者必须保持重排的相位。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cuda-oxide` 下用 `cargo test --offline --locked -j 1 -p 包名 测试目标 -- --test-threads=1`。`cute-rs` 选 `--test sm100_attention --test sm100_attention_pipeline`，`dialect-cute` 选 `--test sm100_attention`，`cuda-oxide-mlir-export` 选 `--test attention_cute --test attention_descriptor`。合计 20 项通过，内嵌的编译拒绝样例不重复计数。
+
+对照[示例里 Q、K、V 的类型](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/sm100_fmha_prefill_cute/src/kernel.rs#L45-L56)与[实际发射的两种乘法](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/examples/sm100_fmha_prefill_cute/src/kernel.rs#L226-L269)。[布局测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/tests/sm100_attention.rs#L67-L85)枚举 32×128 个坐标，交换行列后与 128×32 的 MN 主序地址相同。[导出测试](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/tests/attention_descriptor.rs#L166-L227)用字节算式对照描述符，覆盖两种主序与不同块号。上表为这些算式在示例形状下的结果，未测量省下的时间。
+
+</details>
+
+[交互推演](index.html#opt/14) · [架构 U1](system.md#u1) · [架构 U3](system.md#u3) · [架构 U4](system.md#u4) · [F15](F.md#f15) · [F24](F.md#f24) · [F33](F.md#f33) · [回到总图](#top)

@@ -88,7 +88,7 @@
 
 **cute-layout · cute-rs**　把坐标到地址、线程到元素、操作数到硬件角色分别编码。布局组合本身不搬运数据，访问的宽度、同步和实际参与是下一步要查的条件。
 
-优化专题　[13 常驻调度](optimization.md#step-13)
+优化专题　[13 常驻调度](optimization.md#step-13) · [14 注意力布局](optimization.md#step-14)
 
 查源码　[crd2idx · layout.rs L47](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs#L47-L77) · [make_layout_tv · thread_value.rs L70](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-layout/src/algebra/thread_value.rs#L70-L79) · [TiledCopy<Atom, ThreadLayout, ValueLayout, TileLayout>::new · tiled.rs L171](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/cute-rs/src/atom/tiled.rs#L171-L175)
 
@@ -116,7 +116,7 @@
 
 **dialect-cute · MLIR 导出**　除了逐条验类型，还把管线、TMA、MMA 的角色和来源连起来检查。导出时选择支持的目标配置，将操作翻译到 CUTLASS 接受的表示。
 
-优化专题　[01 两圈屏障](optimization.md#step-01) · [02 缩放值配对](optimization.md#step-02) · [03 张量内存寿命](optimization.md#step-03) · [13 常驻调度](optimization.md#step-13)
+优化专题　[01 两圈屏障](optimization.md#step-01) · [02 缩放值配对](optimization.md#step-02) · [03 张量内存寿命](optimization.md#step-03) · [13 常驻调度](optimization.md#step-13) · [14 注意力布局](optimization.md#step-14)
 
 查源码　[verify_cute_semantics · mod.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344) · [verify_pipeline_story · pipeline.rs L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623) · [MlirConsumerProfile for CutlassFullCuteMlir22::translate_module · profile.rs L193](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L193-L204) · [emit_mxf4_mma · sm120.rs L1098](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs#L1098-L1206)
 
@@ -130,7 +130,7 @@
 
 **目标 MLIR → 对象 → cubin**　这个预览后端先检查请求选项能否兑现，用固定版本编译器生成主机目标文件，从中提取 CUDA 镜像并核实预期入口。Windows 机器上的静态研读没有替代这一步的端到端执行。
 
-优化专题　[05 按值传描述符](optimization.md#step-05)
+优化专题　[05 按值传描述符](optimization.md#step-05) · [14 注意力布局](optimization.md#step-14)
 
 查源码　[validate_cutlass_compile_policy · pipeline.rs L845](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L845-L873) · [render_live_cutlass_mlir · pipeline.rs L1038](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L1038-L1086) · [compile_to_cubin · cutlass_backend.rs L163](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/cutlass_backend.rs#L163-L232) · [official_spec_for · cutlass_toolchain.rs L89](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cargo-oxide/src/cutlass_toolchain.rs#L89-L98)
 
