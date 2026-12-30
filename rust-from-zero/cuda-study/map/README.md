@@ -2,7 +2,7 @@
 
 [先看架构全景](system.md) · [重点源码](../walk/README.md) · [交互版](index.html) · [主机运行时](runtime-support.md)
 
-**核对优化条件**　[优化专题](optimization.md)从 CuTe 的异步搬运出发。可在[交互版](index.html#opt)切换条件，或用[矢量图](optimization.svg)查找实现。每条路线都标出实测范围。
+**核对优化条件**　[优化专题](optimization.md)从 CuTe 的异步搬运出发。在[交互版](index.html#opt)选择 [CuTe](index.html#opt/cute)、[SIMT](index.html#opt/simt) 或 [cuTile](index.html#opt/tile) 筛选问题并切换条件，或用[矢量图](optimization.svg)查找实现。每条路线都标出实测范围。
 
 **追踪编译过程**　打开[编译追踪](compiler.md)，在[交互版](index.html#trace)的“跨层路线”下点“编译追踪”，可切换条件并核对源码。
 

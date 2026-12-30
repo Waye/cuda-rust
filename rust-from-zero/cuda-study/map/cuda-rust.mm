@@ -12711,6 +12711,105 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="11  嵌套两次的方法调用会选错实现吗？" ID="ID_opt11" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/optimization.md#step-11" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>cuTile 用源码所在模块解析函数，用表达式编号保存选定的方法。改写嵌套调用时先替换外层，再访问新节点的参数，否则刚改好的内层会被旧副本覆盖。</p>
+              <p>把同一个包装函数写成不同调用方式，编译器依据什么重写？（源码推演与单测）</p>
+              <p>twice(twice(x)) → 保留两次方法调用。先把外层变成以 twice(x) 为接收者的方法，再递归重写接收者，得到 x.twice_impl().twice_impl()。</p>
+              <p>两个模块同名 → 按调用者作用域查找。本地定义和显式导入可以消歧。没有可用限定而多个模块都定义了该函数时，报告候选模块。</p>
+              <p>包装层自带泛型 → 部分调用保留普通内联。包装函数声明了泛型，且方法显式写了泛型实参时，直接搬到调用者会改变参数的绑定位置。</p>
+              <p>只读接收者 → 不添加可变借用候选。探测会检查已有引用和变量的可变性，不能为只读值制造一个可变接收者来匹配方法。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="定作用域  ·  passes/name_resolution.rs" ID="ID_opt11f5192" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5192-name_resolution.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先在调用者的作用域查找，再看核心模块。只在别处有唯一匹配时才允许最后的补查。</p>
+                <p>cutile-rs/cutile-compiler/src/passes/name_resolution.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/name_resolution.rs#L1248-L1278</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="查定义  ·  compiler/_module.rs" ID="ID_opt11f5157" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5157-_module.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>二者都通过 resolve_function 返回定义所在模块和函数体。进入内联后，模块决定函数体内的下一次名字查找。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/_module.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/_module.rs#L995-L1017</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="编号表达式  ·  passes/node_ids.rs" ID="ID_opt11f5193" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5193-node_ids.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>表达式编号是本次函数体内关联推断结果的键。把编号属性塞进名称、类型或常量泛型，反而会改动后面依赖的语法。</p>
+                <p>cutile-rs/cutile-compiler/src/passes/node_ids.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/node_ids.rs#L26-L45</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="记录选择  ·  passes/type_inference.rs" ID="ID_opt11f5196" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5196-type_inference.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>每个接收者候选在独立副本上推断。成功后才提交状态，并把选中的实现和可替换的语法分别记在同一个表达式编号下。</p>
+                <p>cutile-rs/cutile-compiler/src/passes/type_inference.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/type_inference.rs#L328-L350</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="替换再递归  ·  passes/typed_dispatch_lowering.rs" ID="ID_opt11f5197" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5197-typed_dispatch_lowering.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>外层方法记录保存的是推断时复制的一份参数语法。先改内层再整体覆盖外层，就会把内层恢复到改写前的样子。</p>
+                <p>cutile-rs/cutile-compiler/src/passes/typed_dispatch_lowering.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/passes/typed_dispatch_lowering.rs#L22-L56</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="发射调用  ·  compiler/compile_expression.rs" ID="ID_opt11f5167" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5167-compile_expression.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>普通路径按定义上的属性选择 Tile 操作、外部函数、编译器操作或内联。改写出来的方法进入独立的方法分派。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/compile_expression.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_expression.rs#L3776-L3806</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="复用实现  ·  compiler/compile_inline.rs" ID="ID_opt11f5170" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cutile-compiler/5170-compile_inline.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>有已选方法就复用实现和泛型绑定。进入方法体时换成本地的结果表，返回后恢复外层表，局部编号就不会互相覆盖。</p>
+                <p>cutile-rs/cutile-compiler/src/compiler/compile_inline.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cutile-rs/cutile-compiler/src/compiler/compile_inline.rs#L372-L408</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

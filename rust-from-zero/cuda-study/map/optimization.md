@@ -4,6 +4,8 @@
 
 [系统设计导图](README.md) · [架构全景](system.md) · [重点笔记](../walk/README.md) · [交互版](index.html#opt) · [完整矢量图](optimization.svg) · [分批计数与复验](../walk/checks.md#optimization)
 
+[只看 CuTe](index.html#opt/cute) · [只看 SIMT](index.html#opt/simt) · [只看 cuTile](index.html#opt/tile)
+
 **从一个问题入手**　从[同一个槽的两圈屏障](#step-01)看异步复制。再看[缩放值怎样配对](#step-02)和[张量内存何时可回收](#step-03)。研究普通 SIMT 内核可从[循环展开](#step-06)读起。cuTile 另看[移动边界检查](#step-10)。 每一行是一条独立的阅读路线。彩色节点可查判断依据，文件节点进入带行号的笔记。
 
 [![优化条件与关键源码](optimization.svg)](optimization.svg)
@@ -20,6 +22,7 @@
 | [08 · 合并原子加](#step-08) | 同一 warp 中更新同一地址的线程可以推选一名代表，但合并会改变舍入和中途可观察的更新次数。这项变换默认关闭，调用方还要确认程序能接受这些差别。 | [H13](H.md#h13) · [H24](H.md#h24) · [G15](G.md#g15) |
 | [09 · 目标架构交集](#step-09) | 会。第 8 题引入的 64 位地址匹配要求至少 SM 70 和 PTX 6.0。编译器要把生成指令与模块原有特性一起检查，遇到只支持特定型号的指令还得求共同目标。 | [G15](G.md#g15) · [G11](G.md#g11) · [G14](G.md#g14) |
 | [10 · 移动边界检查](#step-10) | 先证明访问合法，再尝试放到启动时检查。仍要在设备执行的检查，只有在不会改变哪些访问受检查时才能移出循环。空循环、条件分支和整数回绕都会影响判断。 | [E25](E.md#e25) · [H12](H.md#h12) · [E24](E.md#e24) |
+| [11 · 嵌套分派](#step-11) | cuTile 用源码所在模块解析函数，用表达式编号保存选定的方法。改写嵌套调用时先替换外层，再访问新节点的参数，否则刚改好的内层会被旧副本覆盖。 | [E14](E.md#e14) · [E12](E.md#e12) · [E15](E.md#e15) |
 
 <a id="step-01"></a>
 
@@ -284,3 +287,29 @@ TMA 描述符在设备函数中按只读引用使用，启动时按值传入。C
 </details>
 
 [交互推演](index.html#opt/10) · [架构 T3](system.md#t3) · [E25](E.md#e25) · [H12](H.md#h12) · [E24](E.md#e24) · [回到总图](#top)
+
+<a id="step-11"></a>
+
+## 11　嵌套两次的方法调用会选错实现吗？
+
+cuTile 用源码所在模块解析函数，用表达式编号保存选定的方法。改写嵌套调用时先替换外层，再访问新节点的参数，否则刚改好的内层会被旧副本覆盖。
+
+[定作用域](../walk/packages/cutile-compiler/5192-name_resolution.rs.md) → [查定义](../walk/packages/cutile-compiler/5157-_module.rs.md) → [编号表达式](../walk/packages/cutile-compiler/5193-node_ids.rs.md) → [记录选择](../walk/packages/cutile-compiler/5196-type_inference.rs.md) → [替换再递归](../walk/packages/cutile-compiler/5197-typed_dispatch_lowering.rs.md) → [发射调用](../walk/packages/cutile-compiler/5167-compile_expression.rs.md) → [复用实现](../walk/packages/cutile-compiler/5170-compile_inline.rs.md)
+
+**把同一个包装函数写成不同调用方式，编译器依据什么重写？**　设 twice(x) 的函数体只调用 x.twice_impl()。同名解析和源位置有单测。嵌套访问的顺序按重写逻辑推演。
+
+| 源码推演与单测 | 结果 | 为什么 |
+| --- | --- | --- |
+| twice(twice(x)) | 保留两次方法调用 | 先把外层变成以 twice(x) 为接收者的方法，再递归重写接收者，得到 x.twice_impl().twice_impl()。 |
+| 两个模块同名 | 按调用者作用域查找 | 本地定义和显式导入可以消歧。没有可用限定而多个模块都定义了该函数时，报告候选模块。 |
+| 包装层自带泛型 | 部分调用保留普通内联 | 包装函数声明了泛型，且方法显式写了泛型实参时，直接搬到调用者会改变参数的绑定位置。 |
+| 只读接收者 | 不添加可变借用候选 | 探测会检查已有引用和变量的可变性，不能为只读值制造一个可变接收者来匹配方法。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+在 `cutile-rs` 下运行 `cargo test --offline --locked -j 1 -p cutile-compiler --lib -- --test-threads=1 name_resolution::tests node_ids::tests typed_dispatch_lowering::tests type_inference::tests`。35 项通过，覆盖作用域、编号、接收者调整和调用点位置。嵌套泛型示例用于解释改写顺序，未运行设备端程序。
+
+</details>
+
+[交互推演](index.html#opt/11) · [架构 T3](system.md#t3) · [E14](E.md#e14) · [E12](E.md#e12) · [E15](E.md#e15) · [回到总图](#top)

@@ -12,8 +12,10 @@
 
 [10 · 移动边界检查](../../../map/optimization.md#step-10)　[定策略](5152-check_optimizations.rs.md) → [算范围](5151-bounds.rs.md) → [跟踪下标](5207-value_facts.rs.md) → [选择检查时机](5161-mod.rs.md) → [核对外移](5162-placement.rs.md)
 
+[11 · 嵌套分派](../../../map/optimization.md#step-11)　[定作用域](5192-name_resolution.rs.md) → [查定义](5157-_module.rs.md) → [编号表达式](5193-node_ids.rs.md) → [记录选择](5196-type_inference.rs.md) → [替换再递归](5197-typed_dispatch_lowering.rs.md) → [发射调用](5167-compile_expression.rs.md) → [复用实现](5170-compile_inline.rs.md)
+
 <details>
-<summary>文件与研读范围（5 份）</summary>
+<summary>文件与研读范围（12 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -22,6 +24,13 @@
 | [value_facts.rs](5207-value_facts.rs.md) | 选读 90 / 274 行 | 4 | 12 |
 | [compiler/checks/mod.rs](5161-mod.rs.md) | 选读 140 / 402 行 | 3 | 3 |
 | [compiler/checks/placement.rs](5162-placement.rs.md) | 选读 327 / 655 行 | 8 | 4 |
+| [passes/name_resolution.rs](5192-name_resolution.rs.md) | 选读 77 / 2,557 行 | 3 | 97 |
+| [compiler/_module.rs](5157-_module.rs.md) | 选读 50 / 1,534 行 | 2 | 67 |
+| [passes/node_ids.rs](5193-node_ids.rs.md) | 选读 67 / 428 行 | 3 | 23 |
+| [passes/type_inference.rs](5196-type_inference.rs.md) | 选读 128 / 4,714 行 | 4 | 185 |
+| [passes/typed_dispatch_lowering.rs](5197-typed_dispatch_lowering.rs.md) | 选读 133 / 182 行 | 4 | 4 |
+| [compiler/compile_expression.rs](5167-compile_expression.rs.md) | 选读 94 / 4,530 行 | 3 | 39 |
+| [compiler/compile_inline.rs](5170-compile_inline.rs.md) | 选读 78 / 635 行 | 3 | 4 |
 
 </details>
 

@@ -20,7 +20,8 @@
 | [08 合并原子加](../map/optimization.md#step-08) | 6 | 513 | 19 | 31 |
 | [09 目标架构交集](../map/optimization.md#step-09) | 7 | 618 | 19 | 54 |
 | [10 移动边界检查](../map/optimization.md#step-10) | 5 | 697 | 21 | 36 |
-| 合计（文件去重） | 63 | 5,658 | 193 | 329 |
+| [11 嵌套分派](../map/optimization.md#step-11) | 7 | 627 | 22 | 35 |
+| 合计（文件去重） | 70 | 6,285 | 215 | 364 |
 
 <a id="compiler-trace"></a>
 
