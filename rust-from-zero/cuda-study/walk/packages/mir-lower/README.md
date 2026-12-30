@@ -45,8 +45,10 @@
 
 [06 · 局部数组代价](../../../map/decisions.md#step-06)　[在 SSA 中选](1393-array_extract.rs.md) → [保留来源](1410-common.rs.md)
 
+[08 · 乘加舍入](../../../map/decisions.md#step-08)　[标记普通乘加](1403-arithmetic.rs.md) → [区分快速运算](1408-float_math.rs.md)
+
 <details>
-<summary>文件与研读范围（12 份）</summary>
+<summary>文件与研读范围（14 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
@@ -62,6 +64,8 @@
 | [convert/ops/aggregate/carrier_array_element_addr.rs](1394-carrier_array_element_addr.rs.md) | 选读 50 / 83 行 | 3 | 1 |
 | [convert/ops/aggregate/array_extract.rs](1393-array_extract.rs.md) | 选读 90 / 358 行 | 3 | 11 |
 | [convert/ops/memory/common.rs](1410-common.rs.md) | 选读 38 / 189 行 | 2 | 8 |
+| [convert/ops/arithmetic.rs](1403-arithmetic.rs.md) | 选读 67 / 1,097 行 | 4 | 31 |
+| [convert/ops/float_math.rs](1408-float_math.rs.md) | 选读 83 / 1,627 行 | 4 | 38 |
 
 </details>
 

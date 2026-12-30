@@ -50,12 +50,15 @@
 
 [06 · 局部数组代价](../../../map/decisions.md#step-06)　[识别多返回值](1225-helpers.rs.md)
 
+[08 · 乘加舍入](../../../map/decisions.md#step-08)　[恢复显式运算](1232-float_math.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（2 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [translator/terminator/helpers.rs](1225-helpers.rs.md) | 选读 34 / 1,121 行 | 2 | 22 |
+| [translator/terminator/intrinsics/float_math.rs](1232-float_math.rs.md) | 选读 118 / 952 行 | 4 | 19 |
 
 </details>
 

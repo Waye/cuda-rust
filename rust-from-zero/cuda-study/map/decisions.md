@@ -19,6 +19,7 @@
 | [05 · 共享指针宽度](#step-05) | 在短共享指针模式下，直接存放共享地址会缩小某些紧凑结构。编译器在允许的位置用通用指针保存字段，在值的边界换回共享地址。是否能改写，还取决于局部地址会被谁使用。 | [D31](D.md#d31) · [D32](D.md#d32) · [D35](D.md#d35) |
 | [06 · 局部数组代价](#step-06) | 先看 MIR 能否把读取改为直接取值，再看优化后的 LLVM 是否还留有可识别的栈槽，最后查询已装载内核。数组的源代码大小、寄存器数和每线程局部帧是三个不同的量。 | [D23](D.md#d23) · [D24](D.md#d24) · [H13](H.md#h13) |
 | [07 · 增量构建](#step-07) | 先选能与当前依赖一起使用的后端，再区分后端文件是否变过、设备生成选项是否变过。产物旁的来源记录另回答交付的是哪一份文件。几个判断的输入和失效范围不同。 | [D11](D.md#d11) · [G22](G.md#g22) · [H21](H.md#h21) |
+| [08 · 乘加舍入](#step-08) | 先问源代码有没有点名这一次乘加只舍入一次，再看普通表达式能否合并。控制融合与清零次正规数是两件事。相同的两个输入即使都接近 1，抵消后也能看出差别。 | [H13](H.md#h13) · [H24](H.md#h24) · [G24](G.md#g24) |
 
 <a id="step-01"></a>
 
@@ -265,3 +266,41 @@
 </details>
 
 [交互推演](index.html#decide/7) · [架构 S2](system.md#s2) · [架构 S4](system.md#s4) · [架构 R4](system.md#r4) · [D11](D.md#d11) · [G22](G.md#g22) · [H21](H.md#h21) · [回到总图](#top)
+
+<a id="step-08"></a>
+
+## 08　关闭自动融合还能看到乘加指令吗？
+
+先问源代码有没有点名这一次乘加只舍入一次，再看普通表达式能否合并。控制融合与清零次正规数是两件事。相同的两个输入即使都接近 1，抵消后也能看出差别。
+
+[选择编译策略](../walk/packages/cuda-oxide-codegen/724-api.rs.md) → [检查环境开关](../walk/packages/cuda-oxide-codegen/819-options.rs.md) → [恢复显式运算](../walk/packages/mir-importer/1232-float_math.rs.md) → [标记普通乘加](../walk/packages/mir-lower/1403-arithmetic.rs.md) → [区分快速运算](../walk/packages/mir-lower/1408-float_math.rs.md) → [导出显式乘加](../walk/packages/cuda-oxide-mlir-export/901-numeric.rs.md)
+
+**在同一个 GPU 内核中切换普通乘加与显式 FMA。**　前三项取 x、y 为 1 加减 2⁻²³，z 为 −1。最后一项单独考察次正规数。结果来自 SM120 的三输出小程序。
+
+| 一次舍入与两次舍入 | 结果 | 为什么 |
+| --- | --- | --- |
+| 普通乘加关 | 得到正零 | 先把精确乘积 1 − 2⁻⁴⁶ 舍入到单精度，得到 1。再减去 1 后没有残差。 |
+| 普通乘加开 | 得到 −2⁻⁴⁶ | 这一版实际发生了融合，乘法低位一直保留到加法之后。允许融合不保证所有程序都融合。 |
+| 显式乘加关 | 仍得到 −2⁻⁴⁶ | 关闭普通乘加的自动合并，输入 IR 中明确写出的融合操作仍然生效。需要分两步验证时，应连同表达式本身一起检查。 |
+| 次正规数清零 | 两种策略下都为零 | 取 2⁻¹²⁷ 乘以 2。保留输入能得到正规数 2⁻¹²⁶，而 FTZ 在计算前已清零这个输入。只查最后的舍入解释不了这次差异。 |
+
+<details>
+<summary>核查范围与证据</summary>
+
+[普通路径](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L535-L546)反转后端的禁用位传给 MIR 降低，[llc 命令](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/ptx.rs#L816-L824)独立控制快速收缩。[固定 CUTLASS 后端](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/pipeline.rs#L845-L854)遇到禁用要求会报错。实验采用[另一条 NVVM 路径](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-artifact-finalizer/src/options.rs#L91-L111)，用同一策略分别编译和链接，并以位型核对两个阶段共同作用后的结果。
+
+本批新计 11 项通过。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-lower --lib -- --test-threads=1 fma_contract only_contract no_fma_policy test_float_math_arg_count test_float_math_placeholder_round_trip`。通过 6 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p mir-importer --lib -- --test-threads=1 libm_inline_asm_templates_map_to_float_math_intrinsics`。通过 1 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cuda-artifact-finalizer --lib -- --test-threads=1 fma_policy_is_explicit option_order_preserves`。通过 2 项。
+
+在 `cuda-oxide` 运行 `cargo test --offline --locked -j 1 -p cargo-oxide -- --test-threads=1 no_fmad`。通过 2 项。
+
+</details>
+
+[实测数据和复验程序](../walk/decision-lab.md#case-08)
+
+[交互推演](index.html#decide/8) · [架构 S3](system.md#s3) · [架构 S4](system.md#s4) · [架构 U4](system.md#u4) · [H13](H.md#h13) · [H24](H.md#h24) · [G24](G.md#g24) · [回到总图](#top)

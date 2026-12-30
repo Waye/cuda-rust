@@ -6,7 +6,7 @@
 
 设备实验使用 Windows、RTX 5070 Laptop GPU 和 CUDA Toolkit 13.0。每次只改变表中列出的条件。手写输入单独验证一段行为，源码路径的其余部分查每题的测试记录。
 
-[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06)
+[01 线程块形状](#case-01) · [02 调优复测](#case-02) · [03 张量与指针](#case-03) · [04 字段与填充](#case-04) · [05 共享指针宽度](#case-05) · [06 局部数组代价](#case-06) · [08 乘加舍入](#case-08)
 
 <a id="case-01"></a>
 
@@ -470,3 +470,135 @@ define void @lookup(ptr %out, ptr %in, i32 %idx) {
 </details>
 
 [回到源码路径](../map/decisions.md#step-06) · [回到实验目录](#top)
+
+<a id="case-08"></a>
+
+## 08　一个能用十六进制看清的舍入差异
+
+在 RTX 5070 Laptop GPU 上以同一段 NVVM IR 分别启用和禁用自动融合。三项输出依次用普通乘加、显式 FMA、显式带 FTZ 的 FMA 计算。每组都从运行时参数取值。表中每个数都是 32 位原始位型。
+
+| 输入 `x × y + z` | 普通，关 | 普通，开 | 显式，两种策略一致 | 显式 FTZ，两种策略一致 |
+| --- | --- | --- | --- | --- |
+| `(1 + 2⁻²³) × (1 − 2⁻²³) − 1` | `00000000` | `a8800000` | `a8800000` | `a8800000` |
+| `2⁻¹²⁶ × 0.5 + 0` | `00400000` | `00400000` | `00400000` | `00000000` |
+| `2⁻¹²⁷ × 2 + 0` | `00800000` | `00800000` | `00800000` | `00000000` |
+
+第一行的精确乘积是 `1 − 2⁻⁴⁶`，先舍入到 f32 就回到 1。减法提前进入同一次舍入时，结果是 `−2⁻⁴⁶`。第二行把次正规数放在输出，第三行放在输入，正常情况下第三行的结果恰好够到正规数下界。
+
+同份 LTO IR 分开请求 PTX 和 cubin。关闭时 PTX 同时有 `mul.rn.f32`、`add.rn.f32`、两种 FMA，开启时只看到后两种浮点运算。程序用 cubin 真正回读了 18 个值。PTX 来自旁路导出，不能据此统计最终机器指令数。这里从 NVVM IR 起跑，前端选项和 MIR 属性另靠源码与单元测试验证，未执行 CUTLASS。
+
+<details>
+<summary>展开 SM120 复验命令与 Rust 程序</summary>
+
+在 `cuda-oxide` 目录把下面的 Rust 代码另存为 `rounding.rs`，或放在临时目录并将命令中的源文件路径改到该处。沿用[双模块实验](checks.md#two-modules)的工具环境，主机绑定和链接器分别构建。PowerShell 中的 `CUDA_PATH` 指向 13.0，`LIBCLANG_PATH` 指向含 `libclang.dll` 的目录。
+
+```powershell
+$env:CUDA_TOOLKIT_PATH = $env:CUDA_PATH
+$env:PATH = "$env:CUDA_PATH\bin\x64;$env:CUDA_PATH\nvvm\bin\x64;$env:PATH"
+cargo build --offline --locked -j 1 -p cuda-artifact-finalizer
+if ($LASTEXITCODE) { throw "Finalizer build failed" }
+cargo build --offline --locked -j 1 --manifest-path ../cuda-core/Cargo.toml --target-dir ./target -p cuda-core
+if ($LASTEXITCODE) { throw "Cargo build failed" }
+rustc --edition=2021 rounding.rs -L dependency=target/debug/deps --extern cuda_artifact_finalizer=target/debug/libcuda_artifact_finalizer.rlib --extern cuda_core=target/debug/libcuda_core.rlib -L "native=$env:CUDA_PATH\lib\x64" -o "$env:TEMP\rounding-$PID.exe"
+if ($LASTEXITCODE) { throw "rustc failed" }
+& "$env:TEMP\rounding-$PID.exe"
+if ($LASTEXITCODE) { throw "Unexpected device result" }
+```
+
+```rust
+use cuda_artifact_finalizer::{FinalizationOptions, Finalizer, FinalizerOutput, NamedInput};
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let f = Finalizer::discover()?;
+    let ctx = cuda_core::Context::new(0)?;
+    let s = ctx.new_stream()?;
+    let ir = r#"
+target datalayout = "e-p:64:64:64-p3:32:32:32-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-i128:128:128-f32:32:32-f64:64:64-f128:128:128-v16:16:16-v32:32:32-v64:64:64-v128:128:128-n16:32:64-a:8:8"
+target triple = "nvptx64-nvidia-cuda"
+@llvm.used = appending global [1 x ptr] [ptr @probe], section "llvm.metadata"
+declare float @llvm.nvvm.fma.rn.f(float, float, float)
+declare float @llvm.nvvm.fma.rn.ftz.f(float, float, float)
+define void @probe(ptr %out, float %x, float %y, float %z) {
+  %m = fmul float %x, %y
+  %v0 = fadd float %m, %z
+  %v1 = call float @llvm.nvvm.fma.rn.f(float %x, float %y, float %z)
+  %v2 = call float @llvm.nvvm.fma.rn.ftz.f(float %x, float %y, float %z)
+  %p1 = getelementptr float, ptr %out, i32 1
+  %p2 = getelementptr float, ptr %out, i32 2
+  store float %v0, ptr %out, align 4
+  store float %v1, ptr %p1, align 4
+  store float %v2, ptr %p2, align 4
+  ret void
+}
+!nvvmir.version = !{!0}
+!0 = !{i32 2, i32 0, i32 3, i32 2}
+!nvvm.annotations = !{!1}
+!1 = !{ptr @probe, !"kernel", i32 1}
+"#;
+    for allow in [false, true] {
+        let opts = FinalizationOptions::new("sm_120".parse()?).with_fma_contraction(allow);
+        let a = f
+            .compiler()
+            .compile_nvvm_ir_to_ltoir("probe.ll", ir.as_bytes(), &opts)?;
+        let inputs = [NamedInput::new("probe.ltoir", &a)];
+        let ptx = f.link_ltoir(&inputs, &opts, FinalizerOutput::Ptx, &["probe"])?;
+        for l in String::from_utf8_lossy(&ptx)
+            .lines()
+            .map(str::trim_start)
+            .filter(|l| ["mul.", "add.", "fma."].iter().any(|p| l.starts_with(p)))
+        {
+            println!("{l}");
+        }
+        let image = f.link_ltoir(&inputs, &opts, FinalizerOutput::Cubin, &["probe"])?;
+        let module = ctx.load_module_from_image(&image)?;
+        let fun = module.load_function("probe")?;
+        for (mut x, mut y, mut z) in [
+            (1.0 + f32::EPSILON, 1.0 - f32::EPSILON, -1.0_f32),
+            (f32::MIN_POSITIVE, 0.5, 0.0),
+            (f32::from_bits(0x0040_0000), 2.0, 0.0),
+        ] {
+            let output = cuda_core::DeviceBuffer::from_host(&s, &[u32::MAX; 3])?;
+            let mut out = output.cu_deviceptr();
+            let mut args = [
+                std::ptr::from_mut(&mut out).cast(),
+                std::ptr::from_mut(&mut x).cast(),
+                std::ptr::from_mut(&mut y).cast(),
+                std::ptr::from_mut(&mut z).cast(),
+            ];
+            // SAFETY: One lane writes three aligned words. All four arguments live through launch.
+            unsafe {
+                cuda_core::launch_kernel_on_stream(&fun, (1, 1, 1), (1, 1, 1), 0, &s, &mut args)?;
+            }
+            s.synchronize()?;
+            let got = output.to_host_vec(&s)?;
+            let fused = x.mul_add(y, z);
+            let separate = std::hint::black_box(x * y) + z;
+            println!(
+                "allow {allow}: {got:08x?}, fma {:08x}, separate {:08x}",
+                fused.to_bits(),
+                separate.to_bits()
+            );
+            let flush = |t: f32| {
+                if t.is_subnormal() {
+                    t.signum() * 0.0
+                } else {
+                    t
+                }
+            };
+            let ftz = flush(flush(x).mul_add(flush(y), flush(z)));
+            assert_eq!(
+                got,
+                [
+                    (if allow { fused } else { separate }).to_bits(),
+                    fused.to_bits(),
+                    ftz.to_bits()
+                ]
+            );
+        }
+    }
+    Ok(())
+}
+```
+
+</details>
+
+[回到源码路径](../map/decisions.md#step-08) · [回到实验目录](#top)

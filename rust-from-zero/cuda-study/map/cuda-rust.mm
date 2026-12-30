@@ -14026,6 +14026,93 @@
           </richcontent>
         </node>
       </node>
+      <node TEXT="08  关闭自动融合还能看到乘加指令吗？" ID="ID_decide08" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-08" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>先问源代码有没有点名这一次乘加只舍入一次，再看普通表达式能否合并。控制融合与清零次正规数是两件事。相同的两个输入即使都接近 1，抵消后也能看出差别。</p>
+              <p>在同一个 GPU 内核中切换普通乘加与显式 FMA。（一次舍入与两次舍入）</p>
+              <p>普通乘加关 → 得到正零。先把精确乘积 1 − 2⁻⁴⁶ 舍入到单精度，得到 1。再减去 1 后没有残差。</p>
+              <p>普通乘加开 → 得到 −2⁻⁴⁶。这一版实际发生了融合，乘法低位一直保留到加法之后。允许融合不保证所有程序都融合。</p>
+              <p>显式乘加关 → 仍得到 −2⁻⁴⁶。关闭普通乘加的自动合并，输入 IR 中明确写出的融合操作仍然生效。需要分两步验证时，应连同表达式本身一起检查。</p>
+              <p>次正规数清零 → 两种策略下都为零。取 2⁻¹²⁷ 乘以 2。保留输入能得到正规数 2⁻¹²⁶，而 FTZ 在计算前已清零这个输入。只查最后的舍入解释不了这次差异。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="选择编译策略  ·  api.rs" ID="ID_decide08f724" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/724-api.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>独立 API 分开表达优化等级、乘加融合、循环展开和调试信息。做数值对照，应记录各选项的值和目标架构。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/api.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/api.rs#L115-L141</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="检查环境开关  ·  options.rs" ID="ID_decide08f819" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-codegen/819-options.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这条环境读取路径检查变量能否作为字符串读取。影响基线实验的陷阱是把字符串 0 当成取消设置。</p>
+                <p>cuda-oxide/crates/cuda-oxide-codegen/src/options.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/options.rs#L121-L130</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="恢复显式运算  ·  intrinsics/float_math.rs" ID="ID_decide08f1232" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-importer/1232-float_math.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>导入器只识别一组已知模板，把它们还原成带类型的数学操作。模板名称和输入输出关系都得匹配。</p>
+                <p>cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/float_math.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/translator/terminator/intrinsics/float_math.rs#L235-L264</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="标记普通乘加  ·  ops/arithmetic.rs" ID="ID_decide08f1403" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1403-arithmetic.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>允许收缩时只设置 CONTRACT。仅凭这条规则不能推导出可任意重排长归约，也不能假设数值永远有限。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/arithmetic.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/arithmetic.rs#L121-L139</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="区分快速运算  ·  ops/float_math.rs" ID="ID_decide08f1408" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/mir-lower/1408-float_math.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>快速运算从更宽松的初始集合出发，只撤回收缩。这一点解释了关掉乘加融合后归约仍可能出现的次序差异。</p>
+                <p>cuda-oxide/crates/mir-lower/src/convert/ops/float_math.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/convert/ops/float_math.rs#L111-L120</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="导出显式乘加  ·  nvvm/numeric.rs" ID="ID_decide08f901" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/901-numeric.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>这一小组导出规则只承诺特定的乘加组合。未覆盖的舍入和饱和模式要在这里暴露，静默改成最近舍入会改变数值结果。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/nvvm/numeric.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/nvvm/numeric.rs#L398-L419</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
     </node>
   </node>
 </map>

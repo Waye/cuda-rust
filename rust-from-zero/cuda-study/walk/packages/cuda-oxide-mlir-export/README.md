@@ -30,12 +30,15 @@
 
 [01 · 线程块形状](../../../map/decisions.md#step-01)　[对照 MLIR](893-core.rs.md)
 
+[08 · 乘加舍入](../../../map/decisions.md#step-08)　[导出显式乘加](901-numeric.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（2 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [mir/core.rs](893-core.rs.md) | 选读 74 / 2,057 行 | 3 | 53 |
+| [nvvm/numeric.rs](901-numeric.rs.md) | 选读 30 / 705 行 | 2 | 16 |
 
 </details>
 

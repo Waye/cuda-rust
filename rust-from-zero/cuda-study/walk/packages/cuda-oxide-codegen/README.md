@@ -40,12 +40,16 @@
 
 [06 · 局部数组代价](../../../map/decisions.md#step-06)　[读诊断](816-local_memory_diagnostic.rs.md)
 
+[08 · 乘加舍入](../../../map/decisions.md#step-08)　[选择编译策略](724-api.rs.md) → [检查环境开关](819-options.rs.md)
+
 <details>
-<summary>文件与研读范围（1 份）</summary>
+<summary>文件与研读范围（3 份）</summary>
 
 | 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
 | --- | ---: | ---: | ---: |
 | [local_memory_diagnostic.rs](816-local_memory_diagnostic.rs.md) | 选读 99 / 538 行 | 4 | 29 |
+| [api.rs](724-api.rs.md) | 选读 65 / 1,113 行 | 3 | 58 |
+| [options.rs](819-options.rs.md) | 选读 47 / 291 行 | 3 | 10 |
 
 </details>
 
