@@ -13456,5 +13456,90 @@
         </node>
       </node>
     </node>
+    <node TEXT="决策实验" ID="ID_decideoverview" POSITION="right" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md" FOLDED="true">
+      <richcontent TYPE="NOTE">
+        <html>
+          <head />
+          <body>
+            <p>先选一个问题，打开备注对照条件。沿子节点查对应的源码和笔记。</p>
+          </body>
+        </html>
+      </richcontent>
+      <node TEXT="01  同为 64 线程，能把 8×8 换成 16×4 吗？" ID="ID_decide01" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-01" FOLDED="true">
+        <richcontent TYPE="NOTE">
+          <html>
+            <head />
+            <body>
+              <p>只限制线程总数时可以。指定三轴形状后，即使乘积没有变，驱动也会拒绝。两者同时出现时，导入器先查矛盾，导出器再保留更强的约束。</p>
+              <p>保持一个线程块，只改块的形状。（SM120 空内核）</p>
+              <p>8×8×1 → 两个入口都通过。三轴全相同，乘积也是 64。重复前面的失败用例后再发这一组，两个入口仍都返回 0。</p>
+              <p>16×4×1 → 精确形状返回 1，总数上限返回 0。线程总量仍为 64，x 和 y 已改变。按 8 列展平或划分协作单元的代码不能只检查线程总数。</p>
+              <p>8×4×1 → 精确形状返回 1，总数上限返回 0。减半后的线程数符合上限，但没有补足规定的 y 轴。同一个入口若只给上限，还要自行处理覆盖不足。</p>
+              <p>8×8×2 → 两个入口都返回 1。z 已改变，128 也越过上限。仅用这组反例无法区分两个约束，所以还需要 16×4×1 的对照。</p>
+            </body>
+          </html>
+        </richcontent>
+        <node TEXT="生成标记  ·  launch_attrs.rs" ID="ID_decide01f494" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/494-launch_attrs.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>线程上限可以依赖泛型参数。宏保留待求值的表达式，精确形状则有独立的三轴标记。下游能同时拿到两种意图。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/launch_attrs.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/launch_attrs.rs#L88-L100</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="隔离入口  ·  kernel/scope.rs" ID="ID_decide01f492" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-macros/492-scope.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>一个函数体可以同时服务于可启动的包装入口和设备内部调用。线程上限跟着前者，不能随着内联扩散到调用方。</p>
+                <p>cuda-oxide/crates/cuda-macros/src/kernel/scope.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/kernel/scope.rs#L554-L571</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="选择表示  ·  export/state.rs" ID="ID_decide01f1152" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/llvm-export/1152-state.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>上限和精确形状在收集阶段需要并存，进入导出状态时已经有足够信息二选一。把这个时间点放错会丢掉前面的矛盾检查。</p>
+                <p>cuda-oxide/crates/llvm-export/src/export/state.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/state.rs#L34-L48</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="写入 NVVM  ·  export/metadata.rs" ID="ID_decide01f1147" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/llvm-export/1147-metadata.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>注解的键名决定语义。上限表里的两个 1 不能读成 y 与 z 各自必须等于 1。实机的 16×4×1 对照直接区分两种解释。</p>
+                <p>cuda-oxide/crates/llvm-export/src/export/metadata.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/metadata.rs#L128-L150</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+        <node TEXT="对照 MLIR  ·  mir/core.rs" ID="ID_decide01f893" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/packages/cuda-oxide-mlir-export/893-core.rs.md">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>先处理精确形状，再处理余下的上限和驻留提示。处理顺序决定了是否会把两份互斥信息一起交出去。</p>
+                <p>cuda-oxide/crates/cuda-oxide-mlir-export/src/mir/core.rs</p>
+                <p>https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/mir/core.rs#L163-L191</p>
+              </body>
+            </html>
+          </richcontent>
+        </node>
+      </node>
+    </node>
   </node>
 </map>

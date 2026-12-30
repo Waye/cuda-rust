@@ -30,6 +30,8 @@
 
 优化专题　[16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17)
 
+决策实验　[01 线程块形状](decisions.md#step-01)
+
 查源码　[CodegenBackend for CudaCodegenBackend::codegen_crate · lib.rs L629](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/lib.rs#L629-L963) · [collect_device_functions · collector.rs L1224](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/src/collector.rs#L1224-L1448) · [run_pipeline · pipeline.rs L552](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-importer/src/pipeline.rs#L552-L750)
 
 关联决策　[让宿主与设备共用前端](D.md#d11) · [从符号建立可达根](D.md#d12) · [跨过 rustc 依赖边界](D.md#d15)
@@ -45,6 +47,8 @@
 编译追踪　[02 切片与别名](compiler.md#step-02) · [04 指针偏移](compiler.md#step-04)
 
 优化专题　[06 循环展开](optimization.md#step-06) · [07 异步累加器](optimization.md#step-07) · [08 合并原子加](optimization.md#step-08) · [16 枚举判别值](optimization.md#step-16) · [17 保留断言](optimization.md#step-17) · [18 跨模块链接](optimization.md#step-18)
+
+决策实验　[01 线程块形状](decisions.md#step-01)
 
 查源码　[prepare_mir_module · prep.rs L79](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-codegen/src/prep.rs#L79-L298) · [lower_mir_to_llvm_with_options · lib.rs L386](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/mir-lower/src/lib.rs#L386-L457) · [export_module_with_externs_impl · module.rs L570](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/llvm-export/src/export/module.rs#L570-L752)
 
@@ -77,6 +81,8 @@
 编译追踪　[07 主机传参](compiler.md#step-07)
 
 优化专题　[18 跨模块链接](optimization.md#step-18)
+
+决策实验　[01 线程块形状](decisions.md#step-01)
 
 查源码　[load_bundle · embedded.rs L600](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/embedded.rs#L600-L666) · [push_kernel_device_slice · launch.rs L301](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-host/src/launch.rs#L301-L308) · [cuda_module_launch_call · launchers.rs L1464](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-macros/src/cuda_module/launchers.rs#L1464-L1639)
 
@@ -121,6 +127,8 @@
 **dialect-cute · MLIR 导出**　除了逐条验类型，还把管线、TMA、MMA 的角色和来源连起来检查。导出时选择支持的目标配置，将操作翻译到 CUTLASS 接受的表示。
 
 优化专题　[01 两圈屏障](optimization.md#step-01) · [02 缩放值配对](optimization.md#step-02) · [03 张量内存寿命](optimization.md#step-03) · [13 常驻调度](optimization.md#step-13) · [14 注意力布局](optimization.md#step-14) · [15 在线 softmax](optimization.md#step-15)
+
+决策实验　[01 线程块形状](decisions.md#step-01)
 
 查源码　[verify_cute_semantics · mod.rs L324](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/mod.rs#L324-L344) · [verify_pipeline_story · pipeline.rs L315](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/cute-rs-preview/dialect-cute/src/verify/pipeline.rs#L315-L623) · [MlirConsumerProfile for CutlassFullCuteMlir22::translate_module · profile.rs L193](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/profile.rs#L193-L204) · [emit_mxf4_mma · sm120.rs L1098](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/cuda-oxide-mlir-export/src/cute/mma/sm120.rs#L1098-L1206)
 

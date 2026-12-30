@@ -26,6 +26,19 @@
 
 [17 · 保留断言](../../../map/optimization.md#step-17)　[核对导出](894-memory.rs.md)
 
+## 决策实验
+
+[01 · 线程块形状](../../../map/decisions.md#step-01)　[对照 MLIR](893-core.rs.md)
+
+<details>
+<summary>文件与研读范围（1 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [mir/core.rs](893-core.rs.md) | 选读 74 / 2,057 行 | 3 | 53 |
+
+</details>
+
 <details>
 <summary>文件与研读范围（13 份）</summary>
 

@@ -19,6 +19,20 @@
 
 </details>
 
+## 决策实验
+
+[01 · 线程块形状](../../../map/decisions.md#step-01)　[选择表示](1152-state.rs.md) → [写入 NVVM](1147-metadata.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [export/state.rs](1152-state.rs.md) | 选读 33 / 491 行 | 3 | 14 |
+| [export/metadata.rs](1147-metadata.rs.md) | 选读 69 / 474 行 | 3 | 15 |
+
+</details>
+
 ## 编译追踪
 
 [02 · 切片与别名](../../../map/compiler.md#step-02)　[写出属性](1144-function.rs.md)

@@ -25,6 +25,20 @@
 
 </details>
 
+## 决策实验
+
+[01 · 线程块形状](../../../map/decisions.md#step-01)　[生成标记](494-launch_attrs.rs.md) → [隔离入口](492-scope.rs.md)
+
+<details>
+<summary>文件与研读范围（2 份）</summary>
+
+| 源文件与笔记 | 阅读范围 | 段数 | 全文件函数或声明 |
+| --- | ---: | ---: | ---: |
+| [launch_attrs.rs](494-launch_attrs.rs.md) | 选读 66 / 714 行 | 4 | 24 |
+| [kernel/scope.rs](492-scope.rs.md) | 选读 72 / 764 行 | 3 | 31 |
+
+</details>
+
 ## 编译追踪
 
 [06 · 泛型入口](../../../map/compiler.md#step-06)　[判定特化](491-mod.rs.md) → [保留函数项](490-codegen.rs.md)

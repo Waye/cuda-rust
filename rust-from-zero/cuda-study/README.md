@@ -2,7 +2,7 @@
 
 从 `c[i] = a[i] + b[i]` 追一次内核调用。**先看谁生成设备代码，再看谁传参，最后看 GPU 跑完前谁持有显存。**
 
-[按自测选起点](#learning-path) · [架构全景](map/system.md) · [编译追踪](map/compiler.md) · [优化专题](map/optimization.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
+[按自测选起点](#learning-path) · [架构全景](map/system.md) · [编译追踪](map/compiler.md) · [优化专题](map/optimization.md) · [决策实验](map/decisions.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)
 
 | 先弄懂这四件事 | 关键判断 | 看哪里 |
 | --- | --- | --- |
@@ -44,9 +44,11 @@
 
 离线包解压后打开 `index.html`。想跟一次完整调用，选“跨层路线”。想查某个函数，选“源码树”。
 
+**换个条件，先预测结果**　[决策实验](map/decisions.md)把一条 Rust 声明追到下游产物，配上正反例。打开[独立实验](walk/decision-lab.md)核对哪些行为在设备上复现过。
+
 ## 按文件继续读
 
-[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 159 份选读，含[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 115 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
+[重点与完整索引](walk/README.md) 收录 361 份逐段笔记。另有 164 份选读，含[决策实验](map/decisions.md)的 5 份、[编译追踪](map/compiler.md)的 39 份、[优化专题](map/optimization.md)的 115 份及主机与 cuTile 的 5 份。51 个主包入口与篇幅较长的笔记先给结论，展开可查原文与定义。[运行时支撑图](map/runtime-support.md)串起根工作区 5 个包的 45 份实现。
 
 <details>
 <summary>更多实验、包依赖与原始讲义</summary>
