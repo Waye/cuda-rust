@@ -1,5 +1,7 @@
 # CUDA Rust · 重点与逐段索引
 
+[从源码回到七个上游问题](../../roadmap/sprint.md) · [按 3、4、5 周排练习](../map/sprint.html)
+
 [返回学习目录](../README.md) · [架构全景](../map/system.md) · [分层实验](checks.md) · [函数批注](../atlas/README.md)
 
 **按周查笔记**　[切片自测](../../roadmap/README.md#week-03) → [显存回收](../../roadmap/README.md#week-06) → [编译追踪](../../roadmap/README.md#week-08) → [布局与访存](../../roadmap/README.md#week-10) → [注意力](../../roadmap/README.md#week-12)。完整顺序见 [15 周学习计划](../../roadmap/README.md)。

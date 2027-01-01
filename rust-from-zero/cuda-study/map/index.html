@@ -1986,7 +1986,7 @@ function studyPlot(){
 }
 function studyPanel(){
  heading('先试一题，再选起点','已有 Rust 基础  ·  每周 5 小时的参考进度');
- courseLink();
+ courseLink();sprintLink();
  par('先预测结果，再展开答案。能说清原因，也能换个条件重算，就继续下一题。',info,'lead');
  const d=node('div','demo traceCase studyCheck',info);
  const buttons=node('div','',d),area=node('section','',d);
@@ -3228,6 +3228,13 @@ const courseWeeks={
  'F2':14, 'decide/19':14, 'decide/20':14,
  'F3':15, 'decide/21':15, 'file/3156':15,
 };
+function sprintLink(p=info,w=0){
+ const onDisk=location.protocol==='file:'||/\/cuda-study\/map\//.test(location.pathname);
+ const n=[0, 1503, 1503, 1503, 1503, 1538, 1538, 1786, 107, 1811, 1517, 1786, 1517, 107, 107, 107][w], t=n?'假期实战 · #'+n:'假期 3–5 周 · 七个上游问题';
+ const a=external(t,(onDisk?'sprint.html':'https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md')+(n?'#issue-'+n:''),p);
+ if(onDisk)a.removeAttribute('target');
+ return a;
+}
 function courseLink(week=0,p=info){
  const local=/\/cuda-study\/map\/(?:index\.html)?$/.test(location.pathname);
  const anchor=week?'week-'+String(week).padStart(2,'0'):'roadmap';
@@ -3241,7 +3248,7 @@ function guided(){
  const p=$('guideText');p.replaceChildren();
  heading('先选问题，再看证据','CUDA Rust  ·  '+D.rev.slice(0,9),p);
  par('从中心向外读。第一圈是八个设计领域，第二圈是 24 个问题，再往下是 120 个决策。每个决策都附了取舍、反例和源码依据。',p);
- courseLink(0,p);
+ courseLink(0,p);sprintLink(p);
  sec('先跟一次调用',p);
  row('编译追踪','点开判断，切换条件，查看对应的源码片段。','trace','D',p);
  row('优化专题','从 CuTe 的异步复制追到指令，核对优化成立的条件。','opt','F',p);
@@ -3531,6 +3538,7 @@ function draw(key,restore=false){
      const a=courseLink(courseWeeks[key]);
      const intro=info.querySelector(':scope > p.meta')||info.querySelector(':scope > h2');
      if(intro)intro.after(a);
+     a.after(sprintLink(info,courseWeeks[key]));
    }
    const a=btn($('modes'),'节点说明',()=>togglePanel(!collapsed));
    a.id='panelButton';a.setAttribute('aria-controls','detail');

@@ -1,5 +1,7 @@
 # CUDA Rust 源码研读
 
+[假期实战导图](map/sprint.html) · [七个上游问题与每日验收](../roadmap/sprint.md) · [15 周原课](../roadmap/README.md)
+
 从 `c[i] = a[i] + b[i]` 追一次内核调用。**先看谁生成设备代码，再看谁传参，最后看 GPU 跑完前谁持有显存。**
 
 [零基础 15 周计划](../roadmap/README.md) · [按自测选起点](#learning-path) · [架构全景](map/system.md) · [编译追踪](map/compiler.md) · [优化专题](map/optimization.md) · [决策实验](map/decisions.md) · [按源码查重点](walk/README.md) · [按问题查导图](map/README.md) · [固定快照 b6464743](https://github.com/Waye/cuda-rust/tree/b6464743ab49bf4fc058e22fd180bc52c0556fcd)

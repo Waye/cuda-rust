@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: Copyright (c) 2027 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CUDA Rust · 假期实战</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183c39;background:#f4f5ef;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1160px,94%);margin:0 auto 40px}header,.line,.tools,.weeks,.tags{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;padding:19px 0;border-bottom:1px solid #bdccc3}a{color:#096c60;text-underline-offset:4px;overflow-wrap:anywhere}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,43px);letter-spacing:-.03em}h2{font-size:22px}h3{font-size:17px}.eyebrow,small,.tag,button{font:600 14px/1.6 system-ui,sans-serif}.eyebrow{letter-spacing:.1em}.hero{padding:22px 0;justify-content:space-between}.sub,small{color:#506963}.tools{gap:6px}button{background:#fffdf8;color:#184f49;cursor:pointer;border-radius:8px;border:1px solid #c1d3c6;padding:8px 14px}button:hover{border-color:#087768}button[aria-pressed=true]{color:#fff;background:#106154;border-color:#106154}.panel{background:#fffefa;border:1px solid #d4dfd4;border-radius:14px;padding:20px}.board{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+#tree{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:40px}.root{background:#123c38;color:white;text-align:center;padding:18px 6px;border-radius:9px;position:relative}.root span{color:#acd9c4;font-size:13px}.root:after,.branch:before{content:"";position:absolute;top:50%;width:21px;border-top:2px solid #a3bfb3}.root:after{left:100%}.branch:before{left:-21px}.branches{display:grid;gap:6px;position:relative}.branches:before{content:"";position:absolute;left:-21px;top:calc(10% - 2px);bottom:calc(10% - 2px);border-left:2px solid #a3bfb3}.branch{position:relative;display:flex;align-items:center;gap:12px;min-height:42px}.branch b{min-width:105px;font-size:15px}.branch button{padding:4px 10px;color:#7e4b18;background:#fff6e4;border-color:#dfc89c;font-family:monospace}.branch button[aria-pressed=true]{background:#92551d;color:white}.tags{gap:5px}
+.weeks{gap:7px;margin:9px 0}.weeks button{flex:1;text-align:left;padding:10px 13px;min-width:125px}.weeks button span{display:block;font-size:13px;opacity:.85}#progress{height:7px;accent-color:#157564;width:160px}.spread{justify-content:space-between}.day{padding:14px 0;border-bottom:1px solid #dbe4d8}.day:last-child{border:0;padding-bottom:0}input{width:18px;height:18px;accent-color:#106154;vertical-align:middle;margin:0 8px 2px 0}.day p{margin:6px 0 0 26px}.verify{color:#23694f;font-size:15px}.day button{padding:2px 9px}.day label{cursor:pointer}.day:has(:checked) h3{color:#667c70}#detail{position:sticky;top:10px}#detail p{margin:8px 0 14px}#detail h3{color:#85551e}#detail a{margin-right:10px;display:inline-block;font-size:15px}footer{padding-top:20px;font-size:14px}#treePanel{padding:15px 24px}#topic{margin-bottom:10px}.tag{color:#935719}.legend{font-size:14px;margin-top:10px}summary{cursor:pointer}details{margin-top:14px}
+@media(max-width:880px){.board{grid-template-columns:1fr}#detail{position:static;grid-row:1}.day p{margin-left:0}.panel{padding:14px}.hero{padding:14px 0}.weeks button{flex:1 1 28%}}
+@media(max-width:600px){#tree{display:block}.root{padding:6px;margin-bottom:5px}.root:after,.branch:before,.branches:before{display:none}.branch{gap:4px;flex-wrap:wrap}.branch b{min-width:93px;font-size:14px}#treePanel{padding:12px}.branch button{padding:4px 7px}.weeks button{font-size:13px;padding:6px}.eyebrow{font-size:12px}header{padding:10px 0}.tag{font-size:13px}}
+</style></head>
+<body><main>
+<header><strong class="eyebrow">CUDA RUST　/　假期实战</strong><div class="line"><a id="course">15 周原课</a><a href="index.html">系统导图</a><a id="notes">完整笔记</a></div></header>
+<div class="line hero"><div><h1>从读懂代码到上游贡献</h1><p class="sub">每周 6 天，每天约 4 小时。选一个问题，先拿出能复验的证据。</p></div><div><div class="tools" id="pace"></div><small id="budget"></small></div></div>
+<div class="line spread"><h2>本周路线</h2><div class="line"><span id="count"></span><progress id="progress" aria-label="已完成的天数"></progress></div></div>
+<div id="weeks" class="weeks"></div>
+<div class="panel" id="treePanel"><div id="tree"><div class="root"><b>七个问题</b><br><span>点编号看任务</span></div><div class="branches" id="branches"></div></div></div>
+<div class="board"><div class="panel"><div id="topic"></div><div id="days"></div></div><div class="panel" id="detail"></div></div>
+<footer><div id="save" class="sub"></div>2027-01-01 核对上游。动手前重新查 issue 与 PR，未运行的实验标为待测。系统图和日程可离线读，源码、上游讨论及单独解压版的原课链接需要联网。</footer>
+</main>
+<script>
+const [cards,weeks]=[[[1503, "FP4 打包与存储单位", "入门 · 首选补丁", [1, 2, 3, 4], ["cuda-core/src/dtype.rs", "cuda-core/src/dtype.rs"], 1863, "相关重构，先确认定义位置", "切片、位运算、测试、逻辑值与存储元素。加读第 05、09 课。", "读 DTypeId::size_in_bytes 与 packed_f4_pair_nibble_order_is_low_then_high。先算 0xC3，再验证全部 256 种字节的低位、高位和重组。", "交一份说明和回归测试。仅覆盖 FP4 的一个子问题，布尔值合法性、外部内存和通用布局仍需另议。", "量化专家权重", "按打包单元核算页大小，区分逻辑元素数与真实字节数。"], [1538, "零条流应在哪里报错", "入门 · 复验", [2, 5, 6], ["cuda-async/src/scheduling_policies.rs", "cuda-async/src/device_context.rs"], 1539, "已有零流校验 PR", "Result、构造函数、Arc 与轮转策略。", "从 StreamPoolRoundRobin::new 追到 next_stream。比较 0、1、2 条流的构造与首次调用。把错误从取余时的 panic 提前到构造时返回 Err。", "核对 PR 是否覆盖合法轮转及错误路径。先查当前分支真实文件布局，不照搬旧问题描述里的路径。", "异步调度", "在请求入队前拒绝无可用执行流的配置，保留正常单流路径。"], [1786, "缓冲区租约与提交耗时", "进阶 · 推荐实验", [6, 7, 11], ["cuda-core/src/allocation.rs", "cuda-async/src/device_operation.rs"], 1787, "已有索引和访问计数方案", "所有权、Drop、未完成提交和跨流冲突。", "比较基线与候选对固定缓冲区连续提交 N 次的主机开销。分开测总耗时、每次提交和最后同步。检查重复访问与提前取消。", "画 N 与耗时曲线，验证优化未放过读写冲突。若只有 CPU 模拟，只报告跟踪成本，不推算 GPU 提速。", "KV Cache 生命周期", "长解码反复借用同一页表，记录在途请求和最后读者，完成前禁止回收。"], [107, "CUDA Graph 捕获与重放", "进阶 · 设计验证", [5, 6, 7, 8, 13, 14, 15], ["cuda-async/src/cuda_graph.rs", "cuda-async/tests/cuda_graph.rs"], 1731, "相关示例 PR 已关闭，参考讨论", "流顺序、稳定地址、同步边界、静态容量与动态位置。", "先读已有 CudaGraph 的 capture、update、launch。在相同流、地址、步数和输入下配对比较逐次提交与重放，另记捕获成本。", "输出一致后报告每步开销及回本次数。仅当每次确有节省时，用捕获成本除以单次节省并向上取整。", "单步解码", "按容量和设备复用图，区分固定地址、实时长度和需要回退的形状。"], [1811, "跨进程 JIT 命中", "进阶 · 启动优化", [8, 9, 11], ["cutile-rs/cutile-compiler/src/jit_cache.rs", "cutile-rs/cutile-compiler/tests/jit_cache.rs"], 1812, "已有跳过前端的 PR", "编译前端、特化参数、缓存键和失效规则。", "分开测空目录冷启动、同进程热调用、新进程读已有缓存。分别改变源码、目标架构或编译选项，确认缓存失效。", "记录首次可用时间、前端调用次数和错误命中反例。用独立临时缓存，保留原有缓存。", "模型冷启动", "将进程启动至首次输出与稳定解码分开统计。"], [1517, "复用自动调优结果", "中级 · 示例复验", [10, 11, 12], ["cutile-rs/cutile-examples/examples/autotune.rs", "cutile-rs/cutile-examples/examples/jit_disk_cache.rs"], 1740, "已有记录分派示例 PR", "布局、问题规模、候选配置、计时与错误回退。", "对两种形状分别选胜者，在第二次运行读取记录。替换设备或布局，注入缺失与旧记录。验证不会静默套用错误参数。", "对比复用和重新调优的准备时间、输出及稳定延迟。区分配置选择与已编译二进制缓存。", "FlexPrefill 与 TTT", "按序列长度、头宽、块大小选择策略，给未知形状保留普通路径。"], [1658, "稳定排名与按键排序", "进阶 · 算子原型", [4, 10, 11, 12], ["cutile-rs/cutile/tests/reduce_scan_ops.rs", "cutile-rs/cutile/src/_tileir.rs"], 1814, "已有 tile 级排名与排序 PR", "尾块掩码、扫描、稳定性和逆映射。", "先写 CPU 参考，再对照 PR。测试全相同键、逆序、尾块和跨块重复。检查每个输入槽恰好出现一次，同键保持原次序。", "分别报告单块耗时与计入分桶、补齐、逆映射的完整路径。单卡结果不能说明多卡通信收益。", "Triton-distributed 路由", "保留 token、专家和 top-k 槽号，稳定排序仅作为对照要求，另查上游实际排序契约。"]], [["写对一个字节", "原第 1–4 周 ＋ 第 05、09 课", "能独立写测试并解释失败原因", "主攻 #1503，先建立 CPU 参考。", [[1, 1503, "确认环境与现有进度", "从 rust-from-zero 运行 py -3 learn status。运行第 01 课，加一个负数例子。画出 Vec 的所有者和只读借用者。", "能解释为什么一次正确输出仍不足以证明加法正确。"], [2, 1538, "让错误提前暴露", "读第 03、04 课，用 Result 返回错误。写出空输入、长度不同、同长度三个测试。", "错误时输出缓冲区原样保留，能解释先检查再写的理由。"], [3, 1503, "独立通过切片自测", "完成 roadmap/week03.rs 的 add_into，运行 py -3 learn week03。把输出窗口向右移一个元素。", "六个测试通过，窗口两侧哨兵值不变。"], [3, 1503, "拆解 FP4 存储", "加读第 05 课。手拆 0xC3，再用掩码和移位取低、高四位，最后读 dtype.rs。", "低位是 3，高位是 12。能区分一个存储字节与两个逻辑值。"], [4, 1503, "设计一条能发现错误的测试", "枚举 0 到 255，用除法和取余独立计算参考。只在练习副本互换高低位，保留失败样例。", "对称字节 0xAA 会漏检，0xC3 能暴露顺序错误。只测试往返可能漏掉成对错误。"], [4, 1503, "复盘补丁范围", "读第 09 课和 contribution/1503.patch，运行 py -3 learn upstream。手算 1025 个元素、每块 256 个线程的尾块。", "留下补丁前后测试记录和一段范围说明。明确摘取测试与完整工作区测试的差别。"]]], ["追踪一次 GPU 提交", "原第 5–9 周", "能解释何时可读、何时可回收", "复现 #1538，给 #1786、#1811 和 #107 画出调用路径。", [[5, 1538, "跟完向量加法", "标出输入、分配、启动、拷回、等待五个点。切换 255、256、257 个元素，预测启动块数。", "每块 256 个线程时分别需要 1、1、2 块，能说明越界线程为何不写。"], [6, 1538, "把零流问题缩小", "读 StreamPoolRoundRobin::new 和 next_stream。列出 0、1、2 条流时的结果，先写期望再打开已有 PR。", "0 应在构造时返回错误。1 一直取同一条，2 在单线程下交替。记录现有 PR 覆盖了哪种情况。"], [7, 1786, "画出取消后的时间线", "从提交前丢弃到已提交后取消，逐项跟踪 Future、GPU 工作和缓冲区租约。", "画出任务 A 写、B 读、A 被取消的时间线，标明何时可安全复用存储。"], [7, 1786, "手算跟踪成本", "读 Accesses::register 和 AllocationLease 的 Drop。记录连续提交 N 次时活跃项数量，区分同流与跨流。", "给出全表扫描下 1+…+(N−1) 的假设，列出一个可推翻它的测量。"], [8, 107, "核对调用参数和图重放", "把切片拆成地址和元素数，对照 PTX 的 6 个参数槽。比较捕获后改输入内容与更换地址。", "分别画出可复用条件和地址变化时的处理，不执行失效地址实验。"], [9, 1811, "分清两条编译路径", "画出 cuda-oxide 到 PTX 和 cuTile 到 Tile IR 的路线。标出首次编译、进程内命中、跨进程磁盘命中。", "能解释磁盘已有产物时，前端仍可能做哪些工作。给出必须失效的一项输入。"]]], ["让优化结果可比较", "原第 10–15 周", "能用同一条输入解释正确性和性能", "完成七题初筛，选出一项自己能证明的改动。", [[10, 1658, "稳定排序与路由", "用键 [2,0,2,1,0] 手算稳定排序，分别写出排序后的原下标和每个原元素的名次。", "原下标顺序 [1,4,3,0,2]，逆映射 [3,0,4,2,1]。再测所有键相同。"], [11, 1517, "设计调优记录", "读 autotune.rs。选两种规模，把设备、形状、精度、布局与候选参数分列。画出命中、缺失和不匹配三条路径。", "给出两条有效记录和一条错误设备记录，解释何时回退。"], [12, 1658, "从 tile 到多个块", "画 3 个线程块处理 8 块输出的方案。把重复键放在块边界，再做一次局部排序。", "展示局部有序仍需跨块前缀计数的反例。区分稳定排序和仅分桶。"], [13, 107, "建立浮点参考", "用分数 0、ln 2 和值 2、8 手算两段在线 softmax。写出最大值变化时旧分子和分母的缩放。", "整体和分段结果都为 6。删掉一次缩放后能解释差异。"], [14, 107, "检查重放前提", "沿第 14 周跟一次异步搬运、补零、寄存器重排。把完成通知、地址和有效长度标到图上。", "列两项重放必须保持的条件，以及一项可变输入。指出图重放无法修复错误布局。"], [15, 107, "封卷复盘与选题", "独立推演查询行 63、64、130 的可见块。查最新 issue 与关联 PR，选一条尚有价值的验证。", "交一页笔记，含输入、预期、实际或待测、局限和一段英文问题草稿。3 周版到此结束。"]]], ["做完一次上游贡献练习", "复用第 2、3、7、11 周", "产出一份可供维护者判断的材料", "优先 #1503。已有等价测试时转 #1538 做边界复验。", [[3, 1503, "核对最新上游", "重看 #1503、#1863 和最新类型定义。查同等测试，记录上游提交和分支。用独立工作目录，保留学习分支。", "列出已覆盖行为与尚未覆盖行为。已等价覆盖就停止重复改动。"], [2, 1503, "缩小改动范围", "在独立副本先跑原始测试。将存储单位说明和 FP4 顺序测试作为一项，FP8 的额外断言单列。", "写出一个原实现可能漏检的回归，注明是否只是防回归。"], [3, 1503, "完成测试对照", "在新鲜基线上先检查补丁适用性，再测原版、候选和仅练习副本中的故障版。", "保留三份日志，解释新增测试为何能抓住故障。当前实现正确时不要声称修复了线上错误。"], [7, 1538, "核对边界与替代题", "主线继续检查 FP4 的全部字节。若主线重复，则在独立副本比较零流构造与正常轮转，核对 #1539。", "记录最小输入、错误出现位置和未测范围，已有 PR 足够时只写验证结果。"], [11, 1503, "运行对应工作区检查", "在具备依赖的主机工作区核对 cargo test -p cuda-core --lib dtype:: 的实际测试数，检查格式和 diff。改为流题时使用 cuda-async 对应测试。", "保存命令、工具链、通过数和阻塞项。若路径已迁移，先更新测试筛选条件。"], [11, 1503, "写一份可审阅草稿", "用英文写动机、最小例子、当前行为、期望、验证和范围。按最新贡献规则核对签署、签名与人工复核。", "选一种交付物，补丁草稿、已有 PR 的复验说明或设计提案。能用中文讲清取舍。4 周版到此结束。"]]], ["选做一次性能专项", "复用第 7–15 周", "形成一份有对照、有边界的优化建议", "默认 #1786，也可选 #107、#1811、#1517 或 #1658。整周只做一个题。", [[7, 1786, "明确可证伪的假设", "默认比较同一个缓冲区上的未完成租约数量与提交时间。另选题时沿用对应任务卡。", "只改变一个变量，先写出什么结果会推翻假设。"], [8, 1786, "写最小复现", "准备 N 为 8、32、128、512 的提交序列，保持缓冲区大小和操作不变。先核对最终输出及完成顺序。", "有固定输入、参考输出和一项异常场景。设备不可用时标记为 CPU 模拟。"], [9, 1811, "分离准备与执行", "记录工作区提交、编译选项、设备、驱动和空闲显存。分开计首次编译、预热、主机提交与同步。", "为所选题目定义计时起止点。不同进程的编译缓存实验单列。"], [11, 1517, "成对测量", "同一输入按 AB、BA 交替，预热后先测 10 对。分开记录耗时、输出差异和峰值显存。", "报告中位数、四分位范围和胜出对数。若波动大，增加样本并检查温度与频率。"], [12, 1658, "挑战自己的结论", "改变一个边界条件。租约题换流或缓冲区，排序题换重复率，图题换有效长度，缓存题换编译选项。", "给出改善不明显或方案失效的场景，说明是否值得增加复杂度。"], [15, 107, "写优化建议并做面试复盘", "画原路径与候选路径，报告正确性、收益和代价。用 3 分钟讲给面试官，再写下对 Foundry 的一个待验证假设。", "交一份复现实验与建议。没有 GPU 结果就交测量设计，标明尚待执行。"]]]]];
+const id=s=>document.getElementById(s), key='cudaRust.sprint.v1';
+const local=/\/cuda-study\/map\/sprint\.html$/.test(location.pathname);
+const root='https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/', source='https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/', up='https://github.com/NVIDIA/cuda-rust/';
+let save={};try{save=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+let done=new Set(Array.isArray(save.done)?save.done:[]), pace=[3,4,5].includes(save.pace)?save.pace:4, week=1, active=1503;
+const course=w=>local?'../../index.html#'+(w?'week-'+String(w).padStart(2,'0'):'roadmap'):root+'roadmap/README.md'+(w?'#week-'+String(w).padStart(2,'0'):'');
+id('course').href=course(0);id('notes').href=root+'roadmap/sprint.md';
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify({pace,done:[...done]}));id('save').textContent='勾选保存在本浏览器，与原课进度分开。切换时长会保留已勾选的天数。'}
+ catch{id('save').textContent='当前浏览器未允许本地存储，勾选只在本页有效。'}
+}
+function tag(p,t,s,c){let a=document.createElement(t);if(c)a.className=c;if(s)a.textContent=s;p.append(a);return a}
+function btn(p,t,on,fn){let b=tag(p,'button',t);b.setAttribute('aria-pressed',String(on));b.onclick=fn;return b}
+function link(p,t,u){let a=tag(p,'a',t);a.href=u;return a}
+function clean(s){let a=id(s);a.replaceChildren();return a}
+function select(n,scroll=true){active=n;history.replaceState(null,'','#issue-'+n);detail();if(scroll&&innerWidth<=880)id('detail').scrollIntoView({block:'start'})}
+function detail(){
+ const [n,name,level,ws,files,pr,status,learn,test,report,use,idea]=cards.find(c=>c[0]===active),a=clean('detail');
+ document.querySelectorAll('[data-issue]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.issue)===active)));
+ tag(a,'span',level,'tag');tag(a,'h2','#'+n+'　'+name);let p=tag(a,'p');link(p,'Issue ↗',up+'issues/'+n);link(p,'PR #'+pr+' ↗',up+'pull/'+pr);tag(a,'small',status);
+ for(const [k,v] of [['先学什么',learn],['动手验证',test],['拿什么交付',report],['以后用于 '+use,idea]]){tag(a,'h3',k);tag(a,'p',v);if(k==='先学什么'){p=tag(a,'p');ws.forEach(w=>link(p,'原第 '+w+' 周',course(w)))}}
+ tag(a,'h3','源码入口');for(const f of new Set(files))link(a,f.split('/').pop()+' ↗',source+f);
+}
+function counts(){
+ const n=[...done].filter(k=>k<=pace*6).length;
+ id('progress').max=pace*6;id('progress').value=n;id('count').textContent='完成 '+n+' / '+pace*6+' 天';
+}
+function draw(){
+ const a=clean('pace');for(let k=3;k<=5;k++)btn(a,k+' 周',k===pace,()=>{pace=k;week=Math.min(week,k);persist();draw()});
+ id('budget').textContent=pace*24+' 小时 · '+['问题初筛','贡献草稿 · 推荐','另加一项实验'][pace-3];
+ const tabs=clean('weeks');
+ weeks.slice(0,pace).forEach((w,i)=>{let b=btn(tabs,'',i+1===week,()=>{week=i+1;draw();select(w[4][0][1],false)});tag(b,'span','第 '+(i+1)+' 周');tag(b,'b',w[0])});
+ let [title,old,goal,theme,days]=weeks[week-1],topic=clean('topic');
+ tag(topic,'small',old);tag(topic,'h2',goal);tag(topic,'p',theme);
+ const list=clean('days');
+ days.forEach(([w,n,title,act,proof],i)=>{
+  let d=6*(week-1)+i+1,box=tag(list,'div','','day'),bar=tag(box,'div','','line spread'),label=tag(tag(bar,'h3'),'label'),ch=tag(label,'input');
+  ch.type='checkbox';ch.checked=done.has(d);ch.onchange=()=>{if(ch.checked)done.add(d);else done.delete(d);persist();counts()};
+  label.append(String(d).padStart(2,'0')+'　'+title);
+  const extra=tag(bar,'div','','tags');link(extra,'原 '+w+' 周',course(w));
+  if(week!==5)btn(extra,'#'+n,n===active,()=>select(n)).dataset.issue=n;
+  tag(box,'p',act);tag(box,'p','验收　'+proof,'verify')
+ });
+ counts();detail()
+}
+for(const [name,ns] of [['存储与布局',[1503]],['调度与回收',[1538,1786]],['编译与缓存',[1811]],['分块与调优',[1517,1658]],['捕获与重放',[107]]]){
+ let r=tag(id('branches'),'div','','branch');tag(r,'b',name);
+ for(const n of ns){let b=btn(r,'#'+n,false,()=>select(n));b.dataset.issue=n;b.title=cards.find(x=>x[0]===n)[1]}
+}
+function route(){
+ const n=Number(location.hash.split('-')[1]);if(cards.some(x=>x[0]===n)){active=n;week=weeks.findIndex(x=>x[4].some(d=>d[1]===n))+1}
+ draw()
+}
+window.addEventListener('hashchange',route);route();
+id('save').textContent='学习进度与原课分开保存，切换时长会保留已勾选的天数。';
+</script></body></html>

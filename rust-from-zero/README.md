@@ -1,5 +1,7 @@
 # Rust from Zero · 从第一行 Rust 到 CUDA
 
+**[假期 3–5 周实战](roadmap/sprint.md)**　默认 4 周，先选一条可以复验的上游问题。[可勾选的交互导图](cuda-study/map/sprint.html) · [按原 15 周查七个 issue](roadmap/README.md)
+
 [15 周学习计划](roadmap/README.md) · [第 3 周自测](roadmap/README.md#week-03) · [源码笔记](cuda-study/walk/README.md) · [系统导图](cuda-study/map/README.md)
 
 **准备读懂 CUDA Rust 源码？** 打开本地 [`index.html`](index.html#roadmap) 选择「15 周学习计划」。每周按 5 小时安排，先写切片加法，再跟一次编译，最后推演 CuTe 注意力。十天课程中的 7 课已经排进计划。

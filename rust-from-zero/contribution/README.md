@@ -1,5 +1,7 @@
 # 第一次上游贡献 · 缩小到一个可以证明的问题
 
+[按课程选题](../roadmap/README.md) · [七张任务卡与对照实验](../roadmap/sprint.md#issue-1503) · [假期导图](../cuda-study/map/sprint.html#issue-1503)　优先复验 FP4 补丁。若上游已经覆盖，改做 #1538 的构造边界验证。
+
 ## 从 #1503 开始
 
 [Issue #1503](https://github.com/NVIDIA/cuda-rust/issues/1503) 涉及布尔值、逻辑位宽、实际存储、填充、转换与外部内存。先读清一个小问题。`F4E2M1FNX2` 的 `size_in_bytes()` 返回 1，这个 1 是谁占用的空间？

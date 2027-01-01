@@ -1,5 +1,7 @@
 # CUDA Rust · 系统设计思维导图
 
+**[假期实战导图](sprint.html)**　按 3、4 或 5 周选择日程。点七个 issue 的编号看先修课、源码和验收条件。[完整笔记](../../roadmap/sprint.md) · [第一个补丁](../../contribution/README.md)　离线包请整包解压，再打开 sprint.html。
+
 [先看架构全景](system.md) · [重点源码](../walk/README.md) · [交互版](index.html) · [主机运行时](runtime-support.md)
 
 **Rust 从零开始**　[15 周学习计划](../../roadmap/README.md)从[第 3 周切片自测](../../roadmap/README.md#week-03)接到 C1、C3 和 H31。[离线周计划](../../index.html#roadmap)可直接进入对应节点。XMind 的「15 周学习计划」工作表和 FreeMind 同名分支也按周列出阅读入口。
@@ -93,7 +95,7 @@
 - **运行时支撑层（第二轮）**　[支撑层补充图](runtime-support.md)把 cuda-core 资源主链之外的 9 个文件挂回 R1/R2 与 A 组：错误诊断、DType、页锁定内存、VMM 与多播、P2P、事件、嵌入产物、私有驱动垫片。
 - **主机运行时（第三轮）**　[构建探测与异步调度](runtime-support.md#host-async)追到实际使用多播开关的测试，再用[同一条流的对照](../walk/checks.md#async-pool)解释为什么在选流回调内外查到的内存池可能不同。接着手算[三个参数占几槽](runtime-support.md#host-launch)和[一份视图有几片](runtime-support.md#host-predicates)。
 - **比较设计**　[架构全景与阶段说明](system.md) 并排看 SIMT、CuTe 预览和 cuTile JIT。上半部沿一条路径向下，下半部列出按需使用的公共能力。点交互版底部的“架构全景”可以直接定位每层。
-- **边读边改**　XMind 文件共 20 张画布，含问题总览、架构全景、八张分图、阅读路线、主要包、类型关系、工作区与包依赖、声明以外的协作、Oxide 与 cuTile 互调、四元素窗口、编译追踪、优化专题和决策实验。展开主题的备注可以查看分析与出处。FreeMind 文件将这些内容合成一棵树。
+- **边读边改**　XMind 文件共 22 张画布，含问题总览、架构全景、八张分图、阅读路线、主要包、类型关系、工作区与包依赖、声明以外的协作、Oxide 与 cuTile 互调、四元素窗口、编译追踪、优化专题、决策实验、15 周学习计划和假期实战。展开主题的备注可以查看分析与出处。FreeMind 文件将这些内容合成一棵树。
 - **直接在 GitHub 读**　下面每个问题都能跳到对应正文，不用运行程序。第一次建议从 C3 进入，再读 A3 和 B2，区分网格是否覆盖、谁还能写、资源何时能释放。
 
 </details>
