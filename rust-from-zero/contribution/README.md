@@ -1,6 +1,6 @@
 # 第一次上游贡献 · 缩小到一个可以证明的问题
 
-[按课程选题](../roadmap/README.md) · [七张任务卡与对照实验](../roadmap/sprint.md#issue-1503) · [假期导图](../cuda-study/map/sprint.html#issue-1503)　优先复验 FP4 补丁。若上游已经覆盖，改做 #1538 的构造边界验证。
+[按课程选题](../roadmap/README.md) · [13 张任务卡与对照实验](../roadmap/sprint.md#issue-1503) · [假期导图](../cuda-study/map/sprint.html#issue-1503)　优先复验 FP4 补丁。若上游已经覆盖，改做 #1538 的构造边界验证。
 
 ## 从 #1503 开始
 

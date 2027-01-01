@@ -1,6 +1,6 @@
 # CUDA Rust 源码研读
 
-[假期实战导图](map/sprint.html) · [七个上游问题与每日验收](../roadmap/sprint.md) · [15 周原课](../roadmap/README.md)
+[假期实战导图](map/sprint.html) · [13 个上游问题与每日验收](../roadmap/sprint.md) · [15 周原课](../roadmap/README.md)
 
 从 `c[i] = a[i] + b[i]` 追一次内核调用。**先看谁生成设备代码，再看谁传参，最后看 GPU 跑完前谁持有显存。**
 

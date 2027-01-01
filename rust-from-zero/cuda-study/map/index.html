@@ -3230,7 +3230,7 @@ const courseWeeks={
 };
 function sprintLink(p=info,w=0){
  const onDisk=location.protocol==='file:'||/\/cuda-study\/map\//.test(location.pathname);
- const n=[0, 1503, 1503, 1503, 1503, 1538, 1538, 1786, 107, 1811, 1517, 1786, 1517, 107, 107, 107][w], t=n?'假期实战 · #'+n:'假期 3–5 周 · 七个上游问题';
+ const n=[0, 1503, 1538, 1503, 811, 811, 1786, 1786, 1977, 1811, 2023, 811, 1914, 1914, 1337, 107][w], t=n?'假期实战 · #'+n:'四周 28 天 · 13 个上游问题';
  const a=external(t,(onDisk?'sprint.html':'https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md')+(n?'#issue-'+n:''),p);
  if(onDisk)a.removeAttribute('target');
  return a;

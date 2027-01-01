@@ -6,39 +6,29 @@
 
 先写好 `c[i] = a[i] + b[i]`。从第 1 周到第 9 周，始终追问谁能写第 `i` 项、它会不会漏算、什么时候能读回。到最后，再把一个数换成一块矩阵。
 
-## 假期路线 · 3 至 5 周
+## 假期路线 · 四周 28 天
 
-**默认 4 周，每周 6 天，每天 4 小时。** 前三周按原课顺序压缩核心练习。第四周完成一个上游贡献草稿，第五周选做一个性能实验。课程基础较弱时，把自测未过的原课留到次日重练。每天预留 45 分钟读代码、90 分钟动手、75 分钟做对照、30 分钟写复盘。每周留一天休息或补进度。
+[打开交互导图](../cuda-study/map/sprint.html) · [逐日安排与 13 张任务卡](sprint.md) · [28 份 Rust 编程练习](practice/README.md)
 
-[打开可勾选的假期导图](../cuda-study/map/sprint.html) · [逐日安排与七张任务卡](sprint.md) · [上游贡献练习](../contribution/README.md)
+每天预算 12 小时，含 2 小时休息和缓冲。第 1 周学 Rust 和共享运行时，第 2 周学 cuda-oxide，第 3 周学 CuTe，第 4 周学 cuTile、互调和上游贡献。原 15 周的学习记录继续保留。下表按关联知识点查题，具体先修条件见任务卡。
 
-| 节奏 | 投入 | 到哪里停 | 成果 |
-|---|---:|---|---|
-| 3 周 | 18 天 · 72 小时 | [第 18 天](sprint.md#s3) | 七题初筛，一份复现记录和提问草稿 |
-| **4 周** | **24 天 · 96 小时** | [第 24 天](sprint.md#s4) | 一份可复核的补丁或已有 PR 的验证报告 |
-| 5 周 | 30 天 · 120 小时 | [第 30 天](sprint.md#s5) | 另加一份性能对照或明确标注待测的方案 |
-
-### 学完哪一周，可以着手哪道题
-
-同一问题会跨周出现。先学能完成的那一部分，再沿任务卡回到缺的知识点。上游合并时间不计入学习进度。
-
-| 原周次 | 本周能验证什么 | 可进入的任务卡 |
+| 原课 | 四周实战安排 | 可进入的任务卡 |
 |---|---|---|
-| [第 1 周](#week-01) | 切片的读写与数据所有权 | [#1503](sprint.md#issue-1503) |
-| [第 2 周](#week-02) | 提前拒绝错误输入 | [#1503](sprint.md#issue-1503)、[#1538](sprint.md#issue-1538) |
-| [第 3 周](#week-03) | 长度与位布局的边界测试 | [#1503](sprint.md#issue-1503) |
-| [第 4 周](#week-04) | 覆盖、尾块与穷举测试 | [#1503](sprint.md#issue-1503)、[#1658](sprint.md#issue-1658) |
-| [第 5 周](#week-05) | 从构造到首次调用 | [#1538](sprint.md#issue-1538)、[#107](sprint.md#issue-107) |
-| [第 6 周](#week-06) | 共享所有权和设备地址 | [#1538](sprint.md#issue-1538)、[#1786](sprint.md#issue-1786)、[#107](sprint.md#issue-107) |
-| [第 7 周](#week-07) | 提交、取消和回收 | [#1786](sprint.md#issue-1786)、[#107](sprint.md#issue-107) |
-| [第 8 周](#week-08) | 参数与地址的有效期 | [#107](sprint.md#issue-107)、[#1811](sprint.md#issue-1811) |
-| [第 9 周](#week-09) | 编译产物和失效条件 | [#1811](sprint.md#issue-1811) |
-| [第 10 周](#week-10) | 布局、分块和稳定性 | [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658) |
-| [第 11 周](#week-11) | 配对测量与统计 | [#1786](sprint.md#issue-1786)、[#1811](sprint.md#issue-1811)、[#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658) |
-| [第 12 周](#week-12) | 线程分工和工作负载 | [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658) |
-| [第 13 周](#week-13) | 分段归约的数值参考 | [#107](sprint.md#issue-107) |
-| [第 14 周](#week-14) | 异步读写和重排 | [#107](sprint.md#issue-107) |
-| [第 15 周](#week-15) | 注意力跨块验证与复盘 | [#107](sprint.md#issue-107) |
+| [第 1 周](#week-01) | [D01](sprint.md#day-01) | [#1503](sprint.md#issue-1503) |
+| [第 2 周](#week-02) | [D02](sprint.md#day-02) | [#1503](sprint.md#issue-1503)、[#1538](sprint.md#issue-1538) |
+| [第 3 周](#week-03) | [D03](sprint.md#day-03) | [#1503](sprint.md#issue-1503) |
+| [第 4 周](#week-04) | [D08](sprint.md#day-08) | [#1503](sprint.md#issue-1503)、[#1658](sprint.md#issue-1658)、[#811](sprint.md#issue-811) |
+| [第 5 周](#week-05) | [D08](sprint.md#day-08) | [#1538](sprint.md#issue-1538)、[#107](sprint.md#issue-107) |
+| [第 6 周](#week-06) | [D04](sprint.md#day-04) | [#1538](sprint.md#issue-1538)、[#1786](sprint.md#issue-1786)、[#107](sprint.md#issue-107) |
+| [第 7 周](#week-07) | [D05](sprint.md#day-05) · [D06](sprint.md#day-06) | [#1786](sprint.md#issue-1786)、[#107](sprint.md#issue-107)、[#2034](sprint.md#issue-2034) |
+| [第 8 周](#week-08) | [D07](sprint.md#day-07) · [D09](sprint.md#day-09) | [#107](sprint.md#issue-107)、[#1811](sprint.md#issue-1811)、[#1977](sprint.md#issue-1977) |
+| [第 9 周](#week-09) | [D10](sprint.md#day-10) · [D24](sprint.md#day-24) | [#1811](sprint.md#issue-1811)、[#1977](sprint.md#issue-1977)、[#2023](sprint.md#issue-2023) |
+| [第 10 周](#week-10) | [D11](sprint.md#day-11) · [D15](sprint.md#day-15) · [D22](sprint.md#day-22) | [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)、[#811](sprint.md#issue-811)、[#2034](sprint.md#issue-2034)、[#2023](sprint.md#issue-2023) |
+| [第 11 周](#week-11) | [D12](sprint.md#day-12) · [D13](sprint.md#day-13) · [D14](sprint.md#day-14) · [D25](sprint.md#day-25) | [#1786](sprint.md#issue-1786)、[#1811](sprint.md#issue-1811)、[#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)、[#811](sprint.md#issue-811)、[#2034](sprint.md#issue-2034) |
+| [第 12 周](#week-12) | [D16](sprint.md#day-16) · [D19](sprint.md#day-19) · [D23](sprint.md#day-23) | [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)、[#2023](sprint.md#issue-2023)、[#1337](sprint.md#issue-1337)、[#1914](sprint.md#issue-1914) |
+| [第 13 周](#week-13) | [D20](sprint.md#day-20) · [D26](sprint.md#day-26) | [#107](sprint.md#issue-107)、[#1914](sprint.md#issue-1914) |
+| [第 14 周](#week-14) | [D17](sprint.md#day-17) · [D18](sprint.md#day-18) | [#107](sprint.md#issue-107)、[#1337](sprint.md#issue-1337)、[#1914](sprint.md#issue-1914) |
+| [第 15 周](#week-15) | [D21](sprint.md#day-21) · [D27](sprint.md#day-27) · [D28](sprint.md#day-28) | [#107](sprint.md#issue-107)、[#2034](sprint.md#issue-2034)、[#1337](sprint.md#issue-1337) |
 
 ## 今天先做 45 分钟
 
@@ -90,7 +80,7 @@
 
 ### 第 4–5 周　把循环交给线程
 
-- [ ] <a id="week-04"></a>**第 4 周**　[课 06 线程与边界](../days/06/README.md) → [C1 谁负责写](../cuda-study/map/C.md#c1) → [C3 覆盖](../cuda-study/map/C.md#c3)。先画 5 个元素、每块 4 个线程，再算 1,025 个元素、每块 256 个线程。用 `Option` 表示某个线程是否有任务。　练习 [#1503](sprint.md#issue-1503)、[#1658](sprint.md#issue-1658)。
+- [ ] <a id="week-04"></a>**第 4 周**　[课 06 线程与边界](../days/06/README.md) → [C1 谁负责写](../cuda-study/map/C.md#c1) → [C3 覆盖](../cuda-study/map/C.md#c3)。先画 5 个元素、每块 4 个线程，再算 1,025 个元素、每块 256 个线程。用 `Option` 表示某个线程是否有任务。　练习 [#1503](sprint.md#issue-1503)、[#1658](sprint.md#issue-1658)、[#811](sprint.md#issue-811)。
 - [ ] <a id="week-05"></a>**第 5 周**　[GPU 导读的第一节](../GPU.md) → [实验讲义第 01、04、05 节](../cuda-study/lab/README.md) → [H31 实测](../cuda-study/map/H.md#h31)。在 [vecadd 原例](https://github.com/Waye/cuda-rust/blob/b6464743ab49bf4fc058e22fd180bc52c0556fcd/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs#L36-L90) 标出输入、启动、写回和读回。分两次改条件，第一次只缩短输入 b，第二次只减少一块。解释哪个检查能发现各自的错误。　练习 [#1538](sprint.md#issue-1538)、[#107](sprint.md#issue-107)。
 
 先在 CPU 练习中改数字，接着看[设备返回的结果](../cuda-study/lab/evidence.md#memcheck)。若想实机验证，可按[实验说明](../cuda-study/lab/experiment.md)选 `bounds` 一项。CPU 模拟只核对下标和预期值。
@@ -98,26 +88,26 @@
 ### 第 6–7 周　理解所有权为什么对 GPU 重要
 
 - [ ] <a id="week-06"></a>**第 6 周**　[课 08](../days/08/README.md) → [A2 显存归属](../cuda-study/map/A.md#a2) → [运行时的参数表](../cuda-study/map/runtime-support.md#host-launch)。画出任务 7 收到任务 6 通知时的状态。给主机参数表、输入显存、输出显存各画一条生命线。遇到 `Arc` 看谁共享所有权，遇到 `Drop` 看谁负责收尾。　练习 [#1538](sprint.md#issue-1538)、[#1786](sprint.md#issue-1786)、[#107](sprint.md#issue-107)。
-- [ ] <a id="week-07"></a>**第 7 周**　[讲义第 07 节](../cuda-study/lab/README.md) → [B1 何时开始](../cuda-study/map/B.md#b1) → [B2 提交后取消](../cuda-study/map/B.md#b2)。对照[首次轮询](../cuda-study/walk/packages/cuda-async/39-device_future.rs.md)和[提交对象](../cuda-study/walk/packages/cuda-async/51-submission.rs.md)的开头。解释提交前丢弃和已经入队后丢弃的区别。普通 `vecadd` 直接走 `cuda-core`，这里单独比较 `cuda-async`。　练习 [#1786](sprint.md#issue-1786)、[#107](sprint.md#issue-107)。
+- [ ] <a id="week-07"></a>**第 7 周**　[讲义第 07 节](../cuda-study/lab/README.md) → [B1 何时开始](../cuda-study/map/B.md#b1) → [B2 提交后取消](../cuda-study/map/B.md#b2)。对照[首次轮询](../cuda-study/walk/packages/cuda-async/39-device_future.rs.md)和[提交对象](../cuda-study/walk/packages/cuda-async/51-submission.rs.md)的开头。解释提交前丢弃和已经入队后丢弃的区别。普通 `vecadd` 直接走 `cuda-core`，这里单独比较 `cuda-async`。　练习 [#1786](sprint.md#issue-1786)、[#107](sprint.md#issue-107)、[#2034](sprint.md#issue-2034)。
 
 ### 第 8–9 周　从函数签名追到设备入口
 
-- [ ] <a id="week-08"></a>**第 8 周**　[讲义第 03 节](../cuda-study/lab/README.md) → [C2 切片传参](../cuda-study/map/C.md#c2) → 编译追踪 [02 切片拆分](../cuda-study/map/compiler.md#step-02) 和 [07 主机打包](../cuda-study/map/compiler.md#step-07)。并排写下设备函数的 3 个形参、主机方法的 5 个显式实参和[这份 PTX 的 6 个槽](../cuda-study/lab/device.md#ptx)。标出元素个数和字节数。　练习 [#107](sprint.md#issue-107)、[#1811](sprint.md#issue-1811)。
-- [ ] <a id="week-09"></a>**第 9 周**　[讲义第 06 节](../cuda-study/lab/README.md) → [全景 S2 到 S5](../cuda-study/map/system.md#s2) → 编译追踪 [01 设备分支](../cuda-study/map/compiler.md#step-01) 和 [05 后端选择](../cuda-study/map/compiler.md#step-05)。从一行加法画到实际 PTX，再画出主机何时装载它。说清宏、[导入器](../cuda-study/walk/packages/mir-importer/README.md)和[降低阶段](../cuda-study/walk/packages/mir-lower/README.md)各知道哪些信息。　练习 [#1811](sprint.md#issue-1811)。
+- [ ] <a id="week-08"></a>**第 8 周**　[讲义第 03 节](../cuda-study/lab/README.md) → [C2 切片传参](../cuda-study/map/C.md#c2) → 编译追踪 [02 切片拆分](../cuda-study/map/compiler.md#step-02) 和 [07 主机打包](../cuda-study/map/compiler.md#step-07)。并排写下设备函数的 3 个形参、主机方法的 5 个显式实参和[这份 PTX 的 6 个槽](../cuda-study/lab/device.md#ptx)。标出元素个数和字节数。　练习 [#107](sprint.md#issue-107)、[#1811](sprint.md#issue-1811)、[#1977](sprint.md#issue-1977)。
+- [ ] <a id="week-09"></a>**第 9 周**　[讲义第 06 节](../cuda-study/lab/README.md) → [全景 S2 到 S5](../cuda-study/map/system.md#s2) → 编译追踪 [01 设备分支](../cuda-study/map/compiler.md#step-01) 和 [05 后端选择](../cuda-study/map/compiler.md#step-05)。从一行加法画到实际 PTX，再画出主机何时装载它。说清宏、[导入器](../cuda-study/walk/packages/mir-importer/README.md)和[降低阶段](../cuda-study/walk/packages/mir-lower/README.md)各知道哪些信息。　练习 [#1811](sprint.md#issue-1811)、[#1977](sprint.md#issue-1977)、[#2023](sprint.md#issue-2023)。
 
 **第一轮够用的 Rust 深度**　会读 `impl<T>`、`trait` 的约束和 `?`，能说清引用至少得活多久。碰到 `unsafe`，找出调用者必须保证的长度、别名或时序条件。会指出宏生成的入口即可。想做框架运行时或编译链导读，学到这里就有一条完整的线。
 
 ### 第 10–11 周　区分一块数据怎么切、怎么存、怎么测
 
-- [ ] <a id="week-10"></a>**第 10 周**　回到[课 07 尾块](../days/07/README.md)，再看 [GPU 导读的 SAXPY](../GPU.md) 和 [F1 物理地址](../cuda-study/map/F.md#f1)。用 5 个数、宽度 4 画出两块。对同一张 2 × 3 矩阵分别取步幅 `(3,1)` 和 `(1,2)`，手算坐标 `(1,0)` 的偏移。cuTile 例子看如何切数据，CuTe 看线程和值如何映射。　练习 [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)。
-- [ ] <a id="week-11"></a>**第 11 周**　[H2 计时](../cuda-study/map/H.md#h2) → 决策 [09 访存顺序](../cuda-study/map/decisions.md#step-09) → [10 共享内存](../cuda-study/map/decisions.md#step-10) → [02 配对复测](../cuda-study/map/decisions.md#step-02)。画出同一组线程访问的地址，写一个只改变布局的 A/B 计划。列出输入、正确性检查、预热、发射顺序和计时边界。能解释一次最快为什么不够。　练习 [#1786](sprint.md#issue-1786)、[#1811](sprint.md#issue-1811)、[#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)。
+- [ ] <a id="week-10"></a>**第 10 周**　回到[课 07 尾块](../days/07/README.md)，再看 [GPU 导读的 SAXPY](../GPU.md) 和 [F1 物理地址](../cuda-study/map/F.md#f1)。用 5 个数、宽度 4 画出两块。对同一张 2 × 3 矩阵分别取步幅 `(3,1)` 和 `(1,2)`，手算坐标 `(1,0)` 的偏移。cuTile 例子看如何切数据，CuTe 看线程和值如何映射。　练习 [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)、[#811](sprint.md#issue-811)、[#2034](sprint.md#issue-2034)、[#2023](sprint.md#issue-2023)。
+- [ ] <a id="week-11"></a>**第 11 周**　[H2 计时](../cuda-study/map/H.md#h2) → 决策 [09 访存顺序](../cuda-study/map/decisions.md#step-09) → [10 共享内存](../cuda-study/map/decisions.md#step-10) → [02 配对复测](../cuda-study/map/decisions.md#step-02)。画出同一组线程访问的地址，写一个只改变布局的 A/B 计划。列出输入、正确性检查、预热、发射顺序和计时边界。能解释一次最快为什么不够。　练习 [#1786](sprint.md#issue-1786)、[#1811](sprint.md#issue-1811)、[#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)、[#811](sprint.md#issue-811)、[#2034](sprint.md#issue-2034)。
 
 ### 第 12–15 周　用 CuTe 注意力验收
 
-- [ ] <a id="week-12"></a>**第 12 周**　[优化 13 调度](../cuda-study/map/optimization.md#step-13) → [14 读 V 的布局](../cuda-study/map/optimization.md#step-14)。先画 3 个线程块处理 8 块输出的分工。再画同一份数据在两种读法下的坐标，区分改变读法和实际搬运。两篇各讲一种机制，不要求对应同一内核。　练习 [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)。
-- [ ] <a id="week-13"></a>**第 13 周**　[优化 15 在线 softmax](../cuda-study/map/optimization.md#step-15)。先用纸笔做两个键的例子。分数为 `0` 和 `ln 2`，对应值为 `2` 和 `8`。先算整行结果，再每次只处理一个键。新最大值出现后，旧分母和旧加权和要同时改变。先做单路，再看笔记中双路各继承一半的原因。　练习 [#107](sprint.md#issue-107)。
-- [ ] <a id="week-14"></a>**第 14 周**　[F2 线程分工](../cuda-study/map/F.md#f2) → 决策 [19 异步补零](../cuda-study/map/decisions.md#step-19) → [20 寄存器顺序](../cuda-study/map/decisions.md#step-20)。跟一个值从显存走到共享内存，再进入寄存器。预测漏做一次重排会让哪个乘数出错。　练习 [#107](sprint.md#issue-107)。
-- [ ] <a id="week-15"></a>**第 15 周**　[F3 协作](../cuda-study/map/F.md#f3) → [决策 21 预填充](../cuda-study/map/decisions.md#step-21) → [独立实验](../cuda-study/walk/decision-lab.md#case-21)。用零起始行号 63、64、130，逐行画出可见的键块。标出哪时能覆盖旧 K 和 V，再看错误版本和 256、512、1024 三组计时。写一页复盘，分清源码时序、独立 GPU 实验和原版模型性能。　练习 [#107](sprint.md#issue-107)。
+- [ ] <a id="week-12"></a>**第 12 周**　[优化 13 调度](../cuda-study/map/optimization.md#step-13) → [14 读 V 的布局](../cuda-study/map/optimization.md#step-14)。先画 3 个线程块处理 8 块输出的分工。再画同一份数据在两种读法下的坐标，区分改变读法和实际搬运。两篇各讲一种机制，不要求对应同一内核。　练习 [#1517](sprint.md#issue-1517)、[#1658](sprint.md#issue-1658)、[#2023](sprint.md#issue-2023)、[#1337](sprint.md#issue-1337)、[#1914](sprint.md#issue-1914)。
+- [ ] <a id="week-13"></a>**第 13 周**　[优化 15 在线 softmax](../cuda-study/map/optimization.md#step-15)。先用纸笔做两个键的例子。分数为 `0` 和 `ln 2`，对应值为 `2` 和 `8`。先算整行结果，再每次只处理一个键。新最大值出现后，旧分母和旧加权和要同时改变。先做单路，再看笔记中双路各继承一半的原因。　练习 [#107](sprint.md#issue-107)、[#1914](sprint.md#issue-1914)。
+- [ ] <a id="week-14"></a>**第 14 周**　[F2 线程分工](../cuda-study/map/F.md#f2) → 决策 [19 异步补零](../cuda-study/map/decisions.md#step-19) → [20 寄存器顺序](../cuda-study/map/decisions.md#step-20)。跟一个值从显存走到共享内存，再进入寄存器。预测漏做一次重排会让哪个乘数出错。　练习 [#107](sprint.md#issue-107)、[#1337](sprint.md#issue-1337)、[#1914](sprint.md#issue-1914)。
+- [ ] <a id="week-15"></a>**第 15 周**　[F3 协作](../cuda-study/map/F.md#f3) → [决策 21 预填充](../cuda-study/map/decisions.md#step-21) → [独立实验](../cuda-study/walk/decision-lab.md#case-21)。用零起始行号 63、64、130，逐行画出可见的键块。标出哪时能覆盖旧 K 和 V，再看错误版本和 256、512、1024 三组计时。写一页复盘，分清源码时序、独立 GPU 实验和原版模型性能。　练习 [#107](sprint.md#issue-107)、[#2034](sprint.md#issue-2034)、[#1337](sprint.md#issue-1337)。
 
 <a id="answers"></a>
 

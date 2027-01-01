@@ -1,6 +1,6 @@
 # CUDA Rust · 重点与逐段索引
 
-[从源码回到七个上游问题](../../roadmap/sprint.md) · [按 3、4、5 周排练习](../map/sprint.html)
+[从源码回到13 个上游问题](../../roadmap/sprint.md) · [按四周 28 天排练习](../map/sprint.html)
 
 [返回学习目录](../README.md) · [架构全景](../map/system.md) · [分层实验](checks.md) · [函数批注](../atlas/README.md)
 

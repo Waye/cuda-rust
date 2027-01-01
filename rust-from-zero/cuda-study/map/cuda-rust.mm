@@ -15917,376 +15917,1746 @@
         </node>
       </node>
     </node>
-    <node TEXT="假期实战 · 3–5 周" ID="ID_holidayRoot" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md" POSITION="right">
+    <node TEXT="四周实战 · 28 天" ID="ID_holidayRoot" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md" POSITION="right">
       <richcontent TYPE="NOTE">
         <html>
           <head />
           <body>
-            <p>每周 6 天，每天约 4 小时。选 3 周打基础、4 周做贡献草稿或 5 周再加一项实验。</p>
+            <p>每天预算 12 小时，含 2 小时休息。先写 Rust，再运行对照。</p>
           </body>
         </html>
       </richcontent>
-      <node TEXT="按周走 · 推荐 4 周" ID="ID_holidayPlan" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md">
+      <node TEXT="按天练 · 28 个小工程" ID="ID_holidayPlan" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md">
         <richcontent TYPE="NOTE">
           <html>
             <head />
             <body>
-              <p>第 18、24、30 天都可独立收尾。</p>
+              <p>第 7、14、21、28 天集成复盘。</p>
             </body>
           </html>
         </richcontent>
-        <node TEXT="第 1 周　写对一个字节" ID="ID_holidayW1" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s1">
+        <node TEXT="第 1 周　Rust 与共享运行时" ID="ID_holidayW1" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s1">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>原第 1–4 周 ＋ 第 05、09 课。主攻 #1503，先建立 CPU 参考。 能独立写测试并解释失败原因</p>
+                <p>借用、流与图。实现小型缓冲区状态机，能用完成事件解释回收时机。</p>
               </body>
             </html>
           </richcontent>
-          <node TEXT="01  确认环境与现有进度 · #1503" ID="ID_holidayD1" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-01">
+          <node TEXT="D01　从 Vec 到设备切片" ID="ID_holidayD1" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-01">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 1 周。从 rust-from-zero 运行 py -3 learn status。运行第 01 课，加一个负数例子。画出 Vec 的所有者和只读借用者。 验收　能解释为什么一次正确输出仍不足以证明加法正确。</p>
+                  <p>原第 1 周。写 shifted，输入 &amp;[i32] 和偏移量，返回新 Vec。输入与结果都要能在调用后独立使用。 画清谁拥有输出。加一条原输入保持不变的测试。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · starter.rs" ID="ID_holiday1Read" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/01/starter.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 add 和 DeviceBuffer 的 from_host、to_host_vec。画出主机 Vec、借用切片与设备副本的三个存活区间。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · device_buffer.rs" ID="ID_holiday1Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-core/src/device_buffer.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 1 周。读 add 和 DeviceBuffer 的 from_host、to_host_vec。画出主机 Vec、借用切片与设备副本的三个存活区间。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · shifted" ID="ID_holiday1Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day01.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 shifted，输入 &amp;[i32] 和偏移量，返回新 Vec。输入与结果都要能在调用后独立使用。 shifted(x: &amp;[i32], k: i32) -&gt; Vec&lt;i32&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday1Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/GPU.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>先运行 py -3 learn status，再完成第 01 课。分别以空切片、负数和单元素输入调用。改成按值传入 Vec，保留一次编译器报错并说明原因。 画清谁拥有输出。加一条原输入保持不变的测试。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1503" ID="ID_holiday1Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1503">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>相关重构，先确认定义位置</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="02  让错误提前暴露 · #1538" ID="ID_holidayD2" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-02">
+          <node TEXT="D02　先校验再写入" ID="ID_holidayD2" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-02">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 2 周。读第 03、04 课，用 Result 返回错误。写出空输入、长度不同、同长度三个测试。 验收　错误时输出缓冲区原样保留，能解释先检查再写的理由。</p>
+                  <p>原第 2 周。写 fill_ids，只在流数大于零时按轮转顺序写入调用者给出的窗口，失败返回 Err，窗口外保持不变。 保存失败前后缓冲区。说明借用、可变借用、Result 三者各自保证什么。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · week03.rs" ID="ID_holiday2Read" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/week03.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>从 add_into 的错误分支追到 StreamPoolRoundRobin::new 和 next_stream。比较构造时拒绝无效输入与延迟到首次使用的代价。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · scheduling_policies.rs" ID="ID_holiday2Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-async/src/scheduling_policies.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 2 周。从 add_into 的错误分支追到 StreamPoolRoundRobin::new 和 next_stream。比较构造时拒绝无效输入与延迟到首次使用的代价。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · fill_ids" ID="ID_holiday2Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day02.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 fill_ids，只在流数大于零时按轮转顺序写入调用者给出的窗口，失败返回 Err，窗口外保持不变。 fill_ids(dst: &amp;mut [usize], streams: usize) -&gt; Result&lt;(), &amp;'static str&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday2Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/04/README.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>运行 py -3 learn week03。手工构造 0、1、2 条流的期望序列。对照 #1539，查清零流错误发生在哪一步。 保存失败前后缓冲区。说明借用、可变借用、Result 三者各自保证什么。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1538" ID="ID_holiday2Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1538">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有零流校验 PR</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="03  独立通过切片自测 · #1503" ID="ID_holidayD3" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-03">
+          <node TEXT="D03　穷举 FP4 打包顺序" ID="ID_holidayD3" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-03">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 3 周。完成 roadmap/week03.rs 的 add_into，运行 py -3 learn week03。把输出窗口向右移一个元素。 验收　六个测试通过，窗口两侧哨兵值不变。</p>
+                  <p>原第 3 周。写 unpack，按低位、高位返回两个 4 位整数。用位运算实现，用除法和取余构造独立参考。 交一个最小反例，说明只验证往返可能遗漏成对错误。区分 FP4 子问题与布尔值策略。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · dtype.rs" ID="ID_holiday3Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-core/src/dtype.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>跟 DTypeId::size_in_bytes、from_nibbles 和 high、low，解释一个物理字节为何能装下两个逻辑值。先遮住补丁。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · 1503.patch" ID="ID_holiday3Pair" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/contribution/1503.patch">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 3 周。跟 DTypeId::size_in_bytes、from_nibbles 和 high、low，解释一个物理字节为何能装下两个逻辑值。先遮住补丁。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · unpack" ID="ID_holiday3Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day03.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 unpack，按低位、高位返回两个 4 位整数。用位运算实现，用除法和取余构造独立参考。 unpack(b:u8)-&gt;(u8,u8)</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday3Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/days/09/README.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>在练习副本互换低高位。对照 0xAA 和 0x42，执行 py -3 learn upstream。核对 256 项测试、原 6 个测试与故障版的差异。 交一个最小反例，说明只验证往返可能遗漏成对错误。区分 FP4 子问题与布尔值策略。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1503" ID="ID_holiday3Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1503">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>相关重构，先确认定义位置</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="04  拆解 FP4 存储 · #1503" ID="ID_holidayD4" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-03">
+          <node TEXT="D04　追踪借用与释放" ID="ID_holidayD4" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-04">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 3 周。加读第 05 课。手拆 0xC3，再用掩码和移位取低、高四位，最后读 dtype.rs。 验收　低位是 3，高位是 12。能区分一个存储字节与两个逻辑值。</p>
+                  <p>原第 6 周。写 can_reuse，只有所有待等事件都完成且没有活跃写者才返回 true。空事件表表示无需等待。 给出一次错误复用时间线，指出简化布尔模型遗漏的跨流顺序。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · allocation.rs" ID="ID_holiday4Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-core/src/allocation.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>阅读 Accesses::register、AllocationLease::drop 和 retain_until_complete，标出最后一个读者及完成事件。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · completion.rs" ID="ID_holiday4Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-core/src/completion.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 6 周。阅读 Accesses::register、AllocationLease::drop 和 retain_until_complete，标出最后一个读者及完成事件。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · can_reuse" ID="ID_holiday4Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day04.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 can_reuse，只有所有待等事件都完成且没有活跃写者才返回 true。空事件表表示无需等待。 can_reuse(events:&amp;[bool],writer:bool)-&gt;bool</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday4Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/A.md#a2">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>用纸片模拟 A 写、B 读、C 复用。只移动 B 的完成时间，比较提前归还与延后归还。列出真实驱动仍需检查的错误状态。 给出一次错误复用时间线，指出简化布尔模型遗漏的跨流顺序。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1786" ID="ID_holiday4Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1786">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有索引和访问计数方案</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="05  设计一条能发现错误的测试 · #1503" ID="ID_holidayD5" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-04">
+          <node TEXT="D05　取消等待之后谁持有内存" ID="ID_holidayD5" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-05">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 4 周。枚举 0 到 255，用除法和取余独立计算参考。只在练习副本互换高低位，保留失败样例。 验收　对称字节 0xAA 会漏检，0xC3 能暴露顺序错误。只测试往返可能漏掉成对错误。</p>
+                  <p>原第 7 周。写 lease，返回未提交、等待设备、可回收三种状态。前两个布尔量分别表示已提交和已完成。 提交日志与所有权图。解释取消等待与设备完成之间的间隔。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · submission.rs" ID="ID_holiday5Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-async/src/submission.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>从 Future 首次 poll 读到 Submission::drop，比较流空闲、忙和出错三条路径。看事件托管保存了哪些对象。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · device_future.rs" ID="ID_holiday5Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-async/src/device_future.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 7 周。从 Future 首次 poll 读到 Submission::drop，比较流空闲、忙和出错三条路径。看事件托管保存了哪些对象。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · lease" ID="ID_holiday5Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day05.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 lease，返回未提交、等待设备、可回收三种状态。前两个布尔量分别表示已提交和已完成。 lease(submitted:bool,done:bool)-&gt;&amp;'static str</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday5Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/B.md#b25">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>列出未提交就丢弃、提交后取消、完成后释放三种顺序。扩展枚举加入 Faulted，比较真实 Drop 的处置。 提交日志与所有权图。解释取消等待与设备完成之间的间隔。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1786" ID="ID_holiday5Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1786">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有索引和访问计数方案</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="06  复盘补丁范围 · #1503" ID="ID_holidayD6" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-04">
+          <node TEXT="D06　给租约跟踪做最小基准" ID="ID_holidayD6" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-06">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 4 周。读第 09 课和 contribution/1503.patch，运行 py -3 learn upstream。手算 1025 个元素、每块 256 个线程的尾块。 验收　留下补丁前后测试记录和一段范围说明。明确摘取测试与完整工作区测试的差别。</p>
+                  <p>原第 7 周。用遍历计数模拟同一缓冲区连续注册 N 次、每次完整检查旧条目的最坏情况。返回累计比较次数。 验证 512 次完整扫描共 130816 次比较，写出与 #1787 的差异及假设的失效场景。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · allocation.rs" ID="ID_holiday6Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-core/src/allocation.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>检查 register 的短路条件与 drop 的查找。先写下何时会扫描所有在途访问，何时会提前退出。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · device_operation.rs" ID="ID_holiday6Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-async/src/device_operation.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 7 周。检查 register 的短路条件与 drop 的查找。先写下何时会扫描所有在途访问，何时会提前退出。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · comparisons" ID="ID_holiday6Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day06.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>用遍历计数模拟同一缓冲区连续注册 N 次、每次完整检查旧条目的最坏情况。返回累计比较次数。 comparisons(n:usize)-&gt;usize</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday6Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/H.md#h2">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>对 N=8、32、128、512 比较扫描表与按流计数的实现。另加跨流读写冲突，先核对两版决定一致。记录 CPU 比较次数，设备启动耗时另测。 验证 512 次完整扫描共 130816 次比较，写出与 #1787 的差异及假设的失效场景。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1786" ID="ID_holiday6Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1786">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有索引和访问计数方案</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+          </node>
+          <node TEXT="D07　第一周验收 · 固定地址重放" ID="ID_holidayD7" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-07">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>原第 8 周。写 replayable，在不更新图节点的保守模型中，只有地址相同且有效长度不超过容量时允许重放。 提交一页说明，画出参数槽、缓冲区、事件的寿命。50 次持平，超过 50 次才有净节省。</p>
+                </body>
+              </html>
+            </richcontent>
+            <node TEXT="读源码 · cuda_graph.rs" ID="ID_holiday7Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-async/src/cuda_graph.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 CudaGraph::capture、update、launch、take_output，区分地址不变但内容变化与换缓冲区。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · cuda_graph.rs" ID="ID_holiday7Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-async/tests/cuda_graph.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 8 周。读 CudaGraph::capture、update、launch、take_output，区分地址不变但内容变化与换缓冲区。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · replayable" ID="ID_holiday7Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day07.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 replayable，在不更新图节点的保守模型中，只有地址相同且有效长度不超过容量时允许重放。 replayable(old:usize,new:usize,len:usize,cap:usize)-&gt;bool</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday7Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-14">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>复盘原图重放实验。在同一缓冲区更新数值，检查重放输出。设备不可用时用地址编号模拟。另算捕获成本 300 μs、每步节约 6 μs 的持平点。 提交一页说明，画出参数槽、缓冲区、事件的寿命。50 次持平，超过 50 次才有净节省。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #107" ID="ID_holiday7Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/107">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>相关示例 PR 已关闭，参考讨论</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
         </node>
-        <node TEXT="第 2 周　追踪一次 GPU 提交" ID="ID_holidayW2" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s2">
+        <node TEXT="第 2 周　cuda-oxide · SIMT" ID="ID_holidayW2" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s2">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>原第 5–9 周。复现 #1538，给 #1786、#1811 和 #107 画出调用路径。 能解释何时可读、何时可回收</p>
+                <p>线程、Warp 与 PTX。交付一个两阶段归约原型，能从 Rust 签名追到 PTX 和主机参数槽。</p>
               </body>
             </html>
           </richcontent>
-          <node TEXT="07  跟完向量加法 · #1538" ID="ID_holidayD7" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-05">
+          <node TEXT="D08　一个线程负责哪个元素" ID="ID_holidayD8" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-08">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 5 周。标出输入、分配、启动、拷回、等待五个点。切换 255、256、257 个元素，预测启动块数。 验收　每块 256 个线程时分别需要 1、1、2 块，能说明越界线程为何不写。</p>
+                  <p>原第 4 周。写 grid，返回覆盖 n 个元素所需的块数。块宽 0 返回 None。避免上取整时加法溢出。 说明为什么 1025 项发 4 块、每块 256 个线程会漏掉最后一项，越界检查却可能通过。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · main.rs" ID="ID_holiday8Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>跟 vecadd 的 thread::index_1d、DisjointSlice::get_mut 和 LaunchConfig，找出谁负责保证两个只读输入足够长。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · experiment.md" ID="ID_holiday8Pair" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/lab/experiment.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 4 周。跟 vecadd 的 thread::index_1d、DisjointSlice::get_mut 和 LaunchConfig，找出谁负责保证两个只读输入足够长。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · grid" ID="ID_holiday8Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day08.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 grid，返回覆盖 n 个元素所需的块数。块宽 0 返回 None。避免上取整时加法溢出。 grid(n:usize,b:usize)-&gt;Option&lt;usize&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday8Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/C.md#c1">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>把 vecadd 改写为带掩码的向量加法，先在 CPU 上模拟 255、256、257、1025 项。用哨兵查漏写。可用 GPU 时按边界讲义只跑合法输入。 说明为什么 1025 项发 4 块、每块 256 个线程会漏掉最后一项，越界检查却可能通过。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #811" ID="ID_holiday8Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/811">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>旧实现 PR 已关闭，重新核对目标能力检测</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="08  把零流问题缩小 · #1538" ID="ID_holidayD8" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-06">
+          <node TEXT="D09　从三个切片追到六个参数槽" ID="ID_holidayD9" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-09">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 6 周。读 StreamPoolRoundRobin::new 和 next_stream。列出 0、1、2 条流时的结果，先写期望再打开已有 PR。 验收　0 应在构造时返回错误。1 一直取同一条，2 在单线程下交替。记录现有 PR 覆盖了哪种情况。</p>
+                  <p>原第 8 周。把三个模拟地址、元素数元组平铺为 6 个槽，顺序为地址、长度。数字只作标记，不解引用。 交 Rust → 主机打包 → PTX 对照表。标明此布局适用的签名和目标。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · main.rs" ID="ID_holiday9Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/rustc-codegen-cuda/examples/vecadd/src/main.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>只跟三个切片。比较设备签名、主机传参、PTX 入口，再读编译追踪 07 的参数打包。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · launch.rs" ID="ID_holiday9Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-async/src/launch.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 8 周。只跟三个切片。比较设备签名、主机传参、PTX 入口，再读编译追踪 07 的参数打包。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · pack" ID="ID_holiday9Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day09.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>把三个模拟地址、元素数元组平铺为 6 个槽，顺序为地址、长度。数字只作标记，不解引用。 pack(args:[(u64,u64);3])-&gt;[u64;6]</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday9Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-02">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>在 device.md 的 PTX 里数参数，对比地址、元素数和字节数。把 1024 项 f32 的长度错写成 4096，在 CPU 断言里拦住。 交 Rust → 主机打包 → PTX 对照表。标明此布局适用的签名和目标。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1977" ID="ID_holiday9Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1977">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有跨平台输出路径 PR</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="09  画出取消后的时间线 · #1786" ID="ID_holidayD9" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-07">
+          <node TEXT="D10　追踪 LLVM 导出和平台差异" ID="ID_holidayD10" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-10">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 7 周。从提交前丢弃到已提交后取消，逐项跟踪 Future、GPU 工作和缓冲区租约。 验收　画出任务 A 写、B 读、A 被取消的时间线，标明何时可安全复用存储。</p>
+                  <p>原第 9 周。为向外部工具传递的空输出文件名写平台选择函数，分别用 Windows 与 Unix 测试。 记录工具版本、路径、退出码、标准错误。没有 llvm-as 时只提交选择逻辑与待测步骤。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · debug_info.rs" ID="ID_holiday10Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/llvm-export/tests/export_test/debug_info.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>定位调用 llvm-as 的 Command，检查输出目标和退出码。对照 LLVM、PTX、SASS 各自负责的事。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · device_externs.rs" ID="ID_holiday10Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/llvm-export/tests/export_test/device_externs.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 9 周。定位调用 llvm-as 的 Command，检查输出目标和退出码。对照 LLVM、PTX、SASS 各自负责的事。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · null_target" ID="ID_holiday10Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day10.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>为向外部工具传递的空输出文件名写平台选择函数，分别用 Windows 与 Unix 测试。 null_target(windows:bool)-&gt;&amp;'static str</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday10Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-05">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>用最小 LLVM 输入单独检查输出路径，再引入一份语法有误的 IR。对照 #1978，确认不会把缺工具或非法 IR 误认为通过。 记录工具版本、路径、退出码、标准错误。没有 llvm-as 时只提交选择逻辑与待测步骤。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1977" ID="ID_holiday10Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1977">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有跨平台输出路径 PR</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="10  手算跟踪成本 · #1786" ID="ID_holidayD10" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-07">
+          <node TEXT="D11　手写 Warp 蝶形归约" ID="ID_holidayD11" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-11">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 7 周。读 Accesses::register 和 AllocationLease 的 Drop。记录连续提交 N 次时活跃项数量，区分同流与跨流。 验收　给出全表扫描下 1+…+(N−1) 的假设，列出一个可推翻它的测量。</p>
+                  <p>原第 10 周。模拟非空、长度为 2 的幂且不超过 32 的整数 Warp，对每个 lane 返回归约和。非法长度返回 None。每轮用旧数组读、新数组写。 给出 496、1520、2544、3568 四个期望值，解释全 Warp 与子组路径为何不能无条件共用。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · cooperative_groups.rs" ID="ID_holiday11Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/cooperative_groups.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 warp_reduce 和 warp_reduce_sum。逐轮画 lane 5 与哪个 lane 交换，以及本轮读到的值属于哪个快照。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · main.rs" ID="ID_holiday11Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/examples/safe_warp_reduce/src/main.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 10 周。读 warp_reduce 和 warp_reduce_sum。逐轮画 lane 5 与哪个 lane 交换，以及本轮读到的值属于哪个快照。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · butterfly" ID="ID_holiday11Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day11.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>模拟非空、长度为 2 的幂且不超过 32 的整数 Warp，对每个 lane 返回归约和。非法长度返回 None。每轮用旧数组读、新数组写。 butterfly(x:&amp;[u32])-&gt;Option&lt;Vec&lt;u32&gt;&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday11Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>从 4 个 lane 扩大到 32 个。与顺序求和对照，刻意原地逐项覆盖制造反例。把输入 0 到 127 分成四个 Warp。 给出 496、1520、2544、3568 四个期望值，解释全 Warp 与子组路径为何不能无条件共用。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #811" ID="ID_holiday11Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/811">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>旧实现 PR 已关闭，重新核对目标能力检测</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="11  核对调用参数和图重放 · #107" ID="ID_holidayD11" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-08">
+          <node TEXT="D12　整数归约的指令选择" ID="ID_holidayD12" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-12">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 8 周。把切片拆成地址和元素数，对照 PTX 的 6 个参数槽。比较捕获后改输入内容与更换地址。 验收　分别画出可复用条件和地址变化时的处理，不执行失效地址实验。</p>
+                  <p>原第 11 周。写一个保守的候选选择器。练习里仅当目标已确认支持、32 个 lane 全部有效且是 u32 加法时选专用路径。 给出正确性和计时两张表。不要把 u32 的结果直接套在 Qwen 的浮点注意力上。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · cooperative_groups.rs" ID="ID_holiday12Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/cooperative_groups.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>比较 warp_reduce 的 shuffle 路径与 redux_sync_add 的签名、数据类型和参与掩码。检查目标架构的支持条件。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · warp.rs" ID="ID_holiday12Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/warp.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 11 周。比较 warp_reduce 的 shuffle 路径与 redux_sync_add 的签名、数据类型和参与掩码。检查目标架构的支持条件。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · native" ID="ID_holiday12Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day12.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写一个保守的候选选择器。练习里仅当目标已确认支持、32 个 lane 全部有效且是 u32 加法时选专用路径。 native(supported:bool,mask:u32,u32_sum:bool)-&gt;bool</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday12Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/decisions.md#step-06">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写出两版整数归约原型。编译条件具备时检查 PTX 与 SASS，预热后成对计时。记录寄存器与本地内存。保留半 Warp 和 f32 回退。 给出正确性和计时两张表。不要把 u32 的结果直接套在 Qwen 的浮点注意力上。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #811" ID="ID_holiday12Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/811">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>旧实现 PR 已关闭，重新核对目标能力检测</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="12  分清两条编译路径 · #1811" ID="ID_holidayD12" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-09">
+          <node TEXT="D13　给 f64 设计归约与扫描测试" ID="ID_holidayD13" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-13">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 9 周。画出 cuda-oxide 到 PTX 和 cuTile 到 Tile IR 的路线。标出首次编译、进程内命中、跨进程磁盘命中。 验收　能解释磁盘已有产物时，前端仍可能做哪些工作。给出必须失效的一项输入。</p>
+                  <p>原第 11 周。写 inclusive，用 f64 累加每一个包含当前项的前缀。另写 to_bits 和 from_bits 的负零往返断言。 交 f32 与 f64 的类型检查结果、CPU 参考和待验证的设备用例。位级搬运与数值转换要区分。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · cooperative_groups.rs" ID="ID_holiday13Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/cooperative_groups.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>沿 WarpShuffle、ReduceOp、warp_scan、block_scan 找出类型约束。比较已有 u64 的传递与 f64 的位级往返。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · main.rs" ID="ID_holiday13Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/examples/safe_warp_reduce/src/main.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 11 周。沿 WarpShuffle、ReduceOp、warp_scan、block_scan 找出类型约束。比较已有 u64 的传递与 f64 的位级往返。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · inclusive" ID="ID_holiday13Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day13.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写 inclusive，用 f64 累加每一个包含当前项的前缀。另写 to_bits 和 from_bits 的负零往返断言。 inclusive(x:&amp;[f64])-&gt;Vec&lt;f64&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday13Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-01">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>给 Sum、Min、Max 分列单位元。设计 1、2、32 项和两个 Warp 的参考，区分 NaN 传播与负零策略。仅在独立分支尝试扩展 trait。 交 f32 与 f64 的类型检查结果、CPU 参考和待验证的设备用例。位级搬运与数值转换要区分。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #2034" ID="ID_holiday13Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/2034">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>参考历史整数扩展，不能当作 f64 已实现</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+          </node>
+          <node TEXT="D14　第二周验收 · 归约小工程" ID="ID_holidayD14" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-14">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>原第 11 周。写分组求和，每 32 项一组，保留最后不足一组的值。空数组不产生组。 交一个 main、正确性报告、设备限制和一张线程分工图。选 #811 或 #2034 写五句技术总结。</p>
+                </body>
+              </html>
+            </richcontent>
+            <node TEXT="读源码 · main.rs" ID="ID_holiday14Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/examples/safe_warp_reduce/src/main.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 block_reduce_sum 如何跨 Warp 合并。检查共享内存、最后一个块的无效项和屏障位置。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · warp.rs" ID="ID_holiday14Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/warp.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 11 周。读 block_reduce_sum 如何跨 Warp 合并。检查共享内存、最后一个块的无效项和屏障位置。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · groups" ID="ID_holiday14Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day14.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写分组求和，每 32 项一组，保留最后不足一组的值。空数组不产生组。 groups(x:&amp;[i32])-&gt;Vec&lt;i32&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday14Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-10">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>在独立实验目录实现两阶段求和。对照 31、32、33、1025 项，用零填充尾块。跑 CPU 参考，再按已有工具链检查一个小型真实内核或分析已有 PTX。 交一个 main、正确性报告、设备限制和一张线程分工图。选 #811 或 #2034 写五句技术总结。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #2034" ID="ID_holiday14Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/2034">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>参考历史整数扩展，不能当作 f64 已实现</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
         </node>
-        <node TEXT="第 3 周　让优化结果可比较" ID="ID_holidayW3" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s3">
+        <node TEXT="第 3 周　CuTe Rust" ID="ID_holidayW3" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s3">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>原第 10–15 周。完成七题初筛，选出一项自己能证明的改动。 能用同一条输入解释正确性和性能</p>
+                <p>布局、矩阵与流水线。交付坐标验证器、片段来源图、跨块注意力参考和失败输入。</p>
               </body>
             </html>
           </richcontent>
-          <node TEXT="13  稳定排序与路由 · #1658" ID="ID_holidayD13" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-10">
+          <node TEXT="D15　CuTe 坐标到物理地址" ID="ID_holidayD15" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-15">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 10 周。用键 [2,0,2,1,0] 手算稳定排序，分别写出排序后的原下标和每个原元素的名次。 验收　原下标顺序 [1,4,3,0,2]，逆映射 [3,0,4,2,1]。再测所有键相同。</p>
+                  <p>原第 10 周。给行列坐标、二维形状和步幅，返回合法元素偏移，越界或算术溢出返回 None。 交地址表和一个别名反例，说明逻辑元素数与需要的存储跨度。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · layout.rs" ID="ID_holiday15Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-layout/src/layout.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 crd2idx、idx2crd_row_major_2d 和列主序的展开。画 2×3 逻辑矩阵与两个底层布局。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · lib.rs" ID="ID_holiday15Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-layout/src/lib.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 10 周。读 crd2idx、idx2crd_row_major_2d 和列主序的展开。画 2×3 逻辑矩阵与两个底层布局。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · offset" ID="ID_holiday15Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day15.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>给行列坐标、二维形状和步幅，返回合法元素偏移，越界或算术溢出返回 None。 offset(p:(usize,usize),shape:(usize,usize),s:(usize,usize))-&gt;Option&lt;usize&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday15Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/F.md#f1">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>枚举全部坐标，在步幅 (3,1)、(1,2)、(0,1) 下比较覆盖和重复。对照 #2023 的结果类型推导为何必须保留布局。 交地址表和一个别名反例，说明逻辑元素数与需要的存储跨度。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #2023" ID="ID_holiday15Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/2023">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有人提交合并 helper 的重构</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="14  设计调优记录 · #1517" ID="ID_holidayD14" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-11">
+          <node TEXT="D16　跟踪 CuTe 翻译器的公共逻辑" ID="ID_holidayD16" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-16">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 11 周。读 autotune.rs。选两种规模，把设备、形状、精度、布局与候选参数分列。画出命中、缺失和不匹配三条路径。 验收　给出两条有效记录和一条错误设备记录，解释何时回退。</p>
+                  <p>原第 12 周。写兼容性检查，比较两组有序的操作名与结果类型对，返回首处差异下标。一边先结束也算差异。 对照 #2024，列出重构前后必须保持的行为。只有代码复用证据时不报性能提升。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · emit.rs" ID="ID_holiday16Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>比较 insert、finish、finish_value、destination_type 的定义与调用。查 pipeline、tensor、scheduler 分支的复用方式。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · emit.rs" ID="ID_holiday16Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/mir-importer/src/translator/cute/smem_mma/emit.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 12 周。比较 insert、finish、finish_value、destination_type 的定义与调用。查 pipeline、tensor、scheduler 分支的复用方式。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · first_diff" ID="ID_holiday16Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day16.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写兼容性检查，比较两组有序的操作名与结果类型对，返回首处差异下标。一边先结束也算差异。 first_diff(a:&amp;[(&amp;str,&amp;str)],b:&amp;[(&amp;str,&amp;str)])-&gt;Option&lt;usize&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday16Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-04">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>选一个重复 helper，把参数、结果类型、源位置和诊断画成表。在独立练习副本里把两个等价函数改为调用同一实现，比较正常和错误输入。 对照 #2024，列出重构前后必须保持的行为。只有代码复用证据时不报性能提升。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #2023" ID="ID_holiday16Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/2023">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有人提交合并 helper 的重构</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="15  从 tile 到多个块 · #1658" ID="ID_holidayD15" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-12">
+          <node TEXT="D17　共享内存与异或重排" ID="ID_holidayD17" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-17">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 12 周。画 3 个线程块处理 8 块输出的方案。把重复键放在块边界，再做一次局部排序。 验收　展示局部有序仍需跨块前缀计数的反例。区分稳定排序和仅分桶。</p>
+                  <p>原第 14 周。按 32 个 bank、每个 4 字节的教学模型，返回 32 个 lane 分别读第 lane 行第 0 列时触及的不同 bank 数。参数 stride 按 f32 元素计，限制在 1 到 64。 画一张 bank 分布图，标注模型假设。不能只用 bank 数推断内核提速。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · swizzle.rs" ID="ID_holiday17Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-layout/src/swizzle.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 apply 和写回布局测试。标出行、列、字节、bank 四种单位，区分逻辑坐标与实际搬运。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · epilogue.rs" ID="ID_holiday17Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/epilogue.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 14 周。读 apply 和写回布局测试。标出行、列、字节、bank 四种单位，区分逻辑坐标与实际搬运。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · banks" ID="ID_holiday17Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day17.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>按 32 个 bank、每个 4 字节的教学模型，返回 32 个 lane 分别读第 lane 行第 0 列时触及的不同 bank 数。参数 stride 按 f32 元素计，限制在 1 到 64。 banks(stride:usize)-&gt;usize</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday17Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-10">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>比较步幅 32、33，追加一版列号与行号低位异或。逐行验证映射能反解；向量化指令的实际冲突需要额外测量。 画一张 bank 分布图，标注模型假设。不能只用 bank 数推断内核提速。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1337" ID="ID_holiday17Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1337">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有部分示例迁移，核对范围</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="16  建立浮点参考 · #107" ID="ID_holidayD16" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-13">
+          <node TEXT="D18　异步复制与 CTA 地址语义" ID="ID_holidayD18" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-18">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 13 周。用分数 0、ln 2 和值 2、8 手算两段在线 softmax。写出最大值变化时旧分子和分母的缩放。 验收　整体和分段结果都为 6。删掉一次缩放后能解释差异。</p>
+                  <p>原第 14 周。模拟 16 字节目标槽，只允许拷贝源中有效的前缀，其余填零。长度超过源或槽容量返回 None。 交前缀测试和一张地址证据表。无法证实 CTA 本地性时不改写指令。禁止直接编辑 generated 文件。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · tma.rs" ID="ID_holiday18Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/generated/tma.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>对比 cp_async_bulk_tensor_2d_g2s_cta 与普通 G2S 的地址假设。把经典异步复制的补零规则与 TMA 的目标地址语义分开。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · tma.rs" ID="ID_holiday18Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cutlass-primitives/src/tma.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 14 周。对比 cp_async_bulk_tensor_2d_g2s_cta 与普通 G2S 的地址假设。把经典异步复制的补零规则与 TMA 的目标地址语义分开。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · copy16" ID="ID_holiday18Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day18.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>模拟 16 字节目标槽，只允许拷贝源中有效的前缀，其余填零。长度超过源或槽容量返回 None。 copy16(src:&amp;[u8],n:usize)-&gt;Option&lt;[u8;16]&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday18Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-19">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>先做 0、1、15、16、17 字节测试，再对照 #1337 和 #2009。查目标架构、PTX 地址空间与 SASS，确认 CTAs 是否可能访问远端共享内存。 交前缀测试和一张地址证据表。无法证实 CTA 本地性时不改写指令。禁止直接编辑 generated 文件。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1337" ID="ID_holiday18Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1337">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有部分示例迁移，核对范围</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="17  检查重放前提 · #107" ID="ID_holidayD17" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-14">
+          <node TEXT="D19　从 FragmentC 追到写回" ID="ID_holidayD19" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-19">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 14 周。沿第 14 周跟一次异步搬运、补零、寄存器重排。把完成通知、地址和有效长度标到图上。 验收　列两项重放必须保持的条件，以及一项可变输入。指出图重放无法修复错误布局。</p>
+                  <p>原第 12 周。写一个教学用 2×8 槽位覆盖检查，只有 16 个槽各写一次才通过。越界、漏写、重复都要拒绝。 列 NVFP4 与 MXF4 的来源信息、结果类型、写回方式。槽位通过不能证明真实寄存器布局正确。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · tiled.rs" ID="ID_holiday19Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>定位 gemm_nvfp4、Nvfp4TiledMma、Mxf4AccumulatorTile2x8。对照 epilogue.rs，找出普通 FragmentC 和有来源信息的累加块在哪里分开。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · fragments.rs" ID="ID_holiday19Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/fragments.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 12 周。定位 gemm_nvfp4、Nvfp4TiledMma、Mxf4AccumulatorTile2x8。对照 epilogue.rs，找出普通 FragmentC 和有来源信息的累加块在哪里分开。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · covers" ID="ID_holiday19Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day19.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写一个教学用 2×8 槽位覆盖检查，只有 16 个槽各写一次才通过。越界、漏写、重复都要拒绝。 covers(slots:&amp;[usize])-&gt;bool</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday19Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-20">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>从原 6144 个寄存器字的记录任选一个 lane，追到输入坐标。故意交换两个寄存器，检查仅计数为何不能发现值错位。 列 NVFP4 与 MXF4 的来源信息、结果类型、写回方式。槽位通过不能证明真实寄存器布局正确。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1914" ID="ID_holiday19Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1914">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>相关 PR 解释限制，功能覆盖需另查</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="18  封卷复盘与选题 · #107" ID="ID_holidayD18" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-15">
+          <node TEXT="D20　把低精度尺度与浮点误差拆开" ID="ID_holidayD20" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-20">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 15 周。独立推演查询行 63、64、130 的可见块。查最新 issue 与关联 PR，选一条尚有价值的验证。 验收　交一页笔记，含输入、预期、实际或待测、局限和一段英文问题草稿。3 周版到此结束。</p>
+                  <p>原第 13 周。给等长非空有限 f64 数组，返回最大绝对误差和首个达到该误差的位置。拒绝非有限值、差值溢出、空输入和长度不等。 记录误差坐标与放大倍数。写明完整 Qwen 模型是否验证。不得据此宣称上游存在同一故障。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · nvfp4.rs" ID="ID_holiday20Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/models/qwen3_8b_cute/src/nvfp4.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>沿权重构造、尺度保存、累加、写回追一个值。阅读 NVFP4 旧实验的 64 倍尺度反例。尺度问题和 #1914 的类型问题分开。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · epilogue.rs" ID="ID_holiday20Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/epilogue.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 13 周。沿权重构造、尺度保存、累加、写回追一个值。阅读 NVFP4 旧实验的 64 倍尺度反例。尺度问题和 #1914 的类型问题分开。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · peak" ID="ID_holiday20Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day20.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>给等长非空有限 f64 数组，返回最大绝对误差和首个达到该误差的位置。拒绝非有限值、差值溢出、空输入和长度不等。 peak(a:&amp;[f64],b:&amp;[f64])-&gt;Option&lt;(usize,f64)&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday20Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-15">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>比较 [1,2] 与 [64,128] 的余弦相似度及最大绝对误差。用独立 FP32 参考构造正常与错尺度两组。 记录误差坐标与放大倍数。写明完整 Qwen 模型是否验证。不得据此宣称上游存在同一故障。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1914" ID="ID_holiday20Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1914">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>相关 PR 解释限制，功能覆盖需另查</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+          </node>
+          <node TEXT="D21　第三周验收 · 跨块因果注意力" ID="ID_holidayD21" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-21">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>原第 15 周。按每块 64 项返回因果查询行可见的各块有效长度，输出按键块从早到晚排列。练习行号从零起，范围 0 至 4095。 提交最大值、分母、加权和三条轨迹和双缓冲时序图。解释第 64 行为何应看到 65 个位置。</p>
+                </body>
+              </html>
+            </richcontent>
+            <node TEXT="读源码 · kernel.rs" ID="ID_holiday21Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/kernel.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 softmax 与 fmha_prefill。结合原第 13 周推导，列出读取 Q、复制 K/V、等待和覆盖旧槽的次序。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · fixture.rs" ID="ID_holiday21Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/fixture.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 15 周。读 softmax 与 fmha_prefill。结合原第 13 周推导，列出读取 Q、复制 K/V、等待和覆盖旧槽的次序。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · visible" ID="ID_holiday21Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day21.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>按每块 64 项返回因果查询行可见的各块有效长度，输出按键块从早到晚排列。练习行号从零起，范围 0 至 4095。 visible(row:usize)-&gt;Vec&lt;usize&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday21Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-21">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>另写分块在线 softmax，对照全行版本。验证 63、64、130 三行。刻意对每块套局部三角掩码，找首个错位。先复算旧记录，再决定是否上机。 提交最大值、分母、加权和三条轨迹和双缓冲时序图。解释第 64 行为何应看到 65 个位置。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1337" ID="ID_holiday21Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1337">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有部分示例迁移，核对范围</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
         </node>
-        <node TEXT="第 4 周　做完一次上游贡献练习" ID="ID_holidayW4" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s4">
+        <node TEXT="第 4 周　cuTile 与上游贡献" ID="ID_holidayW4" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s4">
           <richcontent TYPE="NOTE">
             <html>
               <head />
               <body>
-                <p>复用第 2、3、7、11 周。优先 #1503。已有等价测试时转 #1538 做边界复验。 产出一份可供维护者判断的材料</p>
+                <p>分块、编译与性能。交付一个同条件对照、一个可复现工程和一份待复核的上游草案。</p>
               </body>
             </html>
           </richcontent>
-          <node TEXT="19  核对最新上游 · #1503" ID="ID_holidayD19" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-03">
+          <node TEXT="D22　cuTile 从 SAXPY 读起" ID="ID_holidayD22" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-22">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 3 周。重看 #1503、#1863 和最新类型定义。查同等测试，记录上游提交和分支。用独立工作目录，保留学习分支。 验收　列出已覆盖行为与尚未覆盖行为。已等价覆盖就停止重复改动。</p>
+                  <p>原第 10 周。实现分块 y = a × x + y。两边等长且块宽非零时返回结果，尾块不得漏项。否则返回 None。 交逐线程与整块版本对照，解释为什么原例公式不同。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · saxpy.rs" ID="ID_holiday22Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile-examples/examples/saxpy.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>对照 main 和 vector_ops::saxpy。逐步解释 broadcast、load_like、load 与 store，和第 8 天的显式线程索引并排画图。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · pointwise.rs" ID="ID_holiday22Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile-kernels/cutile/pointwise.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 10 周。对照 main 和 vector_ops::saxpy。逐步解释 broadcast、load_like、load 与 store，和第 8 天的显式线程索引并排画图。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · saxpy" ID="ID_holiday22Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day22.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>实现分块 y = a × x + y。两边等长且块宽非零时返回结果，尾块不得漏项。否则返回 None。 saxpy(a:f32,x:&amp;[f32],y:&amp;[f32],tile:usize)-&gt;Option&lt;Vec&lt;f32&gt;&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday22Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/GPU.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>测 0、1、31、32、33 项。用 a=3 打破两份例子恰巧输出相同的情况。具备 cuTile 工具链时跑官方 SAXPY，另列实际形状约束。 交逐线程与整块版本对照，解释为什么原例公式不同。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1517" ID="ID_holiday22Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1517">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有记录分派示例 PR</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="20  缩小改动范围 · #1503" ID="ID_holidayD20" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-02">
+          <node TEXT="D23　扫描与稳定排名" ID="ID_holidayD23" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-23">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 2 周。在独立副本先跑原始测试。将存储单位说明和 FP4 顺序测试作为一项，FP8 的额外断言单列。 验收　写出一个原实现可能漏检的回归，注明是否只是防回归。</p>
+                  <p>原第 12 周。返回每个原元素的零起始稳定名次。同键按原位置从小到大分配，结果为逆映射。 给出原下标、排序名次、专家槽三张表。另报补齐开销，不能只报排序核心。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · reduce_scan_ops.rs" ID="ID_holiday23Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile/tests/reduce_scan_ops.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>从 scan_sum_test_kernel 找到扫描语义。读旧 MoE 分组实验，区分排名、原下标和补齐后的槽号。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · _tileir.rs" ID="ID_holiday23Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile/src/_tileir.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 12 周。从 scan_sum_test_kernel 找到扫描语义。读旧 MoE 分组实验，区分排名、原下标和补齐后的槽号。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · rank" ID="ID_holiday23Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day23.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>返回每个原元素的零起始稳定名次。同键按原位置从小到大分配，结果为逆映射。 rank(k:&amp;[u32])-&gt;Vec&lt;usize&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday23Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-18">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>用 CPU 排序参考对照分桶计数与前缀和方案。测全热桶、逆序、跨块重复、末尾不足一个块。复盘 256 条路由下 16 与 23 组的差异。 给出原下标、排序名次、专家槽三张表。另报补齐开销，不能只报排序核心。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1658" ID="ID_holiday23Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1658">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有 tile 级排名与排序 PR</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="21  完成测试对照 · #1503" ID="ID_holidayD21" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-03">
+          <node TEXT="D24　磁盘命中为什么仍会编译" ID="ID_holidayD24" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-24">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 3 周。在新鲜基线上先检查补丁适用性，再测原版、候选和仅练习副本中的故障版。 验收　保留三份日志，解释新增测试为何能抓住故障。当前实现正确时不要声称修复了线上错误。</p>
+                  <p>原第 9 周。实现教学缓存匹配。元组为源码标识、目标架构、选项、前端版本、形状。仅逐字段相同才命中。 交三列启动时间和命中证据。模拟汇编器记录单列，不外推到真实 GPU。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · jit_disk_cache.rs" ID="ID_holiday24Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile-examples/examples/jit_disk_cache.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>找 FileSystemJitStore、JitCacheStats 与 EntryParams。画出特化、前端、汇编、装载的路径。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · jit_cache.rs" ID="ID_holiday24Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile-compiler/src/jit_cache.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 9 周。找 FileSystemJitStore、JitCacheStats 与 EntryParams。画出特化、前端、汇编、装载的路径。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · hit" ID="ID_holiday24Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day24.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>实现教学缓存匹配。元组为源码标识、目标架构、选项、前端版本、形状。仅逐字段相同才命中。 hit(a:(&amp;str,u32,&amp;str,u32,usize),b:(&amp;str,u32,&amp;str,u32,usize))-&gt;bool</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday24Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/map/compiler.md#step-08">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>在独立临时目录分别测首次、进程内热调用、新进程读缓存。只改变形状或架构，检查是否失效。无真实汇编器时只跑键匹配模型。 交三列启动时间和命中证据。模拟汇编器记录单列，不外推到真实 GPU。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1811" ID="ID_holiday24Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1811">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有跳过前端的 PR</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="22  核对边界与替代题 · #1538" ID="ID_holidayD22" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-07">
+          <node TEXT="D25　为不同形状保存调优结果" ID="ID_holidayD25" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-25">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 7 周。主线继续检查 FP4 的全部字节。若主线重复，则在独立副本比较零流构造与正常轮转，核对 #1539。 验收　记录最小输入、错误出现位置和未测范围，已有 PR 足够时只写验证结果。</p>
+                  <p>原第 11 周。给出若干配置的奇数个微秒样本，忽略空组、偶数组和含 0 的组。返回最小中位数的原配置下标，平局取首项。 找到一组单次最快却输掉中位数的输入，解释为什么自动调优记录不同于编译缓存。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · autotune.rs" ID="ID_holiday25Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile-examples/examples/autotune.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 rows、generics、launch、check，标出谁筛掉错误输出。把首次编译时间从稳定耗时中拿出来。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · batch_matmul.rs" ID="ID_holiday25Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile-examples/examples/batch_matmul.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 11 周。读 rows、generics、launch、check，标出谁筛掉错误输出。把首次编译时间从稳定耗时中拿出来。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · winner" ID="ID_holiday25Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day25.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>给出若干配置的奇数个微秒样本，忽略空组、偶数组和含 0 的组。返回最小中位数的原配置下标，平局取首项。 winner(samples:&amp;[Vec&lt;u64&gt;])-&gt;Option&lt;usize&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday25Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-02">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>做两档输入，按设备、精度、形状和布局保存胜者。更换布局后验证回退。AB、BA 交替，另取独立复测样本。 找到一组单次最快却输掉中位数的输入，解释为什么自动调优记录不同于编译缓存。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #1517" ID="ID_holiday25Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/1517">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>已有记录分派示例 PR</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="23  运行对应工作区检查 · #1503" ID="ID_holidayD23" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-11">
+          <node TEXT="D26　Oxide × cuTile 设备互调" ID="ID_holidayD26" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-26">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 11 周。在具备依赖的主机工作区核对 cargo test -p cuda-core --lib dtype:: 的实际测试数，检查格式和 diff。改为流题时使用 cuda-async 对应测试。 验收　保存命令、工具链、通过数和阻塞项。若路径已迁移，先更新测试筛选条件。</p>
+                  <p>原第 13 周。实现按 32 项分组求和的查询。只处理完整分组，越界或落在不足 32 项的末组时返回 None。 讲清第 37 项属于第 1 组 lane 5，为什么对输入 0..128 得到 1520。保存一个错组反例。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · main.rs" ID="ID_holiday26Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/rustc-codegen-cuda/examples/tilelib_relu/src/main.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>读 warp_sum 的五轮异或交换和消费者入口。标出 128 项 Tile、每次调用的 footprint 与 Warp 宽度。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · static_tilelib.rs" ID="ID_holiday26Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile/tests/gpu/static_tilelib.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 13 周。读 warp_sum 的五轮异或交换和消费者入口。标出 128 项 Tile、每次调用的 footprint 与 Warp 宽度。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · at" ID="ID_holiday26Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day26.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>实现按 32 项分组求和的查询。只处理完整分组，越界或落在不足 32 项的末组时返回 None。 at(x:&amp;[u32],p:usize)-&gt;Option&lt;u32&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday26Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/tilelib-lab.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>把第 11 天归约当作提供者，验证 31、32、37、127 这四个位置。打开旧换库记录，区分静态包、装载和命中。 讲清第 37 项属于第 1 组 lane 5，为什么对输入 0..128 得到 1520。保存一个错组反例。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #811" ID="ID_holiday26Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/811">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>旧实现 PR 已关闭，重新核对目标能力检测</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-          <node TEXT="24  写一份可审阅草稿 · #1503" ID="ID_holidayD24" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-11">
+          <node TEXT="D27　结课项目 · 两套写法同一基准" ID="ID_holidayD27" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-27">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 11 周。用英文写动机、最小例子、当前行为、期望、验证和范围。按最新贡献规则核对签署、签名与人工复核。 验收　选一种交付物，补丁草稿、已有 PR 的复验说明或设计提案。能用中文讲清取舍。4 周版到此结束。</p>
+                  <p>原第 15 周。写稳定的 softmax 加权和参考，空输入、非有限输入或长度不同返回 None。使用 f64 和最大值平移。 交原始数据、误差、耗时中位数与四分位、峰值显存、不能比较的部分。不能把不同算子互相算提速。</p>
                 </body>
               </html>
             </richcontent>
+            <node TEXT="读源码 · softmax.rs" ID="ID_holiday27Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cutile-rs/cutile-examples/examples/softmax.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>并排读归一化与第 21 天分块逻辑。统计输入、输出、同步边界。选一个可在本机跑通的同形状算子做最终对照。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · kernel.rs" ID="ID_holiday27Pair" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/examples/fmha_prefill_sm120a_cute/src/kernel.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 15 周。并排读归一化与第 21 天分块逻辑。统计输入、输出、同步边界。选一个可在本机跑通的同形状算子做最终对照。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · weighted" ID="ID_holiday27Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day27.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>写稳定的 softmax 加权和参考，空输入、非有限输入或长度不同返回 None。使用 f64 和最大值平移。 weighted(s:&amp;[f64],v:&amp;[f64])-&gt;Option&lt;f64&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday27Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/cuda-study/walk/decision-lab.md#case-12">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>优先比较相同输入的分组归约或 SAXPY。固定 dtype、长度、结果容差与启动方式。先预热，再取至少 10 对 AB/BA。无法编译一端就只交 CPU 结果和缺口。 交原始数据、误差、耗时中位数与四分位、峰值显存、不能比较的部分。不能把不同算子互相算提速。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #107" ID="ID_holiday27Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/107">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>相关示例 PR 已关闭，参考讨论</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
-        </node>
-        <node TEXT="第 5 周　选做一次性能专项" ID="ID_holidayW5" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#s5">
-          <richcontent TYPE="NOTE">
-            <html>
-              <head />
-              <body>
-                <p>复用第 7–15 周。默认 #1786，也可选 #107、#1811、#1517 或 #1658。整周只做一个题。 形成一份有对照、有边界的优化建议</p>
-              </body>
-            </html>
-          </richcontent>
-          <node TEXT="25  明确可证伪的假设 · 自选题" ID="ID_holidayD25" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-07">
+          <node TEXT="D28　提交前复核与面试演示" ID="ID_holidayD28" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#day-28">
             <richcontent TYPE="NOTE">
               <html>
                 <head />
                 <body>
-                  <p>原第 7 周。默认比较同一个缓冲区上的未完成租约数量与提交时间。另选题时沿用对应任务卡。 验收　只改变一个变量，先写出什么结果会推翻假设。</p>
+                  <p>原第 15 周。处理配对时间，返回候选严格更快的对数。空输入、样本数不同或零耗时返回 None。不要将并列计作胜出。 一个最小可复现工程、一页报告和一份待人工复核的建议。上游已有修复时交补测结论。</p>
                 </body>
               </html>
             </richcontent>
-          </node>
-          <node TEXT="26  写最小复现 · 自选题" ID="ID_holidayD26" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-08">
-            <richcontent TYPE="NOTE">
-              <html>
-                <head />
-                <body>
-                  <p>原第 8 周。准备 N 为 8、32、128、512 的提交序列，保持缓冲区大小和操作不变。先核对最终输出及完成顺序。 验收　有固定输入、参考输出和一项异常场景。设备不可用时标记为 CPU 模拟。</p>
-                </body>
-              </html>
-            </richcontent>
-          </node>
-          <node TEXT="27  分离准备与执行 · 自选题" ID="ID_holidayD27" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-09">
-            <richcontent TYPE="NOTE">
-              <html>
-                <head />
-                <body>
-                  <p>原第 9 周。记录工作区提交、编译选项、设备、驱动和空闲显存。分开计首次编译、预热、主机提交与同步。 验收　为所选题目定义计时起止点。不同进程的编译缓存实验单列。</p>
-                </body>
-              </html>
-            </richcontent>
-          </node>
-          <node TEXT="28  成对测量 · 自选题" ID="ID_holidayD28" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-11">
-            <richcontent TYPE="NOTE">
-              <html>
-                <head />
-                <body>
-                  <p>原第 11 周。同一输入按 AB、BA 交替，预热后先测 10 对。分开记录耗时、输出差异和峰值显存。 验收　报告中位数、四分位范围和胜出对数。若波动大，增加样本并检查温度与频率。</p>
-                </body>
-              </html>
-            </richcontent>
-          </node>
-          <node TEXT="29  挑战自己的结论 · 自选题" ID="ID_holidayD29" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-12">
-            <richcontent TYPE="NOTE">
-              <html>
-                <head />
-                <body>
-                  <p>原第 12 周。改变一个边界条件。租约题换流或缓冲区，排序题换重复率，图题换有效长度，缓存题换编译选项。 验收　给出改善不明显或方案失效的场景，说明是否值得增加复杂度。</p>
-                </body>
-              </html>
-            </richcontent>
-          </node>
-          <node TEXT="30  写优化建议并做面试复盘 · 自选题" ID="ID_holidayD30" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-15">
-            <richcontent TYPE="NOTE">
-              <html>
-                <head />
-                <body>
-                  <p>原第 15 周。画原路径与候选路径，报告正确性、收益和代价。用 3 分钟讲给面试官，再写下对 Foundry 的一个待验证假设。 验收　交一份复现实验与建议。没有 GPU 结果就交测量设计，标明尚待执行。</p>
-                </body>
-              </html>
-            </richcontent>
+            <node TEXT="读源码 · cooperative_groups.rs" ID="ID_holiday28Read" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/cooperative_groups.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>回到 #2034 检查类型覆盖，或复核第 3 天 FP4 候选。核对最新主分支、已有 PR 和实际测试，缩小到一个问题。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="对照 · 1503.patch" ID="ID_holiday28Pair" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/contribution/1503.patch">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>原第 15 周。回到 #2034 检查类型覆盖，或复核第 3 天 FP4 候选。核对最新主分支、已有 PR 和实际测试，缩小到一个问题。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="写 Rust · wins" ID="ID_holiday28Write" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/practice/day28.rs">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>处理配对时间，返回候选严格更快的对数。空输入、样本数不同或零耗时返回 None。不要将并列计作胜出。 wins(base:&amp;[u64],candidate:&amp;[u64])-&gt;Option&lt;usize&gt;</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="实验与验收" ID="ID_holiday28Lab" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/contribution/README.md">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>从下方任务卡选一题。把复现、基线、反例、改动、退化与局限写成英文草稿。用三分钟现场解释一次失败，并指出对 Foundry 的启发。 一个最小可复现工程、一页报告和一份待人工复核的建议。上游已有修复时交补测结论。</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
+            <node TEXT="上游 #2034" ID="ID_holiday28Up" LINK="https://github.com/NVIDIA/cuda-rust/issues/2034">
+              <richcontent TYPE="NOTE">
+                <html>
+                  <head />
+                  <body>
+                    <p>参考历史整数扩展，不能当作 f64 已实现</p>
+                  </body>
+                </html>
+              </richcontent>
+            </node>
           </node>
         </node>
       </node>
-      <node TEXT="按问题找源码 · 7 题" ID="ID_holidayCards" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md">
+      <node TEXT="按问题找源码 · 13 题" ID="ID_holidayCards" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md">
         <richcontent TYPE="NOTE">
           <html>
             <head />
@@ -16640,6 +18010,306 @@
                 <head />
                 <body>
                   <p>保留 token、专家和 top-k 槽号，稳定排序仅作为对照要求，另查上游实际排序契约。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="#811　整数 Warp 归约的专用指令" ID="ID_holidayIssue811" LINK="https://github.com/NVIDIA/cuda-rust/issues/811">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-oxide · 性能。比较同一份 u32 求和的 shuffle 与 redux 路径。查生成指令、输入覆盖和回退。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="原课 4、10、11 周" ID="ID_holiday811Prep" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-04">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>蝶形交换、有效掩码、子组和目标架构。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="验证任务" ID="ID_holiday811Check" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/cooperative_groups.rs">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>比较同一份 u32 求和的 shuffle 与 redux 路径。查生成指令、输入覆盖和回退。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="关联 PR #1305" ID="ID_holiday811PR" LINK="https://github.com/NVIDIA/cuda-rust/pull/1305">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>旧实现 PR 已关闭，重新核对目标能力检测。提交半 Warp、全 Warp、架构不支持三个对照。编译与设备计时分列。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="Foundry · 整数路由统计" ID="ID_holiday811Apply" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#issue-811">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>先从分桶计数验证，浮点注意力另设算子对照。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="#2034　补齐 f64 归约与扫描" ID="ID_holidayIssue2034" LINK="https://github.com/NVIDIA/cuda-rust/issues/2034">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-oxide · 类型扩展。从 f32 可编译、f64 失败的最小实例开始，分开核对 WarpShuffle、ReduceOp 及上层入口。先查是否已有新 PR。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="原课 7、10、11、15 周" ID="ID_holiday2034Prep" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-07">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>泛型约束、位模式传递、单位元、前缀和与块间边界。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="验证任务" ID="ID_holiday2034Check" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/cooperative_groups.rs">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>从 f32 可编译、f64 失败的最小实例开始，分开核对 WarpShuffle、ReduceOp 及上层入口。先查是否已有新 PR。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="关联 PR #1576" ID="ID_holiday2034PR" LINK="https://github.com/NVIDIA/cuda-rust/pull/1576">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>参考历史整数扩展，不能当作 f64 已实现。给出 f64 负零、精度、尾组和多 Warp 复验。检查 Min 与 Max 的 NaN 约定，避免过度宣称。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="Foundry · 算子参考" ID="ID_holiday2034Apply" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#issue-2034">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>用高精度结果做数值基准，设备 f64 性能另测。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="#1977　Windows 的 LLVM 测试输出" ID="ID_holidayIssue1977" LINK="https://github.com/NVIDIA/cuda-rust/issues/1977">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>cuda-oxide · 工具链。对比 Windows 和 Unix 的输出目标，保证合法 IR 通过、语法错误仍报告。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="原课 8、9 周" ID="ID_holiday1977Prep" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-08">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>LLVM IR、进程退出状态和平台空设备。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="验证任务" ID="ID_holiday1977Check" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/llvm-export/tests/export_test/debug_info.rs">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对比 Windows 和 Unix 的输出目标，保证合法 IR 通过、语法错误仍报告。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="关联 PR #1978" ID="ID_holiday1977PR" LINK="https://github.com/NVIDIA/cuda-rust/pull/1978">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>已有跨平台输出路径 PR。提交工具版本、目标路径及两类日志。已有 PR 覆盖时优先核对复现条件。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="Foundry · Windows 验证环境" ID="ID_holiday1977Apply" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#issue-1977">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>减少平台误报，保留真实编译错误。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="#2023　复用 CuTe 翻译器的公共函数" ID="ID_holidayIssue2023" LINK="https://github.com/NVIDIA/cuda-rust/issues/2023">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CuTe · 编译器。查四个 helper 的不同副本，任选一个成功和一个失败用例，比较输出 IR 与诊断。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="原课 9、10、12 周" ID="ID_holiday2023Prep" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-09">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>操作插入、目标类型、源位置与翻译器分支。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="验证任务" ID="ID_holiday2023Check" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/mir-importer/src/translator/cute/emit.rs">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>查四个 helper 的不同副本，任选一个成功和一个失败用例，比较输出 IR 与诊断。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="关联 PR #2024" ID="ID_holiday2023PR" LINK="https://github.com/NVIDIA/cuda-rust/pull/2024">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>已有人提交合并 helper 的重构。复验重构，记录哪些签名可共用、哪些不能。这里主要减少维护成本。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="Foundry · 算子后端" ID="ID_holiday2023Apply" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#issue-2023">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>分别验证布局合法、目标支持、诊断保真。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="#1337　CTA 局部地址与 TMA 搬运" ID="ID_holidayIssue1337" LINK="https://github.com/NVIDIA/cuda-rust/issues/1337">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CuTe / Oxide · SM12x。对照 G2S 变体，证明目标属于当前 CTA 后才讨论迁移。检查汇编警告、回退调用和实际生成指令。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="原课 12、14、15 周" ID="ID_holiday1337Prep" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-12">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>CTA、cluster、共享内存指针、寄存器配置和异步复制。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="验证任务" ID="ID_holiday1337Check" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/crates/cuda-device/src/generated/tma.rs">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对照 G2S 变体，证明目标属于当前 CTA 后才讨论迁移。检查汇编警告、回退调用和实际生成指令。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="关联 PR #2009" ID="ID_holiday1337PR" LINK="https://github.com/NVIDIA/cuda-rust/pull/2009">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>已有部分示例迁移，核对范围。交符号、目标、指令和等待顺序的证据。不能将其他芯片结果移植为本机结论。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="Foundry · 预填充流水线" ID="ID_holiday1337Apply" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#issue-1337">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>先核对地址与等待，再看重叠和资源占用。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+        </node>
+        <node TEXT="#1914　NVFP4 累加结果与 TMA 写回" ID="ID_holidayIssue1914" LINK="https://github.com/NVIDIA/cuda-rust/issues/1914">
+          <richcontent TYPE="NOTE">
+            <html>
+              <head />
+              <body>
+                <p>CuTe · 矩阵写回。对照 NVFP4 和 MXF4 的结果类型，找出来源检查失败的位置，设计保留类型信息的 API 或编译用例。</p>
+              </body>
+            </html>
+          </richcontent>
+          <node TEXT="原课 12、13、14 周" ID="ID_holiday1914Prep" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/README.md#week-12">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>片段、累加来源、尺度布局及共享内存写回。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="验证任务" ID="ID_holiday1914Check" LINK="https://github.com/Waye/cuda-rust/blob/7002c6fae2b8aaa910e1cca3a21aa560219d343a/cuda-oxide/cute-rs-preview/cute-rs/src/nvgpu/warp/block_scaled/tiled.rs">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>对照 NVFP4 和 MXF4 的结果类型，找出来源检查失败的位置，设计保留类型信息的 API 或编译用例。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="关联 PR #2005" ID="ID_holiday1914PR" LINK="https://github.com/NVIDIA/cuda-rust/pull/2005">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>相关 PR 解释限制，功能覆盖需另查。先交最小错误和类型流图。禁止绕开验证器。性能比较要固定规模、精度和写回语义。</p>
+                </body>
+              </html>
+            </richcontent>
+          </node>
+          <node TEXT="Foundry · 量化权重" ID="ID_holiday1914Apply" LINK="https://github.com/Waye/cuda-rust/blob/study/rust-from-zero/rust-from-zero/roadmap/sprint.md#issue-1914">
+            <richcontent TYPE="NOTE">
+              <html>
+                <head />
+                <body>
+                  <p>核对写回和尺度，按完整拷贝、计算、写回链路测量。</p>
                 </body>
               </html>
             </richcontent>

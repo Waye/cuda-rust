@@ -1,6 +1,6 @@
 # Rust from Zero · 从第一行 Rust 到 CUDA
 
-**[假期 3–5 周实战](roadmap/sprint.md)**　默认 4 周，先选一条可以复验的上游问题。[可勾选的交互导图](cuda-study/map/sprint.html) · [按原 15 周查七个 issue](roadmap/README.md)
+**[四周 28 天实战](roadmap/sprint.md)**　每天 12 小时预算，从共享运行时走到 cuda-oxide、CuTe 与 cuTile。[28 份 Rust 练习](roadmap/practice/README.md)。[可勾选的交互导图](cuda-study/map/sprint.html) · [按原 15 周查13 个 issue](roadmap/README.md)
 
 [15 周学习计划](roadmap/README.md) · [第 3 周自测](roadmap/README.md#week-03) · [源码笔记](cuda-study/walk/README.md) · [系统导图](cuda-study/map/README.md)
 
